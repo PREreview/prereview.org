@@ -14,9 +14,6 @@
   "filterTitle": {
     "message": "Filtrar"
   },
-  "filterTitleAuthorLabel": {
-    "message": "Palabra clave, título o autor/a"
-  },
   "filterLanguageLabel": {
     "message": "Idioma"
   },

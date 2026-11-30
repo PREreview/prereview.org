@@ -14,9 +14,6 @@
   "filterTitle": {
     "message": "تصفية"
   },
-  "filterTitleAuthorLabel": {
-    "message": "كلمة مفتاحية، العنوان أو المؤلف"
-  },
   "filterLanguageLabel": {
     "message": "اللغة"
   },
