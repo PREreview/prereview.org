@@ -700,8 +700,7 @@ export const DefaultClubs: Array.NonEmptyReadonlyArray<ClubDetails> = [
         <p>
           HHMI is a private biomedical research institution that supports a vibrant community of researchers, educators,
           students, and professionals. Together, we’re advancing our understanding of biology and building an open,
-          collaborative future for science. Through the Transparent and Accountable Peer Review (TAP) Training Program,
-          graduate students and postdocs in the HHMI community learn to write constructive and transparent peer review.
+          collaborative future for science. Through the Transparent and Accountable Peer Review (TAP) Training Program, graduate students and postdocs in the HHMI community learn to write constructive and transparent peer review reports.
         </p>
         <p>
           As part of the program, participants attend a workshop covering the principles and practice of peer review and
