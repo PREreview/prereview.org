@@ -6,6 +6,7 @@ WORKDIR /app
 # Stage: PNPM environment
 #
 FROM node AS pnpm
+ENV npm_config_nodedir=/usr/local
 RUN apt-get update && apt-get install --yes --no-install-recommends \
   build-essential \
   python3 \
