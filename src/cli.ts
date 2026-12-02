@@ -1,9 +1,11 @@
 import { OpenRouterClient } from '@effect/ai-openrouter'
 import { NodeClusterSocket, NodeHttpClient, NodeRuntime, NodeServices } from '@effect/platform-node'
 import { PgClient } from '@effect/sql-pg'
-import { Array, Config, Effect, Layer, Option, pipe, Redacted, Schema } from 'effect'
+import { Array, Config, Effect, Layer, Option, pipe, Queue, Redacted, Schema } from 'effect'
 import { ClusterWorkflowEngine, RunnerAddress } from 'effect/cluster'
+import { RateLimiter } from 'effect/persistence'
 import * as AuthorInviteStore from './AuthorInviteStore.ts'
+import * as CachingHttpClient from './CachingHttpClient/index.ts'
 import { Cli } from './Cli/index.ts'
 import * as Clubs from './Domain/Clubs/index.ts'
 import * as Comments from './Domain/Comments/index.ts'
@@ -22,6 +24,7 @@ import * as LoggingHttpClient from './LoggingHttpClient.ts'
 import * as LoggingWorkflowEngine from './LoggingWorkflowEngine.ts'
 import { PublicUrl } from './public-url.ts'
 import * as Redis from './Redis.ts'
+import * as RequestCollapsingHttpClient from './RequestCollapsingHttpClient.ts'
 import { Uuid } from './types/index.ts'
 
 const ClusterLayer = Layer.unwrap(
@@ -84,13 +87,39 @@ pipe(
         ),
       ]),
       Layer.provide([
-        Crossref.layer,
-        Datacite.layer,
-        JapanLinkCenter.layer,
-        OpenAlex.layer,
-        Orcid.layer,
-        Philsci.layer,
+        pipe(
+          Crossref.layer,
+          Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
+          Layer.provide(CachingHttpClient.layer('1 day', '10 seconds')),
+          Layer.provide(Crossref.layerRateLimitedHttpClient),
+        ),
+        Layer.provide(Datacite.layer, CachingHttpClient.layer('1 day')),
+        Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer('1 day')),
+        Layer.provide(OpenAlex.layer, CachingHttpClient.layer('10 minutes')),
+        pipe(
+          Orcid.layer,
+          Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
+          Layer.provide(CachingHttpClient.layer('1 day', '10 seconds')),
+          Layer.provide(Orcid.layerRateLimitedHttpClient),
+        ),
+        Layer.provide(Philsci.layer, CachingHttpClient.layer('1 day')),
         OpenRouterClient.layerConfig({ apiKey: Config.Redacted('OPENROUTER_API_KEY') }),
+      ]),
+      Layer.provide([
+        Layer.effect(CachingHttpClient.RevalidationQueue, Effect.tap(Queue.dropping(1), Queue.shutdown)), // The CLI doesn't run the revalidation worker, so drop revalidation requests
+        Layer.provide(RateLimiter.layer, RateLimiter.layerStoreMemory),
+        Layer.provide(
+          CachingHttpClient.layerPersistedToRedis,
+          Redis.layerHttpCacheConfig(
+            Config.all({
+              primaryUri: Redis.httpCacheRedisUri.pipe(Config.map(Redacted.make)),
+              readonlyFallbackUri: pipe(
+                Config.URL('HTTP_CACHE_READONLY_FALLBACK_REDIS_URI'),
+                Config.orElse(() => Redis.httpCacheRedisUri),
+              ).pipe(Config.map(Redacted.make)),
+            }),
+          ),
+        ),
       ]),
       Layer.provideMerge(
         Layer.mergeAll(
