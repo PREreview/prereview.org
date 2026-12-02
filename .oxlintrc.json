@@ -9,6 +9,7 @@
   },
   "options": {
     "typeAware": true,
+    "reportUnusedDisableDirectives": "error",
     "denyWarnings": true
   },
   "env": {
