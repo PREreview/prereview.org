@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install --yes --no-install-recommends \
   python3 \
   && rm --recursive --force /var/lib/apt/lists/*
 COPY .npmrc ./
-RUN npm install --global pnpm@11
+RUN npm install --global pnpm@12
 COPY patches/ patches/
 COPY .pnpmfile.mjs package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
