@@ -2639,6 +2639,49 @@ skip-link {
       margin-block: 0 var(--space-2xs);
     }
 
+    & > details.abstract {
+      margin-block-start: var(--space-xs);
+
+      @supports selector(::details-content) {
+        display: flex;
+        flex-direction: column;
+
+        & > summary {
+          order: 1;
+          margin-block-start: var(--space-2xs);
+          list-style-type: '\25BC  ';
+        }
+
+        &[open] > summary {
+          list-style-type: '\25B2  ';
+        }
+      }
+
+      &[open] > summary > .show-more,
+      &:not([open]) > summary > .show-less {
+        display: none;
+      }
+
+      & > div {
+        padding-inline-start: 0;
+
+        &::before {
+          content: none;
+        }
+
+        > :first-child {
+          margin-block-start: 0;
+        }
+      }
+
+      &:not([open])::details-content {
+        content-visibility: visible;
+        max-block-size: 4lh;
+        overflow: hidden;
+        mask-image: linear-gradient(to bottom, black 25%, transparent);
+      }
+    }
+
     & > header {
       & > :not(.visually-hidden):first-child,
       & > .visually-hidden:first-child + * {

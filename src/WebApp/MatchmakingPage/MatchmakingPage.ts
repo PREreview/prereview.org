@@ -161,7 +161,24 @@ export const createMatchmakingPage = (input: Option.Option<Doi>, matchedWorks: R
                           .exhaustive()}
                       </dl>
                     </header>
-                    ${work.abstract ? html`<div ${languageAttributesFor(work.abstract.language)}>${work.abstract.text}</div>` : ''}
+                    ${
+                      work.abstract
+                        ? html`
+                            <details class="abstract">
+                              <summary>
+                                <span class="show-more" ${languageAttributesFor('en')}
+                                  >Show more<span class="visually-hidden"> of the abstract</span></span
+                                >
+                                <span class="show-less" ${languageAttributesFor('en')}
+                                  >Show less<span class="visually-hidden"> of the abstract</span></span
+                                >
+                              </summary>
+
+                              <div ${languageAttributesFor(work.abstract.language)}>${work.abstract.text}</div>
+                            </details>
+                          `
+                        : ''
+                    }
                   </article>
                 </li>
               `,
