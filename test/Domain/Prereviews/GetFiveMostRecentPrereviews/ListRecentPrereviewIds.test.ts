@@ -24,6 +24,13 @@ const preprintReviewImported = (id: number, published: Temporal.Instant | Tempor
     topics: [],
   })
 
+const preprintReviewWasWithdrawn = (id: number) =>
+  new Events.PreprintReviewWasWithdrawn({
+    preprintReviewId: id,
+    withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
+    reason: 'requested-by-author',
+  })
+
 const datasetReviewWasPublished = (
   datasetReviewId: Uuid.Uuid,
   publicationDate: Temporal.Instant | Temporal.PlainDate,
@@ -47,6 +54,16 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
       _.RecentPrereviewId.PreprintReview({ id: 3 }),
       _.RecentPrereviewId.PreprintReview({ id: 1 }),
     ],
+  ],
+  [
+    'without withdrawn preprint reviews',
+    5,
+    [
+      preprintReviewImported(1, Temporal.Instant.from('2026-11-01T09:00:00Z')),
+      preprintReviewImported(2, Temporal.Instant.from('2026-11-02T09:00:00Z')),
+      preprintReviewWasWithdrawn(2),
+    ],
+    [_.RecentPrereviewId.PreprintReview({ id: 1 })],
   ],
   [
     'preprint and dataset reviews mixed by publication time',
