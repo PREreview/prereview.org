@@ -22,6 +22,7 @@ const filter = Events.EventFilter({
   types: [
     'PreprintReviewImported',
     'PreprintReviewWasAddedToAClub',
+    'PreprintReviewWasWithdrawn',
     'DatasetReviewWasAddedToAClub',
     'DatasetReviewWasPublished',
   ],
@@ -57,6 +58,11 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
     PreprintReviewWasAddedToAClub: event => ({
       ...state,
       preprintReviewClubs: HashMap.set(state.preprintReviewClubs, event.preprintReviewId, event.clubId),
+    }),
+    PreprintReviewWasWithdrawn: event => ({
+      ...state,
+      preprintReviewClubs: HashMap.remove(state.preprintReviewClubs, event.preprintReviewId),
+      preprintReviewsPublished: HashMap.remove(state.preprintReviewsPublished, event.preprintReviewId),
     }),
     DatasetReviewWasAddedToAClub: event => ({
       ...state,

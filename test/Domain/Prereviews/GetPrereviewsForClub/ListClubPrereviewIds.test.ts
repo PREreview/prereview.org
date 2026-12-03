@@ -36,6 +36,13 @@ const preprintReviewImported = ({
 const preprintReviewWasAddedToAClub = (preprintReviewId: number, clubId: Uuid.Uuid) =>
   new Events.PreprintReviewWasAddedToAClub({ preprintReviewId, clubId })
 
+const preprintReviewWasWithdrawn = (preprintReviewId: number) =>
+  new Events.PreprintReviewWasWithdrawn({
+    preprintReviewId,
+    withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
+    reason: 'requested-by-author',
+  })
+
 const datasetReviewWasAddedToAClub = (datasetReviewId: Uuid.Uuid, clubId: Uuid.Uuid) =>
   new Events.DatasetReviewWasAddedToAClub({ datasetReviewId, clubId })
 
@@ -59,6 +66,15 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
       preprintReviewImported({ id: 4, published: Temporal.PlainDate.from('2026-11-04'), club: clubId }),
     ],
     [_.ClubPrereviewId.PreprintReview({ id: 4 }), _.ClubPrereviewId.PreprintReview({ id: 1 })],
+  ],
+  [
+    'without withdrawn preprint reviews',
+    [
+      preprintReviewImported({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z'), club: clubId }),
+      preprintReviewImported({ id: 2, published: Temporal.Instant.from('2026-11-02T09:00:00Z'), club: clubId }),
+      preprintReviewWasWithdrawn(2),
+    ],
+    [_.ClubPrereviewId.PreprintReview({ id: 1 })],
   ],
   [
     'preprint and dataset reviews mixed by publication time',
