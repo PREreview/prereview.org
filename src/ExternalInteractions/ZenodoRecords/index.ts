@@ -6,6 +6,7 @@ import { GetDoiForDatasetReviewRecord } from './GetDoiForDatasetReviewRecord/ind
 import { PublishRecord } from './PublishRecord/index.ts'
 import { PublishRecordForComment } from './PublishRecordForComment/index.ts'
 import { WithdrawRecordForComment } from './WithdrawRecordForComment/index.ts'
+import { WithdrawRecordForPreprintReview } from './WithdrawRecordForPreprintReview/index.ts'
 import type { ZenodoRecordsConfig } from './ZenodoRecordsConfig.ts'
 
 export * from './legacy-zenodo.ts'
@@ -21,6 +22,8 @@ export { FailedToPublishRecord } from './PublishRecord/index.ts'
 export { FailedToPublishRecordForComment } from './PublishRecordForComment/index.ts'
 
 export { FailedToWithdrawRecordForComment } from './WithdrawRecordForComment/index.ts'
+
+export { FailedToWithdrawRecordForPreprintReview } from './WithdrawRecordForPreprintReview/index.ts'
 
 export { ZenodoRecordsConfig } from './ZenodoRecordsConfig.ts'
 
@@ -63,6 +66,12 @@ export class ZenodoRecords extends Context.Service<
       Effect.Success<ReturnType<typeof WithdrawRecordForComment>>,
       Effect.Error<ReturnType<typeof WithdrawRecordForComment>>
     >
+    withdrawRecordForPreprintReview: (
+      ...args: Parameters<typeof WithdrawRecordForPreprintReview>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof WithdrawRecordForPreprintReview>>,
+      Effect.Error<ReturnType<typeof WithdrawRecordForPreprintReview>>
+    >
   }
 >()('ZenodoRecords') {}
 
@@ -91,6 +100,10 @@ export const withdrawRecordForComment = (
   ...args: Parameters<(typeof ZenodoRecords.Service)['withdrawRecordForComment']>
 ) => ZenodoRecords.use(service => service.withdrawRecordForComment(...args))
 
+export const withdrawRecordForPreprintReview = (
+  ...args: Parameters<(typeof ZenodoRecords.Service)['withdrawRecordForPreprintReview']>
+) => ZenodoRecords.use(service => service.withdrawRecordForPreprintReview(...args))
+
 export const make: Effect.Effect<typeof ZenodoRecords.Service, never, ZenodoApi.Zenodo | ZenodoRecordsConfig> =
   Effect.gen(function* () {
     const context = yield* Effect.map(
@@ -105,6 +118,7 @@ export const make: Effect.Effect<typeof ZenodoRecords.Service, never, ZenodoApi.
       publishRecord: flow(PublishRecord, Effect.provide(context)),
       publishRecordForComment: flow(PublishRecordForComment, Effect.provide(context)),
       withdrawRecordForComment: flow(WithdrawRecordForComment, Effect.provide(context)),
+      withdrawRecordForPreprintReview: flow(WithdrawRecordForPreprintReview, Effect.provide(context)),
     }
   })
 
