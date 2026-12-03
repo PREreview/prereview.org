@@ -8,6 +8,7 @@ import { PopulateRequestEmbeddings } from './PopulateRequestEmbeddings.ts'
 import { PrintStatus } from './PrintStatus.ts'
 import { RetryPublishDatasetReview } from './RetryPublishDatasetReview.ts'
 import { WithdrawComment } from './WithdrawComment.ts'
+import { WithdrawPreprintReview } from './WithdrawPreprintReview.ts'
 import { WithdrawReviewRequest } from './WithdrawReviewRequest.ts'
 
 const app = pipe(
@@ -22,6 +23,7 @@ const app = pipe(
     ImportPreprintReviews,
     RetryPublishDatasetReview,
     WithdrawComment,
+    WithdrawPreprintReview,
   ]),
 )
 
