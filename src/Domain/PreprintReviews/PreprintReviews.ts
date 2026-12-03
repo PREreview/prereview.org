@@ -34,6 +34,7 @@ import { ImportPreprintReview } from './ImportPreprintReview.ts'
 import { MarkReviewAsNotInAClub } from './MarkReviewAsNotInAClub.ts'
 import type { PreprintPrereview, Prereview } from './Prereview.ts'
 import { RecordEmailSentToNotifyPrereviewerOfAPrereview } from './RecordEmailSentToNotifyPrereviewerOfAPrereview.ts'
+import { WithdrawPreprintReview } from './WithdrawPreprintReview.ts'
 
 export interface RapidPrereview {
   readonly author: Prereviewers.Persona
@@ -89,6 +90,7 @@ export class PreprintReviews extends Context.Service<
     markReviewAsNotInAClub: ReturnType<typeof MarkReviewAsNotInAClub>
     declareUseOfAi: ReturnType<typeof DeclareUseOfAi>
     importPreprintReview: Commands.FromCommand<typeof ImportPreprintReview>
+    withdrawPreprintReview: Commands.FromCommand<typeof WithdrawPreprintReview>
   }
 >()('PreprintReviews') {
   static readonly getAllPublishedPreprintReviewsForReviewsData = Effect.suspend(() =>
@@ -98,6 +100,10 @@ export class PreprintReviews extends Context.Service<
   static readonly getAllPublishedPreprintReviewsForSciety = Effect.suspend(() =>
     PreprintReviews.use(service => service.getAllPublishedPreprintReviewsForSciety),
   )
+
+  static readonly withdrawPreprintReview = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['withdrawPreprintReview']>
+  ) => PreprintReviews.use(service => service.withdrawPreprintReview(...args))
 }
 
 export const getForPreprint = (...args: Parameters<(typeof PreprintReviews.Service)['getForPreprint']>) =>
@@ -191,6 +197,7 @@ export const layer = Layer.effect(
       markReviewAsNotInAClub: MarkReviewAsNotInAClub(formStore),
       declareUseOfAi: DeclareUseOfAi(formStore),
       importPreprintReview: yield* Commands.makeCommand(ImportPreprintReview),
+      withdrawPreprintReview: yield* Commands.makeCommand(WithdrawPreprintReview),
     }
   }),
 )
