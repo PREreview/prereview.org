@@ -2842,6 +2842,7 @@ export const event = (): fc.Arbitrary<Events.Event> =>
     datasetReviewEvent(),
     reviewRequestEvent(),
     rapidPrereviewImported(),
+    preprintReviewWasWithdrawn(),
     emailToNotifyPrereviewerOfAPrereviewWasSent(),
     registeredPrereviewerImported(),
     prereviewerRegistered(),
@@ -2879,6 +2880,15 @@ export const rapidPrereviewImported = (): fc.Arbitrary<Events.RapidPrereviewImpo
       }),
     })
     .map(args => new Events.RapidPrereviewImported(args))
+
+export const preprintReviewWasWithdrawn = (): fc.Arbitrary<Events.PreprintReviewWasWithdrawn> =>
+  fc
+    .record({
+      preprintReviewId: fc.integer({ min: 1 }),
+      withdrawnAt: instant(),
+      reason: constant('requested-by-author'),
+    })
+    .map(args => new Events.PreprintReviewWasWithdrawn(args))
 
 export const emailToNotifyPrereviewerOfAPrereviewWasSent =
   (): fc.Arbitrary<Events.EmailToNotifyPrereviewerOfAPrereviewWasSent> =>

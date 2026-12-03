@@ -127,6 +127,15 @@ export class PreprintReviewWasAddedToAClub extends Schema.TaggedClass<PreprintRe
   },
 ) {}
 
+export class PreprintReviewWasWithdrawn extends Schema.TaggedClass<PreprintReviewWasWithdrawn>()(
+  'PreprintReviewWasWithdrawn',
+  {
+    preprintReviewId: Schema.Int,
+    withdrawnAt: Temporal.InstantSchema,
+    reason: Schema.Literals(['requested-by-author']),
+  },
+) {}
+
 export class EmailToNotifyPrereviewerOfAPrereviewWasSent extends Schema.TaggedClass<EmailToNotifyPrereviewerOfAPrereviewWasSent>()(
   'EmailToNotifyPrereviewerOfAPrereviewWasSent',
   {
