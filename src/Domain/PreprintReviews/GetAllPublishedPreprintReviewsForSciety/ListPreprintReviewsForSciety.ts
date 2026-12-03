@@ -16,7 +16,9 @@ export interface PreprintReviewForSciety {
 
 export type Result = ReadonlyArray<PreprintReviewForSciety>
 
-const filter = Events.EventFilter({ types: ['PreprintReviewImported', 'AuthorChoicesForAReviewImported'] })
+const filter = Events.EventFilter({
+  types: ['PreprintReviewImported', 'AuthorChoicesForAReviewImported', 'PreprintReviewWasWithdrawn'],
+})
 
 interface State {
   readonly reviews: HashMap.HashMap<number, PreprintReviewForSciety>
@@ -62,6 +64,10 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
             persona: authorChoice.persona,
           }),
         ),
+      }),
+      PreprintReviewWasWithdrawn: withdrawn => ({
+        reviews: HashMap.remove(currentState.reviews, withdrawn.preprintReviewId),
+        authorChoices: HashMap.remove(currentState.authorChoices, withdrawn.preprintReviewId),
       }),
     })
   })
