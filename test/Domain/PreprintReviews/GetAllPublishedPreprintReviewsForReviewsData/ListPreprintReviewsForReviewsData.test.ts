@@ -43,6 +43,13 @@ const preprintReviewImported = ({
     ...(club !== undefined ? { club } : {}),
   })
 
+const preprintReviewWasWithdrawn = (id: number) =>
+  new Events.PreprintReviewWasWithdrawn({
+    preprintReviewId: id,
+    withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
+    reason: 'requested-by-author',
+  })
+
 const expected = ({
   id,
   published,
@@ -76,6 +83,15 @@ const expected = ({
 
 test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', [], []],
+  [
+    'without withdrawn preprint reviews',
+    [
+      preprintReviewImported({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+      preprintReviewImported({ id: 2, published: Temporal.Instant.from('2026-11-02T09:00:00Z') }),
+      preprintReviewWasWithdrawn(2),
+    ],
+    [expected({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z') })],
+  ],
   [
     'all preprint reviews, newest first',
     [
