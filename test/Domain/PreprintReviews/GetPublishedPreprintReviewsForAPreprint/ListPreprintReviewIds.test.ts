@@ -37,6 +37,13 @@ const reviewImported = ({
     topics: [],
   })
 
+const reviewWithdrawn = (id: number) =>
+  new Events.PreprintReviewWasWithdrawn({
+    preprintReviewId: id,
+    withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
+    reason: 'requested-by-author',
+  })
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', preprintId, [], []],
   [
@@ -89,6 +96,26 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     'a preprint without a DOI',
     philsciPreprintId,
     [reviewImported({ id: 1, preprint: philsciPreprintId, published: Temporal.Instant.from('2026-11-01T09:00:00Z') })],
+    [1],
+  ],
+  [
+    'a withdrawn review',
+    preprintId,
+    [
+      reviewImported({ id: 1, preprint: preprintId, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+      reviewImported({ id: 2, preprint: preprintId, published: Temporal.Instant.from('2026-11-02T09:00:00Z') }),
+      reviewWithdrawn(2),
+    ],
+    [1],
+  ],
+  [
+    'a withdrawn review of another preprint',
+    preprintId,
+    [
+      reviewImported({ id: 1, preprint: preprintId, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+      reviewImported({ id: 2, preprint: otherPreprintId, published: Temporal.Instant.from('2026-11-02T09:00:00Z') }),
+      reviewWithdrawn(2),
+    ],
     [1],
   ],
   [
