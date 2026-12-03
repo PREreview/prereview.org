@@ -25,6 +25,7 @@ const filter = Events.EventFilter({
   types: [
     'PreprintReviewImported',
     'AuthorChoicesForAReviewImported',
+    'PreprintReviewWasWithdrawn',
     'DatasetReviewWasStarted',
     'PersonaForDatasetReviewWasChosen',
     'AnsweredIfOthersNeedToBeListedOnTheReview',
@@ -112,6 +113,11 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
           persona: event.persona,
         }),
       ),
+    }),
+    PreprintReviewWasWithdrawn: event => ({
+      ...state,
+      preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),
+      authorChoices: HashMap.remove(state.authorChoices, event.preprintReviewId),
     }),
     DatasetReviewWasStarted: event => ({
       ...state,
