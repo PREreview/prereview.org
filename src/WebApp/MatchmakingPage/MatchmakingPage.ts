@@ -106,14 +106,16 @@ export const createMatchmakingPage = (input: Option.Option<Doi>, matchedWorks: R
         onNonEmpty: matchedWorks => html`
           <h2><span ${languageAttributesFor('en')}>Results</span></h2>
 
-          <ol>
+          <ol class="cards">
             ${Array.map(
               matchedWorks,
-              work => html`
+              (work, index) => html`
                 <li>
-                  <article>
+                  <article aria-labelledby="match-${index}-title">
                     <header>
-                      <h3 ${languageAttributesFor(work.title.language)}>${work.title.text}</h3>
+                      <h3 id="match-${index}-title" ${languageAttributesFor(work.title.language)}>
+                        ${work.title.text}
+                      </h3>
                       <div class="byline">
                         <span ${languageAttributesFor('en')}
                           ><span class="visually-hidden">Authored</span> by
