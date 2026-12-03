@@ -136,6 +136,14 @@ const addedToAnotherClub = new Events.PreprintReviewWasAddedToAClub({ preprintRe
 
 const otherReviewAddedToAClub = new Events.PreprintReviewWasAddedToAClub({ preprintReviewId: 67890, clubId })
 
+const withdrawn = new Events.PreprintReviewWasWithdrawn({
+  preprintReviewId: input,
+  withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
+  reason: 'requested-by-author',
+})
+
+const otherReviewWithdrawn = new Events.PreprintReviewWasWithdrawn({ ...withdrawn, preprintReviewId: 67890 })
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.PublishedPreprintReviewDetails, _.Error>]>([
   ['no events', input, [], Result.fail(new PrereviewIsNotFound())],
   ['review imported', input, [reviewImported], Result.succeed(prereview)],
@@ -170,6 +178,8 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
     Result.succeed({ ...prereview, clubId: otherClubId }),
   ],
   ['another review added to a club', input, [reviewImported, otherReviewAddedToAClub], Result.succeed(prereview)],
+  ['review withdrawn', input, [reviewImported, withdrawn], Result.fail(new PrereviewWasRemoved())],
+  ['another review withdrawn', input, [reviewImported, otherReviewWithdrawn], Result.succeed(prereview)],
   ['author list changed prior to import', input, [authorListChanged, reviewImported], Result.succeed(prereview)],
   [
     'author list changed after import',

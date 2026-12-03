@@ -33,7 +33,7 @@ const createFilter = (id: Input) =>
   Events.EventFilter([
     { types: ['PreprintReviewImported'], predicates: { id } },
     { types: ['AuthorChoicesForAReviewImported'], predicates: { reviewId: id } },
-    { types: ['PreprintReviewWasAddedToAClub'], predicates: { preprintReviewId: id } },
+    { types: ['PreprintReviewWasAddedToAClub', 'PreprintReviewWasWithdrawn'], predicates: { preprintReviewId: id } },
   ])
 
 const query =
@@ -46,27 +46,34 @@ const query =
 
       const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
-      const { imported, authorChoices, clubId } = yield* Result.fromOption(
+      const { imported, authorChoices, clubId, withdrawn } = yield* Result.fromOption(
         Array.reduce(
           filteredEvents,
           Option.none<{
             imported: Events.PreprintReviewImported
             authorChoices: ReadonlyArray<Events.AuthorChoicesForAReviewImported>
             clubId: Uuid | undefined
+            withdrawn: boolean
           }>(),
           (state, event) =>
             Match.valueTags(event, {
-              PreprintReviewImported: imported => Option.some({ imported, authorChoices: [], clubId: imported.club }),
+              PreprintReviewImported: imported =>
+                Option.some({ imported, authorChoices: [], clubId: imported.club, withdrawn: false }),
               AuthorChoicesForAReviewImported: authorChoice =>
                 Option.map(state, state => ({
                   ...state,
                   authorChoices: Array.append(state.authorChoices, authorChoice),
                 })),
               PreprintReviewWasAddedToAClub: added => Option.map(state, state => ({ ...state, clubId: added.clubId })),
+              PreprintReviewWasWithdrawn: () => Option.map(state, state => ({ ...state, withdrawn: true })),
             }),
         ),
         () => new PrereviewIsNotFound(),
       )
+
+      if (withdrawn) {
+        return yield* Result.fail(new PrereviewWasRemoved())
+      }
 
       const content = Match.valueTags(imported.content, {
         Full: ({ text }) => ({ _tag: 'Full' as const, text }),
