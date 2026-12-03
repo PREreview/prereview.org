@@ -1,9 +1,10 @@
-import { flow, Layer, Schema, Struct } from 'effect'
-import { Activity, Workflow } from 'effect/workflow'
+import { Duration, Effect, flow, Layer, pipe, Schema, Struct } from 'effect'
+import { Activity, DurableClock, Workflow } from 'effect/workflow'
 import * as Errors from '../Errors.ts'
 import { NotifyCommunitySlack as executeNotifyCommunitySlackOfPreprintReview } from './NotifyCommunitySlack.ts'
 import { NotifyPreprintServer as executeNotifyPreprintServerOfReview } from './NotifyPreprintServer.ts'
 import { NotifyReviewRequestersOfReview as executeNotifyReviewRequestersOfReview } from './NotifyReviewRequestersOfReview.ts'
+import { WithdrawOnZenodo } from './WithdrawPreprintReviewOnZenodo.ts'
 
 export const NotifyCommunitySlackOfPreprintReview = Workflow.make('NotifyCommunitySlackOfPreprintReview', {
   error: Errors.FailedToNotifyCommunitySlack,
@@ -29,6 +30,37 @@ export const NotifyReviewRequestersOfReview = Workflow.make('NotifyReviewRequest
   idempotencyKey: flow(Struct.get('reviewId'), String),
 })
 
+export const WithdrawPreprintReviewOnZenodo = Workflow.make('WithdrawPreprintReviewOnZenodo', {
+  error: Errors.FailedToWithdrawPreprintReviewOnZenodo,
+  payload: {
+    preprintReviewId: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+  },
+  idempotencyKey: flow(Struct.get('preprintReviewId'), String),
+})
+
+const retryWithBackoff =
+  (executionId: string, name: string) =>
+  <A, E, R>(activity: Effect.Effect<A, E, R>) =>
+    pipe(
+      Effect.gen(function* () {
+        const currentAttempt = yield* Activity.CurrentAttempt
+
+        if (currentAttempt === 1) {
+          return
+        }
+
+        yield* DurableClock.sleep({
+          name: `sleep-${executionId}-${name}-${currentAttempt}`,
+          duration: Duration.min(
+            Duration.times(Duration.minutes(10), Math.pow(2, currentAttempt - 2)),
+            Duration.hours(12),
+          ),
+        })
+      }),
+      Effect.andThen(activity),
+      Activity.retry({ times: 10 }),
+    )
+
 export const workflowsLayer = Layer.mergeAll(
   NotifyCommunitySlackOfPreprintReview.toLayer(({ reviewId }) =>
     Activity.make({
@@ -50,5 +82,15 @@ export const workflowsLayer = Layer.mergeAll(
       error: NotifyReviewRequestersOfReview.errorSchema,
       execute: executeNotifyReviewRequestersOfReview(reviewId),
     }),
+  ),
+  WithdrawPreprintReviewOnZenodo.toLayer(({ preprintReviewId }, executionId) =>
+    pipe(
+      Activity.make({
+        name: 'WithdrawOnZenodo',
+        error: WithdrawPreprintReviewOnZenodo.errorSchema,
+        execute: WithdrawOnZenodo(preprintReviewId),
+      }),
+      retryWithBackoff(executionId, 'WithdrawOnZenodo'),
+    ),
   ),
 )

@@ -49,6 +49,7 @@ import * as WebApp from './WebApp/index.ts'
 const Workers = Layer.mergeAll(
   AuthorInvites.reactionsWorker,
   DatasetReviews.reactionsWorker,
+  PreprintReviews.reactionsWorker,
   ReviewRequests.reactionsWorker,
   Comments.ReactToCommentEvents,
   CachingHttpClient.layerRevalidationWorker,

@@ -15,6 +15,11 @@ export class FailedToNotifyReviewRequesters extends Schema.TaggedError<FailedToN
   { cause: Schema.optional(Schema.Defect()) },
 ) {}
 
+export class FailedToWithdrawPreprintReviewOnZenodo extends Schema.TaggedError<FailedToWithdrawPreprintReviewOnZenodo>()(
+  'FailedToWithdrawPreprintReviewOnZenodo',
+  { cause: Schema.optional(Schema.Defect()) },
+) {}
+
 export class PreprintReviewHasAlreadyBeenAddedToAClub extends Data.TaggedError(
   'PreprintReviewHasAlreadyBeenAddedToAClub',
 ) {}
