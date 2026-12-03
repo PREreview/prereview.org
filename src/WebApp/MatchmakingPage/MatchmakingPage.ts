@@ -54,6 +54,35 @@ export const createMatchmakingPage = (input: Option.Option<Doi>, matchedWorks: R
             <label id="doi-label" for="doi"><span ${languageAttributesFor('en')}>Enter your DOI</span></label>
           </h2>
 
+          ${Option.match(input, {
+            onNone: () => html`
+              <p id="doi-tip" role="note">
+                <span ${languageAttributesFor('en')}
+                  >Use the DOI of any research object that interests you. We’ll recommend preprints from related
+                  research areas for you to review, using PREreview’s current list of requests. Authors and community
+                  members have asked for reviews of these preprints.</span
+                >
+              </p>
+
+              <details>
+                <summary><span ${languageAttributesFor('en')}>What is a DOI?</span></summary>
+
+                <div>
+                  <p>
+                    <span ${languageAttributesFor('en')}
+                      >A <a href="https://www.doi.org/"><dfn>DOI</dfn></a> is a unique identifier that you can find on
+                      many research objects. For example,
+                      <q class="select-all" dir="auto" translate="no">10.1101/2022.10.06.511170</q> or
+                      <q class="select-all" dir="auto" translate="no">https://doi.org/10.1101/2022.10.06.511170</q
+                      >.</span
+                    >
+                  </p>
+                </div>
+              </details>
+            `,
+            onSome: () => '',
+          })}
+
           <input
             id="doi"
             name="doi"
@@ -61,6 +90,7 @@ export const createMatchmakingPage = (input: Option.Option<Doi>, matchedWorks: R
             size="60"
             dir="ltr"
             spellcheck="false"
+            ${Option.match(input, { onNone: () => html`aria-describedby="doi-tip"`, onSome: () => '' })}
             value=${Option.getOrElse(input, () => '')}
           />
         </div>
