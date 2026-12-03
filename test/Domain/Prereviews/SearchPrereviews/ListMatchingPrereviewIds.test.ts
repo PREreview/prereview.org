@@ -36,6 +36,13 @@ const preprintReviewImported = ({
     topics,
   })
 
+const preprintReviewWasWithdrawn = (preprintReviewId: number) =>
+  new Events.PreprintReviewWasWithdrawn({
+    preprintReviewId,
+    withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
+    reason: 'requested-by-author',
+  })
+
 const datasetReviewWasPublished = (
   datasetReviewId: Uuid.Uuid,
   publicationDate: Temporal.Instant | Temporal.PlainDate,
@@ -97,6 +104,22 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     }),
   ],
   ['a page after the last', { page: 3 }, sevenReviews, Result.fail(new _.PageNotFound())],
+  [
+    'without withdrawn preprint reviews',
+    { page: 1 },
+    [...sevenReviews, preprintReviewWasWithdrawn(7), preprintReviewWasWithdrawn(6)],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      ids: [
+        _.MatchingPrereviewId.PreprintReview({ id: 5 }),
+        _.MatchingPrereviewId.PreprintReview({ id: 4 }),
+        _.MatchingPrereviewId.PreprintReview({ id: 3 }),
+        _.MatchingPrereviewId.PreprintReview({ id: 2 }),
+        _.MatchingPrereviewId.PreprintReview({ id: 1 }),
+      ],
+    }),
+  ],
   ['a page before the first', { page: 0 }, sevenReviews, Result.fail(new _.PageNotFound())],
   [
     'filtered by field',

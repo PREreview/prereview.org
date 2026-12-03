@@ -36,7 +36,9 @@ const pageSize = 5
 
 type PertinentEvent = Events.EventsForFilter<typeof filter>
 
-const filter = Events.EventFilter({ types: ['PreprintReviewImported', 'DatasetReviewWasPublished'] })
+const filter = Events.EventFilter({
+  types: ['PreprintReviewImported', 'PreprintReviewWasWithdrawn', 'DatasetReviewWasPublished'],
+})
 
 interface PreprintReview {
   readonly _tag: 'PreprintReview'
@@ -82,6 +84,10 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
     PreprintReviewImported: event => ({
       ...state,
       preprintReviews: HashMap.set(state.preprintReviews, event.id, toPreprintReview(event)),
+    }),
+    PreprintReviewWasWithdrawn: event => ({
+      ...state,
+      preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),
     }),
     DatasetReviewWasPublished: event => ({
       ...state,
