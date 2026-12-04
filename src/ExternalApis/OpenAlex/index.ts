@@ -1,5 +1,6 @@
 import { Context, Effect, flow, Layer } from 'effect'
 import { HttpClient, HttpClientRequest } from 'effect/http'
+import { RateLimiter } from 'effect/persistence'
 import { GetTopicsForText } from './GetTopicsForText/index.ts'
 import { GetWork } from './GetWork/index.ts'
 import { OpenAlexApi } from './OpenAlexApi.ts'
@@ -46,3 +47,27 @@ const make: Effect.Effect<typeof OpenAlex.Service, never, HttpClient.HttpClient 
 )
 
 export const layer = Layer.effect(OpenAlex, make)
+
+export const layerRateLimitedHttpClient = Layer.effect(
+  HttpClient.HttpClient,
+  Effect.gen(function* () {
+    const httpClient = yield* HttpClient.HttpClient
+    const limiter = yield* RateLimiter.RateLimiter
+
+    const textHttpClient = httpClient.pipe(
+      HttpClient.withRateLimiter({
+        limiter,
+        key: 'openalex-text',
+        algorithm: 'token-bucket',
+        limit: 1,
+        window: '1 second',
+        times: 3,
+      }),
+      HttpClient.catchTag('RateLimiterError', Effect.die),
+    )
+
+    return HttpClient.make(request =>
+      new URL(request.url).pathname.startsWith('/text') ? textHttpClient.execute(request) : httpClient.execute(request),
+    )
+  }),
+)
