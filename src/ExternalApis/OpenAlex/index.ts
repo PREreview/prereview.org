@@ -1,19 +1,30 @@
 import { Context, Effect, flow, Layer } from 'effect'
 import { HttpClient, HttpClientRequest } from 'effect/http'
+import { GetTopicsForText } from './GetTopicsForText/index.ts'
 import { GetWork } from './GetWork/index.ts'
 import { OpenAlexApi } from './OpenAlexApi.ts'
 
 export * from './OpenAlexApi.ts'
+export { TextTopicsAreUnavailable, TextTopicsSchema, type TextTopics } from './TextTopics.ts'
 export { WorkIsNotFound, WorkIsUnavailable, WorkSchema, type Work } from './Work.ts'
 
 export class OpenAlex extends Context.Service<
   OpenAlex,
   {
+    getTopicsForText: (
+      ...args: Parameters<typeof GetTopicsForText>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof GetTopicsForText>>,
+      Effect.Error<ReturnType<typeof GetTopicsForText>>
+    >
     getWork: (
       ...args: Parameters<typeof GetWork>
     ) => Effect.Effect<Effect.Success<ReturnType<typeof GetWork>>, Effect.Error<ReturnType<typeof GetWork>>>
   }
 >()('OpenAlex') {}
+
+export const getTopicsForText = (...args: Parameters<(typeof OpenAlex.Service)['getTopicsForText']>) =>
+  OpenAlex.use(service => service.getTopicsForText(...args))
 
 export const getWork = (...args: Parameters<(typeof OpenAlex.Service)['getWork']>) =>
   OpenAlex.use(service => service.getWork(...args))
@@ -28,6 +39,7 @@ const make: Effect.Effect<typeof OpenAlex.Service, never, HttpClient.HttpClient 
     const context = Context.make(HttpClient.HttpClient, httpClient)
 
     return {
+      getTopicsForText: flow(GetTopicsForText, Effect.provide(context)),
       getWork: flow(GetWork, Effect.provide(context)),
     }
   },
