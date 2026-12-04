@@ -74,7 +74,8 @@ const ExternalInteractions = pipe(
     CommunitySlack.layer,
     ZenodoRecords.layer,
   ),
-  Layer.provideMerge(Layer.mergeAll(Email.layer, LanguageDetection.layerCld, PreprintData.layer)),
+  Layer.provideMerge(PreprintData.layer),
+  Layer.provideMerge(Layer.mergeAll(Email.layer, LanguageDetection.layerCld)),
 )
 
 const ExternalApis = Layer.mergeAll(
