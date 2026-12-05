@@ -1,0 +1,5 @@
+{
+  "meta": { "count": 0, "note": "The topic model found no topic that fits this text, so topics is empty." },
+  "primary_topic": null,
+  "topics": []
+}

@@ -420,7 +420,7 @@ export const WriteReviewRouter = pipe(
               pipe(
                 match(id)
                   .with({ _tag: 'PhilsciPreprintId' }, () => Effect.succeed([]))
-                  .otherwise(id => OpenAlexWorks.getCategories(id.value)),
+                  .otherwise(id => OpenAlexWorks.getCategories(id)),
                 Effect.match({
                   onFailure: () => [],
                   onSuccess: Array.map(category => ({ id: category.id, name: category.display_name })),

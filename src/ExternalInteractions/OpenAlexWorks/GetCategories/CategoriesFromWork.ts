@@ -4,7 +4,9 @@ import type { Name } from '../../../types/Name.ts'
 
 const UrlEquivalence: Equivalence.Equivalence<URL> = Equivalence.mapInput(String.Equivalence, url => url.href)
 
-export const CategoriesFromWork: (work: OpenAlex.Work) => ReadonlyArray<{ id: URL; display_name: Name }> = flow(
+export const CategoriesFromWork: (
+  work: Pick<OpenAlex.Work, 'topics'>,
+) => ReadonlyArray<{ id: URL; display_name: Name }> = flow(
   Struct.get('topics'),
   Array.flatMap(topic => [
     { id: topic.id, display_name: topic.display_name },

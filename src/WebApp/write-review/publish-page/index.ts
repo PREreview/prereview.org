@@ -259,7 +259,7 @@ const handlePublishForm = ({
                 }
               : { _tag: 'PseudonymPersona' as const, orcidId: user.orcid }
           const language = yield* pipe(guessLanguage(form), Effect.andThen(Effect.fromOption))
-          const topics = preprint.id._tag === 'PhilsciPreprintId' ? [] : yield* openAlex.getTopics(preprint.id.value)
+          const topics = preprint.id._tag === 'PhilsciPreprintId' ? [] : yield* openAlex.getTopics(preprint.id)
           const published = yield* Temporal.currentInstant
 
           yield* preprintReviews.importPreprintReview({

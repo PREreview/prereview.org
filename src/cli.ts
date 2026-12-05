@@ -56,7 +56,6 @@ pipe(
         Layer.mergeAll(
           DatasetReviews.commandsLayer,
           OpenAlexWorks.layer,
-          PreprintData.layer,
           Prereviewers.layer,
           ReviewRequest.queriesLayer,
           ReviewRequest.commandsLayer,
@@ -64,6 +63,7 @@ pipe(
           Layer.provide(LoggingWorkflowEngine.layer, ClusterWorkflowEngine.layer),
         ),
       ),
+      Layer.provideMerge(PreprintData.layer),
       Layer.provide([ContactEmailAddresses.layer, ClusterLayer]),
       Layer.provideMerge(Clubs.layer),
       Layer.provide([
@@ -95,7 +95,11 @@ pipe(
         ),
         Layer.provide(Datacite.layer, CachingHttpClient.layer('1 day')),
         Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer('1 day')),
-        Layer.provide(OpenAlex.layer, CachingHttpClient.layer('10 minutes')),
+        pipe(
+          OpenAlex.layer,
+          Layer.provide(CachingHttpClient.layer('10 minutes')),
+          Layer.provide(OpenAlex.layerRateLimitedHttpClient),
+        ),
         pipe(
           Orcid.layer,
           Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),

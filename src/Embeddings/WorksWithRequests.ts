@@ -7,7 +7,7 @@ import type { LanguageCode } from 'iso-639-1'
 import { IndeterminatePreprintIdFromStringSchema, type IndeterminatePreprintId } from '../Domain/Preprints/index.ts'
 import type { Doi } from '../types/Doi.ts'
 import type { OrcidId } from '../types/OrcidId.ts'
-import { OrderInstant } from '../types/Temporal.ts'
+import { currentInstant, OrderInstant } from '../types/Temporal.ts'
 import { generateEmbeddings } from './OpenRouter.ts'
 import { PgVector, UnableToAddWorksWithRequests, UnableToQuery, type Embedding } from './Shared.ts'
 
@@ -135,6 +135,8 @@ export const getMatches =
   > =>
     Effect.gen(function* () {
       const encoded = Schema.encodeSync(PgVector)(mean)
+      const currentTime = yield* currentInstant
+      const requestedSince = currentTime.toZonedDateTimeISO('UTC').subtract({ months: 9 }).toInstant()
 
       return yield* sql`
         SELECT
@@ -152,6 +154,7 @@ export const getMatches =
             'preprint_id',
             inputDois.map(doi => `doi:${doi.toLowerCase()}`),
           )}
+          AND latest_request >= ${requestedSince.toString()}::timestamptz
         ORDER BY
           embedding <=> ${encoded}::halfvec
         LIMIT

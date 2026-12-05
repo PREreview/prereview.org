@@ -1,4 +1,5 @@
 import { Context, Effect, flow, Layer, Scope } from 'effect'
+import type * as Preprints from '../../Domain/Preprints/index.ts'
 import type { OpenAlex } from '../../ExternalApis/index.ts'
 import { GetCategories } from './GetCategories/index.ts'
 import { GetCategoriesForAReviewRequest } from './GetCategoriesForAReviewRequest/index.ts'
@@ -38,15 +39,20 @@ export const getCategoriesForAReviewRequest = (
   ...args: Parameters<(typeof OpenAlexWorks.Service)['getCategoriesForAReviewRequest']>
 ) => OpenAlexWorks.use(service => service.getCategoriesForAReviewRequest(...args))
 
-const make: Effect.Effect<typeof OpenAlexWorks.Service, never, OpenAlex.OpenAlex> = Effect.gen(function* () {
-  const context = yield* Effect.map(Effect.context<OpenAlex.OpenAlex>(), Context.omit(Scope.Scope))
+const make: Effect.Effect<typeof OpenAlexWorks.Service, never, OpenAlex.OpenAlex | Preprints.Preprints> = Effect.gen(
+  function* () {
+    const context = yield* Effect.map(
+      Effect.context<OpenAlex.OpenAlex | Preprints.Preprints>(),
+      Context.omit(Scope.Scope),
+    )
 
-  return {
-    getCategories: flow(GetCategories, Effect.provide(context)),
-    getCategoriesForAReviewRequest: flow(GetCategoriesForAReviewRequest, Effect.provide(context)),
-    getFrontmatter: flow(GetFrontmatter, Effect.provide(context)),
-    getTopics: flow(GetTopics, Effect.provide(context)),
-  }
-})
+    return {
+      getCategories: flow(GetCategories, Effect.provide(context)),
+      getCategoriesForAReviewRequest: flow(GetCategoriesForAReviewRequest, Effect.provide(context)),
+      getFrontmatter: flow(GetFrontmatter, Effect.provide(context)),
+      getTopics: flow(GetTopics, Effect.provide(context)),
+    }
+  },
+)
 
 export const layer = Layer.effect(OpenAlexWorks, make)

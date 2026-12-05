@@ -1,17 +1,18 @@
 import { Temporal } from '@js-temporal/polyfill'
 import { Effect } from 'effect'
 import type { SqlClient } from 'effect/sql'
+import { TestClock } from 'effect/testing'
 import type { LanguageCode } from 'iso-639-1'
-import { describe, expect, it } from 'vitest'
 import {
   BiorxivOrMedrxivPreprintId,
   type IndeterminatePreprintId,
   PhilsciPreprintId,
 } from '../../src/Domain/Preprints/index.ts'
 import type { Embedding } from '../../src/Embeddings/Shared.ts'
-import { findExistingWorks, storeEmbeddings } from '../../src/Embeddings/WorksWithRequests.ts'
+import { findExistingWorks, getMatches, storeEmbeddings } from '../../src/Embeddings/WorksWithRequests.ts'
 import { Doi } from '../../src/types/Doi.ts'
 import { OrcidId } from '../../src/types/OrcidId.ts'
+import { describe, expect, it } from '../vitest.ts'
 
 const biorxiv = (doi: `10.1101/${string}`) => new BiorxivOrMedrxivPreprintId({ value: Doi(doi) })
 
@@ -138,4 +139,30 @@ describe('storeEmbeddings', () => {
 
     expect(queries).toHaveLength(0)
   })
+})
+
+describe('getMatches', () => {
+  it.effect('only matches works requested in the last 9 months', () =>
+    Effect.gen(function* () {
+      const { sql, queries } = makeFakeSql([
+        { preprint_id: 'doi:10.1101/match', latest_request: new Date('2026-11-02T06:00:00Z'), distance: 0.5 },
+      ])
+
+      yield* TestClock.setTime(Temporal.Instant.from('2026-12-04T09:30:00Z').epochMilliseconds)
+
+      const result = yield* getMatches(5, sql, ['en'], OrcidId('0000-0002-1825-0097'), [Doi('10.1101/input')])(
+        new Float32Array([1, 2, 3]),
+      )
+
+      expect(result).toStrictEqual([
+        {
+          preprintId: biorxiv('10.1101/match'),
+          distance: 0.5,
+          latestRequest: Temporal.Instant.from('2026-11-02T06:00:00Z'),
+        },
+      ])
+      expect(queries).toHaveLength(1)
+      expect(queries[0]!.sql).toContain('AND latest_request >= 2026-03-04T09:30:00Z::timestamptz')
+    }),
+  )
 })
