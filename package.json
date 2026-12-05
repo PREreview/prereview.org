@@ -85,7 +85,7 @@
     "postcss": "^8.5.34",
     "postcss-font-display": "^0.3.0",
     "postcss-preset-env": "^11.6.3",
-    "postcss-rtlcss": "^6.0.0",
+    "postcss-rtlcss": "^6.1.0",
     "prettier": "^3.9.6",
     "prettier-plugin-embed": "^0.8.2",
     "prettier-plugin-organize-imports": "^4.3.0",
