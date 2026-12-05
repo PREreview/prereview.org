@@ -247,8 +247,8 @@ importers:
         specifier: ^11.6.3
         version: 11.6.3(postcss@8.5.34)
       postcss-rtlcss:
-        specifier: ^6.0.0
-        version: 6.0.0(postcss@8.5.34)
+        specifier: ^6.1.0
+        version: 6.1.0(postcss@8.5.34)
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
@@ -3811,8 +3811,8 @@ packages:
     peerDependencies:
       postcss: ^8.0.3
 
-  postcss-rtlcss@6.0.0:
-    resolution: {integrity: sha512-iJMOT4vM6EOnvNUm+uZycpqqTeHCTMGPsyxIHloVUioECgKIrvtWtPIczc5NMc14x5ZJGadwUs0L1o6iZDCldg==}
+  postcss-rtlcss@6.1.0:
+    resolution: {integrity: sha512-qQRuJpBXJmPTNjws6yaq6MMSRZs8nEmhbrlSd68vPbxDEjSwuv7ObWwRzJ/4P4+jICe1hSISNOU8CZxgSbms6A==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       postcss: ^8.4.21
@@ -4076,8 +4076,8 @@ packages:
   rope-sequence@1.3.4:
     resolution: {integrity: sha512-UT5EDe2cu2E/6O4igUr5PSFs23nvvukicWHx6GnOPlHAiiYbzNuCRQCuiUdHJQcqKalLKlrYJnjY0ySGsXNQXQ==}
 
-  rtlcss@4.3.0:
-    resolution: {integrity: sha512-FI+pHEn7Wc4NqKXMXFM+VAYKEj/mRIcW4h24YVwVtyjI+EqGrLc2Hx/Ny0lrZ21cBWU2goLy36eqMcNj3AQJig==}
+  rtlcss@4.4.0:
+    resolution: {integrity: sha512-e0maE9cqS/iSg9WCKj7R66KmpRLUo2AK/1pbHs5y2Omlk/YBPQ31RhxpATQVoPgORr1Ke36zALoJwBF7uxZdzg==}
     engines: {node: '>=12.0.0'}
     hasBin: true
 
@@ -8167,10 +8167,10 @@ snapshots:
     dependencies:
       postcss: 8.5.34
 
-  postcss-rtlcss@6.0.0(postcss@8.5.34):
+  postcss-rtlcss@6.1.0(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
-      rtlcss: 4.3.0
+      rtlcss: 4.4.0
 
   postcss-safe-parser@7.1.0(postcss@8.5.34):
     dependencies:
@@ -8484,7 +8484,7 @@ snapshots:
 
   rope-sequence@1.3.4: {}
 
-  rtlcss@4.3.0:
+  rtlcss@4.4.0:
     dependencies:
       escalade: 3.2.0
       picocolors: 1.1.1
