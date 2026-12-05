@@ -59,8 +59,8 @@ export const createMatchmakingPage = (input: Option.Option<Doi>, matchedWorks: R
               <p id="doi-tip" role="note">
                 <span ${languageAttributesFor('en')}
                   >Use the DOI of any research object that interests you. We’ll recommend preprints from related
-                  research areas for you to review, using PREreview’s current list of requests. Authors and community
-                  members have asked for reviews of these preprints.</span
+                  research areas for you to review. Authors and community members have asked for reviews of these
+                  preprints on PREreview in the last 9 months.</span
                 >
               </p>
 

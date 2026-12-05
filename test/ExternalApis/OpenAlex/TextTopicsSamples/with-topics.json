@@ -1,0 +1,49 @@
+{
+  "meta": { "count": 3 },
+  "primary_topic": {
+    "id": "https://openalex.org/T10560",
+    "display_name": "Diabetes Management and Research",
+    "score": 1.0,
+    "subfield": {
+      "id": "https://openalex.org/subfields/2712",
+      "display_name": "Endocrinology, Diabetes and Metabolism"
+    },
+    "field": { "id": "https://openalex.org/fields/27", "display_name": "Medicine" },
+    "domain": { "id": "https://openalex.org/domains/4", "display_name": "Health Sciences" }
+  },
+  "topics": [
+    {
+      "id": "https://openalex.org/T10560",
+      "display_name": "Diabetes Management and Research",
+      "score": 1.0,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2712",
+        "display_name": "Endocrinology, Diabetes and Metabolism"
+      },
+      "field": { "id": "https://openalex.org/fields/27", "display_name": "Medicine" },
+      "domain": { "id": "https://openalex.org/domains/4", "display_name": "Health Sciences" }
+    },
+    {
+      "id": "https://openalex.org/T11171",
+      "display_name": "Diabetes and associated disorders",
+      "score": 0.0,
+      "subfield": { "id": "https://openalex.org/subfields/1311", "display_name": "Genetics" },
+      "field": {
+        "id": "https://openalex.org/fields/13",
+        "display_name": "Biochemistry, Genetics and Molecular Biology"
+      },
+      "domain": { "id": "https://openalex.org/domains/1", "display_name": "Life Sciences" }
+    },
+    {
+      "id": "https://openalex.org/T10793",
+      "display_name": "Diabetes Management and Education",
+      "score": 0.0,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2712",
+        "display_name": "Endocrinology, Diabetes and Metabolism"
+      },
+      "field": { "id": "https://openalex.org/fields/27", "display_name": "Medicine" },
+      "domain": { "id": "https://openalex.org/domains/4", "display_name": "Health Sciences" }
+    }
+  ]
+}

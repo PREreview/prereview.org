@@ -67,7 +67,6 @@ const Domain = pipe(
 const ExternalInteractions = pipe(
   Layer.mergeAll(
     DatasetData.layer,
-    PreprintData.layer,
     OpenAlexWorks.layer,
     OrcidRecords.layer,
     GhostPage.layer,
@@ -75,6 +74,7 @@ const ExternalInteractions = pipe(
     CommunitySlack.layer,
     ZenodoRecords.layer,
   ),
+  Layer.provideMerge(PreprintData.layer),
   Layer.provideMerge(Layer.mergeAll(Email.layer, LanguageDetection.layerCld)),
 )
 
@@ -91,7 +91,11 @@ const ExternalApis = Layer.mergeAll(
   Layer.provide(Datacite.layer, CachingHttpClient.layer('1 day')),
   Layer.provide(Ghost.layer, CachingHttpClient.layer('10 seconds')),
   Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer('1 day')),
-  Layer.provide(OpenAlex.layer, CachingHttpClient.layer('10 minutes')),
+  pipe(
+    OpenAlex.layer,
+    Layer.provide(CachingHttpClient.layer('10 minutes')),
+    Layer.provide(OpenAlex.layerRateLimitedHttpClient),
+  ),
   pipe(
     Orcid.layer,
     Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
