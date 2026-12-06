@@ -23,16 +23,16 @@ importers:
         version: '@jsr/arendjr__text-clipper@3.0.0'
       '@effect/ai-openai':
         specifier: ^4.1.7
-        version: 4.1.7(effect@4.1.7)
+        version: 4.1.7(effect@4.2.0)
       '@effect/ai-openrouter':
         specifier: ^4.1.7
-        version: 4.1.7(effect@4.1.7)
+        version: 4.1.7(effect@4.2.0)
       '@effect/platform-node':
         specifier: ^4.1.7
-        version: 4.1.7(effect@4.1.7)(redis@6.3.1)
+        version: 4.1.7(effect@4.2.0)(redis@6.3.1)
       '@effect/sql-pg':
         specifier: ^4.1.7
-        version: 4.1.7(effect@4.1.7)
+        version: 4.1.7(effect@4.2.0)
       '@hapi/address':
         specifier: ^5.1.1
         version: 5.1.1
@@ -64,8 +64,8 @@ importers:
         specifier: ^0.1.10
         version: 0.1.10(fp-ts@2.16.11)
       effect:
-        specifier: ^4.1.7
-        version: 4.1.7
+        specifier: ^4.2.0
+        version: 4.2.0
       fetch-fp-ts:
         specifier: ^0.1.6
         version: 0.1.6(fp-ts@2.16.11)(io-ts@2.2.22(fp-ts@2.16.11))(monocle-ts@2.3.13(fp-ts@2.16.11))
@@ -146,14 +146,14 @@ importers:
         specifier: ^0.87.5
         version: 0.87.5
       '@effect/sql-libsql':
-        specifier: ^4.1.7
-        version: 4.1.7(effect@4.1.7)
+        specifier: ^4.2.0
+        version: 4.2.0(effect@4.2.0)
       '@effect/sql-pglite':
-        specifier: ^4.1.7
-        version: 4.1.7(effect@4.1.7)
+        specifier: ^4.2.0
+        version: 4.2.0(effect@4.2.0)
       '@effect/vitest':
-        specifier: ^4.1.7
-        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6)(yaml@2.9.0)))
+        specifier: ^4.2.0
+        version: 4.2.0(effect@4.2.0)(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6)(yaml@2.9.0)))
       '@fullhuman/postcss-purgecss':
         specifier: ^9.1.0
         version: 9.1.0(postcss@8.5.34)
@@ -735,25 +735,25 @@ packages:
       effect: ^4.1.7
       redis: '>=5.1.0 <7.0.0'
 
-  '@effect/sql-libsql@4.1.7':
-    resolution: {integrity: sha512-tFA9RTH9BupURZP+VHnwR6wISKCdKojY0/0/D9cYTtAMsx6zXn6QAcKp4p87kfr6Y1c1+CtX1HfBvPc7sTiyUw==}
+  '@effect/sql-libsql@4.2.0':
+    resolution: {integrity: sha512-g8xiREF//X5+Kug6RPGyeOhLYdT+JKEDv6eKdFOt7IcZIOJEqNPdXSXlUZOluwVCOJCmDlGxnqSdm4kQ6VS4tA==}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
 
   '@effect/sql-pg@4.1.7':
     resolution: {integrity: sha512-rVt9TItjhfxC7IURYpSD7J9tq4Ylvd2WgJO5zqMecnps4TgFjsUIAg+/T87dwLjV0nLlhKexlfpRAxrOEt4jhg==}
     peerDependencies:
       effect: ^4.1.7
 
-  '@effect/sql-pglite@4.1.7':
-    resolution: {integrity: sha512-k68BCOvk3hIlxBELo/ecnWYmZsaaUqRapL/XR26jOjiDO7hcYe51hNALerr7XYPl6JR634J+4Pw80xShrLbPRg==}
+  '@effect/sql-pglite@4.2.0':
+    resolution: {integrity: sha512-eiom/2vnlpUPazrCcjzPvJ5w8vyYegN2tQnQgHxddkK4IA/qd4S1dLiDIQrcSkrZrJ+n1i7kmQBP5oKXLZFFgg==}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
 
-  '@effect/vitest@4.1.7':
-    resolution: {integrity: sha512-4Rj7db3Zol7HtCkuQ2KZ26KrbIWIKAS2rpvH5s3drB1sMZh93nSaK6zXZ6EOtMtWl2CM/flz7tJ8ADaMCRHUWw==}
+  '@effect/vitest@4.2.0':
+    resolution: {integrity: sha512-Aifs7PrGY+6tSYrUjHsnWsdA/DY3RmPiwom0kIbF4U7pf3KwVPe5OllrBhUTQabdFiS4+trc76rPbPEwQBWIfA==}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
       vitest: '>=5.0.0 <6.0.0'
 
   '@electric-sql/pglite@0.5.17':
@@ -2490,8 +2490,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  effect@4.1.7:
-    resolution: {integrity: sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing==}
+  effect@4.2.0:
+    resolution: {integrity: sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ==}
 
   electron-to-chromium@1.5.491:
     resolution: {integrity: sha512-zMOQrvaTekJMwENqx1Rnyl3qieqGxIui5CRu9g6ktKzQ/T54fq0Qfr3V/SEhGrkStWI3eYMSzMN4rbyFwfQSzA==}
@@ -4982,55 +4982,55 @@ snapshots:
     dependencies:
       postcss: 8.5.34
 
-  '@effect/ai-openai@4.1.7(effect@4.1.7)':
+  '@effect/ai-openai@4.1.7(effect@4.2.0)':
     dependencies:
-      effect: 4.1.7
+      effect: 4.2.0
 
-  '@effect/ai-openrouter@4.1.7(effect@4.1.7)':
+  '@effect/ai-openrouter@4.1.7(effect@4.2.0)':
     dependencies:
-      effect: 4.1.7
+      effect: 4.2.0
 
   '@effect/language-service@0.87.5': {}
 
-  '@effect/platform-node-shared@4.1.7(effect@4.1.7)':
+  '@effect/platform-node-shared@4.1.7(effect@4.2.0)':
     dependencies:
       '@types/ws': 8.18.2
-      effect: 4.1.7
+      effect: 4.2.0
       ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.1)':
+  '@effect/platform-node@4.1.7(effect@4.2.0)(redis@6.3.1)':
     dependencies:
-      '@effect/platform-node-shared': 4.1.7(effect@4.1.7)
-      effect: 4.1.7
+      '@effect/platform-node-shared': 4.1.7(effect@4.2.0)
+      effect: 4.2.0
       redis: 6.3.1
       undici: 8.13.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/sql-libsql@4.1.7(effect@4.1.7)':
+  '@effect/sql-libsql@4.2.0(effect@4.2.0)':
     dependencies:
       '@libsql/client': 0.18.0
-      effect: 4.1.7
+      effect: 4.2.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/sql-pg@4.1.7(effect@4.1.7)':
+  '@effect/sql-pg@4.1.7(effect@4.2.0)':
     dependencies:
-      effect: 4.1.7
+      effect: 4.2.0
 
-  '@effect/sql-pglite@4.1.7(effect@4.1.7)':
+  '@effect/sql-pglite@4.2.0(effect@4.2.0)':
     dependencies:
       '@electric-sql/pglite': 0.5.17
-      effect: 4.1.7
+      effect: 4.2.0
 
-  '@effect/vitest@4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6)(yaml@2.9.0)))':
+  '@effect/vitest@4.2.0(effect@4.2.0)(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6)(yaml@2.9.0)))':
     dependencies:
-      effect: 4.1.7
+      effect: 4.2.0
       vitest: 5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6)(yaml@2.9.0))
 
   '@electric-sql/pglite@0.5.17': {}
@@ -6479,7 +6479,7 @@ snapshots:
       minimatch: 10.2.6
       semver: 7.8.5
 
-  effect@4.1.7: {}
+  effect@4.2.0: {}
 
   electron-to-chromium@1.5.491: {}
 
