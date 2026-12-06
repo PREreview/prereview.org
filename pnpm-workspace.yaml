@@ -21,6 +21,8 @@ trustPolicyExclude:
 lockfile:
   includeResolutionSettings: true
 
+minimumReleaseAgeStrict: true
+
 minimumReleaseAgeExclude:
   - '@effect/ai-openai@4.1.2'
   - '@effect/opentelemetry@4.1.2'
