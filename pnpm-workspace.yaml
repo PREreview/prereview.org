@@ -11,6 +11,11 @@ allowBuilds:
   ssh2: false
   unrs-resolver: false
 
+autoDedupe: true
+
+lockfile:
+  includeResolutionSettings: true
+
 minimumReleaseAgeExclude:
   - '@effect/ai-openai@4.1.2'
   - '@effect/opentelemetry@4.1.2'
