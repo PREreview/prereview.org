@@ -25,6 +25,8 @@ minimumReleaseAgeStrict: true
 
 minimumReleaseAgeExcludePrune: true
 
+strictPeerDependencies: true
+
 peerDependencyRules:
   allowedVersions:
     htmlnano>cssnano: '7'
