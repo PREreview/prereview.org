@@ -13,6 +13,11 @@ allowBuilds:
 
 autoDedupe: true
 
+trustPolicy: no-downgrade
+
+trustPolicyExclude:
+  - chokidar@4.0.3
+
 lockfile:
   includeResolutionSettings: true
 
