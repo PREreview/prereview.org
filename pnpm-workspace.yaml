@@ -25,6 +25,10 @@ minimumReleaseAgeStrict: true
 
 minimumReleaseAgeExcludePrune: true
 
+peerDependencyRules:
+  allowedVersions:
+    htmlnano>cssnano: '7'
+
 patchedDependencies:
   '@huggingface/tokenizers@0.2.0': patches/@huggingface__tokenizers@0.2.0.patch
   fp-ts-routing@0.7.0: patches/fp-ts-routing@0.7.0.patch
