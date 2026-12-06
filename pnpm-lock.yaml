@@ -167,7 +167,7 @@ importers:
         version: 1.58.2
       '@prettier/plugin-xml':
         specifier: ^3.4.2
-        version: 3.4.2(prettier@3.9.6)
+        version: 3.4.2(prettier@3.10.2)
       '@testcontainers/postgresql':
         specifier: ^12.2.2
         version: 12.2.2(bare-buffer@3.7.3)(supports-color@7.2.0)
@@ -250,23 +250,23 @@ importers:
         specifier: ^6.1.0
         version: 6.1.0(postcss@8.5.34)
       prettier:
-        specifier: ^3.9.6
-        version: 3.9.6
+        specifier: ^3.10.2
+        version: 3.10.2
       prettier-plugin-embed:
         specifier: ^0.8.2
         version: 0.8.2
       prettier-plugin-organize-imports:
         specifier: ^4.3.0
-        version: 4.3.0(prettier@3.9.6)
+        version: 4.3.0(prettier@3.10.2)
       prettier-plugin-sh:
         specifier: ^0.20.2
-        version: 0.20.2(prettier@3.9.6)
+        version: 0.20.2(prettier@3.10.2)
       prettier-plugin-sql:
         specifier: ^0.20.0
-        version: 0.20.0(prettier@3.9.6)
+        version: 0.20.0(prettier@3.10.2)
       prettier-plugin-toml:
         specifier: ^4.1.0
-        version: 4.1.0(prettier@3.9.6)
+        version: 4.1.0(prettier@3.10.2)
       remixicon:
         specifier: ^4.9.1
         version: 4.9.1
@@ -3899,8 +3899,8 @@ packages:
     peerDependencies:
       prettier: ^3.0.3
 
-  prettier@3.9.6:
-    resolution: {integrity: sha512-OpN0zzVdiaiAhxpuuj5efpIS4sY9j7bY6uR5mnj5yPzGkdkjNKSJeUThPb60Jw29QuAZgA4o+/iB49kFiaBX6g==}
+  prettier@3.10.2:
+    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -5391,10 +5391,10 @@ snapshots:
     dependencies:
       playwright: 1.58.2
 
-  '@prettier/plugin-xml@3.4.2(prettier@3.9.6)':
+  '@prettier/plugin-xml@3.4.2(prettier@3.10.2)':
     dependencies:
       '@xml-tools/parser': 1.0.11
-      prettier: 3.9.6
+      prettier: 3.10.2
 
   '@protobufjs/aspromise@1.1.2': {}
 
@@ -8221,31 +8221,31 @@ snapshots:
       '@types/estree': 1.0.9
       tiny-jsonc: 1.0.2
 
-  prettier-plugin-organize-imports@4.3.0(prettier@3.9.6):
+  prettier-plugin-organize-imports@4.3.0(prettier@3.10.2):
     dependencies:
-      prettier: 3.9.6
+      prettier: 3.10.2
       typescript: 6.0.3
 
-  prettier-plugin-sh@0.20.2(prettier@3.9.6):
+  prettier-plugin-sh@0.20.2(prettier@3.10.2):
     dependencies:
       '@reteps/dockerfmt': 0.5.4
-      prettier: 3.9.6
+      prettier: 3.10.2
       sh-syntax: 0.7.0
 
-  prettier-plugin-sql@0.20.0(prettier@3.9.6):
+  prettier-plugin-sql@0.20.0(prettier@3.10.2):
     dependencies:
       jsox: 1.2.125
       node-sql-parser: 5.4.0
-      prettier: 3.9.6
+      prettier: 3.10.2
       sql-formatter: 15.7.2
       tslib: 2.8.1
 
-  prettier-plugin-toml@4.1.0(prettier@3.9.6):
+  prettier-plugin-toml@4.1.0(prettier@3.10.2):
     dependencies:
-      prettier: 3.9.6
+      prettier: 3.10.2
       tombit: 0.1.5
 
-  prettier@3.9.6: {}
+  prettier@3.10.2: {}
 
   process-nextick-args@2.0.1: {}
 
