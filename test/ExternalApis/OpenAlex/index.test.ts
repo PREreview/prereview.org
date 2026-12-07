@@ -1,5 +1,5 @@
 import { Effect, Fiber, Layer, pipe } from 'effect'
-import { HttpClient, HttpClientResponse } from 'effect/http'
+import { HttpClient, HttpClientError, HttpClientResponse } from 'effect/http'
 import { RateLimiter } from 'effect/persistence'
 import { TestClock } from 'effect/testing'
 import * as _ from '../../../src/ExternalApis/OpenAlex/index.ts'
@@ -50,6 +50,39 @@ describe('layerRateLimitedHttpClient', () => {
 
         expect(actual.status).toStrictEqual(StatusCodes.TooManyRequests)
         expect(requests).toBe(4)
+      }),
+    )
+
+    it.effect('when the rate limiter fails, it fails with an HTTP client error', () =>
+      Effect.gen(function* () {
+        const actual = yield* pipe(
+          HttpClient.get('https://api.openalex.org/text/topics'),
+          Effect.provide(
+            pipe(
+              _.layerRateLimitedHttpClient,
+              Layer.provide([
+                Layer.succeed(
+                  HttpClient.HttpClient,
+                  HttpClient.make(request => Effect.succeed(HttpClientResponse.fromWeb(request, new Response()))),
+                ),
+                Layer.provide(
+                  RateLimiter.layer,
+                  Layer.mock(RateLimiter.RateLimiterStore, {
+                    tokenBucket: () =>
+                      Effect.fail(
+                        new RateLimiter.RateLimiterError({
+                          reason: new RateLimiter.RateLimitStoreError({ message: 'Store is unavailable' }),
+                        }),
+                      ),
+                  }),
+                ),
+              ]),
+            ),
+          ),
+          Effect.flip,
+        )
+
+        expect(actual).toBeInstanceOf(HttpClientError.HttpClientError)
       }),
     )
   })

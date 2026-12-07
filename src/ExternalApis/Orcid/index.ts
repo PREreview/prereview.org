@@ -52,8 +52,8 @@ export const layerRateLimitedHttpClient = Layer.effect(
         limit: requestsPerSecond(api),
         window: '1 second',
         times: 3,
+        failsWith: 'HttpClientError',
       }),
-      HttpClient.catchTag('RateLimiterError', Effect.die),
     )
   }),
 )
