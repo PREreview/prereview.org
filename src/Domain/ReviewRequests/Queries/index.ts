@@ -13,7 +13,6 @@ import { GetPublishedReviewRequest } from './GetPublishedReviewRequest.ts'
 import { GetPublishedReviewRequestByAPrereviewer } from './GetPublishedReviewRequestByAPrereviewer.ts'
 import { GetReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
 import { GetReviewRequestReadyToBePublished } from './GetReviewRequestReadyToBePublished.ts'
-import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge.ts'
 import { ListAllPublishedReviewRequestsByAPrereviewer } from './ListAllPublishedReviewRequestsByAPrereviewer.ts'
 import { ListAllPublishedReviewRequestsForStats } from './ListAllPublishedReviewRequestsForStats.ts'
 import { ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications } from './ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications.ts'
@@ -35,7 +34,6 @@ export class ReviewRequestQueries extends Context.Service<
     getPublishedReviewRequest: Queries.FromOnDemandQuery<typeof GetPublishedReviewRequest>
     searchForPublishedReviewRequests: Queries.FromStatefulQuery<typeof SearchForPublishedReviewRequests>
     findReviewRequestsNeedingCategorization: Queries.FromOnDemandQuery<typeof FindReviewRequestsNeedingCategorization>
-    getReviewRequestToAcknowledge: Queries.FromOnDemandQuery<typeof GetReviewRequestToAcknowledge>
     listAllPublishedReviewRequestsByAPrereviewer: Queries.FromStatefulQuery<
       typeof ListAllPublishedReviewRequestsByAPrereviewer
     >
@@ -95,10 +93,6 @@ export const findReviewRequestsNeedingCategorization = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['findReviewRequestsNeedingCategorization']>
 ) => ReviewRequestQueries.use(service => service.findReviewRequestsNeedingCategorization(...args))
 
-export const getReviewRequestToAcknowledge = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['getReviewRequestToAcknowledge']>
-) => ReviewRequestQueries.use(service => service.getReviewRequestToAcknowledge(...args))
-
 export const listAllPublishedReviewRequestsByAPrereviewer = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['listAllPublishedReviewRequestsByAPrereviewer']>
 ) => ReviewRequestQueries.use(service => service.listAllPublishedReviewRequestsByAPrereviewer(...args))
@@ -137,7 +131,6 @@ export type {
   ReceivedReviewRequestForADataset,
   ReceivedReviewRequestForAPreprint,
 } from './GetReceivedReviewRequest.ts'
-export type { ReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge.ts'
 export { ReviewRequestForStats } from './ListAllPublishedReviewRequestsForStats.ts'
 
 const makeReviewRequestQueries: Effect.Effect<
@@ -192,7 +185,6 @@ const makeReviewRequestQueries: Effect.Effect<
     getPublishedReviewRequest: yield* Queries.makeOnDemandQuery(GetPublishedReviewRequest),
     searchForPublishedReviewRequests: yield* Queries.makeStatefulQuery(SearchForPublishedReviewRequests),
     findReviewRequestsNeedingCategorization: yield* Queries.makeOnDemandQuery(FindReviewRequestsNeedingCategorization),
-    getReviewRequestToAcknowledge: yield* Queries.makeOnDemandQuery(GetReviewRequestToAcknowledge),
     listAllPublishedReviewRequestsByAPrereviewer: yield* Queries.makeStatefulQuery(
       ListAllPublishedReviewRequestsByAPrereviewer,
     ),

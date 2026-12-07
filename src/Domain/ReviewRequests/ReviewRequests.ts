@@ -12,6 +12,7 @@ import * as Preprints from '../Preprints/index.ts'
 import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { ReviewRequestsAreUnavailable } from './Errors.ts'
+import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import * as Queries from './Queries/index.ts'
 
 export interface ReviewRequest {
@@ -50,6 +51,7 @@ export class ReviewRequests extends Context.Service<
   {
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     getFiveMostRecent: Effect.Effect<ReadonlyArray<ReviewRequest>>
+    getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     listForPrereviewer: (
       requesterId: OrcidId.OrcidId,
     ) => Effect.Effect<ReadonlyArray<ReviewRequestForPrereviewer>, ReviewRequestsAreUnavailable>
@@ -64,6 +66,10 @@ export class ReviewRequests extends Context.Service<
   static readonly doesADatasetHaveAReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['doesADatasetHaveAReviewRequest']>
   ) => ReviewRequests.use(service => service.doesADatasetHaveAReviewRequest(...args))
+
+  static readonly getReviewRequestToAcknowledge = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToAcknowledge']>
+  ) => ReviewRequests.use(service => service.getReviewRequestToAcknowledge(...args))
 }
 
 export const getFiveMostRecent = ReviewRequests.use(service => service.getFiveMostRecent)
@@ -85,6 +91,7 @@ export const layer = pipe(
 
       return {
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
+        getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
         getFiveMostRecent: pipe(
           Queries.getFiveMostRecentReviewRequests(),
           Effect.andThen(

@@ -2,8 +2,8 @@ import { Temporal } from '@js-temporal/polyfill'
 import { Array, Option, Predicate, Result, Tuple } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/GetReviewRequestToAcknowledge/Query.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Queries/GetReviewRequestToAcknowledge.ts'
 import { Slack } from '../../../../src/ExternalApis/index.ts'
 import { Doi, EmailAddress, Name, Uuid } from '../../../../src/types/index.ts'
 import * as fc from '../../../fc.ts'
@@ -94,12 +94,12 @@ const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSha
   reviewRequestId,
 })
 
-describe('GetReviewRequestToAcknowledge', () => {
+describe('Query', () => {
   it.prop(
     'not received',
     [fc.array(fc.event().filter(Predicate.not(Predicate.isTagged('ReviewRequestForAPreprintWasReceived')))), fc.uuid()],
     ([events, reviewRequestId]) => {
-      const actual = _.GetReviewRequestToAcknowledge.query(events, { reviewRequestId })
+      const actual = _.Query.query(events, reviewRequestId)
 
       expect(actual).toStrictEqual(Result.fail(new ReviewRequests.UnknownReviewRequest({})))
     },
@@ -127,7 +127,7 @@ describe('GetReviewRequestToAcknowledge', () => {
         ),
     ],
     ([[events, reviewRequestId]]) => {
-      const actual = _.GetReviewRequestToAcknowledge.query(events, { reviewRequestId })
+      const actual = _.Query.query(events, reviewRequestId)
 
       expect(actual).toStrictEqual(Result.fail(new ReviewRequests.ReviewRequestHasBeenRejected({})))
     },
@@ -171,7 +171,7 @@ describe('GetReviewRequestToAcknowledge', () => {
         .map(received => Tuple.make(Array.make<Array.NonEmptyArray<Events.Event>>(received), received.reviewRequestId)),
     ],
     ([[events, reviewRequestId]]) => {
-      const actual = _.GetReviewRequestToAcknowledge.query(events, { reviewRequestId })
+      const actual = _.Query.query(events, reviewRequestId)
 
       expect(actual).toStrictEqual(Result.fail(new ReviewRequests.ReviewRequestHasNotBeenAccepted({})))
     },
@@ -216,7 +216,7 @@ describe('GetReviewRequestToAcknowledge', () => {
         ),
     ],
     ([[events, reviewRequestId]]) => {
-      const actual = _.GetReviewRequestToAcknowledge.query(events, { reviewRequestId })
+      const actual = _.Query.query(events, reviewRequestId)
 
       expect(actual).toStrictEqual(Result.fail(new ReviewRequests.ReviewRequestWasAlreadyAcknowledged({})))
     },
@@ -267,7 +267,7 @@ describe('GetReviewRequestToAcknowledge', () => {
           ),
       ],
       ([[events, reviewRequestId]]) => {
-        const actual = _.GetReviewRequestToAcknowledge.query(events, { reviewRequestId })
+        const actual = _.Query.query(events, reviewRequestId)
 
         expect(actual).toStrictEqual(Result.fail(new ReviewRequests.ReviewRequestCannotBeAcknowledged({})))
       },
@@ -327,7 +327,7 @@ describe('GetReviewRequestToAcknowledge', () => {
           ),
       ],
       ([[events, reviewRequestId, expected]]) => {
-        const actual = _.GetReviewRequestToAcknowledge.query(events, { reviewRequestId })
+        const actual = _.Query.query(events, reviewRequestId)
 
         expect(actual).toStrictEqual(Result.succeed(expected))
       },

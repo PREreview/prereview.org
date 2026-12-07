@@ -1,62 +1,65 @@
 import { Effect, Layer, pipe, Result } from 'effect'
-import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
+import {
+  FailedToAcknowledgeReviewRequest,
+  ReviewRequestCannotBeAcknowledged,
+  ReviewRequestCommands,
+  ReviewRequestHasBeenRejected,
+  ReviewRequestHasNotBeenAccepted,
+  ReviewRequestIsUnavailable,
+  ReviewRequests,
+  ReviewRequestWasAlreadyAcknowledged,
+  UnknownReviewRequest,
+} from '../../../../src/Domain/ReviewRequests/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Workflows/AcknowledgeReviewRequest.ts'
 import { UnableToHandleCommand } from '../../../../src/EventSourcing/Commands.ts'
-import * as Queries from '../../../../src/EventSourcing/Queries.ts'
 import { Nodemailer } from '../../../../src/ExternalApis/index.ts'
 import { Email } from '../../../../src/ExternalInteractions/index.ts'
 import * as fc from '../../../fc.ts'
-import { describe, expect, it } from '../../../vitest.ts'
+import { describe, expect, it, vi } from '../../../vitest.ts'
 
 describe('AcknowledgeReviewRequest', () => {
   describe('when the request can be acknowledged', () => {
     it.effect.prop(
       'when the command can be completed',
-      [fc.uuid(), fc.reviewRequestToAcknowledge(), fc.preprintTitle()],
-      ([reviewRequestId, reviewRequest, preprint]) =>
+      [fc.uuid(), fc.reviewRequestToAcknowledge()],
+      ([reviewRequestId, reviewRequest]) =>
         Effect.gen(function* () {
-          const actual = yield* pipe(_.AcknowledgeReviewRequest(reviewRequestId), Effect.result)
+          const acknowledgeReviewRequest = vi.fn<(typeof Email.Email.Service)['acknowledgeReviewRequest']>(
+            () => Effect.void,
+          )
+
+          const actual = yield* pipe(
+            _.AcknowledgeReviewRequest(reviewRequestId),
+            Effect.provide(Layer.mock(Email.Email, { acknowledgeReviewRequest })),
+            Effect.result,
+          )
 
           expect(actual).toStrictEqual(Result.void)
+          expect(acknowledgeReviewRequest).toHaveBeenCalledWith({
+            requester: reviewRequest.requester,
+            subject: reviewRequest.preprint,
+          })
         }).pipe(
           Effect.provide([
-            Layer.mock(Email.Email, { acknowledgeReviewRequest: () => Effect.void }),
-            Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
-            Layer.mock(ReviewRequests.ReviewRequestCommands, {
-              recordEmailSentToAcknowledgeReviewRequest: () => Effect.void,
-            }),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {
-              getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest),
-            }),
+            Layer.mock(ReviewRequestCommands, { recordEmailSentToAcknowledgeReviewRequest: () => Effect.void }),
+            Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest) }),
           ]),
         ),
     )
+
     it.effect.prop(
       "when the command can't be completed",
-      [
-        fc.uuid(),
-        fc.reviewRequestToAcknowledge(),
-        fc.preprintTitle(),
-        fc.anything().map(cause => new UnableToHandleCommand({ cause })),
-      ],
-      ([reviewRequestId, reviewRequest, preprint, error]) =>
+      [fc.uuid(), fc.reviewRequestToAcknowledge(), fc.anything().map(cause => new UnableToHandleCommand({ cause }))],
+      ([reviewRequestId, reviewRequest, error]) =>
         Effect.gen(function* () {
           const actual = yield* pipe(_.AcknowledgeReviewRequest(reviewRequestId), Effect.result)
 
-          expect(actual).toStrictEqual(
-            Result.fail(new ReviewRequests.FailedToAcknowledgeReviewRequest({ cause: error })),
-          )
+          expect(actual).toStrictEqual(Result.fail(new FailedToAcknowledgeReviewRequest({ cause: error })))
         }).pipe(
           Effect.provide([
             Layer.mock(Email.Email, { acknowledgeReviewRequest: () => Effect.void }),
-            Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
-            Layer.mock(ReviewRequests.ReviewRequestCommands, {
-              recordEmailSentToAcknowledgeReviewRequest: () => error,
-            }),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {
-              getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest),
-            }),
+            Layer.mock(ReviewRequestCommands, { recordEmailSentToAcknowledgeReviewRequest: () => error }),
+            Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest) }),
           ]),
         ),
     )
@@ -67,50 +70,18 @@ describe('AcknowledgeReviewRequest', () => {
     [
       fc.uuid(),
       fc.reviewRequestToAcknowledge(),
-      fc.preprintTitle(),
       fc.anything().map(cause => new Nodemailer.UnableToSendEmail({ cause })),
-    ],
-    ([reviewRequestId, reviewRequest, preprint, error]) =>
-      Effect.gen(function* () {
-        const actual = yield* pipe(_.AcknowledgeReviewRequest(reviewRequestId), Effect.result)
-
-        expect(actual).toStrictEqual(Result.fail(new ReviewRequests.FailedToAcknowledgeReviewRequest({ cause: error })))
-      }).pipe(
-        Effect.provide([
-          Layer.mock(Email.Email, { acknowledgeReviewRequest: () => error }),
-          Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
-            getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest),
-          }),
-        ]),
-      ),
-  )
-
-  it.effect.prop(
-    "when the preprint can't be loaded",
-    [
-      fc.uuid(),
-      fc.reviewRequestToAcknowledge(),
-      fc
-        .anything()
-        .chain(cause =>
-          fc.constantFrom(new Preprints.PreprintIsNotFound({ cause }), new Preprints.PreprintIsUnavailable({ cause })),
-        ),
     ],
     ([reviewRequestId, reviewRequest, error]) =>
       Effect.gen(function* () {
         const actual = yield* pipe(_.AcknowledgeReviewRequest(reviewRequestId), Effect.result)
 
-        expect(actual).toStrictEqual(Result.fail(new ReviewRequests.FailedToAcknowledgeReviewRequest({ cause: error })))
+        expect(actual).toStrictEqual(Result.fail(new FailedToAcknowledgeReviewRequest({ cause: error })))
       }).pipe(
         Effect.provide([
-          Layer.mock(Email.Email, {}),
-          Layer.mock(Preprints.Preprints, { getPreprintTitle: () => error }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
-            getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest),
-          }),
+          Layer.mock(Email.Email, { acknowledgeReviewRequest: () => error }),
+          Layer.mock(ReviewRequestCommands, {}),
+          Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest) }),
         ]),
       ),
   )
@@ -123,8 +94,8 @@ describe('AcknowledgeReviewRequest', () => {
         .anything()
         .chain(cause =>
           fc.constantFrom(
-            new ReviewRequests.ReviewRequestCannotBeAcknowledged({ cause }),
-            new ReviewRequests.ReviewRequestWasAlreadyAcknowledged({ cause }),
+            new ReviewRequestCannotBeAcknowledged({ cause }),
+            new ReviewRequestWasAlreadyAcknowledged({ cause }),
           ),
         ),
     ],
@@ -136,9 +107,8 @@ describe('AcknowledgeReviewRequest', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(Email.Email, {}),
-          Layer.mock(Preprints.Preprints, {}),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, { getReviewRequestToAcknowledge: () => error }),
+          Layer.mock(ReviewRequestCommands, {}),
+          Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => error }),
         ]),
       ),
   )
@@ -151,10 +121,10 @@ describe('AcknowledgeReviewRequest', () => {
         .anything()
         .chain(cause =>
           fc.constantFrom(
-            new ReviewRequests.ReviewRequestHasBeenRejected({ cause }),
-            new ReviewRequests.ReviewRequestHasNotBeenAccepted({ cause }),
-            new ReviewRequests.UnknownReviewRequest({ cause }),
-            new Queries.UnableToQuery({ cause }),
+            new ReviewRequestHasBeenRejected({ cause }),
+            new ReviewRequestHasNotBeenAccepted({ cause }),
+            new UnknownReviewRequest({ cause }),
+            new ReviewRequestIsUnavailable({ cause }),
           ),
         ),
     ],
@@ -162,13 +132,12 @@ describe('AcknowledgeReviewRequest', () => {
       Effect.gen(function* () {
         const actual = yield* pipe(_.AcknowledgeReviewRequest(reviewRequestId), Effect.result)
 
-        expect(actual).toStrictEqual(Result.fail(new ReviewRequests.FailedToAcknowledgeReviewRequest({})))
+        expect(actual).toStrictEqual(Result.fail(new FailedToAcknowledgeReviewRequest({ cause: error })))
       }).pipe(
         Effect.provide([
           Layer.mock(Email.Email, {}),
-          Layer.mock(Preprints.Preprints, {}),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, { getReviewRequestToAcknowledge: () => error }),
+          Layer.mock(ReviewRequestCommands, {}),
+          Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => error }),
         ]),
       ),
   )

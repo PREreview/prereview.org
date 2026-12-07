@@ -106,6 +106,7 @@ import type {
   ResearchInterests,
 } from '../src/Domain/Prereviewers/index.ts'
 import * as Prereviewers from '../src/Domain/Prereviewers/index.ts'
+import type { ReviewRequestToAcknowledgeDetails } from '../src/Domain/ReviewRequests/GetReviewRequestToAcknowledge/Query.ts'
 import * as ReviewRequests from '../src/Domain/ReviewRequests/index.ts'
 import { type ContentfulConfig, ContentfulId } from '../src/ExternalApis/Contentful/index.ts'
 import { type CoarNotify, type Nodemailer, type OpenAlex, Slack } from '../src/ExternalApis/index.ts'
@@ -2069,10 +2070,16 @@ export const receivedReviewRequestForADataset = (): fc.Arbitrary<ReviewRequests.
     id: uuid(),
   })
 
-export const reviewRequestToAcknowledge = (): fc.Arbitrary<ReviewRequests.ReviewRequestToAcknowledge> =>
+export const reviewRequestToAcknowledgeDetails = (): fc.Arbitrary<ReviewRequestToAcknowledgeDetails> =>
   fc.record({
     requester: fc.record({ name: name(), emailAddress: emailAddress() }),
     preprintId: indeterminatePreprintId(),
+  })
+
+export const reviewRequestToAcknowledge = (): fc.Arbitrary<ReviewRequests.ReviewRequestToAcknowledge> =>
+  fc.record({
+    requester: fc.record({ name: name(), emailAddress: emailAddress() }),
+    preprint: preprintTitle(),
   })
 
 export const commentWasStarted = ({

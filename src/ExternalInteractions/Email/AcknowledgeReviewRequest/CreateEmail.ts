@@ -8,7 +8,7 @@ import { languageAttributesFor } from '../../../Locales.ts'
 import { DefaultLocale, getLocaleForLanguage, isUserSelectableLanguage, translate } from '../../../locales/index.ts'
 import { EmailAddress } from '../../../types/index.ts'
 
-export type ReviewRequest = Omit<ReviewRequests.ReviewRequestToAcknowledge, 'preprintId'> & {
+export type ReviewRequest = Pick<ReviewRequests.ReviewRequestToAcknowledge, 'requester'> & {
   readonly subject: Preprints.PreprintTitle | Datasets.DatasetTitle
 }
 

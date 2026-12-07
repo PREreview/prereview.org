@@ -1,21 +1,21 @@
 import { Array, Option, Result, type Types } from 'effect'
-import type { EmailAddress, Name, Uuid } from '../../../types/index.ts'
+import { type EmailAddress, type Name, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface ReviewRequestToAcknowledge {
+export interface ReviewRequestToAcknowledgeDetails {
   readonly requester: { name: Name.Name; emailAddress: EmailAddress.EmailAddress }
   readonly preprintId: Preprints.IndeterminatePreprintId
 }
 
-export interface Input {
-  reviewRequestId: Uuid.Uuid
-}
+export type Input = typeof Input.Type
+
+const Input = Uuid.UuidSchema
 
 export type Result = Result.Result<
-  ReviewRequestToAcknowledge,
+  ReviewRequestToAcknowledgeDetails,
   | Errors.ReviewRequestCannotBeAcknowledged
   | Errors.ReviewRequestWasAlreadyAcknowledged
   | Errors.ReviewRequestHasBeenRejected
@@ -23,7 +23,7 @@ export type Result = Result.Result<
   | Errors.UnknownReviewRequest
 >
 
-const createFilter = ({ reviewRequestId }: Input) =>
+const createFilter = (reviewRequestId: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
@@ -34,9 +34,9 @@ const createFilter = ({ reviewRequestId }: Input) =>
     predicates: { reviewRequestId },
   })
 
-const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
+const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Result =>
   Result.gen(function* () {
-    const filter = createFilter(input)
+    const filter = createFilter(reviewRequestId)
 
     const filteredEvents = Array.filter(events, Events.matches(filter))
 
@@ -67,8 +67,9 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
     })
   })
 
-export const GetReviewRequestToAcknowledge = Queries.OnDemandQuery({
-  name: 'ReviewRequestQueries.getReviewRequestToAcknowledge',
+export const Query = Queries.OnDemandQuery({
+  name: 'ReviewRequests.getReviewRequestToAcknowledge.Query',
+  inputSchema: Input,
   createFilter,
   query,
 })
