@@ -8,7 +8,7 @@ export const Enrich = Effect.fn('ReviewRequests.getReviewRequestToCategorize.Enr
 ) {
   const preprints = yield* Preprints
 
-  const preprint = yield* preprints.getPreprintTitle(details.preprintId)
+  const subject = yield* preprints.getPreprintTitle(details.preprintId)
 
-  return { preprint } satisfies ReviewRequestToCategorize
+  return { subject } satisfies ReviewRequestToCategorize
 })

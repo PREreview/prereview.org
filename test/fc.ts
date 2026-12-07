@@ -2062,7 +2062,7 @@ export const reviewRequestForADatasetToAcknowledgeDetails = (): fc.Arbitrary<
   })
 
 export const reviewRequestToCategorize = (): fc.Arbitrary<ReviewRequests.ReviewRequestToCategorize> =>
-  fc.record({ preprint: preprintTitle() })
+  fc.record({ subject: preprintTitle() })
 
 export const prereviewerAuthor = ({ persona }: { persona?: 'public' | 'pseudonym' } = {}): fc.Arbitrary<
   Extract<ReviewRequestToShareOnTheCommunitySlackDetails['author'], { _tag: 'Prereviewer' }>

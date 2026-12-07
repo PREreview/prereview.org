@@ -41,9 +41,9 @@ describe('CategorizeReviewRequest', () => {
           )
 
           expect(actual).toStrictEqual(Result.void)
-          expect(getCategoriesForAReviewRequest).toHaveBeenCalledWith(reviewRequest.preprint.id)
+          expect(getCategoriesForAReviewRequest).toHaveBeenCalledWith(reviewRequest.subject.id)
           expect(categorizeReviewRequest).toHaveBeenCalledWith({
-            language: reviewRequest.preprint.language,
+            language: reviewRequest.subject.language,
             topics: categories.topics,
             reviewRequestId,
           })

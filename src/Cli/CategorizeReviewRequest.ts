@@ -15,13 +15,13 @@ const program = Effect.fnUntraced(function* ({
   dryRun: boolean
   reviewRequestId: Uuid.Uuid
 }) {
-  const { preprint } = yield* ReviewRequests.getReviewRequestToCategorize(reviewRequestId)
+  const { subject } = yield* ReviewRequests.getReviewRequestToCategorize(reviewRequestId)
 
-  const categories = yield* OpenAlexWorks.getCategoriesForAReviewRequest(preprint.id)
+  const categories = yield* OpenAlexWorks.getCategoriesForAReviewRequest(subject.id)
 
   if (dryRun) {
     yield* Console.log({
-      language: preprint.language,
+      language: subject.language,
       topics: categories.topics,
       reviewRequestId,
     })
@@ -30,7 +30,7 @@ const program = Effect.fnUntraced(function* ({
   }
 
   yield* categorizeReviewRequest({
-    language: preprint.language,
+    language: subject.language,
     topics: categories.topics,
     reviewRequestId,
   })

@@ -1,8 +1,9 @@
 import { Data } from 'effect'
+import type { DatasetTitle } from '../../Datasets/index.ts'
 import type { PreprintTitle } from '../../Preprints/index.ts'
 
 export interface ReviewRequestToCategorize {
-  readonly preprint: PreprintTitle
+  readonly subject: PreprintTitle | DatasetTitle
 }
 
 export class ReviewRequestIsUnavailable extends Data.TaggedError('ReviewRequestIsUnavailable')<{ cause?: unknown }> {}

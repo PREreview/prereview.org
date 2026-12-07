@@ -9,10 +9,10 @@ export const CategorizeReviewRequest = Effect.fn('ReviewRequests.categorizeRevie
   function* (reviewRequestId: Uuid.Uuid) {
     const reviewRequest = yield* ReviewRequests.getReviewRequestToCategorize(reviewRequestId)
 
-    const categories = yield* OpenAlexWorks.getCategoriesForAReviewRequest(reviewRequest.preprint.id)
+    const categories = yield* OpenAlexWorks.getCategoriesForAReviewRequest(reviewRequest.subject.id)
 
     yield* Commands.categorizeReviewRequest({
-      language: reviewRequest.preprint.language,
+      language: reviewRequest.subject.language,
       topics: categories.topics,
       reviewRequestId,
     })
