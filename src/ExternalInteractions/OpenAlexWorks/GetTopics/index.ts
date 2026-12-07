@@ -2,7 +2,7 @@ import { Array, Effect, Option, pipe, Schema } from 'effect'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import { OpenAlex } from '../../../ExternalApis/index.ts'
 import { TopicIdFromOpenAlexUrlSchema, type TopicId } from '../../../types/Topic.ts'
-import { TextFromPreprint } from '../TextFromPreprint.ts'
+import { TextFromWork } from '../TextFromWork.ts'
 import { TopicsFromWork } from './TopicsFromWork.ts'
 
 export const GetTopics = (
@@ -38,7 +38,7 @@ const GetTopicsFromText = (preprintId: Preprints.PreprintIdWithDoi) =>
   pipe(
     Effect.logInfo('Work not found in OpenAlex; getting topics from its text'),
     Effect.andThen(Preprints.getPreprint(preprintId)),
-    Effect.map(TextFromPreprint),
+    Effect.map(TextFromWork),
     Effect.andThen(
       Option.match({
         onNone: () => Effect.succeed([]),

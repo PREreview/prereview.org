@@ -2,7 +2,7 @@ import { Array, Data, Effect, Filter, Match, Option, pipe, Schema } from 'effect
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import { OpenAlex } from '../../../ExternalApis/index.ts'
 import { TopicIdFromOpenAlexUrlSchema, type TopicId } from '../../../types/Topic.ts'
-import { TextFromPreprint } from '../TextFromPreprint.ts'
+import { TextFromWork } from '../TextFromWork.ts'
 
 export interface CategoriesForAReviewRequest {
   readonly topics: ReadonlyArray<TopicId>
@@ -40,7 +40,7 @@ const GetTopicsFromText = (preprintId: Preprints.IndeterminatePreprintIdWithDoi)
   pipe(
     Effect.logInfo('Work not found in OpenAlex; getting topics from its text'),
     Effect.andThen(Preprints.getPreprint(preprintId)),
-    Effect.map(TextFromPreprint),
+    Effect.map(TextFromWork),
     Effect.andThen(
       Option.match({
         onNone: () => Effect.succeed([]),

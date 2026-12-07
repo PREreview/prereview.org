@@ -1,7 +1,7 @@
 import { Effect, Option, pipe } from 'effect'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import { OpenAlex } from '../../../ExternalApis/index.ts'
-import { TextFromPreprint } from '../TextFromPreprint.ts'
+import { TextFromWork } from '../TextFromWork.ts'
 import { CategoriesFromWork } from './CategoriesFromWork.ts'
 
 export const GetCategories = (preprintId: Preprints.PreprintIdWithDoi) =>
@@ -18,7 +18,7 @@ const GetCategoriesFromText = (preprintId: Preprints.PreprintIdWithDoi) =>
   pipe(
     Effect.logInfo('Work not found in OpenAlex; getting categories from its text'),
     Effect.andThen(Preprints.getPreprint(preprintId)),
-    Effect.map(TextFromPreprint),
+    Effect.map(TextFromWork),
     Effect.andThen(
       Option.match({
         onNone: () => Effect.succeed([]),

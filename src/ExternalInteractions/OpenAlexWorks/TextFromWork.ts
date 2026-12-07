@@ -6,12 +6,12 @@ const minLength = 20
 // OpenAlex says the text "must not exceed 2000 characters", but it rejects exactly 2,000.
 const maxLength = 1999
 
-export const TextFromPreprint = (
-  preprint: Pick<Preprints.Preprint, 'title' | 'abstract'>,
+export const TextFromWork = (
+  work: Pick<Preprints.Preprint, 'title' | 'abstract'>,
 ): Option.Option<{ title: string; abstract?: string }> => {
-  const title = Array.fromIterable(plainText(preprint.title.text).toString().trim())
+  const title = Array.fromIterable(plainText(work.title.text).toString().trim())
   const abstract = Array.fromIterable(
-    typeof preprint.abstract === 'object' ? plainText(preprint.abstract.text).toString().trim() : '',
+    typeof work.abstract === 'object' ? plainText(work.abstract.text).toString().trim() : '',
   )
 
   if (title.length + abstract.length < minLength) {
