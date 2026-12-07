@@ -57,7 +57,7 @@ export class ReviewRequestWasAccepted extends Schema.TaggedClass<ReviewRequestWa
     acceptedAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
   },
-  { storedAs: 'ReviewRequestForAPreprintWasAccepted' },
+  { formerTags: ['ReviewRequestForAPreprintWasAccepted'] },
 ) {}
 
 export class ReviewRequestForAPreprintWasRejected extends Schema.TaggedClass<ReviewRequestForAPreprintWasRejected>()(
