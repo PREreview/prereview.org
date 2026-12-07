@@ -1,9 +1,9 @@
-import { type Array, Data } from 'effect'
+import { type Array, Data, Schema } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { Html } from '../../html.ts'
 import type { PartialDate } from '../../time.ts'
 import type { Name, OrcidId } from '../../types/index.ts'
-import type { DatasetId } from './DatasetId.ts'
+import { type DatasetId, DatasetIdFromString } from './DatasetId.ts'
 
 export class Dataset extends Data.Class<{
   abstract?: {
@@ -38,10 +38,10 @@ export class DatasetTitle extends Data.Class<{
 
 export class NotADataset extends Data.TaggedError('NotADataset')<{ cause?: unknown; datasetId: DatasetId }> {}
 
-export class DatasetIsNotFound extends Data.TaggedError('DatasetIsNotFound')<{
-  cause?: unknown
-  datasetId: DatasetId
-}> {}
+export class DatasetIsNotFound extends Schema.TaggedError<DatasetIsNotFound>()('DatasetIsNotFound', {
+  cause: Schema.optional(Schema.Defect()),
+  datasetId: DatasetIdFromString,
+}) {}
 
 export class DatasetIsUnavailable extends Data.TaggedError('DatasetIsUnavailable')<{
   cause?: unknown
