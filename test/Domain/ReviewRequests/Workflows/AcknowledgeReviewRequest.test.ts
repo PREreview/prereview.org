@@ -35,10 +35,7 @@ describe('AcknowledgeReviewRequest', () => {
           )
 
           expect(actual).toStrictEqual(Result.void)
-          expect(acknowledgeReviewRequest).toHaveBeenCalledWith({
-            requester: reviewRequest.requester,
-            subject: reviewRequest.subject,
-          })
+          expect(acknowledgeReviewRequest).toHaveBeenCalledWith(reviewRequest)
         }).pipe(
           Effect.provide([
             Layer.mock(ReviewRequestCommands, { recordEmailSentToAcknowledgeReviewRequest: () => Effect.void }),
