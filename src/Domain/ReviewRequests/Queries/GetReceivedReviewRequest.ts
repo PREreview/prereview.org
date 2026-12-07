@@ -5,7 +5,10 @@ import { Queries } from '../../Events/index.ts'
 import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface ReceivedReviewRequest {
+export type ReceivedReviewRequest = ReceivedReviewRequestForAPreprint
+
+export interface ReceivedReviewRequestForAPreprint {
+  _tag: 'ReceivedReviewRequestForAPreprint'
   preprintId: Preprints.IndeterminatePreprintId
   id: Uuid.Uuid
 }
@@ -45,6 +48,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
     }
 
     return {
+      _tag: 'ReceivedReviewRequestForAPreprint',
       preprintId: received.preprintId,
       id: received.reviewRequestId,
     }

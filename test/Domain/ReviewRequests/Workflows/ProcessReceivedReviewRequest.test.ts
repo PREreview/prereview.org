@@ -12,7 +12,7 @@ describe('ProcessReceivedReviewRequest', () => {
   describe('when the preprint can be found', () => {
     it.effect.prop(
       'when the command can be completed',
-      [fc.uuid(), fc.receivedReviewRequest(), fc.instant(), fc.preprintId()],
+      [fc.uuid(), fc.receivedReviewRequestForAPreprint(), fc.instant(), fc.preprintId()],
       ([reviewRequestId, reviewRequest, acceptedAt, preprint]) =>
         Effect.gen(function* () {
           const acceptReviewRequest = vi.fn<
@@ -43,7 +43,7 @@ describe('ProcessReceivedReviewRequest', () => {
       "when the command can't be completed",
       [
         fc.uuid(),
-        fc.receivedReviewRequest(),
+        fc.receivedReviewRequestForAPreprint(),
         fc.preprintId(),
         fc.anything().map(cause => new UnableToHandleCommand({ cause })),
       ],
@@ -71,7 +71,7 @@ describe('ProcessReceivedReviewRequest', () => {
       'when the review request has been withdrawn',
       [
         fc.uuid(),
-        fc.receivedReviewRequest(),
+        fc.receivedReviewRequestForAPreprint(),
         fc.preprintId(),
         fc.anything().map(cause => new ReviewRequests.ReviewRequestHasBeenWithdrawn({ cause })),
       ],
@@ -99,7 +99,7 @@ describe('ProcessReceivedReviewRequest', () => {
       'when the command can be completed',
       [
         fc.uuid(),
-        fc.receivedReviewRequest(),
+        fc.receivedReviewRequestForAPreprint(),
         fc.instant(),
         fc.anything().map(cause => new Preprints.NotAPreprint({ cause })),
       ],
@@ -137,7 +137,7 @@ describe('ProcessReceivedReviewRequest', () => {
       "when the command can't be completed",
       [
         fc.uuid(),
-        fc.receivedReviewRequest(),
+        fc.receivedReviewRequestForAPreprint(),
         fc.anything().map(cause => new Preprints.NotAPreprint({ cause })),
         fc.anything().map(cause => new UnableToHandleCommand({ cause })),
       ],
@@ -164,7 +164,11 @@ describe('ProcessReceivedReviewRequest', () => {
 
   it.effect.prop(
     "when the preprint can't be found",
-    [fc.uuid(), fc.receivedReviewRequest(), fc.anything().map(cause => new Preprints.PreprintIsNotFound({ cause }))],
+    [
+      fc.uuid(),
+      fc.receivedReviewRequestForAPreprint(),
+      fc.anything().map(cause => new Preprints.PreprintIsNotFound({ cause })),
+    ],
     ([reviewRequestId, reviewRequest, preprintError]) =>
       Effect.gen(function* () {
         const actual = yield* pipe(_.ProcessReceivedReviewRequest(reviewRequestId), Effect.result)
@@ -183,7 +187,11 @@ describe('ProcessReceivedReviewRequest', () => {
 
   it.effect.prop(
     "when the preprint can't be loaded",
-    [fc.uuid(), fc.receivedReviewRequest(), fc.anything().map(cause => new Preprints.PreprintIsUnavailable({ cause }))],
+    [
+      fc.uuid(),
+      fc.receivedReviewRequestForAPreprint(),
+      fc.anything().map(cause => new Preprints.PreprintIsUnavailable({ cause })),
+    ],
     ([reviewRequestId, reviewRequest, error]) =>
       Effect.gen(function* () {
         const actual = yield* pipe(_.ProcessReceivedReviewRequest(reviewRequestId), Effect.result)

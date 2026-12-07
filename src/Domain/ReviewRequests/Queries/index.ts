@@ -132,7 +132,7 @@ export {
   PublishedReceivedReviewRequest,
   type PublishedReviewRequest,
 } from './GetPublishedReviewRequest.ts'
-export type { ReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
+export type { ReceivedReviewRequest, ReceivedReviewRequestForAPreprint } from './GetReceivedReviewRequest.ts'
 export type { ReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge.ts'
 export { ReviewRequestForStats } from './ListAllPublishedReviewRequestsForStats.ts'
 

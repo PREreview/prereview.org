@@ -2055,8 +2055,9 @@ export const publishedReceivedReviewRequest = (): fc.Arbitrary<ReviewRequests.Pu
 export const publishedReviewRequest = (): fc.Arbitrary<ReviewRequests.PublishedReviewRequest> =>
   fc.oneof(publishedPrereviewerReviewRequest(), publishedReceivedReviewRequest())
 
-export const receivedReviewRequest = (): fc.Arbitrary<ReviewRequests.ReceivedReviewRequest> =>
+export const receivedReviewRequestForAPreprint = (): fc.Arbitrary<ReviewRequests.ReceivedReviewRequestForAPreprint> =>
   fc.record({
+    _tag: constant('ReceivedReviewRequestForAPreprint'),
     preprintId: indeterminatePreprintId(),
     id: uuid(),
   })

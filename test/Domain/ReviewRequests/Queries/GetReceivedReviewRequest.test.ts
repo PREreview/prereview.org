@@ -192,6 +192,7 @@ describe('GetReceivedReviewRequest', () => {
     [
       fc.reviewRequestForAPreprintWasReceived().map(received =>
         Tuple.make(Array.make(received as Events.ReviewRequestEvent), {
+          _tag: 'ReceivedReviewRequestForAPreprint' as const,
           preprintId: received.preprintId,
           id: received.reviewRequestId,
         }),
@@ -209,6 +210,7 @@ describe('GetReceivedReviewRequest', () => {
             [
               [reviewRequestForAPreprintWasReceived1],
               {
+                _tag: 'ReceivedReviewRequestForAPreprint',
                 preprintId: reviewRequestForAPreprintWasReceived1.preprintId,
                 id: reviewRequestForAPreprintWasReceived1.reviewRequestId,
               },
@@ -218,6 +220,7 @@ describe('GetReceivedReviewRequest', () => {
             [
               [reviewRequestForAPreprintWasReceived1, reviewRequestForAPreprintWasReceived2],
               {
+                _tag: 'ReceivedReviewRequestForAPreprint',
                 preprintId: reviewRequestForAPreprintWasReceived2.preprintId,
                 id: reviewRequestForAPreprintWasReceived2.reviewRequestId,
               },
@@ -233,6 +236,7 @@ describe('GetReceivedReviewRequest', () => {
                 otherReviewRequestForAPreprintWasReceived,
               ],
               {
+                _tag: 'ReceivedReviewRequestForAPreprint',
                 preprintId: reviewRequestForAPreprintWasReceived1.preprintId,
                 id: reviewRequestForAPreprintWasReceived1.reviewRequestId,
               },
