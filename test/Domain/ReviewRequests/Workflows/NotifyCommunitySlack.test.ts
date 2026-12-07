@@ -15,10 +15,10 @@ import { describe, expect, it, vi } from '../../../vitest.ts'
 describe('NotifyCommunitySlack', () => {
   describe('when the request can be shared', () => {
     it.effect.prop(
-      'when the command can be completed',
+      'when the command can be completed (preprint)',
       [
         fc.uuid(),
-        fc.reviewRequestToShareOnTheCommunitySlack(),
+        fc.reviewRequestForAPreprintToShareOnTheCommunitySlack(),
         fc.record({ channelId: fc.slackChannelId(), messageTimestamp: fc.slackTimestamp() }),
       ],
       ([reviewRequestId, reviewRequest, response]) =>
@@ -52,10 +52,47 @@ describe('NotifyCommunitySlack', () => {
     )
 
     it.effect.prop(
+      'when the command can be completed (dataset)',
+      [
+        fc.uuid(),
+        fc.reviewRequestForADatasetToShareOnTheCommunitySlack(),
+        fc.record({ channelId: fc.slackChannelId(), messageTimestamp: fc.slackTimestamp() }),
+      ],
+      ([reviewRequestId, reviewRequest, response]) =>
+        Effect.gen(function* () {
+          const shareDatasetReviewRequest = vi.fn<
+            (typeof CommunitySlack.CommunitySlack.Service)['shareDatasetReviewRequest']
+          >(() => Effect.succeed(response))
+          const recordReviewRequestSharedOnTheCommunitySlack = vi.fn<
+            (typeof ReviewRequestCommands.Service)['recordReviewRequestSharedOnTheCommunitySlack']
+          >(() => Effect.void)
+
+          const actual = yield* pipe(
+            _.NotifyCommunitySlack(reviewRequestId),
+            Effect.provide([
+              Layer.mock(CommunitySlack.CommunitySlack, { shareDatasetReviewRequest }),
+              Layer.mock(ReviewRequestCommands, { recordReviewRequestSharedOnTheCommunitySlack }),
+            ]),
+            Effect.result,
+          )
+
+          expect(actual).toStrictEqual(Result.void)
+          expect(shareDatasetReviewRequest).toHaveBeenCalledWith(reviewRequest)
+          expect(recordReviewRequestSharedOnTheCommunitySlack).toHaveBeenCalledWith({ ...response, reviewRequestId })
+        }).pipe(
+          Effect.provide(
+            Layer.mock(ReviewRequests, {
+              getReviewRequestToShareOnTheCommunitySlack: () => Effect.succeed(reviewRequest),
+            }),
+          ),
+        ),
+    )
+
+    it.effect.prop(
       "when the command can't be completed",
       [
         fc.uuid(),
-        fc.reviewRequestToShareOnTheCommunitySlack(),
+        fc.reviewRequestForAPreprintToShareOnTheCommunitySlack(),
         fc.record({ channelId: fc.slackChannelId(), messageTimestamp: fc.slackTimestamp() }),
         fc.anything().map(cause => new UnableToHandleCommand({ cause })),
       ],
@@ -80,7 +117,7 @@ describe('NotifyCommunitySlack', () => {
     "when the request can't be shared",
     [
       fc.uuid(),
-      fc.reviewRequestToShareOnTheCommunitySlack(),
+      fc.reviewRequestForAPreprintToShareOnTheCommunitySlack(),
       fc.anything().map(cause => new CommunitySlack.FailedToSharePreprintReviewRequest({ cause })),
     ],
     ([reviewRequestId, reviewRequest, error]) =>

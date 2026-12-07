@@ -1,11 +1,13 @@
-import { Array, Option, pipe, Result, Struct, type Types } from 'effect'
+import { Array, Match, Option, pipe, Result, Struct, type Types } from 'effect'
 import { type Name, type OrcidId, Uuid } from '../../../types/index.ts'
+import type * as Datasets from '../../Datasets/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export type ReviewRequestToShareOnTheCommunitySlackDetails = ReviewRequestForAPreprintToShareOnTheCommunitySlackDetails
+export type ReviewRequestToShareOnTheCommunitySlackDetails =
+  ReviewRequestForAPreprintToShareOnTheCommunitySlackDetails | ReviewRequestForADatasetToShareOnTheCommunitySlackDetails
 
 export interface ReviewRequestForAPreprintToShareOnTheCommunitySlackDetails {
   readonly _tag: 'ReviewRequestForAPreprintToShare'
@@ -13,6 +15,12 @@ export interface ReviewRequestForAPreprintToShareOnTheCommunitySlackDetails {
     | { readonly _tag: 'Prereviewer'; readonly orcidId: OrcidId.OrcidId; readonly persona: 'public' | 'pseudonym' }
     | { readonly _tag: 'Requester'; readonly name: Option.Option<Name.Name> }
   readonly preprintId: Preprints.IndeterminatePreprintId
+}
+
+export interface ReviewRequestForADatasetToShareOnTheCommunitySlackDetails {
+  readonly _tag: 'ReviewRequestForADatasetToShare'
+  readonly author: { readonly _tag: 'Requester'; readonly name: Option.Option<Name.Name> }
+  readonly datasetId: Datasets.DatasetId
 }
 
 export type Input = typeof Input.Type
@@ -28,6 +36,7 @@ const createFilter = (reviewRequestId: Input) =>
       'PersonaForAReviewRequestWasChosen',
       'ReviewRequestWasPublished',
       'ReviewRequestForAPreprintWasReceived',
+      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasAccepted',
       'ReviewRequestByAPrereviewerWasImported',
       'ReviewRequestFromAPreprintServerWasImported',
@@ -59,7 +68,10 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
       })
     }
 
-    const received = Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived'))
+    const received = Array.findLast(
+      filteredEvents,
+      hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived'),
+    )
 
     const accepted = Array.findLast(filteredEvents, hasTag('ReviewRequestWasAccepted'))
 
@@ -91,11 +103,20 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
           () => new Errors.UnknownReviewRequest({}),
         ),
       onSome: ([received]) =>
-        Result.succeed({
-          _tag: 'ReviewRequestForAPreprintToShare',
-          author: { _tag: 'Requester', name: Option.map(received.requester, Struct.get('name')) },
-          preprintId: received.preprintId,
-        } satisfies ReviewRequestToShareOnTheCommunitySlackDetails),
+        Result.succeed(
+          Match.valueTags(received, {
+            ReviewRequestForAPreprintWasReceived: (received): ReviewRequestToShareOnTheCommunitySlackDetails => ({
+              _tag: 'ReviewRequestForAPreprintToShare',
+              author: { _tag: 'Requester', name: Option.map(received.requester, Struct.get('name')) },
+              preprintId: received.preprintId,
+            }),
+            ReviewRequestForADatasetWasReceived: (received): ReviewRequestToShareOnTheCommunitySlackDetails => ({
+              _tag: 'ReviewRequestForADatasetToShare',
+              author: { _tag: 'Requester', name: Option.map(received.requester, Struct.get('name')) },
+              datasetId: received.datasetId,
+            }),
+          }),
+        ),
     })
   })
 

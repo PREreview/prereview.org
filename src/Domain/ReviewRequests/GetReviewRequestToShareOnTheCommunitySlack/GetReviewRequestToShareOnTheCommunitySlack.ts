@@ -1,5 +1,6 @@
 import { Context, Effect, pipe, Scope } from 'effect'
 import type { Uuid } from '../../../types/index.ts'
+import type { Datasets } from '../../Datasets/index.ts'
 import { type EventStore, Queries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
 import type { Prereviewers } from '../../Prereviewers/index.ts'
@@ -15,9 +16,9 @@ export type GetReviewRequestToShareOnTheCommunitySlack = (
 export const GetReviewRequestToShareOnTheCommunitySlack: Effect.Effect<
   GetReviewRequestToShareOnTheCommunitySlack,
   never,
-  EventStore.EventStore | Preprints | Prereviewers
+  Datasets | EventStore.EventStore | Preprints | Prereviewers
 > = Effect.gen(function* () {
-  const context = yield* Effect.map(Effect.context<Preprints | Prereviewers>(), Context.omit(Scope.Scope))
+  const context = yield* Effect.map(Effect.context<Datasets | Preprints | Prereviewers>(), Context.omit(Scope.Scope))
 
   const query = yield* Queries.makeOnDemandQuery(Query)
 
@@ -26,7 +27,14 @@ export const GetReviewRequestToShareOnTheCommunitySlack: Effect.Effect<
       query(reviewRequestId),
       Effect.andThen(Enrich),
       Effect.catchTag(
-        ['UnableToQuery', 'PreprintIsNotFound', 'PreprintIsUnavailable', 'UnableToGetPersona'],
+        [
+          'UnableToQuery',
+          'DatasetIsNotFound',
+          'DatasetIsUnavailable',
+          'PreprintIsNotFound',
+          'PreprintIsUnavailable',
+          'UnableToGetPersona',
+        ],
         error => new ReviewRequestIsUnavailable({ cause: error }),
       ),
       Effect.provideContext(context),

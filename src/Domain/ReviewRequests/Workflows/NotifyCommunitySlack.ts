@@ -11,6 +11,7 @@ export const NotifyCommunitySlack = Effect.fn('ReviewRequests.notifyCommunitySla
 
     const message = yield* Match.valueTags(reviewRequest, {
       ReviewRequestForAPreprintToShare: CommunitySlack.sharePreprintReviewRequest,
+      ReviewRequestForADatasetToShare: CommunitySlack.shareDatasetReviewRequest,
     })
 
     yield* Commands.recordReviewRequestSharedOnTheCommunitySlack({

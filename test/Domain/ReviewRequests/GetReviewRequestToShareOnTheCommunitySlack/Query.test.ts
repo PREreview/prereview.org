@@ -137,10 +137,11 @@ describe('Query', () => {
           .reviewRequestEvent()
           .filter(
             Predicate.not(
-              Predicate.or(
+              Predicate.some([
                 Predicate.isTagged('ReviewRequestForAPreprintWasStarted'),
                 Predicate.isTagged('ReviewRequestForAPreprintWasReceived'),
-              ),
+                Predicate.isTagged('ReviewRequestForADatasetWasReceived'),
+              ]),
             ),
           ),
       ),
@@ -362,6 +363,31 @@ describe('Query', () => {
           ], // other requests
         ],
       },
+    },
+  )
+
+  it.prop(
+    'has been accepted (dataset)',
+    [
+      fc
+        .tuple(
+          fc.reviewRequestForADatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
+        )
+        .map(([received, accepted]) =>
+          Tuple.make(Array.make(received, accepted as Events.ReviewRequestEvent), reviewRequestId, received),
+        ),
+    ],
+    ([[events, reviewRequestId, received]]) => {
+      const actual = _.Query.query(events, reviewRequestId)
+
+      expect(actual).toStrictEqual(
+        Result.succeed({
+          _tag: 'ReviewRequestForADatasetToShare',
+          author: { _tag: 'Requester', name: Option.map(received.requester, Struct.get('name')) },
+          datasetId: received.datasetId,
+        }),
+      )
     },
   )
 

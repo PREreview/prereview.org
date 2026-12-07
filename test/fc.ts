@@ -2077,20 +2077,42 @@ export const requesterAuthor = (): fc.Arbitrary<
   Extract<ReviewRequestToShareOnTheCommunitySlackDetails['author'], { _tag: 'Requester' }>
 > => fc.record({ _tag: constant('Requester'), name: maybe(name()) })
 
-export const reviewRequestToShareOnTheCommunitySlackDetails = ({
+export const reviewRequestForAPreprintToShareOnTheCommunitySlackDetails = ({
   author,
 }: {
   author?: fc.Arbitrary<ReviewRequestToShareOnTheCommunitySlackDetails['author']>
-} = {}): fc.Arbitrary<ReviewRequestToShareOnTheCommunitySlackDetails> =>
+} = {}): fc.Arbitrary<
+  Extract<ReviewRequestToShareOnTheCommunitySlackDetails, { _tag: 'ReviewRequestForAPreprintToShare' }>
+> =>
   fc.record({
     _tag: constant('ReviewRequestForAPreprintToShare'),
     author: author ?? fc.oneof(prereviewerAuthor(), requesterAuthor()),
     preprintId: indeterminatePreprintId(),
   })
 
+export const reviewRequestForADatasetToShareOnTheCommunitySlackDetails = (): fc.Arbitrary<
+  Extract<ReviewRequestToShareOnTheCommunitySlackDetails, { _tag: 'ReviewRequestForADatasetToShare' }>
+> =>
+  fc.record({
+    _tag: constant('ReviewRequestForADatasetToShare'),
+    author: requesterAuthor(),
+    datasetId: datasetId(),
+  })
+
+export const reviewRequestForAPreprintToShareOnTheCommunitySlack = (): fc.Arbitrary<
+  Extract<ReviewRequests.ReviewRequestToShareOnTheCommunitySlack, { _tag: 'ReviewRequestForAPreprintToShare' }>
+> => fc.record({ _tag: constant('ReviewRequestForAPreprintToShare'), author: maybe(name()), preprint: preprint() })
+
+export const reviewRequestForADatasetToShareOnTheCommunitySlack = (): fc.Arbitrary<
+  Extract<ReviewRequests.ReviewRequestToShareOnTheCommunitySlack, { _tag: 'ReviewRequestForADatasetToShare' }>
+> => fc.record({ _tag: constant('ReviewRequestForADatasetToShare'), author: maybe(name()), dataset: dataset() })
+
 export const reviewRequestToShareOnTheCommunitySlack =
   (): fc.Arbitrary<ReviewRequests.ReviewRequestToShareOnTheCommunitySlack> =>
-    fc.record({ _tag: constant('ReviewRequestForAPreprintToShare'), author: maybe(name()), preprint: preprint() })
+    fc.oneof(
+      reviewRequestForAPreprintToShareOnTheCommunitySlack(),
+      reviewRequestForADatasetToShareOnTheCommunitySlack(),
+    )
 
 export const reviewRequestToAcknowledgeDetails = (): fc.Arbitrary<ReviewRequestToAcknowledgeDetails> =>
   fc.oneof(reviewRequestForAPreprintToAcknowledgeDetails(), reviewRequestForADatasetToAcknowledgeDetails())

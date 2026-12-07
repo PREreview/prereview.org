@@ -1,4 +1,5 @@
 import { Effect, Match } from 'effect'
+import { Datasets } from '../../Datasets/index.ts'
 import { Preprints } from '../../Preprints/index.ts'
 import { getPersonaName, Prereviewers } from '../../Prereviewers/index.ts'
 import type { ReviewRequestToShareOnTheCommunitySlackDetails } from './Query.ts'
@@ -7,22 +8,32 @@ import type { ReviewRequestToShareOnTheCommunitySlack } from './Types.ts'
 export const Enrich = Effect.fn('ReviewRequests.getReviewRequestToShareOnTheCommunitySlack.Enrich')(function* (
   details: ReviewRequestToShareOnTheCommunitySlackDetails,
 ) {
+  const datasets = yield* Datasets
   const preprints = yield* Preprints
 
-  const { author, preprint } = yield* Effect.all(
-    {
-      author: Match.valueTags(details.author, {
-        Prereviewer: author => Effect.map(Prereviewers.getPersona(author), getPersonaName),
-        Requester: author => Effect.succeed(author.name),
-      }),
-      preprint: preprints.getPreprint(details.preprintId),
-    },
-    { concurrency: 'unbounded' },
-  )
+  const author = Match.valueTags(details.author, {
+    Prereviewer: author => Effect.map(Prereviewers.getPersona(author), getPersonaName),
+    Requester: author => Effect.succeed(author.name),
+  })
 
-  return {
-    _tag: 'ReviewRequestForAPreprintToShare',
-    author,
-    preprint,
-  } satisfies ReviewRequestToShareOnTheCommunitySlack
+  return yield* Match.valueTags(details, {
+    ReviewRequestForAPreprintToShare: details =>
+      Effect.map(
+        Effect.all({ author, preprint: preprints.getPreprint(details.preprintId) }, { concurrency: 'unbounded' }),
+        ({ author, preprint }): ReviewRequestToShareOnTheCommunitySlack => ({
+          _tag: 'ReviewRequestForAPreprintToShare',
+          author,
+          preprint,
+        }),
+      ),
+    ReviewRequestForADatasetToShare: details =>
+      Effect.map(
+        Effect.all({ author, dataset: datasets.getDataset(details.datasetId) }, { concurrency: 'unbounded' }),
+        ({ author, dataset }): ReviewRequestToShareOnTheCommunitySlack => ({
+          _tag: 'ReviewRequestForADatasetToShare',
+          author,
+          dataset,
+        }),
+      ),
+  })
 })
