@@ -2473,7 +2473,7 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
 }
 
 export const usePostgresDB: Fixtures<{ postgresUrl: URL }, NoFixtures, Pick<AppFixtures, 'sqlClientLayer'>> = {
-  postgresUrl: async ({}, use) => {
+  postgresUrl: async ({}, use, testInfo) => {
     const postgresConnection = await pipe(
       Effect.gen(function* () {
         const pgClient = yield* PgClient.PgClient
@@ -2490,6 +2490,19 @@ export const usePostgresDB: Fixtures<{ postgresUrl: URL }, NoFixtures, Pick<AppF
     )
 
     await use(postgresConnection)
+
+    const events = await pipe(
+      Effect.gen(function* () {
+        const pgClient = yield* PgClient.PgClient
+
+        return yield* pgClient`SELECT position, id, type, timestamp, payload FROM events ORDER BY position`
+      }),
+      Effect.catchTag('SqlError', () => Effect.succeed([])),
+      Effect.provide(PgClient.layer({ url: Redacted.make(postgresConnection.href) })),
+      Effect.runPromise,
+    )
+
+    await fs.writeFile(testInfo.outputPath('events.json'), JSON.stringify(events, undefined, 2))
   },
   sqlClientLayer: async ({ postgresUrl }, use) => {
     await use(PgClient.layer({ url: Redacted.make(postgresUrl.href) }))
