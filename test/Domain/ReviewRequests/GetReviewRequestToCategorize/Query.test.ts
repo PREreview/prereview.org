@@ -225,7 +225,9 @@ describe('Query', () => {
     ([[events, reviewRequestId, expected]]) => {
       const actual = _.Query.query(events, reviewRequestId)
 
-      expect(actual).toStrictEqual(Result.succeed({ preprintId: expected[0].preprintId }))
+      expect(actual).toStrictEqual(
+        Result.succeed({ _tag: 'ReviewRequestForAPreprintToCategorize', preprintId: expected[0].preprintId }),
+      )
     },
     {
       fastCheck: {
@@ -301,7 +303,9 @@ describe('Query', () => {
     ([[events, reviewRequestId, expected]]) => {
       const actual = _.Query.query(events, reviewRequestId)
 
-      expect(actual).toStrictEqual(Result.succeed({ preprintId: expected[0].preprintId }))
+      expect(actual).toStrictEqual(
+        Result.succeed({ _tag: 'ReviewRequestForAPreprintToCategorize', preprintId: expected[0].preprintId }),
+      )
     },
     {
       fastCheck: {
@@ -364,7 +368,9 @@ describe('Query', () => {
       ([[events, reviewRequestId, expected]]) => {
         const actual = _.Query.query(events, reviewRequestId)
 
-        expect(actual).toStrictEqual(Result.succeed({ preprintId: expected.preprintId }))
+        expect(actual).toStrictEqual(
+          Result.succeed({ _tag: 'ReviewRequestForAPreprintToCategorize', preprintId: expected.preprintId }),
+        )
       },
       {
         fastCheck: {
@@ -399,7 +405,9 @@ describe('Query', () => {
       ([[events, reviewRequestId, expected]]) => {
         const actual = _.Query.query(events, reviewRequestId)
 
-        expect(actual).toStrictEqual(Result.succeed({ preprintId: expected.preprintId }))
+        expect(actual).toStrictEqual(
+          Result.succeed({ _tag: 'ReviewRequestForAPreprintToCategorize', preprintId: expected.preprintId }),
+        )
       },
       {
         fastCheck: {

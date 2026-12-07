@@ -5,7 +5,10 @@ import { Queries } from '../../Events/index.ts'
 import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface ReviewRequestToCategorizeDetails {
+export type ReviewRequestToCategorizeDetails = ReviewRequestForAPreprintToCategorizeDetails
+
+export interface ReviewRequestForAPreprintToCategorizeDetails {
+  readonly _tag: 'ReviewRequestForAPreprintToCategorize'
   readonly preprintId: Preprints.IndeterminatePreprintId
 }
 
@@ -44,7 +47,8 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
 
       return yield* Option.match(Option.all([started, published]), {
         onNone: () => Result.fail(new Errors.UnknownReviewRequest({})),
-        onSome: ([started]) => Result.succeed({ preprintId: started.preprintId }),
+        onSome: ([started]) =>
+          Result.succeed({ _tag: 'ReviewRequestForAPreprintToCategorize' as const, preprintId: started.preprintId }),
       })
     }
 
@@ -58,11 +62,15 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
           pipe(
             Array.findLast(filteredEvents, hasTag('ReviewRequestFromAPreprintServerWasImported')),
             Option.orElse(() => Array.findLast(filteredEvents, hasTag('ReviewRequestByAPrereviewerWasImported'))),
-            Option.map(imported => ({ preprintId: imported.preprintId })),
+            Option.map((imported): ReviewRequestToCategorizeDetails => ({
+              _tag: 'ReviewRequestForAPreprintToCategorize',
+              preprintId: imported.preprintId,
+            })),
           ),
           () => new Errors.UnknownReviewRequest({}),
         ),
-      onSome: ([received]) => Result.succeed({ preprintId: received.preprintId }),
+      onSome: ([received]) =>
+        Result.succeed({ _tag: 'ReviewRequestForAPreprintToCategorize' as const, preprintId: received.preprintId }),
     })
   })
 

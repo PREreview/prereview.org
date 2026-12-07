@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Effect, Match } from 'effect'
 import { Preprints } from '../../Preprints/index.ts'
 import type { ReviewRequestToCategorizeDetails } from './Query.ts'
 import type { ReviewRequestToCategorize } from './Types.ts'
@@ -8,7 +8,9 @@ export const Enrich = Effect.fn('ReviewRequests.getReviewRequestToCategorize.Enr
 ) {
   const preprints = yield* Preprints
 
-  const subject = yield* preprints.getPreprintTitle(details.preprintId)
+  const subject = yield* Match.valueTags(details, {
+    ReviewRequestForAPreprintToCategorize: details => preprints.getPreprintTitle(details.preprintId),
+  })
 
   return { subject } satisfies ReviewRequestToCategorize
 })

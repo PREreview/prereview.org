@@ -9,7 +9,7 @@ it.effect.prop(
   [fc.indeterminatePreprintId(), fc.preprintTitle()],
   ([preprintId, preprint]) =>
     Effect.gen(function* () {
-      const actual = yield* _.Enrich({ preprintId })
+      const actual = yield* _.Enrich({ _tag: 'ReviewRequestForAPreprintToCategorize', preprintId })
 
       expect(actual).toStrictEqual({ subject: preprint })
     }).pipe(Effect.provide(Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }))),
@@ -25,7 +25,7 @@ it.effect.prop(
   ],
   ([preprintId, error]) =>
     Effect.gen(function* () {
-      const actual = yield* Effect.flip(_.Enrich({ preprintId }))
+      const actual = yield* Effect.flip(_.Enrich({ _tag: 'ReviewRequestForAPreprintToCategorize', preprintId }))
 
       expect(actual).toStrictEqual(error)
     }).pipe(Effect.provide(Layer.mock(Preprints, { getPreprintTitle: () => error }))),
