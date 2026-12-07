@@ -12,7 +12,7 @@ import {
   SchemaTransformation,
   String,
 } from 'effect'
-import { Cookies, HttpServerRequest, HttpServerResponse, Url, UrlParams } from 'effect/http'
+import { Cookies, Headers, HttpServerRequest, HttpServerResponse, Url, UrlParams } from 'effect/http'
 import { EnabledLocales, FlashMessage, Locale, SessionStore } from '../../Context.ts'
 import * as CookieSignature from '../../CookieSignature.ts'
 import * as FeatureFlags from '../../FeatureFlags.ts'
@@ -26,7 +26,6 @@ import { UserOnboardingService } from '../../user-onboarding.ts'
 import { LoggedInUser, UserSchema } from '../../user.ts'
 import { TemplatePage } from '../TemplatePage.ts'
 import * as ConstructPageUrls from './ConstructPageUrls.ts'
-import * as Http from './Http.ts'
 import { toPage } from './Page.ts'
 import type { ForceLogInResponse, Response } from './Response.ts'
 
@@ -102,11 +101,11 @@ export const toHttpServerResponse = (
       onSome: pageUrls =>
         pipe(
           pageUrls.localeUrls,
-          HashMap.reduce(Array.empty<(typeof Http.LinkHeaderSchema.Type)[number]>(), (links, url, locale) =>
-            Array.append(links, { uri: url.href, rel: 'alternate', hreflang: locale }),
+          HashMap.reduce(Array.empty<Headers.Link>(), (links, url, locale) =>
+            Array.append(links, { target: url.href, rel: ['alternate'], params: { hreflang: locale } }),
           ),
-          Array.prepend({ uri: pageUrls.canonical.href, rel: 'canonical' }),
-          Array.append({ uri: pageUrls.xDefault.href, rel: 'alternate', hreflang: 'x-default' }),
+          Array.prepend({ target: pageUrls.canonical.href, rel: ['canonical'], params: {} }),
+          Array.append({ target: pageUrls.xDefault.href, rel: ['alternate'], params: { hreflang: 'x-default' } }),
         ),
     })
 
@@ -138,7 +137,7 @@ export const toHttpServerResponse = (
       }),
       Array.match(links, {
         onEmpty: () => identity<HttpServerResponse.HttpServerResponse>,
-        onNonEmpty: links => HttpServerResponse.setHeader('Link', Schema.encodeSync(Http.LinkHeaderSchema)(links)),
+        onNonEmpty: links => HttpServerResponse.setHeader('Link', Headers.formatLink(links)),
       }),
       Boolean.match(allowRobots, {
         onFalse: () => HttpServerResponse.setHeader('X-Robots-Tag', 'none, noarchive'),
