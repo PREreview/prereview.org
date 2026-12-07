@@ -10,6 +10,8 @@ import { getTopicField, getTopicSubfield } from '../../types/Topic.ts'
 import type { PreprintId } from '../Preprints/index.ts'
 import * as Preprints from '../Preprints/index.ts'
 import * as Commands from './Commands/index.ts'
+import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
+import { ReviewRequestsAreUnavailable } from './Errors.ts'
 import * as Queries from './Queries/index.ts'
 import * as Workflows from './Workflows/index.ts'
 
@@ -50,13 +52,10 @@ export interface ReviewRequestForPrereviewer {
 
 export class ReviewRequestsNotFound extends Data.TaggedError('ReviewRequestsNotFound')<{ cause?: unknown }> {}
 
-export class ReviewRequestsAreUnavailable extends Data.TaggedError('ReviewRequestsAreUnavailable')<{
-  cause?: unknown
-}> {}
-
 export class ReviewRequests extends Context.Service<
   ReviewRequests,
   {
+    doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     getFiveMostRecent: Effect.Effect<ReadonlyArray<ReviewRequest>>
     listForPrereviewer: (
       requesterId: OrcidId.OrcidId,
@@ -68,7 +67,11 @@ export class ReviewRequests extends Context.Service<
       doiRegistrants?: Array.NonEmptyReadonlyArray<Registrant<Preprints.IndeterminatePreprintIdWithDoi['value']>>
     }) => Effect.Effect<PageOfReviewRequests, ReviewRequestsNotFound | ReviewRequestsAreUnavailable>
   }
->()('ReviewRequests') {}
+>()('ReviewRequests') {
+  static readonly doesADatasetHaveAReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['doesADatasetHaveAReviewRequest']>
+  ) => ReviewRequests.use(service => service.doesADatasetHaveAReviewRequest(...args))
+}
 
 export const getFiveMostRecent = ReviewRequests.use(service => service.getFiveMostRecent)
 
@@ -88,6 +91,7 @@ export const layer = pipe(
       )
 
       return {
+        doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
         getFiveMostRecent: pipe(
           Queries.getFiveMostRecentReviewRequests(),
           Effect.andThen(

@@ -71,3 +71,7 @@ export class ReviewRequestHasBeenWithdrawn extends Data.TaggedError('ReviewReque
 }> {}
 
 export class UnknownReviewRequest extends Data.TaggedError('UnknownReviewRequest')<{ cause?: unknown }> {}
+
+export class ReviewRequestsAreUnavailable extends Data.TaggedError('ReviewRequestsAreUnavailable')<{
+  cause?: unknown
+}> {}
