@@ -14,7 +14,7 @@ test('HTML looks right', async ({ page }) => {
         name: Name('Josiah Carberry'),
         emailAddress: EmailAddress('jcarberry@example.com'),
       },
-      preprint,
+      subject: preprint,
     }),
   )
 
@@ -30,7 +30,7 @@ test('text looks right', { tag: '@text' }, async () => {
         name: Name('Josiah Carberry'),
         emailAddress: EmailAddress('jcarberry@example.com'),
       },
-      preprint,
+      subject: preprint,
     }),
   )
 

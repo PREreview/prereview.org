@@ -11,7 +11,7 @@ export const AcknowledgeReviewRequest = Effect.fn('ReviewRequests.acknowledgeRev
     const reviewRequest = yield* Queries.getReviewRequestToAcknowledge({ reviewRequestId })
     const preprint = yield* Preprints.getPreprintTitle(reviewRequest.preprintId)
 
-    yield* Email.acknowledgeReviewRequest({ ...reviewRequest, preprint })
+    yield* Email.acknowledgeReviewRequest({ ...reviewRequest, subject: preprint })
 
     const sentAt = yield* Temporal.currentInstant
 

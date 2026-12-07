@@ -1,4 +1,5 @@
 import { Effect } from 'effect'
+import type * as Datasets from '../../../Domain/Datasets/index.ts'
 import type * as Preprints from '../../../Domain/Preprints/index.ts'
 import type * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
 import type { Nodemailer } from '../../../ExternalApis/index.ts'
@@ -8,13 +9,13 @@ import { DefaultLocale, getLocaleForLanguage, isUserSelectableLanguage, translat
 import { EmailAddress } from '../../../types/index.ts'
 
 export type ReviewRequest = Omit<ReviewRequests.ReviewRequestToAcknowledge, 'preprintId'> & {
-  readonly preprint: Preprints.PreprintTitle
+  readonly subject: Preprints.PreprintTitle | Datasets.DatasetTitle
 }
 
 export const CreateEmail: (reviewRequest: ReviewRequest) => Effect.Effect<Nodemailer.Email> = Effect.fnUntraced(
   function* (reviewRequest) {
-    const locale = isUserSelectableLanguage(reviewRequest.preprint.language)
-      ? getLocaleForLanguage(reviewRequest.preprint.language)
+    const locale = isUserSelectableLanguage(reviewRequest.subject.language)
+      ? getLocaleForLanguage(reviewRequest.subject.language)
       : DefaultLocale
     const t = translate(locale, 'email')
 
@@ -33,8 +34,8 @@ export const CreateEmail: (reviewRequest: ReviewRequest) => Effect.Effect<Nodema
                 <mj-text>${t('hiName')({ name: reviewRequest.requester.name })}</mj-text>
                 <mj-text
                   >${t('thanksReviewRequest')({
-                    preprintTitle: html`<cite ${languageAttributesFor(reviewRequest.preprint.language)}
-                      >${reviewRequest.preprint.title}</cite
+                    preprintTitle: html`<cite ${languageAttributesFor(reviewRequest.subject.language)}
+                      >${reviewRequest.subject.title}</cite
                     >`,
                   })}</mj-text
                 >
@@ -77,7 +78,7 @@ export const CreateEmail: (reviewRequest: ReviewRequest) => Effect.Effect<Nodema
       text: plainText`
 ${t('hiName')({ name: reviewRequest.requester.name })}
 
-${t('thanksReviewRequest')({ preprintTitle: reviewRequest.preprint.title })}
+${t('thanksReviewRequest')({ preprintTitle: reviewRequest.subject.title })}
 
 ${t('reviewRequestSharedWithCommunity')({ slackChannel: '#request-a-review' })}
 
