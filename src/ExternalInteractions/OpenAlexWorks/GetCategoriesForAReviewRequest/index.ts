@@ -1,4 +1,5 @@
 import { Array, Data, Effect, Filter, Match, Option, pipe, Schema } from 'effect'
+import * as Datasets from '../../../Domain/Datasets/index.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import { OpenAlex } from '../../../ExternalApis/index.ts'
 import { TopicIdFromOpenAlexUrlSchema, type TopicId } from '../../../types/Topic.ts'
@@ -12,15 +13,15 @@ export class CategoriesAreNotAvailable extends Data.TaggedError('CategoriesAreNo
   cause?: unknown
 }> {}
 
-export const GetCategoriesForAReviewRequest = (preprintId: Preprints.IndeterminatePreprintId) =>
+export const GetCategoriesForAReviewRequest = (id: Preprints.IndeterminatePreprintId | Datasets.DatasetId) =>
   pipe(
-    Match.value(preprintId),
+    Match.value(id),
     Match.tag('PhilsciPreprintId', () => Effect.fail('no DOI available')),
-    Match.orElse(preprintId =>
+    Match.orElse(id =>
       pipe(
-        OpenAlex.getWork(preprintId.value),
+        OpenAlex.getWork(id.value),
         Effect.map(work => work.topics),
-        Effect.catchTag('WorkIsNotFound', () => GetTopicsFromText(preprintId)),
+        Effect.catchTag('WorkIsNotFound', () => GetTopicsFromText(id)),
       ),
     ),
     Effect.map(
@@ -33,19 +34,24 @@ export const GetCategoriesForAReviewRequest = (preprintId: Preprints.Indetermina
         }) satisfies CategoriesForAReviewRequest,
     ),
     Effect.catch(error => new CategoriesAreNotAvailable({ cause: error })),
-    Effect.withSpan('OpenAlexWorks.getCategoriesForAReviewRequest', { attributes: { preprintId } }),
+    Effect.withSpan('OpenAlexWorks.getCategoriesForAReviewRequest', { attributes: { id } }),
   )
 
-const GetTopicsFromText = (preprintId: Preprints.IndeterminatePreprintIdWithDoi) =>
-  pipe(
-    Effect.logInfo('Work not found in OpenAlex; getting topics from its text'),
-    Effect.andThen(Preprints.getPreprint(preprintId)),
-    Effect.map(TextFromWork),
-    Effect.andThen(
-      Option.match({
-        onNone: () => Effect.succeed([]),
-        onSome: text => Effect.map(OpenAlex.getTopicsForText(text), textTopics => textTopics.topics),
-      }),
-    ),
-    Effect.withSpan('OpenAlexWorks.getTopicsFromText', { attributes: { preprintId } }),
-  )
+const GetTopicsFromText = (id: Preprints.IndeterminatePreprintIdWithDoi | Datasets.DatasetId) =>
+  Effect.gen(function* () {
+    yield* Effect.logInfo('Work not found in OpenAlex; getting topics from its text')
+
+    const work = isDatasetId(id) ? yield* Datasets.getDataset(id) : yield* Preprints.getPreprint(id)
+
+    const text = TextFromWork(work)
+
+    if (Option.isNone(text)) {
+      return []
+    }
+
+    const textTopics = yield* OpenAlex.getTopicsForText(text.value)
+
+    return textTopics.topics
+  }).pipe(Effect.withSpan('OpenAlexWorks.getTopicsFromText', { attributes: { id } }))
+
+const isDatasetId = Schema.is(Datasets.DatasetId)

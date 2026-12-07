@@ -1,4 +1,5 @@
 import { Array, Option, String } from 'effect'
+import type * as Datasets from '../../Domain/Datasets/index.ts'
 import type * as Preprints from '../../Domain/Preprints/index.ts'
 import { plainText } from '../../html.ts'
 
@@ -7,7 +8,7 @@ const minLength = 20
 const maxLength = 1999
 
 export const TextFromWork = (
-  work: Pick<Preprints.Preprint, 'title' | 'abstract'>,
+  work: Pick<Preprints.Preprint, 'title' | 'abstract'> | Pick<Datasets.Dataset, 'title' | 'abstract'>,
 ): Option.Option<{ title: string; abstract?: string }> => {
   const title = Array.fromIterable(plainText(work.title.text).toString().trim())
   const abstract = Array.fromIterable(

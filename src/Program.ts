@@ -66,7 +66,6 @@ const Domain = pipe(
 
 const ExternalInteractions = pipe(
   Layer.mergeAll(
-    DatasetData.layer,
     OpenAlexWorks.layer,
     OrcidRecords.layer,
     GhostPage.layer,
@@ -74,7 +73,7 @@ const ExternalInteractions = pipe(
     CommunitySlack.layer,
     ZenodoRecords.layer,
   ),
-  Layer.provideMerge(PreprintData.layer),
+  Layer.provideMerge(Layer.mergeAll(DatasetData.layer, PreprintData.layer)),
   Layer.provideMerge(Layer.mergeAll(Email.layer, LanguageDetection.layerCld)),
 )
 
