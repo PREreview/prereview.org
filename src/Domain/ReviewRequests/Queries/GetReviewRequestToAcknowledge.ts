@@ -27,7 +27,7 @@ const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForAPreprintWasAccepted',
+      'ReviewRequestWasAccepted',
       'ReviewRequestForAPreprintWasRejected',
       'EmailToAcknowledgeAReviewRequestForAPreprintWasSent',
     ],
@@ -49,7 +49,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       return yield* Result.fail(new Errors.ReviewRequestHasBeenRejected({}))
     }
 
-    if (!Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasAccepted'))) {
+    if (!Array.some(filteredEvents, hasTag('ReviewRequestWasAccepted'))) {
       return yield* Result.fail(new Errors.ReviewRequestHasNotBeenAccepted({}))
     }
 

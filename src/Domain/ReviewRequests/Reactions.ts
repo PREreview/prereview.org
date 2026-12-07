@@ -11,7 +11,7 @@ export const reactionsWorker = EventSubscription.make('ReviewRequests/Reactions'
       ],
       { concurrency: 'unbounded' },
     ),
-  ReviewRequestForAPreprintWasAccepted: event =>
+  ReviewRequestWasAccepted: event =>
     Effect.all(
       [
         Workflows.AcknowledgeReviewRequest.execute(event, { discard: true }),

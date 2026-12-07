@@ -8,7 +8,7 @@ export type Result = ReadonlyArray<{ id: Uuid.Uuid; publishedAt: Temporal.Instan
 const filter = Events.EventFilter({
   types: [
     'ReviewRequestForAPreprintWasPublished',
-    'ReviewRequestForAPreprintWasAccepted',
+    'ReviewRequestWasAccepted',
     'ReviewRequestFromAPreprintServerWasImported',
     'ReviewRequestByAPrereviewerWasImported',
     'ReviewRequestForAPreprintWasWithdrawn',
@@ -22,7 +22,7 @@ const query = (events: ReadonlyArray<Events.Event>): Result => {
       if (event._tag === 'ReviewRequestForAPreprintWasPublished') {
         return HashMap.set(state, event.reviewRequestId, event.publishedAt)
       }
-      if (event._tag === 'ReviewRequestForAPreprintWasAccepted') {
+      if (event._tag === 'ReviewRequestWasAccepted') {
         return HashMap.set(state, event.reviewRequestId, event.acceptedAt)
       }
       if (event._tag === 'ReviewRequestByAPrereviewerWasImported') {

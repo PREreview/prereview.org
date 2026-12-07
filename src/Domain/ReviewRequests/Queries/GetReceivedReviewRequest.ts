@@ -21,11 +21,7 @@ export type Result = Result.Result<
 
 const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
-    types: [
-      'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForAPreprintWasAccepted',
-      'ReviewRequestForAPreprintWasRejected',
-    ],
+    types: ['ReviewRequestForAPreprintWasReceived', 'ReviewRequestWasAccepted', 'ReviewRequestForAPreprintWasRejected'],
     predicates: { reviewRequestId },
   })
 
@@ -40,7 +36,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       () => new Errors.UnknownReviewRequest({}),
     )
 
-    if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasAccepted'))) {
+    if (Array.some(filteredEvents, hasTag('ReviewRequestWasAccepted'))) {
       return yield* Result.fail(new Errors.ReviewRequestHasBeenAccepted({}))
     }
 

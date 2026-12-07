@@ -2627,17 +2627,17 @@ export const reviewRequestForAPreprintWasReceived = ({
     })
     .map(data => new Events.ReviewRequestForAPreprintWasReceived(data))
 
-export const reviewRequestForAPreprintWasAccepted = ({
+export const reviewRequestWasAccepted = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasAccepted['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.ReviewRequestForAPreprintWasAccepted> =>
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestWasAccepted['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestWasAccepted> =>
   fc
     .record({
       acceptedAt: instant(),
       reviewRequestId: reviewRequestId ?? uuid(),
     })
-    .map(data => new Events.ReviewRequestForAPreprintWasAccepted(data))
+    .map(data => new Events.ReviewRequestWasAccepted(data))
 
 export const reviewRequestForAPreprintWasRejected = ({
   reviewRequestId,
@@ -2784,7 +2784,7 @@ export const reviewRequestEvent = (
     reviewRequestForAPreprintWasStarted(args),
     personaForAReviewRequestForAPreprintWasChosen(args),
     reviewRequestForAPreprintWasReceived(args),
-    reviewRequestForAPreprintWasAccepted(args),
+    reviewRequestWasAccepted(args),
     reviewRequestForAPreprintWasRejected(args),
     reviewRequestForAPreprintWasWithdrawn(args),
     reviewRequestFromAPreprintServerWasImported(args),

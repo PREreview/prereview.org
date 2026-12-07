@@ -35,7 +35,7 @@ const createFilter = ({ reviewRequestId }: Input) =>
       'PersonaForAReviewRequestForAPreprintWasChosen',
       'ReviewRequestForAPreprintWasPublished',
       'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForAPreprintWasAccepted',
+      'ReviewRequestWasAccepted',
       'ReviewRequestByAPrereviewerWasImported',
       'ReviewRequestFromAPreprintServerWasImported',
     ],
@@ -71,7 +71,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
 
     const received = Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived'))
 
-    const accepted = Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasAccepted'))
+    const accepted = Array.findLast(filteredEvents, hasTag('ReviewRequestWasAccepted'))
 
     return yield* Option.match(Option.all([received, accepted]), {
       onNone: () =>

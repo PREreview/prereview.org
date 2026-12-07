@@ -39,7 +39,7 @@ const eventTypes = [
   'ReviewRequestForAPreprintWasStarted',
   'ReviewRequestForAPreprintWasPublished',
   'ReviewRequestForAPreprintWasReceived',
-  'ReviewRequestForAPreprintWasAccepted',
+  'ReviewRequestWasAccepted',
   'ReviewRequestForAPreprintWasWithdrawn',
   'ReviewRequestByAPrereviewerWasImported',
   'ReviewRequestFromAPreprintServerWasImported',
@@ -165,7 +165,7 @@ const updateReviewRequestStateWithPertinentEvent = (
         language: undefined,
         preprintId: event.preprintId,
       }),
-    ReviewRequestForAPreprintWasAccepted: event =>
+    ReviewRequestWasAccepted: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
         ...review,
         published: event.acceptedAt,

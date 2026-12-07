@@ -40,7 +40,7 @@ const request2Received = new Events.ReviewRequestForAPreprintWasReceived({
   requester: Option.some(requester1),
   reviewRequestId: request2Id,
 })
-const request2Accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const request2Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ minutes: 1 }),
   reviewRequestId: request2Id,
 })

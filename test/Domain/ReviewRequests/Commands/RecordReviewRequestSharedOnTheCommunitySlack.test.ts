@@ -10,7 +10,7 @@ import { describe, expect, it } from '../../../vitest.ts'
 
 const reviewRequestId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
 const otherReviewRequestId = Uuid.Uuid('7bb629bd-9616-4e0f-bab7-f2ab07b95340')
-const reviewRequestForAPreprintWasAccepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const reviewRequestWasAccepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
 })
@@ -56,7 +56,7 @@ describe('foldState', () => {
       fastCheck: {
         examples: [
           [[[], reviewRequestId]], // no events
-          [[[reviewRequestForAPreprintWasAccepted], reviewRequestId]], // with events
+          [[[reviewRequestWasAccepted], reviewRequestId]], // with events
           [[[otherReviewRequestForAPreprintWasSharedOnTheCommunitySlack], reviewRequestId]], // for other review request
         ],
       },
@@ -89,7 +89,7 @@ describe('foldState', () => {
           ], // was shared
           [
             [
-              [reviewRequestForAPreprintWasAccepted, reviewRequestForAPreprintWasSharedOnTheCommunitySlack],
+              [reviewRequestWasAccepted, reviewRequestForAPreprintWasSharedOnTheCommunitySlack],
               reviewRequestId,
               reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
             ],

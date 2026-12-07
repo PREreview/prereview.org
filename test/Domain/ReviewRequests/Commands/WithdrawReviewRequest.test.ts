@@ -37,7 +37,7 @@ const received = new Events.ReviewRequestForAPreprintWasReceived({
   reviewRequestId: request1Id,
 })
 
-const accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
 })

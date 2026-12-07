@@ -51,12 +51,13 @@ export class ReviewRequestForAPreprintWasReceived extends Schema.TaggedClass<Rev
   },
 ) {}
 
-export class ReviewRequestForAPreprintWasAccepted extends Schema.TaggedClass<ReviewRequestForAPreprintWasAccepted>()(
-  'ReviewRequestForAPreprintWasAccepted',
+export class ReviewRequestWasAccepted extends Schema.TaggedClass<ReviewRequestWasAccepted>()(
+  'ReviewRequestWasAccepted',
   {
     acceptedAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
   },
+  { storedAs: 'ReviewRequestForAPreprintWasAccepted' },
 ) {}
 
 export class ReviewRequestForAPreprintWasRejected extends Schema.TaggedClass<ReviewRequestForAPreprintWasRejected>()(
@@ -161,7 +162,7 @@ export const ReviewRequestEvent = Schema.Union([
   PersonaForAReviewRequestForAPreprintWasChosen,
   ReviewRequestForAPreprintWasPublished,
   ReviewRequestForAPreprintWasReceived,
-  ReviewRequestForAPreprintWasAccepted,
+  ReviewRequestWasAccepted,
   ReviewRequestForAPreprintWasRejected,
   ReviewRequestForAPreprintWasWithdrawn,
   ReviewRequestFromAPreprintServerWasImported,

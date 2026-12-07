@@ -33,15 +33,15 @@ const otherReviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPr
   requester: Option.some({ name: Name.Name('Josiah Carberry') }),
   reviewRequestId: otherReviewRequestId,
 })
-const reviewRequestForAPreprintWasAccepted1 = new Events.ReviewRequestForAPreprintWasAccepted({
+const reviewRequestForAPreprintWasAccepted1 = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
 })
-const reviewRequestForAPreprintWasAccepted2 = new Events.ReviewRequestForAPreprintWasAccepted({
+const reviewRequestForAPreprintWasAccepted2 = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ minutes: 10 }),
   reviewRequestId,
 })
-const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
 })
@@ -101,7 +101,7 @@ describe('GetReceivedReviewRequest', () => {
       fc
         .tuple(
           fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
-          fc.reviewRequestForAPreprintWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, accepted]) =>
           Tuple.make(Array.make(received, accepted as Events.ReviewRequestEvent), reviewRequestId),

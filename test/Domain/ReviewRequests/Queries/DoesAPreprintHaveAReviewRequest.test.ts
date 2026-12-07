@@ -65,7 +65,7 @@ const request2Received = new Events.ReviewRequestForAPreprintWasReceived({
   requester: Option.some(requester3),
   reviewRequestId: request2Id,
 })
-const request2Accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const request2Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ minutes: 1 }),
   reviewRequestId: request2Id,
 })
@@ -76,7 +76,7 @@ const request3Received = new Events.ReviewRequestForAPreprintWasReceived({
   requester: Option.some(requester4),
   reviewRequestId: request3Id,
 })
-const request3Accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const request3Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 3 }),
   reviewRequestId: request3Id,
 })
@@ -87,7 +87,7 @@ const request4Received = new Events.ReviewRequestForAPreprintWasReceived({
   requester: Option.some(requester1),
   reviewRequestId: request4Id,
 })
-const request4Accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const request4Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 4 }),
   reviewRequestId: request4Id,
 })
@@ -98,7 +98,7 @@ const request5Received = new Events.ReviewRequestForAPreprintWasReceived({
   requester: Option.some(requester1),
   reviewRequestId: request5Id,
 })
-const request5Accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const request5Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 5 }),
   reviewRequestId: request5Id,
 })
@@ -109,7 +109,7 @@ const request6Received = new Events.ReviewRequestForAPreprintWasReceived({
   requester: Option.some(requester2),
   reviewRequestId: request6Id,
 })
-const request6Accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const request6Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 6 }),
   reviewRequestId: request6Id,
 })
@@ -120,7 +120,7 @@ const request7Received = new Events.ReviewRequestForAPreprintWasReceived({
   requester: Option.some(requester3),
   reviewRequestId: request7Id,
 })
-const request7Accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const request7Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 7 }),
   reviewRequestId: request7Id,
 })

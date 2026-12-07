@@ -471,7 +471,7 @@ test.extend(
         name: Name('Some Requester'),
       }),
     }),
-    new Events.ReviewRequestForAPreprintWasAccepted({
+    new Events.ReviewRequestWasAccepted({
       acceptedAt: now,
       reviewRequestId: reviewRequestId1,
     }),
@@ -499,7 +499,7 @@ test.extend(
         name: Name('Some Requester'),
       }),
     }),
-    new Events.ReviewRequestForAPreprintWasAccepted({
+    new Events.ReviewRequestWasAccepted({
       acceptedAt: now,
       reviewRequestId: reviewRequestId1,
     }),
@@ -535,7 +535,7 @@ test.extend(
         name: Name('Some Requester'),
       }),
     }),
-    new Events.ReviewRequestForAPreprintWasAccepted({
+    new Events.ReviewRequestWasAccepted({
       acceptedAt: now,
       reviewRequestId: reviewRequestId1,
     }),
@@ -548,7 +548,7 @@ test.extend(
         name: Name('Some Requester'),
       }),
     }),
-    new Events.ReviewRequestForAPreprintWasAccepted({
+    new Events.ReviewRequestWasAccepted({
       acceptedAt: now,
       reviewRequestId: reviewRequestId2,
     }),
@@ -594,7 +594,7 @@ test.extend(
         name: Name('Some Requester'),
       }),
     }),
-    new Events.ReviewRequestForAPreprintWasAccepted({
+    new Events.ReviewRequestWasAccepted({
       acceptedAt: now,
       reviewRequestId: reviewRequestId1,
     }),
@@ -612,7 +612,7 @@ test.extend(
         name: Name('Some Requester'),
       }),
     }),
-    new Events.ReviewRequestForAPreprintWasAccepted({
+    new Events.ReviewRequestWasAccepted({
       acceptedAt: now,
       reviewRequestId: reviewRequestId2,
     }),

@@ -50,7 +50,7 @@ const request3Imported = new Events.ReviewRequestByAPrereviewerWasImported({
   requester: { orcidId: OrcidId.OrcidId('0000-0002-1825-0097'), persona: 'public' },
   reviewRequestId: request3Id,
 })
-const request4Accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const request4Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 4 }),
   reviewRequestId: request4Id,
 })

@@ -36,7 +36,7 @@ const received = new Events.ReviewRequestForAPreprintWasReceived({
   reviewRequestId: requestId,
 })
 
-const accepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Instant.from('2026-11-02T09:00:00Z'),
   reviewRequestId: requestId,
 })

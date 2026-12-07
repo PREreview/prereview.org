@@ -26,11 +26,11 @@ const otherReviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPr
   requester: Option.some({ name: Name.Name('Josiah Carberry') }),
   reviewRequestId: otherReviewRequestId,
 })
-const reviewRequestForAPreprintWasAccepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const reviewRequestWasAccepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
 })
-const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestForAPreprintWasAccepted({
+const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
 })
@@ -158,11 +158,7 @@ describe('foldState', () => {
           [[[reviewRequestForAPreprintWasReceived, reviewRequestForAPreprintWasWithdrawn], reviewRequestId]], // was withdrawn
           [
             [
-              [
-                reviewRequestForAPreprintWasReceived,
-                reviewRequestForAPreprintWasAccepted,
-                reviewRequestForAPreprintWasWithdrawn,
-              ],
+              [reviewRequestForAPreprintWasReceived, reviewRequestWasAccepted, reviewRequestForAPreprintWasWithdrawn],
               reviewRequestId,
             ],
           ], // was withdrawn after being accepted
@@ -201,7 +197,7 @@ describe('foldState', () => {
           fc
             .tuple(
               fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
-              fc.reviewRequestForAPreprintWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
+              fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>
               Tuple.make(
@@ -219,12 +215,12 @@ describe('foldState', () => {
     {
       fastCheck: {
         examples: [
-          [[[reviewRequestForAPreprintWasReceived, reviewRequestForAPreprintWasAccepted], reviewRequestId]], // was accepted
+          [[[reviewRequestForAPreprintWasReceived, reviewRequestWasAccepted], reviewRequestId]], // was accepted
           [
             [
               [
                 reviewRequestForAPreprintWasReceived,
-                reviewRequestForAPreprintWasAccepted,
+                reviewRequestWasAccepted,
                 reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
               ],
               reviewRequestId,
@@ -234,7 +230,7 @@ describe('foldState', () => {
             [
               [
                 reviewRequestForAPreprintWasReceived,
-                reviewRequestForAPreprintWasAccepted,
+                reviewRequestWasAccepted,
                 otherReviewRequestForAPreprintWasReceived,
                 otherReviewRequestForAPreprintWasAccepted,
               ],
