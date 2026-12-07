@@ -69,7 +69,7 @@ export const serveStaticFiles = HttpMiddleware.make(app =>
     const response = HttpServerResponse.setHeader(
       yield* HttpServerResponse.file(filePath, {}),
       'Link',
-      `<${publicUrl.origin}${urlPath}>; rel="canonical"`,
+      Headers.formatLink([{ target: `${publicUrl.origin}${urlPath}`, rel: ['canonical'] }]),
     )
 
     if (!hasContentHash(filePath)) {

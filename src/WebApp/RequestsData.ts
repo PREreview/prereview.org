@@ -1,5 +1,5 @@
 import { Array, Effect, Match, Option, pipe, Schema, SchemaGetter, SchemaIssue, UndefinedOr } from 'effect'
-import { HttpServerResponse } from 'effect/http'
+import { Headers, HttpServerResponse } from 'effect/http'
 import * as Preprints from '../Domain/Preprints/index.ts'
 import * as ReviewRequests from '../Domain/ReviewRequests/index.ts'
 import * as PublicUrl from '../public-url.ts'
@@ -161,7 +161,7 @@ export const RequestsData: (query: {
     const nextLink = yield* PublicUrl.forRoute(Routes.RequestsData, { cursor: Array.headNonEmpty(rest).requestId })
 
     return yield* HttpServerResponse.schemaJson(Schema.Array(DataToRequestSchema), { concurrency: 'unbounded' })(page, {
-      headers: { Link: `<${nextLink.href}>; rel="next"` },
+      headers: { Link: Headers.formatLink([{ target: nextLink.href, rel: ['next'] }]) },
     })
   },
   Effect.tapError(error => Effect.annotateLogs(Effect.logError('Failed to create requests data list'), { error })),
