@@ -9,9 +9,12 @@ export const GetTopicsForText = (
 ): Effect.Effect<TextTopics, TextTopicsAreUnavailable, HttpClient.HttpClient> =>
   pipe(
     CreateRequest(text),
-    HttpClient.execute,
+    Effect.andThen(HttpClient.execute),
     Effect.andThen(HandleResponse),
-    Effect.catchTag('HttpClientError', error => new TextTopicsAreUnavailable({ cause: error })),
+    Effect.catchTags({
+      HttpBodyError: error => new TextTopicsAreUnavailable({ cause: error }),
+      HttpClientError: error => new TextTopicsAreUnavailable({ cause: error }),
+    }),
     Effect.tapError(error =>
       Effect.logError('Failed to get topics for text from OpenAlex').pipe(Effect.annotateLogs({ error })),
     ),

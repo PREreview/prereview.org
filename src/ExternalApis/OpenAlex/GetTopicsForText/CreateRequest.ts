@@ -1,6 +1,10 @@
+import { pipe, Schema } from 'effect'
 import { HttpClientRequest } from 'effect/http'
 
-export const CreateRequest = ({ title, abstract }: { title: string; abstract?: string | undefined }) =>
-  HttpClientRequest.get('https://api.openalex.org/text/topics', {
-    urlParams: { title, ...(typeof abstract === 'string' ? { abstract } : {}) },
-  })
+const TextSchema = Schema.Struct({ title: Schema.String, abstract: Schema.optional(Schema.String) })
+
+export const CreateRequest = (text: typeof TextSchema.Type) =>
+  pipe(
+    HttpClientRequest.post('https://api.openalex.org/text/topics'),
+    HttpClientRequest.schemaBodyJson(TextSchema)(text),
+  )
