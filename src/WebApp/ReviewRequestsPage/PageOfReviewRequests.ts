@@ -1,4 +1,6 @@
+import { Match } from 'effect'
 import { format } from 'fp-ts-routing'
+import * as Datasets from '../../Domain/Datasets/index.ts'
 import * as Preprints from '../../Domain/Preprints/index.ts'
 import type * as ReviewRequests from '../../Domain/ReviewRequests/index.ts'
 import { html } from '../../html.ts'
@@ -32,54 +34,100 @@ export const PageOfReviewRequests = ({
       ${form({ field, language, locale, server })}
 
       <ol class="cards" id="results">
-        ${reviewRequests.map(
-          (request, index) => html`
-            <li>
-              <article aria-labelledby="request-${index}-title">
-                <h2 id="request-${index}-title" class="visually-hidden">
-                  ${t(
-                    'requests-list',
-                    'requestTitle',
-                  )({
-                    preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
-                      >${request.preprint.title}</cite
-                    >`,
-                  })}
-                </h2>
+        ${reviewRequests.map((request, index) =>
+          Match.valueTags(request, {
+            PublishedPreprintReviewRequest: request => html`
+              <li>
+                <article aria-labelledby="request-${index}-title">
+                  <h2 id="request-${index}-title" class="visually-hidden">
+                    ${t(
+                      'requests-list',
+                      'requestTitle',
+                    )({
+                      preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
+                        >${request.preprint.title}</cite
+                      >`,
+                    })}
+                  </h2>
 
-                <a
-                  href="${format(writeReviewMatch.formatter, {
-                    id: request.preprint.id,
-                  })}"
-                  >${t(
-                    'requests-list',
-                    'requestText',
-                  )({
-                    preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
-                      >${request.preprint.title}</cite
-                    >`,
-                  })}
-                </a>
+                  <a
+                    href="${format(writeReviewMatch.formatter, {
+                      id: request.preprint.id,
+                    })}"
+                    >${t(
+                      'requests-list',
+                      'requestText',
+                    )({
+                      preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
+                        >${request.preprint.title}</cite
+                      >`,
+                    })}
+                  </a>
 
-                ${
-                  request.subfields.length > 0
-                    ? html`
-                        <ul class="categories">
-                          ${request.subfields.map(subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
-                        </ul>
-                      `
-                    : ''
-                }
+                  ${
+                    request.subfields.length > 0
+                      ? html`
+                          <ul class="categories">
+                            ${request.subfields.map(subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
+                          </ul>
+                        `
+                      : ''
+                  }
 
-                <dl>
-                  <dt>${t('requests-list', 'requestPublished')()}</dt>
-                  <dd>${renderDate(locale)(request.published)}</dd>
-                  <dt>${t('requests-list', 'requestServer')()}</dt>
-                  <dd>${Preprints.getServerName(request.preprint.id)}</dd>
-                </dl>
-              </article>
-            </li>
-          `,
+                  <dl>
+                    <dt>${t('requests-list', 'requestPublished')()}</dt>
+                    <dd>${renderDate(locale)(request.published)}</dd>
+                    <dt>${t('requests-list', 'requestServer')()}</dt>
+                    <dd>${Preprints.getServerName(request.preprint.id)}</dd>
+                  </dl>
+                </article>
+              </li>
+            `,
+            PublishedDatasetReviewRequest: request => html`
+              <li>
+                <article aria-labelledby="request-${index}-title">
+                  <h2 id="request-${index}-title" class="visually-hidden">
+                    ${t(
+                      'requests-list',
+                      'requestTitle',
+                    )({
+                      preprint: html`<cite ${languageAttributesFor(request.dataset.language)}
+                        >${request.dataset.title}</cite
+                      >`,
+                    })}
+                  </h2>
+
+                  <a href="${Routes.ReviewThisDataset.href({ datasetId: request.dataset.id })}"
+                    >${t(
+                      'requests-list',
+                      'requestText',
+                    )({
+                      preprint: html`<cite ${languageAttributesFor(request.dataset.language)}
+                        >${request.dataset.title}</cite
+                      >`,
+                    })}
+                  </a>
+
+                  ${
+                    request.subfields.length > 0
+                      ? html`
+                          <ul class="categories">
+                            ${request.subfields.map(subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
+                          </ul>
+                        `
+                      : ''
+                  }
+
+                  <dl>
+                    <dt>${t('requests-list', 'requestPublished')()}</dt>
+                    <dd>${renderDate(locale)(request.published)}</dd>
+                    <dt>${t('dataset-reviews-list', 'repository')()}</dt>
+                    <dd>${Datasets.getRepositoryName(request.dataset.id)}</dd>
+                  </dl>
+                </article>
+              </li>
+            `,
+          }),
         )}
       </ol>
 

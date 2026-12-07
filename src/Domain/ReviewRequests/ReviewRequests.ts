@@ -1,8 +1,7 @@
 import type { Temporal } from '@js-temporal/polyfill'
-import { type Array, Context, Data, Effect, flow, Layer, pipe, Scope } from 'effect'
+import { Context, Effect, flow, Layer, pipe, Scope } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { Html } from '../../html.ts'
-import type { FieldId } from '../../types/field.ts'
 import type { OrcidId } from '../../types/index.ts'
 import type { SubfieldId } from '../../types/subfield.ts'
 import type { PreprintId } from '../Preprints/index.ts'
@@ -17,25 +16,6 @@ import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestTo
 import * as Queries from './Queries/index.ts'
 import { Search } from './Search/index.ts'
 
-export interface ReviewRequest {
-  readonly published: Temporal.PlainDate
-  readonly fields: ReadonlyArray<FieldId>
-  readonly subfields: ReadonlyArray<SubfieldId>
-  readonly preprint: {
-    readonly id: PreprintId
-    readonly language: LanguageCode
-    readonly title: Html
-  }
-}
-
-export interface PageOfReviewRequests {
-  readonly currentPage: number
-  readonly totalPages: number
-  readonly field?: FieldId
-  readonly language?: LanguageCode
-  readonly reviewRequests: Array.NonEmptyReadonlyArray<ReviewRequest>
-}
-
 export interface ReviewRequestForPrereviewer {
   readonly published: Temporal.PlainDate
   readonly subfields: ReadonlyArray<SubfieldId>
@@ -45,8 +25,6 @@ export interface ReviewRequestForPrereviewer {
     readonly title: Html
   }
 }
-
-export class ReviewRequestsNotFound extends Data.TaggedError('ReviewRequestsNotFound')<{ cause?: unknown }> {}
 
 export class ReviewRequests extends Context.Service<
   ReviewRequests,

@@ -11,4 +11,11 @@ export type { ReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequest
 export * from './Queries/index.ts'
 export * from './Reactions.ts'
 export * from './ReviewRequests.ts'
+export {
+  PublishedDatasetReviewRequest,
+  PublishedPreprintReviewRequest,
+  ReviewRequestsNotFound,
+  type PageOfReviewRequests,
+  type PublishedReviewRequest,
+} from './Search/index.ts'
 export * from './Workflows/index.ts'

@@ -21,12 +21,24 @@ describe('ReviewRequestsPage', () => {
         field: fc.option(fc.fieldId(), { nil: undefined }),
         language: fc.option(fc.languageCode(), { nil: undefined }),
         reviewRequests: fc.nonEmptyArray(
-          fc.record({
-            fields: fc.array(fc.fieldId()),
-            subfields: fc.array(fc.subfieldId()),
-            published: fc.plainDate(),
-            preprint: fc.preprintTitle(),
-          }),
+          fc.oneof(
+            fc
+              .record({
+                fields: fc.array(fc.fieldId()),
+                subfields: fc.array(fc.subfieldId()),
+                published: fc.plainDate(),
+                preprint: fc.preprintTitle(),
+              })
+              .map(args => new ReviewRequests.PublishedPreprintReviewRequest(args)),
+            fc
+              .record({
+                fields: fc.array(fc.fieldId()),
+                subfields: fc.array(fc.subfieldId()),
+                published: fc.plainDate(),
+                dataset: fc.datasetTitle(),
+              })
+              .map(args => new ReviewRequests.PublishedDatasetReviewRequest(args)),
+          ),
         ),
       }),
     ],
