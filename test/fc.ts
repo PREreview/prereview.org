@@ -2627,6 +2627,39 @@ export const reviewRequestForAPreprintWasReceived = ({
     })
     .map(data => new Events.ReviewRequestForAPreprintWasReceived(data))
 
+export const reviewRequestForADatasetWasReceived = ({
+  reviewRequestId,
+  requester,
+}: {
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForADatasetWasReceived['reviewRequestId']>
+  requester?: fc.Arbitrary<Events.ReviewRequestForADatasetWasReceived['requester']>
+} = {}): fc.Arbitrary<Events.ReviewRequestForADatasetWasReceived> =>
+  fc
+    .record({
+      receivedAt: instant(),
+      receivedFrom: url(),
+      datasetId: datasetId(),
+      reviewRequestId: reviewRequestId ?? uuid(),
+      requester:
+        requester ??
+        maybe(
+          fc.record({
+            name: name(),
+            orcidId: fc.option(orcidId(), { nil: undefined }),
+            sciProfilesId: fc.option(sciProfilesId(), { nil: undefined }),
+            emailAddress: fc.option(emailAddress(), { nil: undefined }),
+          }),
+        ),
+    })
+    .map(data => new Events.ReviewRequestForADatasetWasReceived(data))
+
+export const reviewRequestWasReceived = (
+  args: {
+    reviewRequestId?: fc.Arbitrary<Events.ReviewRequestEvent['reviewRequestId']>
+  } = {},
+): fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived | Events.ReviewRequestForADatasetWasReceived> =>
+  fc.oneof(reviewRequestForAPreprintWasReceived(args), reviewRequestForADatasetWasReceived(args))
+
 export const reviewRequestWasAccepted = ({
   reviewRequestId,
 }: {
@@ -2784,6 +2817,7 @@ export const reviewRequestEvent = (
     reviewRequestForAPreprintWasStarted(args),
     personaForAReviewRequestWasChosen(args),
     reviewRequestForAPreprintWasReceived(args),
+    reviewRequestForADatasetWasReceived(args),
     reviewRequestWasAccepted(args),
     reviewRequestWasRejected(args),
     reviewRequestWasWithdrawn(args),

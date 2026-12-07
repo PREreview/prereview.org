@@ -1,5 +1,6 @@
 import { Temporal } from '@js-temporal/polyfill'
 import { Option, Result } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/WithdrawReviewRequest.ts'
@@ -33,6 +34,14 @@ const received = new Events.ReviewRequestForAPreprintWasReceived({
   receivedAt: now.subtract({ hours: 2 }),
   receivedFrom: new URL('http://example.com'),
   preprintId: preprintId1,
+  requester: Option.some(requester1),
+  reviewRequestId: request1Id,
+})
+
+const receivedForADataset = new Events.ReviewRequestForADatasetWasReceived({
+  receivedAt: now.subtract({ hours: 2 }),
+  receivedFrom: new URL('http://example.com'),
+  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
   requester: Option.some(requester1),
   reviewRequestId: request1Id,
 })
@@ -90,11 +99,14 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   })
 })
 
-describe('review request has not been accepted (%s)', () => {
+describe.each<[string, ReadonlyArray<Events.Event>]>([
+  ['received for a preprint', [received]],
+  ['received for a dataset', [receivedForADataset]],
+])('review request has not been accepted (%s)', (_case, events) => {
   it('withdraws the review request', () => {
     const { foldState, decide } = _.WithdrawReviewRequest
 
-    const state = foldState([received], input)
+    const state = foldState(events, input)
 
     const actual = decide(state, input)
 
@@ -112,11 +124,14 @@ describe('review request has not been accepted (%s)', () => {
   })
 })
 
-describe('review request has been rejected (%s)', () => {
+describe.each<[string, ReadonlyArray<Events.Event>]>([
+  ['received for a preprint', [received, rejected]],
+  ['received for a dataset', [receivedForADataset, rejected]],
+])('review request has been rejected (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
     const { foldState, decide } = _.WithdrawReviewRequest
 
-    const state = foldState([received, rejected], input)
+    const state = foldState(events, input)
 
     const actual = decide(state, input)
 
@@ -127,6 +142,7 @@ describe('review request has been rejected (%s)', () => {
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['started and published', [started, published]],
   ['received and accepted', [accepted, received]],
+  ['received for a dataset and accepted', [accepted, receivedForADataset]],
   ['imported from a PREreviewer', [importedPrereviewer]],
   ['imported from a preprint server', [importedPreprintServer]],
 ])('review request has been published (%s)', (_case, events) => {

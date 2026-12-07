@@ -100,7 +100,7 @@ describe('foldState', () => {
     'not yet rejected',
     [
       fc
-        .reviewRequestForAPreprintWasReceived()
+        .reviewRequestWasReceived()
         .map(received => Tuple.make(Array.of<Events.ReviewRequestEvent>(received), received.reviewRequestId)),
     ],
     ([[events, reviewRequestId]]) => {
@@ -135,7 +135,7 @@ describe('foldState', () => {
         .chain(reviewRequestId =>
           fc
             .tuple(
-              fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+              fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
               fc.reviewRequestWasWithdrawn({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>
@@ -195,7 +195,7 @@ describe('foldState', () => {
         .chain(reviewRequestId =>
           fc
             .tuple(
-              fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+              fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
               fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>
@@ -249,7 +249,7 @@ describe('foldState', () => {
         .chain(reviewRequestId =>
           fc
             .tuple(
-              fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+              fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
               fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>

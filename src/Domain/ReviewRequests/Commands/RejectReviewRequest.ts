@@ -29,6 +29,7 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
+      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasRejected',
       'ReviewRequestWasAccepted',
       'ReviewRequestWasWithdrawn',
@@ -39,7 +40,9 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
 export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, reviewRequestId: Uuid.Uuid): State => {
   const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
 
-  if (!Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived'))) {
+  if (
+    !Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived'))
+  ) {
     return new NotReceived()
   }
 

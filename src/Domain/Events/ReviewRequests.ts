@@ -3,6 +3,7 @@ import { SensitiveData } from '../../EventSourcing/index.ts'
 import { Slack } from '../../ExternalApis/index.ts'
 import { EmailAddress, Iso639, Name, OrcidId, SciProfilesId, Temporal, Uuid } from '../../types/index.ts'
 import { TopicIdSchema } from '../../types/Topic.ts'
+import * as Datasets from '../Datasets/index.ts'
 import * as Preprints from '../Preprints/index.ts'
 
 export type ReviewRequestEvent = typeof ReviewRequestEvent.Type
@@ -41,6 +42,24 @@ export class ReviewRequestForAPreprintWasReceived extends Schema.TaggedClass<Rev
     receivedAt: Temporal.InstantSchema,
     receivedFrom: Schema.URLFromString,
     preprintId: Preprints.IndeterminatePreprintIdFromStringSchema,
+    reviewRequestId: Uuid.UuidSchema,
+    requester: SensitiveData.SensitiveData(
+      Schema.Struct({
+        name: Name.NameSchema,
+        orcidId: Schema.optional(OrcidId.OrcidIdSchema),
+        sciProfilesId: Schema.optional(SciProfilesId.SciProfilesIdSchema),
+        emailAddress: Schema.optional(EmailAddress.EmailAddressSchema),
+      }),
+    ),
+  },
+) {}
+
+export class ReviewRequestForADatasetWasReceived extends Schema.TaggedClass<ReviewRequestForADatasetWasReceived>()(
+  'ReviewRequestForADatasetWasReceived',
+  {
+    receivedAt: Temporal.InstantSchema,
+    receivedFrom: Schema.URLFromString,
+    datasetId: Datasets.DatasetIdFromString,
     reviewRequestId: Uuid.UuidSchema,
     requester: SensitiveData.SensitiveData(
       Schema.Struct({
@@ -171,6 +190,7 @@ export const ReviewRequestEvent = Schema.Union([
   PersonaForAReviewRequestWasChosen,
   ReviewRequestWasPublished,
   ReviewRequestForAPreprintWasReceived,
+  ReviewRequestForADatasetWasReceived,
   ReviewRequestWasAccepted,
   ReviewRequestWasRejected,
   ReviewRequestWasWithdrawn,

@@ -38,6 +38,7 @@ const createFilter = (input: Input) =>
     types: [
       'ReviewRequestWasPublished',
       'ReviewRequestForAPreprintWasReceived',
+      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasAccepted',
       'ReviewRequestWasRejected',
       'ReviewRequestByAPrereviewerWasImported',
@@ -56,6 +57,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
       hasTag(
         'ReviewRequestWasPublished',
         'ReviewRequestForAPreprintWasReceived',
+        'ReviewRequestForADatasetWasReceived',
         'ReviewRequestByAPrereviewerWasImported',
         'ReviewRequestFromAPreprintServerWasImported',
       ),
@@ -73,7 +75,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
   }
 
   if (
-    Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived')) &&
+    Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived')) &&
     !Array.some(filteredEvents, hasTag('ReviewRequestWasAccepted'))
   ) {
     return new HasNotBeenAccepted()
