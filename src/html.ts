@@ -52,21 +52,24 @@ export class PlainText extends Data.TaggedClass('PlainText')<{
 export const HtmlFromSelfSchema: Schema.Codec<Html> = Schema.instanceOf(Html)
 
 export const HtmlSchema: Schema.Codec<Html, string> = Schema.String.pipe(
-  Schema.decodeTo(HtmlFromSelfSchema, SchemaTransformation.transform({ decode: rawHtml, encode: String })),
+  Schema.decodeTo(HtmlFromSelfSchema, SchemaTransformation.transform({ decode: rawHtml, encode: Struct.get('value') })),
 )
 
 export const SanitizeHtmlSchema = (options: Parameters<typeof sanitizeHtml>[1] = {}): Schema.Codec<Html, string> =>
   Schema.String.pipe(
     Schema.decodeTo(
       HtmlFromSelfSchema,
-      SchemaTransformation.transform({ decode: string => sanitizeHtml(string, options), encode: String }),
+      SchemaTransformation.transform({ decode: string => sanitizeHtml(string, options), encode: Struct.get('value') }),
     ),
   )
 
 export const PlainTextFromSelfSchema: Schema.Codec<PlainText> = Schema.instanceOf(PlainText)
 
 export const PlainTextSchema: Schema.Codec<PlainText, string> = Schema.String.pipe(
-  Schema.decodeTo(PlainTextFromSelfSchema, SchemaTransformation.transform({ decode: plainText, encode: String })),
+  Schema.decodeTo(
+    PlainTextFromSelfSchema,
+    SchemaTransformation.transform({ decode: plainText, encode: Struct.get('value') }),
+  ),
 )
 
 type Placeholder = ReadonlyArray<Html | PlainText> | Html | PlainText | string | number
@@ -245,7 +248,7 @@ export function fixHeadingLevels(currentLevel: 1 | 2 | 3, input: Html): Html {
   }
 
   return rawHtml(
-    input.toString().replaceAll(/(?<=<\/?h)([1-6])(?=\s|>)/gi, level => String(parseInt(level, 10) + offset)),
+    input.toString().replaceAll(/(?<=<\/?h)([1-6])(?=\s|>)/gi, level => (parseInt(level, 10) + offset).toString()),
   )
 }
 
@@ -279,7 +282,7 @@ export const RawHtmlC = C.make(
       ),
     ),
   ),
-  { encode: String },
+  { encode: Struct.get('value') },
 )
 
 function texToMathml(input: string) {
