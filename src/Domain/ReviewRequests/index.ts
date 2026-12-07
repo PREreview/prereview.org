@@ -13,7 +13,6 @@ import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { ReviewRequestsAreUnavailable } from './Errors.ts'
 import * as Queries from './Queries/index.ts'
-import * as Workflows from './Workflows/index.ts'
 
 export * from './Commands/index.ts'
 export * from './Errors.ts'
@@ -172,6 +171,5 @@ export const layer = pipe(
       }
     }),
   ),
-  Layer.provideMerge(Workflows.workflowsLayer),
   Layer.provideMerge(Layer.mergeAll(Commands.commandsLayer, Queries.queriesLayer)),
 )

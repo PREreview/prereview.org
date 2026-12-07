@@ -57,7 +57,7 @@ const Workers = Layer.mergeAll(
 )
 
 const Domain = pipe(
-  PreprintReviews.workflowsLayer,
+  Layer.mergeAll(PreprintReviews.workflowsLayer, ReviewRequests.workflowsLayer),
   Layer.provideMerge(Layer.mergeAll(AuthorInvites.layer, Comments.layer, Prereviews.layer, ReviewRequests.layer)),
   Layer.provideMerge(Layer.mergeAll(DatasetReviews.layer, PreprintReviews.layer)),
   Layer.provideMerge(Prereviewers.layer),
