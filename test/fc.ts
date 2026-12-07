@@ -107,6 +107,7 @@ import type {
 } from '../src/Domain/Prereviewers/index.ts'
 import * as Prereviewers from '../src/Domain/Prereviewers/index.ts'
 import type { ReviewRequestToAcknowledgeDetails } from '../src/Domain/ReviewRequests/GetReviewRequestToAcknowledge/Query.ts'
+import type { ReviewRequestToShareOnTheCommunitySlackDetails } from '../src/Domain/ReviewRequests/GetReviewRequestToShareOnTheCommunitySlack/Query.ts'
 import * as ReviewRequests from '../src/Domain/ReviewRequests/index.ts'
 import { type ContentfulConfig, ContentfulId } from '../src/ExternalApis/Contentful/index.ts'
 import { type CoarNotify, type Nodemailer, type OpenAlex, Slack } from '../src/ExternalApis/index.ts'
@@ -2087,6 +2088,33 @@ export const reviewRequestForADatasetToAcknowledgeDetails = (): fc.Arbitrary<
     requester: fc.record({ name: name(), emailAddress: emailAddress() }),
     datasetId: datasetId(),
   })
+
+export const prereviewerAuthor = ({ persona }: { persona?: 'public' | 'pseudonym' } = {}): fc.Arbitrary<
+  Extract<ReviewRequestToShareOnTheCommunitySlackDetails['author'], { _tag: 'Prereviewer' }>
+> =>
+  fc.record({
+    _tag: constant('Prereviewer'),
+    orcidId: orcidId(),
+    persona: persona !== undefined ? constant(persona) : constantFrom('public', 'pseudonym'),
+  })
+
+export const requesterAuthor = (): fc.Arbitrary<
+  Extract<ReviewRequestToShareOnTheCommunitySlackDetails['author'], { _tag: 'Requester' }>
+> => fc.record({ _tag: constant('Requester'), name: maybe(name()) })
+
+export const reviewRequestToShareOnTheCommunitySlackDetails = ({
+  author,
+}: {
+  author?: fc.Arbitrary<ReviewRequestToShareOnTheCommunitySlackDetails['author']>
+} = {}): fc.Arbitrary<ReviewRequestToShareOnTheCommunitySlackDetails> =>
+  fc.record({
+    author: author ?? fc.oneof(prereviewerAuthor(), requesterAuthor()),
+    preprintId: indeterminatePreprintId(),
+  })
+
+export const reviewRequestToShareOnTheCommunitySlack =
+  (): fc.Arbitrary<ReviewRequests.ReviewRequestToShareOnTheCommunitySlack> =>
+    fc.record({ author: maybe(name()), preprint: preprint() })
 
 export const reviewRequestToAcknowledgeDetails = (): fc.Arbitrary<ReviewRequestToAcknowledgeDetails> =>
   fc.oneof(reviewRequestForAPreprintToAcknowledgeDetails(), reviewRequestForADatasetToAcknowledgeDetails())

@@ -1,31 +1,20 @@
-import { Effect, Match, Option, pipe, Struct } from 'effect'
+import { Effect } from 'effect'
 import { CommunitySlack } from '../../../ExternalInteractions/index.ts'
 import type { Uuid } from '../../../types/index.ts'
-import * as Preprints from '../../Preprints/index.ts'
-import * as Prereviewers from '../../Prereviewers/index.ts'
 import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
-import * as Queries from '../Queries/index.ts'
+import { ReviewRequests } from '../ReviewRequests.ts'
 
 export const NotifyCommunitySlack = Effect.fn('ReviewRequests.notifyCommunitySlack')(
   function* (reviewRequestId: Uuid.Uuid) {
-    const reviewRequest = yield* Queries.getPublishedReviewRequest({ reviewRequestId })
+    const reviewRequest = yield* ReviewRequests.getReviewRequestToShareOnTheCommunitySlack(reviewRequestId)
 
-    const author = yield* Match.valueTags(reviewRequest, {
-      PublishedReceivedReviewRequest: reviewRequest =>
-        Effect.succeed(Option.map(reviewRequest.author, Struct.get('name'))),
-      PublishedPrereviewerReviewRequest: reviewRequest =>
-        pipe(Prereviewers.getPersona(reviewRequest.author), Effect.map(Prereviewers.getPersonaName)),
-    })
-
-    const preprint = yield* Preprints.getPreprint(reviewRequest.preprintId)
-
-    const message = yield* CommunitySlack.sharePreprintReviewRequest({ author, preprint })
+    const message = yield* CommunitySlack.sharePreprintReviewRequest(reviewRequest)
 
     yield* Commands.recordReviewRequestSharedOnTheCommunitySlack({
       channelId: message.channelId,
       messageTimestamp: message.messageTimestamp,
-      reviewRequestId: reviewRequest.id,
+      reviewRequestId,
     })
   },
   Effect.catch(error => new Errors.FailedToNotifyCommunitySlack({ cause: error })),

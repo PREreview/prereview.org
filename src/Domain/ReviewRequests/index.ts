@@ -1,6 +1,7 @@
 export * from './Commands/index.ts'
 export * from './Errors.ts'
 export { ReviewRequestIsUnavailable, type ReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
+export type { ReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
 export * from './Queries/index.ts'
 export * from './Reactions.ts'
 export * from './ReviewRequests.ts'

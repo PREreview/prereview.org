@@ -13,6 +13,7 @@ import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { ReviewRequestsAreUnavailable } from './Errors.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
+import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
 import * as Queries from './Queries/index.ts'
 
 export interface ReviewRequest {
@@ -52,6 +53,7 @@ export class ReviewRequests extends Context.Service<
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     getFiveMostRecent: Effect.Effect<ReadonlyArray<ReviewRequest>>
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
+    getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
     listForPrereviewer: (
       requesterId: OrcidId.OrcidId,
     ) => Effect.Effect<ReadonlyArray<ReviewRequestForPrereviewer>, ReviewRequestsAreUnavailable>
@@ -70,6 +72,10 @@ export class ReviewRequests extends Context.Service<
   static readonly getReviewRequestToAcknowledge = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToAcknowledge']>
   ) => ReviewRequests.use(service => service.getReviewRequestToAcknowledge(...args))
+
+  static readonly getReviewRequestToShareOnTheCommunitySlack = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToShareOnTheCommunitySlack']>
+  ) => ReviewRequests.use(service => service.getReviewRequestToShareOnTheCommunitySlack(...args))
 }
 
 export const getFiveMostRecent = ReviewRequests.use(service => service.getFiveMostRecent)
@@ -92,6 +98,7 @@ export const layer = pipe(
       return {
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
+        getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
         getFiveMostRecent: pipe(
           Queries.getFiveMostRecentReviewRequests(),
           Effect.andThen(
