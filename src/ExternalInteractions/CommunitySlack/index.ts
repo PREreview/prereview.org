@@ -7,6 +7,7 @@ import type { CommunitySlackChannelIds } from './ChannelIds.ts'
 import { GetSlackUser } from './GetSlackUser/index.ts'
 import { RemoveOrcidFromSlackProfile } from './RemoveOrcidFromSlackProfile/index.ts'
 import { ShareDatasetReview } from './ShareDatasetReview/index.ts'
+import { ShareDatasetReviewRequest } from './ShareDatasetReviewRequest/index.ts'
 import { SharePreprintReview } from './SharePreprintReview/index.ts'
 import { SharePreprintReviewRequest } from './SharePreprintReviewRequest/index.ts'
 import type { ShouldUpdateCommunitySlack } from './ShouldUpdateCommunitySlack.ts'
@@ -15,6 +16,7 @@ export { FailedToAddOrcidToSlackProfile } from './AddOrcidToSlackProfile/index.t
 export * from './ChannelIds.ts'
 export { FailedToRemoveOrcidFromSlackProfile } from './RemoveOrcidFromSlackProfile/index.ts'
 export { FailedToShareDatasetReview, type DatasetReview } from './ShareDatasetReview/index.ts'
+export { FailedToShareDatasetReviewRequest, type DatasetReviewRequest } from './ShareDatasetReviewRequest/index.ts'
 export { FailedToSharePreprintReview, type PreprintReview } from './SharePreprintReview/index.ts'
 export { FailedToSharePreprintReviewRequest, type PreprintReviewRequest } from './SharePreprintReviewRequest/index.ts'
 export * from './ShouldUpdateCommunitySlack.ts'
@@ -42,6 +44,13 @@ export class CommunitySlack extends Context.Service<
     ) => Effect.Effect<
       Effect.Success<ReturnType<typeof ShareDatasetReview>>,
       Effect.Error<ReturnType<typeof ShareDatasetReview>>
+    >
+    shareDatasetReviewRequest: (
+      ...args: Parameters<typeof ShareDatasetReviewRequest>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof ShareDatasetReviewRequest>>,
+      Effect.Error<ReturnType<typeof ShareDatasetReviewRequest>>,
+      Scope.Scope
     >
     sharePreprintReview: (
       ...args: Parameters<typeof SharePreprintReview>
@@ -76,6 +85,10 @@ export const shareDatasetReview = (...args: Parameters<(typeof CommunitySlack.Se
 export const sharePreprintReview = (...args: Parameters<(typeof CommunitySlack.Service)['sharePreprintReview']>) =>
   CommunitySlack.use(service => service.sharePreprintReview(...args))
 
+export const shareDatasetReviewRequest = (
+  ...args: Parameters<(typeof CommunitySlack.Service)['shareDatasetReviewRequest']>
+) => CommunitySlack.use(service => service.shareDatasetReviewRequest(...args))
+
 export const sharePreprintReviewRequest = (
   ...args: Parameters<(typeof CommunitySlack.Service)['sharePreprintReviewRequest']>
 ) => CommunitySlack.use(service => service.sharePreprintReviewRequest(...args))
@@ -105,6 +118,7 @@ export const make: Effect.Effect<
     getSlackUser: flow(GetSlackUser, Effect.provide(context)),
     removeOrcidFromSlackProfile: flow(RemoveOrcidFromSlackProfile, Effect.provide(context)),
     shareDatasetReview: flow(ShareDatasetReview, Effect.provide(context)),
+    shareDatasetReviewRequest: flow(ShareDatasetReviewRequest, Effect.provide(context)),
     sharePreprintReview: flow(SharePreprintReview, Effect.provide(context)),
     sharePreprintReviewRequest: flow(SharePreprintReviewRequest, Effect.provide(context)),
   }
