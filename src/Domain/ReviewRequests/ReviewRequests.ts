@@ -12,6 +12,7 @@ import * as Preprints from '../Preprints/index.ts'
 import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { ReviewRequestsAreUnavailable } from './Errors.ts'
+import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
@@ -52,7 +53,7 @@ export class ReviewRequests extends Context.Service<
   ReviewRequests,
   {
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
-    getFiveMostRecent: Effect.Effect<ReadonlyArray<ReviewRequest>>
+    getFiveMostRecent: GetFiveMostRecent
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     getReviewRequestToCategorize: GetReviewRequestToCategorize
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
@@ -106,27 +107,7 @@ export const layer = pipe(
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
         getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
-        getFiveMostRecent: pipe(
-          Queries.getFiveMostRecentReviewRequests(),
-          Effect.andThen(
-            Effect.partition(
-              Effect.fnUntraced(function* (reviewRequest) {
-                return {
-                  ...reviewRequest,
-                  published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
-                  preprint: yield* Preprints.getPreprintTitle(reviewRequest.preprintId),
-                  fields: Array.dedupe(Array.map(reviewRequest.topics, getTopicField)),
-                  subfields: Array.dedupe(Array.map(reviewRequest.topics, getTopicSubfield)),
-                }
-              }),
-              { concurrency: 'unbounded' },
-            ),
-          ),
-          Effect.map(Tuple.get(0)),
-          Effect.orElseSucceed(Array.empty),
-          Effect.provide(context),
-          Effect.withSpan('ReviewRequests.getFiveMostRecent'),
-        ),
+        getFiveMostRecent: yield* GetFiveMostRecent,
         listForPrereviewer: flow(
           requesterId => Queries.listAllPublishedReviewRequestsByAPrereviewer({ requesterId }),
           Effect.andThen(
