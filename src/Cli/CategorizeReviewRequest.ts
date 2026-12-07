@@ -1,7 +1,6 @@
 import { Console, Effect, pipe } from 'effect'
 import { Argument, Command, Flag } from 'effect/cli'
-import * as Preprints from '../Domain/Preprints/index.ts'
-import * as ReviewRequests from '../Domain/ReviewRequests/index.ts'
+import { categorizeReviewRequest, ReviewRequests } from '../Domain/ReviewRequests/index.ts'
 import { OpenAlexWorks } from '../ExternalInteractions/index.ts'
 import { Uuid } from '../types/index.ts'
 
@@ -16,30 +15,24 @@ const program = Effect.fnUntraced(function* ({
   dryRun: boolean
   reviewRequestId: Uuid.Uuid
 }) {
-  const reviewRequest = yield* ReviewRequests.getPublishedReviewRequest({ reviewRequestId })
+  const { preprint } = yield* ReviewRequests.getReviewRequestToCategorize(reviewRequestId)
 
-  const { preprint, categories } = yield* Effect.all(
-    {
-      preprint: Preprints.getPreprintTitle(reviewRequest.preprintId),
-      categories: OpenAlexWorks.getCategoriesForAReviewRequest(reviewRequest.preprintId),
-    },
-    { concurrency: 'unbounded' },
-  )
+  const categories = yield* OpenAlexWorks.getCategoriesForAReviewRequest(preprint.id)
 
   if (dryRun) {
     yield* Console.log({
       language: preprint.language,
       topics: categories.topics,
-      reviewRequestId: reviewRequest.id,
+      reviewRequestId,
     })
 
     return
   }
 
-  yield* ReviewRequests.categorizeReviewRequest({
+  yield* categorizeReviewRequest({
     language: preprint.language,
     topics: categories.topics,
-    reviewRequestId: reviewRequest.id,
+    reviewRequestId,
   })
 })
 

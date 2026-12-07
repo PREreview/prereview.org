@@ -18,7 +18,14 @@ import * as ReviewRequest from './Domain/ReviewRequests/index.ts'
 import { embeddingsLayer } from './Embeddings/index.ts'
 import { SqlSensitiveDataStore } from './EventSourcing/index.ts'
 import { Crossref, Datacite, JapanLinkCenter, OpenAlex, Orcid, Philsci, Zenodo } from './ExternalApis/index.ts'
-import { Email, LanguageDetection, OpenAlexWorks, OrcidRecords, PreprintData } from './ExternalInteractions/index.ts'
+import {
+  DatasetData,
+  Email,
+  LanguageDetection,
+  OpenAlexWorks,
+  OrcidRecords,
+  PreprintData,
+} from './ExternalInteractions/index.ts'
 import * as FeatureFlags from './FeatureFlags.ts'
 import * as LoggingHttpClient from './LoggingHttpClient.ts'
 import * as LoggingWorkflowEngine from './LoggingWorkflowEngine.ts'
@@ -52,18 +59,17 @@ pipe(
       Layer.effectDiscard(StatefulQueries.replay),
       Layer.provideMerge(Comments.layer),
       Layer.provideMerge(PreprintReviews.layer),
+      Layer.provideMerge(ReviewRequest.layer),
       Layer.provideMerge(
         Layer.mergeAll(
           DatasetReviews.commandsLayer,
           OpenAlexWorks.layer,
           Prereviewers.layer,
-          ReviewRequest.queriesLayer,
-          ReviewRequest.commandsLayer,
           embeddingsLayer,
           Layer.provide(LoggingWorkflowEngine.layer, ClusterWorkflowEngine.layer),
         ),
       ),
-      Layer.provideMerge(PreprintData.layer),
+      Layer.provideMerge(Layer.mergeAll(DatasetData.layer, PreprintData.layer)),
       Layer.provide([ContactEmailAddresses.layer, ClusterLayer]),
       Layer.provideMerge(Clubs.layer),
       Layer.provide([

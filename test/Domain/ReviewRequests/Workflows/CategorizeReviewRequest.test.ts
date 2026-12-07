@@ -1,12 +1,17 @@
 import { Effect, Layer, pipe, Result } from 'effect'
-import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
+import { ReviewRequestIsUnavailable } from '../../../../src/Domain/ReviewRequests/GetReviewRequestToCategorize/Types.ts'
+import {
+  FailedToCategorizeReviewRequest,
+  ReviewRequestCommands,
+  ReviewRequests,
+  ReviewRequestWasAlreadyCategorized,
+  UnknownReviewRequest,
+} from '../../../../src/Domain/ReviewRequests/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Workflows/CategorizeReviewRequest.ts'
 import { UnableToHandleCommand } from '../../../../src/EventSourcing/Commands.ts'
-import * as Queries from '../../../../src/EventSourcing/Queries.ts'
 import { OpenAlexWorks } from '../../../../src/ExternalInteractions/index.ts'
 import * as fc from '../../../fc.ts'
-import { describe, expect, it } from '../../../vitest.ts'
+import { describe, expect, it, vi } from '../../../vitest.ts'
 
 describe('CategorizeReviewRequest', () => {
   describe('when the request can be categorized', () => {
@@ -14,129 +19,87 @@ describe('CategorizeReviewRequest', () => {
       'when the command can be completed',
       [
         fc.uuid(),
-        fc.publishedReviewRequest(),
-        fc.preprintTitle(),
-        fc.record({
-          language: fc.some(fc.languageCode()),
-          topics: fc.array(fc.topicId()),
-        }),
+        fc.reviewRequestToCategorize(),
+        fc.record({ language: fc.some(fc.languageCode()), topics: fc.array(fc.topicId()) }),
       ],
-      ([reviewRequestId, reviewRequest, preprint, categories]) =>
+      ([reviewRequestId, reviewRequest, categories]) =>
         Effect.gen(function* () {
-          const actual = yield* pipe(_.CategorizeReviewRequest(reviewRequestId), Effect.result)
+          const getCategoriesForAReviewRequest = vi.fn<
+            (typeof OpenAlexWorks.OpenAlexWorks.Service)['getCategoriesForAReviewRequest']
+          >(() => Effect.succeed(categories))
+          const categorizeReviewRequest = vi.fn<(typeof ReviewRequestCommands.Service)['categorizeReviewRequest']>(
+            () => Effect.void,
+          )
+
+          const actual = yield* pipe(
+            _.CategorizeReviewRequest(reviewRequestId),
+            Effect.provide([
+              Layer.mock(OpenAlexWorks.OpenAlexWorks, { getCategoriesForAReviewRequest }),
+              Layer.mock(ReviewRequestCommands, { categorizeReviewRequest }),
+            ]),
+            Effect.result,
+          )
 
           expect(actual).toStrictEqual(Result.void)
+          expect(getCategoriesForAReviewRequest).toHaveBeenCalledWith(reviewRequest.preprint.id)
+          expect(categorizeReviewRequest).toHaveBeenCalledWith({
+            language: reviewRequest.preprint.language,
+            topics: categories.topics,
+            reviewRequestId,
+          })
         }).pipe(
-          Effect.provide([
-            Layer.mock(OpenAlexWorks.OpenAlexWorks, {
-              getCategoriesForAReviewRequest: () => Effect.succeed(categories),
-            }),
-            Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
-            Layer.mock(ReviewRequests.ReviewRequestCommands, {
-              categorizeReviewRequest: () => Effect.void,
-            }),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {
-              getPublishedReviewRequest: () => Effect.succeed(reviewRequest),
-            }),
-          ]),
+          Effect.provide(
+            Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => Effect.succeed(reviewRequest) }),
+          ),
         ),
     )
+
     it.effect.prop(
       "when the command can't be completed",
       [
         fc.uuid(),
-        fc.publishedReviewRequest(),
-        fc.preprintTitle(),
-        fc.record({
-          language: fc.some(fc.languageCode()),
-          topics: fc.array(fc.topicId()),
-        }),
+        fc.reviewRequestToCategorize(),
+        fc.record({ language: fc.some(fc.languageCode()), topics: fc.array(fc.topicId()) }),
         fc
           .anything()
           .chain(cause =>
-            fc.constantFrom(
-              new ReviewRequests.ReviewRequestWasAlreadyCategorized({ cause }),
-              new UnableToHandleCommand({ cause }),
-            ),
+            fc.constantFrom(new ReviewRequestWasAlreadyCategorized({ cause }), new UnableToHandleCommand({ cause })),
           ),
       ],
-      ([reviewRequestId, reviewRequest, preprint, categories, error]) =>
+      ([reviewRequestId, reviewRequest, categories, error]) =>
         Effect.gen(function* () {
           const actual = yield* pipe(_.CategorizeReviewRequest(reviewRequestId), Effect.result)
 
-          expect(actual).toStrictEqual(
-            Result.fail(new ReviewRequests.FailedToCategorizeReviewRequest({ cause: error })),
-          )
+          expect(actual).toStrictEqual(Result.fail(new FailedToCategorizeReviewRequest({ cause: error })))
         }).pipe(
           Effect.provide([
             Layer.mock(OpenAlexWorks.OpenAlexWorks, {
               getCategoriesForAReviewRequest: () => Effect.succeed(categories),
             }),
-            Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
-            Layer.mock(ReviewRequests.ReviewRequestCommands, {
-              categorizeReviewRequest: () => error,
-            }),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {
-              getPublishedReviewRequest: () => Effect.succeed(reviewRequest),
-            }),
+            Layer.mock(ReviewRequestCommands, { categorizeReviewRequest: () => error }),
+            Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => Effect.succeed(reviewRequest) }),
           ]),
         ),
     )
   })
 
   it.effect.prop(
-    "when the preprint can't be loaded",
-    [
-      fc.uuid(),
-      fc.publishedReviewRequest(),
-      fc.record({
-        language: fc.some(fc.languageCode()),
-        topics: fc.array(fc.topicId()),
-      }),
-      fc
-        .anything()
-        .chain(cause =>
-          fc.constantFrom(new Preprints.PreprintIsNotFound({ cause }), new Preprints.PreprintIsUnavailable({ cause })),
-        ),
-    ],
-    ([reviewRequestId, reviewRequest, categories, error]) =>
-      Effect.gen(function* () {
-        const actual = yield* pipe(_.CategorizeReviewRequest(reviewRequestId), Effect.result)
-
-        expect(actual).toStrictEqual(Result.fail(new ReviewRequests.FailedToCategorizeReviewRequest({ cause: error })))
-      }).pipe(
-        Effect.provide([
-          Layer.mock(OpenAlexWorks.OpenAlexWorks, { getCategoriesForAReviewRequest: () => Effect.succeed(categories) }),
-          Layer.mock(Preprints.Preprints, { getPreprintTitle: () => error }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
-            getPublishedReviewRequest: () => Effect.succeed(reviewRequest),
-          }),
-        ]),
-      ),
-  )
-
-  it.effect.prop(
     "when the request can't be categorized",
     [
       fc.uuid(),
-      fc.publishedReviewRequest(),
-      fc.preprintTitle(),
+      fc.reviewRequestToCategorize(),
       fc.anything().map(cause => new OpenAlexWorks.CategoriesAreNotAvailable({ cause })),
     ],
-    ([reviewRequestId, reviewRequest, preprint, error]) =>
+    ([reviewRequestId, reviewRequest, error]) =>
       Effect.gen(function* () {
         const actual = yield* pipe(_.CategorizeReviewRequest(reviewRequestId), Effect.result)
 
-        expect(actual).toStrictEqual(Result.fail(new ReviewRequests.FailedToCategorizeReviewRequest({ cause: error })))
+        expect(actual).toStrictEqual(Result.fail(new FailedToCategorizeReviewRequest({ cause: error })))
       }).pipe(
         Effect.provide([
           Layer.mock(OpenAlexWorks.OpenAlexWorks, { getCategoriesForAReviewRequest: () => error }),
-          Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
-            getPublishedReviewRequest: () => Effect.succeed(reviewRequest),
-          }),
+          Layer.mock(ReviewRequestCommands, {}),
+          Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => Effect.succeed(reviewRequest) }),
         ]),
       ),
   )
@@ -148,20 +111,19 @@ describe('CategorizeReviewRequest', () => {
       fc
         .anything()
         .chain(cause =>
-          fc.constantFrom(new ReviewRequests.UnknownReviewRequest({ cause }), new Queries.UnableToQuery({ cause })),
+          fc.constantFrom(new UnknownReviewRequest({ cause }), new ReviewRequestIsUnavailable({ cause })),
         ),
     ],
     ([reviewRequestId, error]) =>
       Effect.gen(function* () {
         const actual = yield* pipe(_.CategorizeReviewRequest(reviewRequestId), Effect.result)
 
-        expect(actual).toStrictEqual(Result.fail(new ReviewRequests.FailedToCategorizeReviewRequest({})))
+        expect(actual).toStrictEqual(Result.fail(new FailedToCategorizeReviewRequest({ cause: error })))
       }).pipe(
         Effect.provide([
           Layer.mock(OpenAlexWorks.OpenAlexWorks, {}),
-          Layer.mock(Preprints.Preprints, {}),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, { getPublishedReviewRequest: () => error }),
+          Layer.mock(ReviewRequestCommands, {}),
+          Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => error }),
         ]),
       ),
   )

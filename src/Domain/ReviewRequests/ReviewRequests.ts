@@ -13,6 +13,7 @@ import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { ReviewRequestsAreUnavailable } from './Errors.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
+import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
 import * as Queries from './Queries/index.ts'
 
@@ -53,6 +54,7 @@ export class ReviewRequests extends Context.Service<
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     getFiveMostRecent: Effect.Effect<ReadonlyArray<ReviewRequest>>
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
+    getReviewRequestToCategorize: GetReviewRequestToCategorize
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
     listForPrereviewer: (
       requesterId: OrcidId.OrcidId,
@@ -72,6 +74,10 @@ export class ReviewRequests extends Context.Service<
   static readonly getReviewRequestToAcknowledge = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToAcknowledge']>
   ) => ReviewRequests.use(service => service.getReviewRequestToAcknowledge(...args))
+
+  static readonly getReviewRequestToCategorize = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToCategorize']>
+  ) => ReviewRequests.use(service => service.getReviewRequestToCategorize(...args))
 
   static readonly getReviewRequestToShareOnTheCommunitySlack = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToShareOnTheCommunitySlack']>
@@ -98,6 +104,7 @@ export const layer = pipe(
       return {
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
+        getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
         getFiveMostRecent: pipe(
           Queries.getFiveMostRecentReviewRequests(),
