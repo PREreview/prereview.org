@@ -25,10 +25,12 @@ export type DatasetReview = Omit<
 export const createDatasetReviewsPage = ({
   dataset,
   datasetReviews,
+  hasAReviewRequest,
   locale,
 }: {
   dataset: Datasets.Dataset
   datasetReviews: ReadonlyArray<DatasetReview>
+  hasAReviewRequest: boolean
   locale: SupportedLocale
 }) => {
   const t = translate(locale, 'dataset-reviews-page')
@@ -99,6 +101,16 @@ export const createDatasetReviewsPage = ({
     `,
     main: html`
       <h2>${t('prereviews')({ numberOfPrereviews: datasetReviews.length })}</h2>
+
+      ${
+        hasAReviewRequest
+          ? html`
+              <div class="inset">
+                <p><span ${languageAttributesFor('en')}>A review of this dataset has been requested.</span></p>
+              </div>
+            `
+          : ''
+      }
 
       <div class="button-group" role="group">
         <a href="${Routes.ReviewThisDataset.href({ datasetId: dataset.id })}" class="button"

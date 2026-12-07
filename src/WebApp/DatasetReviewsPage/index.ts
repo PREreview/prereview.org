@@ -4,6 +4,7 @@ import { Clubs } from '../../Domain/Clubs/index.ts'
 import * as DatasetReviews from '../../Domain/DatasetReviews/index.ts'
 import * as Datasets from '../../Domain/Datasets/index.ts'
 import * as Prereviewers from '../../Domain/Prereviewers/index.ts'
+import { ReviewRequests } from '../../Domain/ReviewRequests/index.ts'
 import { HavingProblemsPage } from '../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../PageNotFound/index.ts'
 import { createDatasetReviewsPage } from './DatasetReviewsPage.ts'
@@ -13,9 +14,10 @@ export const DatasetReviewsPage = Effect.fn('DatasetReviewsPage')(
     const clubs = yield* Clubs
     const locale = yield* Locale
 
-    const { dataset, datasetReviews } = yield* Effect.all(
+    const { dataset, datasetReviews, hasAReviewRequest } = yield* Effect.all(
       {
         dataset: Datasets.getDataset(datasetId),
+        hasAReviewRequest: ReviewRequests.doesADatasetHaveAReviewRequest(datasetId),
         datasetReviews: Effect.andThen(
           DatasetReviews.findPublishedReviewsForADataset(datasetId),
           Effect.forEach(
@@ -48,13 +50,14 @@ export const DatasetReviewsPage = Effect.fn('DatasetReviewsPage')(
       { concurrency: 'unbounded' },
     )
 
-    return createDatasetReviewsPage({ dataset, datasetReviews, locale })
+    return createDatasetReviewsPage({ dataset, datasetReviews, hasAReviewRequest, locale })
   },
   Effect.catchTags({
     ClubNotFound: () => HavingProblemsPage,
     DatasetIsNotFound: () => PageNotFound,
     DatasetIsUnavailable: () => HavingProblemsPage,
     DatasetReviewHasNotBeenPublished: () => HavingProblemsPage,
+    ReviewRequestsAreUnavailable: () => HavingProblemsPage,
     UnableToGetPersona: () => HavingProblemsPage,
     UnableToQuery: () => HavingProblemsPage,
     UnknownDatasetReview: () => HavingProblemsPage,

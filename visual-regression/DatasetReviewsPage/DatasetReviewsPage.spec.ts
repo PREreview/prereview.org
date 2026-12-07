@@ -14,6 +14,7 @@ test('content looks right', async ({ showTwoUpPage }) => {
   const response = _.createDatasetReviewsPage({
     dataset,
     datasetReviews: [prereview1, prereview2],
+    hasAReviewRequest: false,
     locale: DefaultLocale,
   })
 
@@ -24,12 +25,30 @@ test('content looks right', async ({ showTwoUpPage }) => {
 })
 
 test('content looks right when empty', async ({ showTwoUpPage }) => {
-  const response = _.createDatasetReviewsPage({ dataset, datasetReviews: Array.empty(), locale: DefaultLocale })
+  const response = _.createDatasetReviewsPage({
+    dataset,
+    datasetReviews: Array.empty(),
+    hasAReviewRequest: false,
+    locale: DefaultLocale,
+  })
 
   const [content, aside] = await showTwoUpPage(response)
 
   await expect(content).toHaveScreenshot()
   await expect(aside).toHaveScreenshot()
+})
+
+test('content looks right when a review has been requested', async ({ showTwoUpPage }) => {
+  const response = _.createDatasetReviewsPage({
+    dataset,
+    datasetReviews: [prereview1, prereview2],
+    hasAReviewRequest: true,
+    locale: DefaultLocale,
+  })
+
+  const [content] = await showTwoUpPage(response)
+
+  await expect(content).toHaveScreenshot()
 })
 
 const dataset = new Datasets.Dataset({
