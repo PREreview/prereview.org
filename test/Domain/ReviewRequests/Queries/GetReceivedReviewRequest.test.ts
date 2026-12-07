@@ -71,7 +71,16 @@ describe('GetReceivedReviewRequest', () => {
     'not received',
     [
       fc.array(
-        fc.reviewRequestEvent().filter(Predicate.not(Predicate.isTagged('ReviewRequestForAPreprintWasReceived'))),
+        fc
+          .reviewRequestEvent()
+          .filter(
+            Predicate.not(
+              Predicate.or(
+                Predicate.isTagged('ReviewRequestForAPreprintWasReceived'),
+                Predicate.isTagged('ReviewRequestForADatasetWasReceived'),
+              ),
+            ),
+          ),
       ),
       fc.uuid(),
     ],
@@ -96,7 +105,7 @@ describe('GetReceivedReviewRequest', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, accepted]) =>
@@ -144,7 +153,7 @@ describe('GetReceivedReviewRequest', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, rejected]) =>
@@ -244,6 +253,24 @@ describe('GetReceivedReviewRequest', () => {
           ], // with other events
         ],
       },
+    },
+  )
+
+  it.prop(
+    'received for a dataset and not accepted or rejected',
+    [
+      fc.reviewRequestForADatasetWasReceived().map(received =>
+        Tuple.make(Array.make(received as Events.ReviewRequestEvent), {
+          _tag: 'ReceivedReviewRequestForADataset' as const,
+          datasetId: received.datasetId,
+          id: received.reviewRequestId,
+        }),
+      ),
+    ],
+    ([[events, expected]]) => {
+      const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId: expected.id })
+
+      expect(actual).toStrictEqual(Result.succeed(expected))
     },
   )
 })

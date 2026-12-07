@@ -1,6 +1,7 @@
-import { Effect, Inspectable, Layer, pipe, Schedule, Schema, Struct } from 'effect'
+import { Effect, Inspectable, Layer, Match, pipe, Schedule, Schema, Struct } from 'effect'
 import { Activity, Workflow } from 'effect/workflow'
 import { Temporal, Uuid } from '../../../types/index.ts'
+import * as Datasets from '../../Datasets/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
@@ -81,7 +82,11 @@ export const workflowsLayer = Layer.mergeAll(
     pipe(
       Activity.make({
         name: ProcessReceivedReviewRequest._tag,
-        error: Schema.Union([ProcessReceivedReviewRequest.errorSchema, Preprints.PreprintIsNotFound]),
+        error: Schema.Union([
+          ProcessReceivedReviewRequest.errorSchema,
+          Preprints.PreprintIsNotFound,
+          Datasets.DatasetIsNotFound,
+        ]),
         execute: executeProcessReceivedReviewRequest(reviewRequestId),
       }),
       Activity.retry({
@@ -89,15 +94,18 @@ export const workflowsLayer = Layer.mergeAll(
         schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
       }),
       Effect.catchTag(
-        'PreprintIsNotFound',
-        Effect.fnUntraced(function* () {
+        ['PreprintIsNotFound', 'DatasetIsNotFound'],
+        Effect.fnUntraced(function* (error) {
           const rejectedAt = yield* Temporal.currentInstant
 
           yield* pipe(
             Commands.rejectReviewRequest({
               rejectedAt,
               reviewRequestId,
-              reason: 'unknown-preprint',
+              reason: Match.valueTags(error, {
+                DatasetIsNotFound: () => 'unknown-dataset' as const,
+                PreprintIsNotFound: () => 'unknown-preprint' as const,
+              }),
             }),
             Effect.ignore({ log: true }),
           )

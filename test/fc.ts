@@ -2062,6 +2062,13 @@ export const receivedReviewRequestForAPreprint = (): fc.Arbitrary<ReviewRequests
     id: uuid(),
   })
 
+export const receivedReviewRequestForADataset = (): fc.Arbitrary<ReviewRequests.ReceivedReviewRequestForADataset> =>
+  fc.record({
+    _tag: constant('ReceivedReviewRequestForADataset'),
+    datasetId: datasetId(),
+    id: uuid(),
+  })
+
 export const reviewRequestToAcknowledge = (): fc.Arbitrary<ReviewRequests.ReviewRequestToAcknowledge> =>
   fc.record({
     requester: fc.record({ name: name(), emailAddress: emailAddress() }),

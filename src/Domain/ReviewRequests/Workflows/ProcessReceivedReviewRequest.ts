@@ -1,5 +1,6 @@
 import { Effect, Match, pipe } from 'effect'
 import { Temporal, type Uuid } from '../../../types/index.ts'
+import * as Datasets from '../../Datasets/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
@@ -35,11 +36,36 @@ export const ProcessReceivedReviewRequest = Effect.fn('ReviewRequests.processRec
             }),
           ),
         ),
+      ReceivedReviewRequestForADataset: reviewRequest =>
+        pipe(
+          Effect.gen(function* () {
+            yield* Datasets.resolveDatasetId(reviewRequest.datasetId)
+
+            const acceptedAt = yield* Temporal.currentInstant
+
+            yield* Commands.acceptReviewRequest({
+              acceptedAt,
+              reviewRequestId: reviewRequest.id,
+            })
+          }),
+          Effect.catchTag(
+            'NotADataset',
+            Effect.fnUntraced(function* () {
+              const rejectedAt = yield* Temporal.currentInstant
+
+              yield* Commands.rejectReviewRequest({
+                rejectedAt,
+                reviewRequestId: reviewRequest.id,
+                reason: 'not-a-dataset',
+              })
+            }),
+          ),
+        ),
     })
   },
   Effect.catchTag('ReviewRequestHasBeenWithdrawn', () => Effect.void),
   Effect.catchIf(
-    error => error._tag !== 'PreprintIsNotFound',
+    error => error._tag !== 'PreprintIsNotFound' && error._tag !== 'DatasetIsNotFound',
     error => new Errors.FailedToProcessReceivedReviewRequest({ cause: error }),
   ),
 )

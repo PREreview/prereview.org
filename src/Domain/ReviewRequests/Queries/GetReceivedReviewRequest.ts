@@ -1,15 +1,22 @@
-import { Array, Result, type Types } from 'effect'
+import { Array, Match, Result, type Types } from 'effect'
 import type { Uuid } from '../../../types/index.ts'
+import type * as Datasets from '../../Datasets/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export type ReceivedReviewRequest = ReceivedReviewRequestForAPreprint
+export type ReceivedReviewRequest = ReceivedReviewRequestForAPreprint | ReceivedReviewRequestForADataset
 
 export interface ReceivedReviewRequestForAPreprint {
   _tag: 'ReceivedReviewRequestForAPreprint'
   preprintId: Preprints.IndeterminatePreprintId
+  id: Uuid.Uuid
+}
+
+export interface ReceivedReviewRequestForADataset {
+  _tag: 'ReceivedReviewRequestForADataset'
+  datasetId: Datasets.DatasetId
   id: Uuid.Uuid
 }
 
@@ -24,7 +31,12 @@ export type Result = Result.Result<
 
 const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
-    types: ['ReviewRequestForAPreprintWasReceived', 'ReviewRequestWasAccepted', 'ReviewRequestWasRejected'],
+    types: [
+      'ReviewRequestForAPreprintWasReceived',
+      'ReviewRequestForADatasetWasReceived',
+      'ReviewRequestWasAccepted',
+      'ReviewRequestWasRejected',
+    ],
     predicates: { reviewRequestId },
   })
 
@@ -35,7 +47,10 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
     const filteredEvents = Array.filter(events, Events.matches(filter))
 
     const received = yield* Result.fromOption(
-      Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived')),
+      Array.findLast(
+        filteredEvents,
+        hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived'),
+      ),
       () => new Errors.UnknownReviewRequest({}),
     )
 
@@ -47,11 +62,18 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       return yield* Result.fail(new Errors.ReviewRequestHasBeenRejected({}))
     }
 
-    return {
-      _tag: 'ReceivedReviewRequestForAPreprint',
-      preprintId: received.preprintId,
-      id: received.reviewRequestId,
-    }
+    return Match.valueTags(received, {
+      ReviewRequestForAPreprintWasReceived: (received): ReceivedReviewRequest => ({
+        _tag: 'ReceivedReviewRequestForAPreprint',
+        preprintId: received.preprintId,
+        id: received.reviewRequestId,
+      }),
+      ReviewRequestForADatasetWasReceived: (received): ReceivedReviewRequest => ({
+        _tag: 'ReceivedReviewRequestForADataset',
+        datasetId: received.datasetId,
+        id: received.reviewRequestId,
+      }),
+    })
   })
 
 export const GetReceivedReviewRequest = Queries.OnDemandQuery({
