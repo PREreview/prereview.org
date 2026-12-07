@@ -107,7 +107,7 @@ describe('CheckYourRequestPage', () => {
               Routes.Route<{ preprintId: Preprints.IndeterminatePreprintId }>,
             ]
           >
-        >(Tuple.make(['PersonaForAReviewRequestForAPreprintWasChosen'], Routes.RequestAReviewChooseYourPersona)),
+        >(Tuple.make(['PersonaForAReviewRequestWasChosen'], Routes.RequestAReviewChooseYourPersona)),
       ],
       ([preprintId, user, preprintTitle, locale, [missing, expected]]) =>
         Effect.gen(function* () {
@@ -409,7 +409,7 @@ describe('CheckYourRequestSubmission', () => {
             Layer.mock(ReviewRequests.ReviewRequestQueries, {
               getReviewRequestReadyToBePublished: () =>
                 new ReviewRequests.ReviewRequestNotReadyToBePublished({
-                  missing: ['PersonaForAReviewRequestForAPreprintWasChosen'],
+                  missing: ['PersonaForAReviewRequestWasChosen'],
                 }),
             }),
           ]),

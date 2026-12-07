@@ -26,22 +26,22 @@ const otherReviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPr
   requester: Option.some({ name: Name.Name('Josiah Carberry') }),
   reviewRequestId: otherReviewRequestId,
 })
-const reviewRequestForAPreprintWasRejected = new Events.ReviewRequestForAPreprintWasRejected({
+const reviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
   reason: 'not-a-preprint',
 })
-const otherReviewRequestForAPreprintWasRejected = new Events.ReviewRequestForAPreprintWasRejected({
+const otherReviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
   reason: 'unknown-preprint',
 })
-const reviewRequestForAPreprintWasWithdrawn = new Events.ReviewRequestForAPreprintWasWithdrawn({
+const reviewRequestWasWithdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
   reason: 'preprint-withdrawn-from-preprint-server',
 })
-const otherReviewRequestForAPreprintWasWithdrawn = new Events.ReviewRequestForAPreprintWasWithdrawn({
+const otherReviewRequestWasWithdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
   reason: 'mistakenly-requested',
@@ -54,12 +54,11 @@ const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestWasAcc
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
 })
-const reviewRequestForAPreprintWasSharedOnTheCommunitySlack =
-  new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
-    channelId: Slack.ChannelId.make('C123ABC456'),
-    messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
-    reviewRequestId,
-  })
+const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSharedOnTheCommunitySlack({
+  channelId: Slack.ChannelId.make('C123ABC456'),
+  messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
+  reviewRequestId,
+})
 
 const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
@@ -136,7 +135,7 @@ describe('foldState', () => {
           fc
             .tuple(
               fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
-              fc.reviewRequestForAPreprintWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
+              fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>
               Tuple.make(
@@ -154,13 +153,13 @@ describe('foldState', () => {
     {
       fastCheck: {
         examples: [
-          [[[reviewRequestForAPreprintWasReceived, reviewRequestForAPreprintWasRejected], reviewRequestId]], // was rejected
+          [[[reviewRequestForAPreprintWasReceived, reviewRequestWasRejected], reviewRequestId]], // was rejected
           [
             [
               [
                 reviewRequestForAPreprintWasReceived,
-                reviewRequestForAPreprintWasRejected,
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+                reviewRequestWasRejected,
+                reviewRequestWasSharedOnTheCommunitySlack,
               ],
               reviewRequestId,
             ],
@@ -169,9 +168,9 @@ describe('foldState', () => {
             [
               [
                 reviewRequestForAPreprintWasReceived,
-                reviewRequestForAPreprintWasRejected,
+                reviewRequestWasRejected,
                 otherReviewRequestForAPreprintWasReceived,
-                otherReviewRequestForAPreprintWasRejected,
+                otherReviewRequestWasRejected,
               ],
               reviewRequestId,
             ],
@@ -190,7 +189,7 @@ describe('foldState', () => {
           fc
             .tuple(
               fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
-              fc.reviewRequestForAPreprintWasWithdrawn({ reviewRequestId: fc.constant(reviewRequestId) }),
+              fc.reviewRequestWasWithdrawn({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>
               Tuple.make(
@@ -208,10 +207,10 @@ describe('foldState', () => {
     {
       fastCheck: {
         examples: [
-          [[[reviewRequestForAPreprintWasReceived, reviewRequestForAPreprintWasWithdrawn], reviewRequestId]], // was withdrawn
+          [[[reviewRequestForAPreprintWasReceived, reviewRequestWasWithdrawn], reviewRequestId]], // was withdrawn
           [
             [
-              [reviewRequestForAPreprintWasReceived, reviewRequestWasAccepted, reviewRequestForAPreprintWasWithdrawn],
+              [reviewRequestForAPreprintWasReceived, reviewRequestWasAccepted, reviewRequestWasWithdrawn],
               reviewRequestId,
             ],
           ], // was withdrawn after being accepted
@@ -219,8 +218,8 @@ describe('foldState', () => {
             [
               [
                 reviewRequestForAPreprintWasReceived,
-                reviewRequestForAPreprintWasWithdrawn,
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+                reviewRequestWasWithdrawn,
+                reviewRequestWasSharedOnTheCommunitySlack,
               ],
               reviewRequestId,
             ],
@@ -229,9 +228,9 @@ describe('foldState', () => {
             [
               [
                 reviewRequestForAPreprintWasReceived,
-                reviewRequestForAPreprintWasWithdrawn,
+                reviewRequestWasWithdrawn,
                 otherReviewRequestForAPreprintWasReceived,
-                otherReviewRequestForAPreprintWasWithdrawn,
+                otherReviewRequestWasWithdrawn,
               ],
               reviewRequestId,
             ],
@@ -274,7 +273,7 @@ describe('foldState', () => {
               [
                 reviewRequestForAPreprintWasReceived,
                 reviewRequestWasAccepted,
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+                reviewRequestWasSharedOnTheCommunitySlack,
               ],
               reviewRequestId,
             ],

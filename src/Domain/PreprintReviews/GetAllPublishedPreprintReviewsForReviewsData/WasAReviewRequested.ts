@@ -19,10 +19,10 @@ type PertinentEvent = Events.EventsForFilter<typeof filter>
 const filter = Events.EventFilter({
   types: [
     'ReviewRequestForAPreprintWasStarted',
-    'ReviewRequestForAPreprintWasPublished',
+    'ReviewRequestWasPublished',
     'ReviewRequestForAPreprintWasReceived',
     'ReviewRequestWasAccepted',
-    'ReviewRequestForAPreprintWasWithdrawn',
+    'ReviewRequestWasWithdrawn',
     'ReviewRequestByAPrereviewerWasImported',
     'ReviewRequestFromAPreprintServerWasImported',
   ],
@@ -40,13 +40,13 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
   Match.valueTags(event, {
     ReviewRequestForAPreprintWasStarted: event =>
       HashMap.set(state, event.reviewRequestId, { preprintId: event.preprintId }),
-    ReviewRequestForAPreprintWasPublished: event =>
+    ReviewRequestWasPublished: event =>
       HashMap.modify(state, event.reviewRequestId, request => ({ ...request, published: event.publishedAt })),
     ReviewRequestForAPreprintWasReceived: event =>
       HashMap.set(state, event.reviewRequestId, { preprintId: event.preprintId }),
     ReviewRequestWasAccepted: event =>
       HashMap.modify(state, event.reviewRequestId, request => ({ ...request, published: event.acceptedAt })),
-    ReviewRequestForAPreprintWasWithdrawn: event =>
+    ReviewRequestWasWithdrawn: event =>
       HashMap.modify(state, event.reviewRequestId, request => ({ ...request, withdrawn: event.withdrawnAt })),
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.set(state, event.reviewRequestId, { preprintId: event.preprintId, published: event.publishedAt }),

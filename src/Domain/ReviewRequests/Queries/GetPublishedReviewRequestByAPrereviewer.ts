@@ -7,7 +7,7 @@ import * as Errors from '../Errors.ts'
 
 const eventTypes = [
   'ReviewRequestForAPreprintWasStarted',
-  'ReviewRequestForAPreprintWasPublished',
+  'ReviewRequestWasPublished',
   'ReviewRequestByAPrereviewerWasImported',
 ] as const
 
@@ -71,7 +71,7 @@ const updateReviewRequestsByIdStateWithPertinentEvent = (
         preprintId: event.preprintId,
         requestState: 'pending',
       } satisfies ReviewRequest),
-    ReviewRequestForAPreprintWasPublished: event =>
+    ReviewRequestWasPublished: event =>
       HashMap.modify(
         state,
         event.reviewRequestId,
@@ -96,7 +96,7 @@ const updateReviewRequestIdsByInputStateWithPertinentEvent = (
         inputToHashKey({ requesterId: event.requesterId, preprintId: event.preprintId }),
         event.reviewRequestId,
       ),
-    ReviewRequestForAPreprintWasPublished: () => state,
+    ReviewRequestWasPublished: () => state,
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.set(
         state,

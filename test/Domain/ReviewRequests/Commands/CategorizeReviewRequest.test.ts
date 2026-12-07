@@ -12,12 +12,12 @@ const reviewRequestWasAccepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
 })
-const reviewRequestForAPreprintWasCategorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const reviewRequestWasCategorized = new Events.ReviewRequestWasCategorized({
   language: 'es',
   topics: ['12520', '13393'],
   reviewRequestId,
 })
-const otherReviewRequestForAPreprintWasCategorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const otherReviewRequestWasCategorized = new Events.ReviewRequestWasCategorized({
   language: 'pt',
   topics: ['14113'],
   reviewRequestId: otherReviewRequestId,
@@ -53,7 +53,7 @@ describe('foldState', () => {
         examples: [
           [[[], reviewRequestId]], // no events
           [[[reviewRequestWasAccepted], reviewRequestId]], // with events
-          [[[otherReviewRequestForAPreprintWasCategorized], reviewRequestId]], // for other review request
+          [[[otherReviewRequestWasCategorized], reviewRequestId]], // for other review request
         ],
       },
     },
@@ -63,7 +63,7 @@ describe('foldState', () => {
     'already categorized',
     [
       fc
-        .reviewRequestForAPreprintWasCategorized()
+        .reviewRequestWasCategorized()
         .map(event => Tuple.make(Array.make(event as Events.ReviewRequestEvent), event.reviewRequestId, event)),
     ],
     ([[events, reviewRequestId, categorized]]) => {
@@ -79,19 +79,13 @@ describe('foldState', () => {
     {
       fastCheck: {
         examples: [
-          [[[reviewRequestForAPreprintWasCategorized], reviewRequestId, reviewRequestForAPreprintWasCategorized]], // was categorized
+          [[[reviewRequestWasCategorized], reviewRequestId, reviewRequestWasCategorized]], // was categorized
+          [[[reviewRequestWasAccepted, reviewRequestWasCategorized], reviewRequestId, reviewRequestWasCategorized]], // other events
           [
             [
-              [reviewRequestWasAccepted, reviewRequestForAPreprintWasCategorized],
+              [reviewRequestWasCategorized, otherReviewRequestWasCategorized],
               reviewRequestId,
-              reviewRequestForAPreprintWasCategorized,
-            ],
-          ], // other events
-          [
-            [
-              [reviewRequestForAPreprintWasCategorized, otherReviewRequestForAPreprintWasCategorized],
-              reviewRequestId,
-              reviewRequestForAPreprintWasCategorized,
+              reviewRequestWasCategorized,
             ],
           ], // other review request too
         ],
@@ -100,16 +94,16 @@ describe('foldState', () => {
   )
 
   describe('recategorized', () => {
-    const categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+    const categorized = new Events.ReviewRequestWasCategorized({
       language: 'es',
       topics: ['12520', '13393'],
       reviewRequestId,
     })
-    const recategorizedWithLanguage = new Events.ReviewRequestForAPreprintWasRecategorized({
+    const recategorizedWithLanguage = new Events.ReviewRequestWasRecategorized({
       language: 'pt',
       reviewRequestId,
     })
-    const recategorizedWithTopics = new Events.ReviewRequestForAPreprintWasRecategorized({
+    const recategorizedWithTopics = new Events.ReviewRequestWasRecategorized({
       topics: ['10010'],
       reviewRequestId,
     })
@@ -149,7 +143,7 @@ describe('decide', () => {
     expect(result).toStrictEqual(
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasCategorized({
+          new Events.ReviewRequestWasCategorized({
             language: command.language,
             topics: command.topics,
             reviewRequestId: command.reviewRequestId,
@@ -179,7 +173,7 @@ describe('decide', () => {
         expect(result).toStrictEqual(
           Result.succeed(
             Option.some(
-              new Events.ReviewRequestForAPreprintWasRecategorized({
+              new Events.ReviewRequestWasRecategorized({
                 reviewRequestId: command.reviewRequestId,
                 language: command.language,
               }),
@@ -207,7 +201,7 @@ describe('decide', () => {
         expect(result).toStrictEqual(
           Result.succeed(
             Option.some(
-              new Events.ReviewRequestForAPreprintWasRecategorized({
+              new Events.ReviewRequestWasRecategorized({
                 reviewRequestId: command.reviewRequestId,
                 topics: command.topics,
               }),
@@ -238,7 +232,7 @@ describe('decide', () => {
         expect(result).toStrictEqual(
           Result.succeed(
             Option.some(
-              new Events.ReviewRequestForAPreprintWasRecategorized({
+              new Events.ReviewRequestWasRecategorized({
                 reviewRequestId: command.reviewRequestId,
                 language: command.language,
                 topics: command.topics,

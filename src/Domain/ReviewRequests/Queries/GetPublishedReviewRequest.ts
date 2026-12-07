@@ -32,8 +32,8 @@ const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasStarted',
-      'PersonaForAReviewRequestForAPreprintWasChosen',
-      'ReviewRequestForAPreprintWasPublished',
+      'PersonaForAReviewRequestWasChosen',
+      'ReviewRequestWasPublished',
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestWasAccepted',
       'ReviewRequestByAPrereviewerWasImported',
@@ -48,12 +48,12 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
 
     const filteredEvents = Array.filter(events, Events.matches(filter))
 
-    const persona = Array.findLast(filteredEvents, hasTag('PersonaForAReviewRequestForAPreprintWasChosen'))
+    const persona = Array.findLast(filteredEvents, hasTag('PersonaForAReviewRequestWasChosen'))
 
     if (Option.isSome(persona)) {
       const started = Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasStarted'))
 
-      const published = Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasPublished'))
+      const published = Array.findLast(filteredEvents, hasTag('ReviewRequestWasPublished'))
 
       return yield* Option.match(Option.all([started, published]), {
         onNone: () => Result.fail(new Errors.UnknownReviewRequest({})),

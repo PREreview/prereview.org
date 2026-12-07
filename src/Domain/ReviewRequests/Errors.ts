@@ -46,7 +46,7 @@ export class NoReviewRequestsFound extends Data.TaggedError('NoReviewRequestsFou
 
 export class ReviewRequestNotReadyToBePublished extends Data.TaggedError('ReviewRequestNotReadyToBePublished')<{
   missing: Array.NonEmptyReadonlyArray<
-    'PersonaForAReviewRequestForAPreprintWasChosen' | 'ContactAddressVerified' | 'DecisionOnReviewNotifications'
+    'PersonaForAReviewRequestWasChosen' | 'ContactAddressVerified' | 'DecisionOnReviewNotifications'
   >
 }> {}
 

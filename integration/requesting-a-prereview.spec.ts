@@ -552,7 +552,7 @@ test.extend(
       acceptedAt: now,
       reviewRequestId: reviewRequestId2,
     }),
-    new Events.ReviewRequestForAPreprintWasCategorized({
+    new Events.ReviewRequestWasCategorized({
       reviewRequestId: reviewRequestId2,
       language: 'en',
       topics: [],
@@ -598,7 +598,7 @@ test.extend(
       acceptedAt: now,
       reviewRequestId: reviewRequestId1,
     }),
-    new Events.ReviewRequestForAPreprintWasCategorized({
+    new Events.ReviewRequestWasCategorized({
       reviewRequestId: reviewRequestId1,
       language: 'en',
       topics: ['12104', '12763', '12387'],
@@ -651,7 +651,7 @@ test
         reviewRequestId: reviewRequestId1,
         requesterId: OrcidId('0000-0002-1825-0097'),
       }),
-      new Events.ReviewRequestForAPreprintWasPublished({
+      new Events.ReviewRequestWasPublished({
         publishedAt: now,
         reviewRequestId: reviewRequestId1,
       }),

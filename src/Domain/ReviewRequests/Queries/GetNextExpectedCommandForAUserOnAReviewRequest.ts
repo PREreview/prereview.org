@@ -10,8 +10,8 @@ const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasStarted',
-      'PersonaForAReviewRequestForAPreprintWasChosen',
-      'ReviewRequestForAPreprintWasPublished',
+      'PersonaForAReviewRequestWasChosen',
+      'ReviewRequestWasPublished',
       'ReviewRequestByAPrereviewerWasImported',
     ],
     predicates: { reviewRequestId },
@@ -44,13 +44,13 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       )
     }
 
-    if (hasEvent(filteredEvents, 'ReviewRequestForAPreprintWasPublished')) {
+    if (hasEvent(filteredEvents, 'ReviewRequestWasPublished')) {
       return yield* Result.fail(
-        new Errors.ReviewRequestHasBeenPublished({ cause: 'ReviewRequestForAPreprintWasPublished event found' }),
+        new Errors.ReviewRequestHasBeenPublished({ cause: 'ReviewRequestWasPublished event found' }),
       )
     }
 
-    if (!hasEvent(filteredEvents, 'PersonaForAReviewRequestForAPreprintWasChosen')) {
+    if (!hasEvent(filteredEvents, 'PersonaForAReviewRequestWasChosen')) {
       return 'ChoosePersona'
     }
 

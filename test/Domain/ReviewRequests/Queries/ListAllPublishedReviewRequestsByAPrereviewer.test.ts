@@ -23,12 +23,12 @@ const request1Started = new Events.ReviewRequestForAPreprintWasStarted({
   requesterId: requesterId1,
   reviewRequestId: request1Id,
 })
-const request1Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request1Categorized = new Events.ReviewRequestWasCategorized({
   language: 'es',
   topics: ['13741', '12422'],
   reviewRequestId: request1Id,
 })
-const request1Published = new Events.ReviewRequestForAPreprintWasPublished({
+const request1Published = new Events.ReviewRequestWasPublished({
   publishedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
 })

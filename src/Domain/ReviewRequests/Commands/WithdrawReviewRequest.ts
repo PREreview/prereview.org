@@ -36,13 +36,13 @@ class HasBeenWithdrawn extends Data.TaggedClass('HasBeenWithdrawn') {}
 const createFilter = (input: Input) =>
   Events.EventFilter({
     types: [
-      'ReviewRequestForAPreprintWasPublished',
+      'ReviewRequestWasPublished',
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestWasAccepted',
-      'ReviewRequestForAPreprintWasRejected',
+      'ReviewRequestWasRejected',
       'ReviewRequestByAPrereviewerWasImported',
       'ReviewRequestFromAPreprintServerWasImported',
-      'ReviewRequestForAPreprintWasWithdrawn',
+      'ReviewRequestWasWithdrawn',
     ],
     predicates: { reviewRequestId: input.reviewRequestId },
   })
@@ -54,7 +54,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
     !Array.some(
       filteredEvents,
       hasTag(
-        'ReviewRequestForAPreprintWasPublished',
+        'ReviewRequestWasPublished',
         'ReviewRequestForAPreprintWasReceived',
         'ReviewRequestByAPrereviewerWasImported',
         'ReviewRequestFromAPreprintServerWasImported',
@@ -64,11 +64,11 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
     return new UnknownReviewRequest()
   }
 
-  if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasWithdrawn'))) {
+  if (Array.some(filteredEvents, hasTag('ReviewRequestWasWithdrawn'))) {
     return new HasBeenWithdrawn()
   }
 
-  if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasRejected'))) {
+  if (Array.some(filteredEvents, hasTag('ReviewRequestWasRejected'))) {
     return new HasBeenRejected()
   }
 
@@ -83,7 +83,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
     !Array.some(
       filteredEvents,
       hasTag(
-        'ReviewRequestForAPreprintWasPublished',
+        'ReviewRequestWasPublished',
         'ReviewRequestWasAccepted',
         'ReviewRequestByAPrereviewerWasImported',
         'ReviewRequestFromAPreprintServerWasImported',
@@ -103,7 +103,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     HasNotBeenAccepted: () =>
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasWithdrawn({
+          new Events.ReviewRequestWasWithdrawn({
             withdrawnAt: input.withdrawnAt,
             reviewRequestId: input.reviewRequestId,
             reason: input.reason,
@@ -114,7 +114,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     HasBeenPublished: () =>
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasWithdrawn({
+          new Events.ReviewRequestWasWithdrawn({
             withdrawnAt: input.withdrawnAt,
             reviewRequestId: input.reviewRequestId,
             reason: input.reason,

@@ -13,8 +13,8 @@ type PertinentEvent = Events.EventsForFilter<typeof filter>
 const filter = Events.EventFilter({
   types: [
     'ReviewRequestForAPreprintWasStarted',
-    'ReviewRequestForAPreprintWasPublished',
-    'ReviewRequestForAPreprintWasWithdrawn',
+    'ReviewRequestWasPublished',
+    'ReviewRequestWasWithdrawn',
     'ReviewRequestByAPrereviewerWasImported',
     'PrereviewerOptedInToNotificationsForReviewsPublishedInResponseToTheirRequests',
     'PrereviewerOptedOutOfNotificationsForReviewsPublishedInResponseToTheirRequests',
@@ -88,7 +88,7 @@ const updateReviewRequestsStateWithPertinentEvent = (
         preprintId: event.preprintId,
         requesterId: event.requesterId,
       } satisfies ReviewRequestPendingPublication),
-    ReviewRequestForAPreprintWasPublished: event =>
+    ReviewRequestWasPublished: event =>
       HashMap.modify(
         state,
         event.reviewRequestId,
@@ -98,7 +98,7 @@ const updateReviewRequestsStateWithPertinentEvent = (
             _tag: 'PublishedReviewRequest',
           }) satisfies PublishedReviewRequest,
       ),
-    ReviewRequestForAPreprintWasWithdrawn: event => HashMap.remove(state, event.reviewRequestId),
+    ReviewRequestWasWithdrawn: event => HashMap.remove(state, event.reviewRequestId),
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.set(state, event.reviewRequestId, {
         _tag: 'PublishedReviewRequest',
@@ -123,8 +123,8 @@ const updateReviewRequestsByPreprintIdStateWithPertinentEvent = (
           Option.some,
         ),
       ),
-    ReviewRequestForAPreprintWasPublished: () => state,
-    ReviewRequestForAPreprintWasWithdrawn: () => state,
+    ReviewRequestWasPublished: () => state,
+    ReviewRequestWasWithdrawn: () => state,
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.modifyAt(
         state,
@@ -144,8 +144,8 @@ const updatePreviewersOptedInToNotificationsStateWithPertinentEvent = (
 ): State['previewersOptedInToNotifications'] =>
   Match.valueTags(event, {
     ReviewRequestForAPreprintWasStarted: () => state,
-    ReviewRequestForAPreprintWasPublished: () => state,
-    ReviewRequestForAPreprintWasWithdrawn: () => state,
+    ReviewRequestWasPublished: () => state,
+    ReviewRequestWasWithdrawn: () => state,
     ReviewRequestByAPrereviewerWasImported: () => state,
     PrereviewerOptedInToNotificationsForReviewsPublishedInResponseToTheirRequests: event =>
       HashSet.add(state, event.orcidId),

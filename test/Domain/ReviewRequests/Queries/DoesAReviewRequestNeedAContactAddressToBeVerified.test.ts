@@ -38,7 +38,7 @@ const requestStartedWithIndeterminatePreprintId = new Events.ReviewRequestForAPr
   startedAt: Temporal.Now.instant(),
 })
 
-const requestPublished = new Events.ReviewRequestForAPreprintWasPublished({
+const requestPublished = new Events.ReviewRequestWasPublished({
   reviewRequestId: requestStarted.reviewRequestId,
   publishedAt: Temporal.Now.instant(),
 })

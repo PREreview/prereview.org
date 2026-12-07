@@ -46,30 +46,30 @@ const request1Started2 = new Events.ReviewRequestForAPreprintWasStarted({
   requesterId: OrcidId.OrcidId('0000-0002-6109-0367'),
   reviewRequestId: request1Id,
 })
-const request1Published1 = new Events.ReviewRequestForAPreprintWasPublished({
+const request1Published1 = new Events.ReviewRequestWasPublished({
   publishedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
 })
-const request1Withdrawn = new Events.ReviewRequestForAPreprintWasWithdrawn({
+const request1Withdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: now.subtract({ minutes: 10 }),
   reviewRequestId: request1Id,
   reason: 'preprint-withdrawn-from-preprint-server',
 })
-const request1Published2 = new Events.ReviewRequestForAPreprintWasPublished({
+const request1Published2 = new Events.ReviewRequestWasPublished({
   publishedAt: now.subtract({ minutes: 10 }),
   reviewRequestId: request1Id,
 })
-const request1Categorized1 = new Events.ReviewRequestForAPreprintWasCategorized({
+const request1Categorized1 = new Events.ReviewRequestWasCategorized({
   language: 'es',
   topics: ['13741', '12422'],
   reviewRequestId: request1Id,
 })
-const request1Categorized2 = new Events.ReviewRequestForAPreprintWasCategorized({
+const request1Categorized2 = new Events.ReviewRequestWasCategorized({
   language: 'pt',
   topics: ['13499'],
   reviewRequestId: request1Id,
 })
-const request1Recategorized = new Events.ReviewRequestForAPreprintWasRecategorized({
+const request1Recategorized = new Events.ReviewRequestWasRecategorized({
   language: 'pt',
   reviewRequestId: request1Id,
 })
@@ -84,7 +84,7 @@ const request2Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ minutes: 1 }),
   reviewRequestId: request2Id,
 })
-const request2Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request2Categorized = new Events.ReviewRequestWasCategorized({
   language: 'pt',
   topics: ['14362'],
   reviewRequestId: request2Id,
@@ -100,7 +100,7 @@ const request3Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 3 }),
   reviewRequestId: request3Id,
 })
-const request3Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request3Categorized = new Events.ReviewRequestWasCategorized({
   language: 'en',
   topics: [],
   reviewRequestId: request3Id,
@@ -116,7 +116,7 @@ const request4Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 4 }),
   reviewRequestId: request4Id,
 })
-const request4Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request4Categorized = new Events.ReviewRequestWasCategorized({
   language: 'en',
   topics: [],
   reviewRequestId: request4Id,
@@ -132,7 +132,7 @@ const request5Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 5 }),
   reviewRequestId: request5Id,
 })
-const request5Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request5Categorized = new Events.ReviewRequestWasCategorized({
   language: 'en',
   topics: [],
   reviewRequestId: request5Id,
@@ -148,7 +148,7 @@ const request6Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 6 }),
   reviewRequestId: request6Id,
 })
-const request6Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request6Categorized = new Events.ReviewRequestWasCategorized({
   language: 'en',
   topics: [],
   reviewRequestId: request6Id,
@@ -164,7 +164,7 @@ const request7Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 7 }),
   reviewRequestId: request7Id,
 })
-const request7Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request7Categorized = new Events.ReviewRequestWasCategorized({
   language: 'en',
   topics: [],
   reviewRequestId: request7Id,
@@ -175,7 +175,7 @@ const request8Imported = new Events.ReviewRequestByAPrereviewerWasImported({
   requester: { orcidId: OrcidId.OrcidId('0000-0002-1825-0097'), persona: 'public' },
   reviewRequestId: request8Id,
 })
-const request8Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request8Categorized = new Events.ReviewRequestWasCategorized({
   language: 'en',
   topics: [],
   reviewRequestId: request8Id,
@@ -187,7 +187,7 @@ const request9Imported = new Events.ReviewRequestFromAPreprintServerWasImported(
   requester: Option.some(requester1),
   reviewRequestId: request9Id,
 })
-const request9Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request9Categorized = new Events.ReviewRequestWasCategorized({
   language: 'en',
   topics: [],
   reviewRequestId: request9Id,

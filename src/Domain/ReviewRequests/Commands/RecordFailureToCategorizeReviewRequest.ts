@@ -8,5 +8,5 @@ export interface Command {
 }
 
 export const decide = (command: Command): Events.ReviewRequestEvent => {
-  return new Events.FailedToCategorizeAReviewRequestForAPreprint(command)
+  return new Events.FailedToCategorizeAReviewRequest(command)
 }

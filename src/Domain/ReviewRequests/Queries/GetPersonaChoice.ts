@@ -7,8 +7,8 @@ import * as Errors from '../Errors.ts'
 
 const eventTypes = [
   'ReviewRequestForAPreprintWasStarted',
-  'PersonaForAReviewRequestForAPreprintWasChosen',
-  'ReviewRequestForAPreprintWasPublished',
+  'PersonaForAReviewRequestWasChosen',
+  'ReviewRequestWasPublished',
   'ReviewRequestByAPrereviewerWasImported',
 ] as const
 
@@ -77,13 +77,13 @@ const updateReviewRequestsByIdStateWithPertinentEvent = (
         personaChoice: Option.none(),
         requestState: 'pending',
       } satisfies ReviewRequest),
-    PersonaForAReviewRequestForAPreprintWasChosen: event =>
+    PersonaForAReviewRequestWasChosen: event =>
       HashMap.modify(
         state,
         event.reviewRequestId,
         review => ({ ...review, personaChoice: Option.some(event.persona) }) satisfies ReviewRequest,
       ),
-    ReviewRequestForAPreprintWasPublished: event =>
+    ReviewRequestWasPublished: event =>
       HashMap.modify(
         state,
         event.reviewRequestId,
@@ -109,8 +109,8 @@ const updateReviewRequestIdsByInputStateWithPertinentEvent = (
         inputToHashKey({ requesterId: event.requesterId, preprintId: event.preprintId }),
         event.reviewRequestId,
       ),
-    PersonaForAReviewRequestForAPreprintWasChosen: () => state,
-    ReviewRequestForAPreprintWasPublished: () => state,
+    PersonaForAReviewRequestWasChosen: () => state,
+    ReviewRequestWasPublished: () => state,
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.set(
         state,

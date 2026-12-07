@@ -25,11 +25,7 @@ class HasBeenPublished extends Data.TaggedClass('HasBeenPublished') {}
 
 const createFilter = (input: Input) =>
   Events.EventFilter({
-    types: [
-      'ReviewRequestForAPreprintWasStarted',
-      'PersonaForAReviewRequestForAPreprintWasChosen',
-      'ReviewRequestForAPreprintWasPublished',
-    ],
+    types: ['ReviewRequestForAPreprintWasStarted', 'PersonaForAReviewRequestWasChosen', 'ReviewRequestWasPublished'],
     predicates: { reviewRequestId: input.reviewRequestId },
   })
 
@@ -40,15 +36,15 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
     return new NotStarted()
   }
 
-  if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasPublished'))) {
+  if (Array.some(filteredEvents, hasTag('ReviewRequestWasPublished'))) {
     return new HasBeenPublished()
   }
 
   return Option.match(
     Array.findLast(
       filteredEvents,
-      (event: Events.Event): event is Events.PersonaForAReviewRequestForAPreprintWasChosen =>
-        event._tag === 'PersonaForAReviewRequestForAPreprintWasChosen',
+      (event: Events.Event): event is Events.PersonaForAReviewRequestWasChosen =>
+        event._tag === 'PersonaForAReviewRequestWasChosen',
     ),
     {
       onNone: () => new NotChosen(),
@@ -63,7 +59,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     NotChosen: () =>
       Result.succeed(
         Option.some(
-          new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+          new Events.PersonaForAReviewRequestWasChosen({
             persona: input.persona,
             reviewRequestId: input.reviewRequestId,
           }),
@@ -75,7 +71,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
         onFalse: () =>
           Result.succeed(
             Option.some(
-              new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+              new Events.PersonaForAReviewRequestWasChosen({
                 persona: input.persona,
                 reviewRequestId: input.reviewRequestId,
               }),

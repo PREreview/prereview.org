@@ -57,12 +57,11 @@ const otherReviewRequestForAPreprintWasImported = new Events.ReviewRequestFromAP
   requester: Option.some({ name: Name.Name('Josiah Carberry') }),
   reviewRequestId: otherReviewRequestId,
 })
-const reviewRequestForAPreprintWasSharedOnTheCommunitySlack =
-  new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
-    channelId: Slack.ChannelId.make('C123ABC456'),
-    messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
-    reviewRequestId,
-  })
+const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSharedOnTheCommunitySlack({
+  channelId: Slack.ChannelId.make('C123ABC456'),
+  messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
+  reviewRequestId,
+})
 
 const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
@@ -100,7 +99,7 @@ describe('foldState', () => {
       fastCheck: {
         examples: [
           [[[], reviewRequestId]], // no events
-          [[[reviewRequestForAPreprintWasSharedOnTheCommunitySlack], reviewRequestId]], // with events
+          [[[reviewRequestWasSharedOnTheCommunitySlack], reviewRequestId]], // with events
           [[[otherReviewRequestForAPreprintWasReceived], reviewRequestId]], // for other review request
           [[[otherReviewRequestByAPrereviewerWasImported], reviewRequestId]], // for other review request
           [[[otherReviewRequestForAPreprintWasImported], reviewRequestId]], // for other imported review request
@@ -133,7 +132,7 @@ describe('foldState', () => {
               [
                 reviewRequestForAPreprintWasReceived,
                 reviewRequestForAPreprintWasImported,
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+                reviewRequestWasSharedOnTheCommunitySlack,
               ],
               reviewRequestId,
             ],

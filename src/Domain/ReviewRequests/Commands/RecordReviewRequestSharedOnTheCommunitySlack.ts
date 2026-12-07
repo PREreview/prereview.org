@@ -23,14 +23,14 @@ export class HasBeenShared extends Data.TaggedClass('HasBeenShared')<{
 
 export const createFilter = (reviewRequestId: Uuid.Uuid) =>
   Events.EventFilter({
-    types: ['ReviewRequestForAPreprintWasSharedOnTheCommunitySlack'],
+    types: ['ReviewRequestWasSharedOnTheCommunitySlack'],
     predicates: { reviewRequestId },
   })
 
 export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, reviewRequestId: Uuid.Uuid): State => {
   const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
 
-  return Option.match(Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasSharedOnTheCommunitySlack')), {
+  return Option.match(Array.findLast(filteredEvents, hasTag('ReviewRequestWasSharedOnTheCommunitySlack')), {
     onNone: () => new NotShared(),
     onSome: shared => new HasBeenShared({ channelId: shared.channelId, messageTimestamp: shared.messageTimestamp }),
   })
@@ -44,7 +44,7 @@ export const decide: {
     NotShared: () =>
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
+          new Events.ReviewRequestWasSharedOnTheCommunitySlack({
             channelId: command.channelId,
             messageTimestamp: command.messageTimestamp,
             reviewRequestId: command.reviewRequestId,

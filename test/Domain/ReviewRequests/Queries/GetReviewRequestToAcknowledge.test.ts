@@ -61,41 +61,38 @@ const reviewRequestForAPreprintWasAccepted2 = new Events.ReviewRequestWasAccepte
   acceptedAt: Temporal.Now.instant().subtract({ minutes: 10 }),
   reviewRequestId,
 })
-const emailToAcknowledgeAReviewRequestForAPreprintWasSent =
-  new Events.EmailToAcknowledgeAReviewRequestForAPreprintWasSent({
-    sentAt: Temporal.Now.instant().subtract({ minutes: 5 }),
-    reviewRequestId,
-  })
+const emailToAcknowledgeAReviewRequestWasSent = new Events.EmailToAcknowledgeAReviewRequestWasSent({
+  sentAt: Temporal.Now.instant().subtract({ minutes: 5 }),
+  reviewRequestId,
+})
 const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
 })
-const otherEmailToAcknowledgeAReviewRequestForAPreprintWasSent =
-  new Events.EmailToAcknowledgeAReviewRequestForAPreprintWasSent({
-    sentAt: Temporal.Now.instant().subtract({ minutes: 5 }),
-    reviewRequestId: otherReviewRequestId,
-  })
-const reviewRequestForAPreprintWasRejected1 = new Events.ReviewRequestForAPreprintWasRejected({
+const otherEmailToAcknowledgeAReviewRequestWasSent = new Events.EmailToAcknowledgeAReviewRequestWasSent({
+  sentAt: Temporal.Now.instant().subtract({ minutes: 5 }),
+  reviewRequestId: otherReviewRequestId,
+})
+const reviewRequestWasRejected1 = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
   reason: 'not-a-preprint',
 })
-const reviewRequestForAPreprintWasRejected2 = new Events.ReviewRequestForAPreprintWasRejected({
+const reviewRequestWasRejected2 = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ minutes: 10 }),
   reviewRequestId,
   reason: 'unknown-preprint',
 })
-const otherReviewRequestForAPreprintWasRejected = new Events.ReviewRequestForAPreprintWasRejected({
+const otherReviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
   reason: 'not-a-preprint',
 })
-const reviewRequestForAPreprintWasSharedOnTheCommunitySlack =
-  new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
-    channelId: Slack.ChannelId.make('C123ABC456'),
-    messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
-    reviewRequestId,
-  })
+const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSharedOnTheCommunitySlack({
+  channelId: Slack.ChannelId.make('C123ABC456'),
+  messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
+  reviewRequestId,
+})
 
 describe('GetReviewRequestToAcknowledge', () => {
   it.prop(
@@ -110,10 +107,7 @@ describe('GetReviewRequestToAcknowledge', () => {
       fastCheck: {
         examples: [
           [[], reviewRequestId], // no events
-          [
-            [reviewRequestForAPreprintWasAccepted1, emailToAcknowledgeAReviewRequestForAPreprintWasSent],
-            reviewRequestId,
-          ], // with events
+          [[reviewRequestForAPreprintWasAccepted1, emailToAcknowledgeAReviewRequestWasSent], reviewRequestId], // with events
           [[otherReviewRequestForAPreprintWasReceived], reviewRequestId], // with events for other dataset review
         ],
       },
@@ -126,7 +120,7 @@ describe('GetReviewRequestToAcknowledge', () => {
       fc
         .tuple(
           fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
-          fc.reviewRequestForAPreprintWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, rejected]) =>
           Tuple.make(Array.make<Array.NonEmptyArray<Events.Event>>(received, rejected), reviewRequestId),
@@ -140,13 +134,13 @@ describe('GetReviewRequestToAcknowledge', () => {
     {
       fastCheck: {
         examples: [
-          [[[reviewRequestForAPreprintWasReceived1, reviewRequestForAPreprintWasRejected1], reviewRequestId]], // rejected
+          [[[reviewRequestForAPreprintWasReceived1, reviewRequestWasRejected1], reviewRequestId]], // rejected
           [
             [
               [
-                reviewRequestForAPreprintWasRejected1,
+                reviewRequestWasRejected1,
                 reviewRequestForAPreprintWasReceived1,
-                reviewRequestForAPreprintWasRejected2,
+                reviewRequestWasRejected2,
                 reviewRequestForAPreprintWasReceived2,
               ],
               reviewRequestId,
@@ -156,8 +150,8 @@ describe('GetReviewRequestToAcknowledge', () => {
             [
               [
                 reviewRequestForAPreprintWasReceived1,
-                reviewRequestForAPreprintWasRejected1,
-                emailToAcknowledgeAReviewRequestForAPreprintWasSent,
+                reviewRequestWasRejected1,
+                emailToAcknowledgeAReviewRequestWasSent,
                 otherReviewRequestForAPreprintWasReceived,
                 otherReviewRequestForAPreprintWasAccepted,
               ],
@@ -195,10 +189,10 @@ describe('GetReviewRequestToAcknowledge', () => {
             [
               [
                 reviewRequestForAPreprintWasReceived1,
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
-                emailToAcknowledgeAReviewRequestForAPreprintWasSent,
+                reviewRequestWasSharedOnTheCommunitySlack,
+                emailToAcknowledgeAReviewRequestWasSent,
                 otherReviewRequestForAPreprintWasReceived,
-                otherReviewRequestForAPreprintWasRejected,
+                otherReviewRequestWasRejected,
               ],
               reviewRequestForAPreprintWasReceived1.reviewRequestId,
             ],
@@ -215,7 +209,7 @@ describe('GetReviewRequestToAcknowledge', () => {
         .tuple(
           fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
-          fc.emailToAcknowledgeAReviewRequestForAPreprintWasSent({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.emailToAcknowledgeAReviewRequestWasSent({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, accepted, sent]) =>
           Tuple.make(Array.make<Array.NonEmptyArray<Events.Event>>(received, accepted, sent), reviewRequestId),
@@ -234,7 +228,7 @@ describe('GetReviewRequestToAcknowledge', () => {
               [
                 reviewRequestForAPreprintWasReceived1,
                 reviewRequestForAPreprintWasAccepted1,
-                emailToAcknowledgeAReviewRequestForAPreprintWasSent,
+                emailToAcknowledgeAReviewRequestWasSent,
               ],
               reviewRequestId,
             ],
@@ -244,7 +238,7 @@ describe('GetReviewRequestToAcknowledge', () => {
               [
                 reviewRequestForAPreprintWasReceived1,
                 reviewRequestForAPreprintWasAccepted1,
-                emailToAcknowledgeAReviewRequestForAPreprintWasSent,
+                emailToAcknowledgeAReviewRequestWasSent,
                 otherReviewRequestForAPreprintWasReceived,
                 otherReviewRequestForAPreprintWasAccepted,
               ],
@@ -300,7 +294,7 @@ describe('GetReviewRequestToAcknowledge', () => {
                   reviewRequestForAPreprintWasAccepted1,
                   otherReviewRequestForAPreprintWasReceived,
                   otherReviewRequestForAPreprintWasAccepted,
-                  otherEmailToAcknowledgeAReviewRequestForAPreprintWasSent,
+                  otherEmailToAcknowledgeAReviewRequestWasSent,
                 ],
                 reviewRequestId,
               ],
@@ -378,7 +372,7 @@ describe('GetReviewRequestToAcknowledge', () => {
                   reviewRequestForAPreprintWasAccepted1,
                   otherReviewRequestForAPreprintWasReceived,
                   otherReviewRequestForAPreprintWasAccepted,
-                  otherEmailToAcknowledgeAReviewRequestForAPreprintWasSent,
+                  otherEmailToAcknowledgeAReviewRequestWasSent,
                 ],
                 reviewRequestId,
                 {

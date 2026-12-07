@@ -17,7 +17,7 @@ type State = NotStarted | NotReady | IsReady | HasBeenPublished
 class NotStarted extends Data.TaggedClass('NotStarted') {}
 
 class NotReady extends Data.TaggedClass('NotReady')<{
-  missing: ['PersonaForAReviewRequestForAPreprintWasChosen']
+  missing: ['PersonaForAReviewRequestWasChosen']
 }> {}
 
 class IsReady extends Data.TaggedClass('IsReady') {}
@@ -26,11 +26,7 @@ class HasBeenPublished extends Data.TaggedClass('HasBeenPublished') {}
 
 const createFilter = (input: Input) =>
   Events.EventFilter({
-    types: [
-      'ReviewRequestForAPreprintWasStarted',
-      'PersonaForAReviewRequestForAPreprintWasChosen',
-      'ReviewRequestForAPreprintWasPublished',
-    ],
+    types: ['ReviewRequestForAPreprintWasStarted', 'PersonaForAReviewRequestWasChosen', 'ReviewRequestWasPublished'],
     predicates: { reviewRequestId: input.reviewRequestId },
   })
 
@@ -41,12 +37,12 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
     return new NotStarted()
   }
 
-  if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasPublished'))) {
+  if (Array.some(filteredEvents, hasTag('ReviewRequestWasPublished'))) {
     return new HasBeenPublished()
   }
 
-  if (!Array.some(filteredEvents, hasTag('PersonaForAReviewRequestForAPreprintWasChosen'))) {
-    return new NotReady({ missing: ['PersonaForAReviewRequestForAPreprintWasChosen'] })
+  if (!Array.some(filteredEvents, hasTag('PersonaForAReviewRequestWasChosen'))) {
+    return new NotReady({ missing: ['PersonaForAReviewRequestWasChosen'] })
   }
 
   return new IsReady()
@@ -58,7 +54,7 @@ const decide = (state: State, input: Input): Result.Result<Events.ReviewRequestE
     NotReady: ({ missing }) => Result.fail(new Errors.ReviewRequestNotReadyToBePublished({ missing })),
     IsReady: () =>
       Result.succeed(
-        new Events.ReviewRequestForAPreprintWasPublished({
+        new Events.ReviewRequestWasPublished({
           publishedAt: input.publishedAt,
           reviewRequestId: input.reviewRequestId,
         }),

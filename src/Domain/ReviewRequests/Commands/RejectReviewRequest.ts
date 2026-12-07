@@ -29,9 +29,9 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForAPreprintWasRejected',
+      'ReviewRequestWasRejected',
       'ReviewRequestWasAccepted',
-      'ReviewRequestForAPreprintWasWithdrawn',
+      'ReviewRequestWasWithdrawn',
     ],
     predicates: { reviewRequestId },
   })
@@ -43,11 +43,11 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
     return new NotReceived()
   }
 
-  if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasWithdrawn'))) {
+  if (Array.some(filteredEvents, hasTag('ReviewRequestWasWithdrawn'))) {
     return new HasBeenWithdrawn()
   }
 
-  if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasRejected'))) {
+  if (Array.some(filteredEvents, hasTag('ReviewRequestWasRejected'))) {
     return new HasBeenRejected()
   }
 
@@ -70,7 +70,7 @@ export const decide: {
     NotRejected: () =>
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasRejected({
+          new Events.ReviewRequestWasRejected({
             rejectedAt: command.rejectedAt,
             reviewRequestId: command.reviewRequestId,
             reason: command.reason,

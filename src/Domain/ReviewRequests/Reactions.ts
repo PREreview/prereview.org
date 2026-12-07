@@ -3,7 +3,7 @@ import { EventSubscription } from '../Events/index.ts'
 import * as Workflows from './Workflows/index.ts'
 
 export const reactionsWorker = EventSubscription.make('ReviewRequests/Reactions', {
-  ReviewRequestForAPreprintWasPublished: event =>
+  ReviewRequestWasPublished: event =>
     Effect.all(
       [
         Workflows.CategorizeReviewRequest.execute(event, { discard: true }),

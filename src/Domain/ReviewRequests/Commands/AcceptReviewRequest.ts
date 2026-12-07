@@ -29,8 +29,8 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
     types: [
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestWasAccepted',
-      'ReviewRequestForAPreprintWasRejected',
-      'ReviewRequestForAPreprintWasWithdrawn',
+      'ReviewRequestWasRejected',
+      'ReviewRequestWasWithdrawn',
     ],
     predicates: { reviewRequestId },
   })
@@ -42,7 +42,7 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
     return new NotReceived()
   }
 
-  if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasWithdrawn'))) {
+  if (Array.some(filteredEvents, hasTag('ReviewRequestWasWithdrawn'))) {
     return new HasBeenWithdrawn()
   }
 
@@ -50,7 +50,7 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
     return new HasBeenAccepted()
   }
 
-  if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasRejected'))) {
+  if (Array.some(filteredEvents, hasTag('ReviewRequestWasRejected'))) {
     return new HasBeenRejected()
   }
 

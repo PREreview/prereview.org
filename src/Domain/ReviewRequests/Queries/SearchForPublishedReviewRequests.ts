@@ -37,14 +37,14 @@ export type Result = Result.Result<PageOfReviewRequests, Errors.NoReviewRequests
 
 const eventTypes = [
   'ReviewRequestForAPreprintWasStarted',
-  'ReviewRequestForAPreprintWasPublished',
+  'ReviewRequestWasPublished',
   'ReviewRequestForAPreprintWasReceived',
   'ReviewRequestWasAccepted',
-  'ReviewRequestForAPreprintWasWithdrawn',
+  'ReviewRequestWasWithdrawn',
   'ReviewRequestByAPrereviewerWasImported',
   'ReviewRequestFromAPreprintServerWasImported',
-  'ReviewRequestForAPreprintWasCategorized',
-  'ReviewRequestForAPreprintWasRecategorized',
+  'ReviewRequestWasCategorized',
+  'ReviewRequestWasRecategorized',
 ] as const
 
 type PertinentEvent = Events.EventSubset<typeof eventTypes>
@@ -152,7 +152,7 @@ const updateReviewRequestStateWithPertinentEvent = (
         language: undefined,
         preprintId: event.preprintId,
       }),
-    ReviewRequestForAPreprintWasPublished: event =>
+    ReviewRequestWasPublished: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
         ...review,
         published: event.publishedAt,
@@ -170,7 +170,7 @@ const updateReviewRequestStateWithPertinentEvent = (
         ...review,
         published: event.acceptedAt,
       })),
-    ReviewRequestForAPreprintWasWithdrawn: event => HashMap.remove(map, event.reviewRequestId),
+    ReviewRequestWasWithdrawn: event => HashMap.remove(map, event.reviewRequestId),
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.set(map, event.reviewRequestId, {
         published: event.publishedAt,
@@ -187,14 +187,14 @@ const updateReviewRequestStateWithPertinentEvent = (
         language: undefined,
         preprintId: event.preprintId,
       }),
-    ReviewRequestForAPreprintWasCategorized: event =>
+    ReviewRequestWasCategorized: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
         ...review,
         topics: event.topics,
         fields: Array.map(event.topics, getTopicField),
         language: event.language,
       })),
-    ReviewRequestForAPreprintWasRecategorized: event =>
+    ReviewRequestWasRecategorized: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
         ...review,
         language: event.language ?? review.language,

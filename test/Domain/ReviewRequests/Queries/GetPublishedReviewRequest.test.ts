@@ -30,23 +30,23 @@ const otherReviewRequestForAPreprintWasStarted = new Events.ReviewRequestForAPre
   requesterId: OrcidId.OrcidId('0000-0002-1825-0097'),
   reviewRequestId: otherReviewRequestId,
 })
-const personaForAReviewRequestForAPreprintWasChosen1 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const personaForAReviewRequestWasChosen1 = new Events.PersonaForAReviewRequestWasChosen({
   persona: 'public',
   reviewRequestId,
 })
-const personaForAReviewRequestForAPreprintWasChosen2 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const personaForAReviewRequestWasChosen2 = new Events.PersonaForAReviewRequestWasChosen({
   persona: 'pseudonym',
   reviewRequestId,
 })
-const reviewRequestForAPreprintWasPublished1 = new Events.ReviewRequestForAPreprintWasPublished({
+const reviewRequestWasPublished1 = new Events.ReviewRequestWasPublished({
   publishedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
 })
-const reviewRequestForAPreprintWasPublished2 = new Events.ReviewRequestForAPreprintWasPublished({
+const reviewRequestWasPublished2 = new Events.ReviewRequestWasPublished({
   publishedAt: Temporal.Now.instant().subtract({ minutes: 10 }),
   reviewRequestId,
 })
-const otherReviewRequestForAPreprintWasPublished = new Events.ReviewRequestForAPreprintWasPublished({
+const otherReviewRequestWasPublished = new Events.ReviewRequestWasPublished({
   publishedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
 })
@@ -122,12 +122,11 @@ const otherReviewRequestByAPrereviewerWasImported = new Events.ReviewRequestByAP
   requester: { orcidId: OrcidId.OrcidId('0000-0002-1825-0097'), persona: 'public' },
   reviewRequestId: otherReviewRequestId,
 })
-const reviewRequestForAPreprintWasSharedOnTheCommunitySlack =
-  new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
-    channelId: Slack.ChannelId.make('C123ABC456'),
-    messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
-    reviewRequestId,
-  })
+const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSharedOnTheCommunitySlack({
+  channelId: Slack.ChannelId.make('C123ABC456'),
+  messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
+  reviewRequestId,
+})
 
 describe('GetPublishedReviewRequest', () => {
   it.prop(
@@ -156,11 +155,8 @@ describe('GetPublishedReviewRequest', () => {
       fastCheck: {
         examples: [
           [[], reviewRequestId], // no events
-          [[reviewRequestForAPreprintWasPublished1], reviewRequestId], // with published events
-          [
-            [reviewRequestForAPreprintWasAccepted1, reviewRequestForAPreprintWasSharedOnTheCommunitySlack],
-            reviewRequestId,
-          ], // with accepted events
+          [[reviewRequestWasPublished1], reviewRequestId], // with published events
+          [[reviewRequestForAPreprintWasAccepted1, reviewRequestWasSharedOnTheCommunitySlack], reviewRequestId], // with accepted events
           [[otherReviewRequestForAPreprintWasStarted, otherReviewRequestForAPreprintWasReceived], reviewRequestId], // with events for other dataset review
         ],
       },
@@ -176,7 +172,7 @@ describe('GetPublishedReviewRequest', () => {
           .filter(
             Predicate.not(
               Predicate.or(
-                Predicate.isTagged('ReviewRequestForAPreprintWasPublished'),
+                Predicate.isTagged('ReviewRequestWasPublished'),
                 Predicate.isTagged('ReviewRequestWasAccepted'),
               ),
             ),
@@ -193,14 +189,11 @@ describe('GetPublishedReviewRequest', () => {
       fastCheck: {
         examples: [
           [[reviewRequestForAPreprintWasStarted1], reviewRequestId], // was started
-          [
-            [reviewRequestForAPreprintWasReceived1, reviewRequestForAPreprintWasSharedOnTheCommunitySlack],
-            reviewRequestId,
-          ], // was received
+          [[reviewRequestForAPreprintWasReceived1, reviewRequestWasSharedOnTheCommunitySlack], reviewRequestId], // was received
           [
             [
               otherReviewRequestForAPreprintWasStarted,
-              otherReviewRequestForAPreprintWasPublished,
+              otherReviewRequestWasPublished,
               otherReviewRequestForAPreprintWasReceived,
               otherReviewRequestForAPreprintWasAccepted,
               otherReviewRequestFromAPreprintServerWasImported,
@@ -218,8 +211,8 @@ describe('GetPublishedReviewRequest', () => {
       fc
         .tuple(
           fc.reviewRequestForAPreprintWasStarted({ reviewRequestId: fc.constant(reviewRequestId) }),
-          fc.personaForAReviewRequestForAPreprintWasChosen({ reviewRequestId: fc.constant(reviewRequestId) }),
-          fc.reviewRequestForAPreprintWasPublished({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.personaForAReviewRequestWasChosen({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasPublished({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([started, persona, published]) =>
           Tuple.make(
@@ -248,69 +241,49 @@ describe('GetPublishedReviewRequest', () => {
         examples: [
           [
             [
-              [
-                reviewRequestForAPreprintWasStarted1,
-                personaForAReviewRequestForAPreprintWasChosen1,
-                reviewRequestForAPreprintWasPublished1,
-              ],
+              [reviewRequestForAPreprintWasStarted1, personaForAReviewRequestWasChosen1, reviewRequestWasPublished1],
               reviewRequestId,
-              [
-                reviewRequestForAPreprintWasStarted1,
-                personaForAReviewRequestForAPreprintWasChosen1,
-                reviewRequestForAPreprintWasPublished1,
-              ],
+              [reviewRequestForAPreprintWasStarted1, personaForAReviewRequestWasChosen1, reviewRequestWasPublished1],
             ],
           ], // published
           [
             [
               [
                 reviewRequestForAPreprintWasStarted1,
-                personaForAReviewRequestForAPreprintWasChosen1,
-                personaForAReviewRequestForAPreprintWasChosen2,
-                reviewRequestForAPreprintWasPublished1,
+                personaForAReviewRequestWasChosen1,
+                personaForAReviewRequestWasChosen2,
+                reviewRequestWasPublished1,
                 reviewRequestFromAPreprintServerWasImported1,
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+                reviewRequestWasSharedOnTheCommunitySlack,
               ],
               reviewRequestId,
-              [
-                reviewRequestForAPreprintWasStarted1,
-                personaForAReviewRequestForAPreprintWasChosen2,
-                reviewRequestForAPreprintWasPublished1,
-              ],
+              [reviewRequestForAPreprintWasStarted1, personaForAReviewRequestWasChosen2, reviewRequestWasPublished1],
             ],
           ], // withOtherEvents
           [
             [
               [
-                reviewRequestForAPreprintWasPublished1,
-                personaForAReviewRequestForAPreprintWasChosen1,
+                reviewRequestWasPublished1,
+                personaForAReviewRequestWasChosen1,
                 reviewRequestForAPreprintWasStarted1,
-                reviewRequestForAPreprintWasPublished2,
-                personaForAReviewRequestForAPreprintWasChosen2,
+                reviewRequestWasPublished2,
+                personaForAReviewRequestWasChosen2,
                 reviewRequestForAPreprintWasStarted2,
               ],
               reviewRequestId,
-              [
-                reviewRequestForAPreprintWasStarted2,
-                personaForAReviewRequestForAPreprintWasChosen2,
-                reviewRequestForAPreprintWasPublished2,
-              ],
+              [reviewRequestForAPreprintWasStarted2, personaForAReviewRequestWasChosen2, reviewRequestWasPublished2],
             ],
           ], // multiple times
           [
             [
               [
                 reviewRequestForAPreprintWasStarted1,
-                personaForAReviewRequestForAPreprintWasChosen1,
-                reviewRequestForAPreprintWasPublished1,
-                otherReviewRequestForAPreprintWasPublished,
+                personaForAReviewRequestWasChosen1,
+                reviewRequestWasPublished1,
+                otherReviewRequestWasPublished,
               ],
               reviewRequestId,
-              [
-                reviewRequestForAPreprintWasStarted1,
-                personaForAReviewRequestForAPreprintWasChosen1,
-                reviewRequestForAPreprintWasPublished1,
-              ],
+              [reviewRequestForAPreprintWasStarted1, personaForAReviewRequestWasChosen1, reviewRequestWasPublished1],
             ],
           ], // other requests
         ],
@@ -364,7 +337,7 @@ describe('GetPublishedReviewRequest', () => {
                 reviewRequestForAPreprintWasReceived1,
                 reviewRequestForAPreprintWasAccepted1,
                 reviewRequestFromAPreprintServerWasImported1,
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+                reviewRequestWasSharedOnTheCommunitySlack,
               ],
               reviewRequestId,
               [reviewRequestForAPreprintWasReceived1, reviewRequestForAPreprintWasAccepted1],

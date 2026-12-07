@@ -17,20 +17,22 @@ export class ReviewRequestForAPreprintWasStarted extends Schema.TaggedClass<Revi
   },
 ) {}
 
-export class PersonaForAReviewRequestForAPreprintWasChosen extends Schema.TaggedClass<PersonaForAReviewRequestForAPreprintWasChosen>()(
-  'PersonaForAReviewRequestForAPreprintWasChosen',
+export class PersonaForAReviewRequestWasChosen extends Schema.TaggedClass<PersonaForAReviewRequestWasChosen>()(
+  'PersonaForAReviewRequestWasChosen',
   {
     reviewRequestId: Uuid.UuidSchema,
     persona: Schema.Literals(['public', 'pseudonym']),
   },
+  { storedAs: 'PersonaForAReviewRequestForAPreprintWasChosen' },
 ) {}
 
-export class ReviewRequestForAPreprintWasPublished extends Schema.TaggedClass<ReviewRequestForAPreprintWasPublished>()(
-  'ReviewRequestForAPreprintWasPublished',
+export class ReviewRequestWasPublished extends Schema.TaggedClass<ReviewRequestWasPublished>()(
+  'ReviewRequestWasPublished',
   {
     publishedAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
   },
+  { storedAs: 'ReviewRequestForAPreprintWasPublished' },
 ) {}
 
 export class ReviewRequestForAPreprintWasReceived extends Schema.TaggedClass<ReviewRequestForAPreprintWasReceived>()(
@@ -60,17 +62,18 @@ export class ReviewRequestWasAccepted extends Schema.TaggedClass<ReviewRequestWa
   { formerTags: ['ReviewRequestForAPreprintWasAccepted'] },
 ) {}
 
-export class ReviewRequestForAPreprintWasRejected extends Schema.TaggedClass<ReviewRequestForAPreprintWasRejected>()(
-  'ReviewRequestForAPreprintWasRejected',
+export class ReviewRequestWasRejected extends Schema.TaggedClass<ReviewRequestWasRejected>()(
+  'ReviewRequestWasRejected',
   {
     rejectedAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
     reason: Schema.Literals(['not-a-preprint', 'unknown-preprint']),
   },
+  { storedAs: 'ReviewRequestForAPreprintWasRejected' },
 ) {}
 
-export class ReviewRequestForAPreprintWasWithdrawn extends Schema.TaggedClass<ReviewRequestForAPreprintWasWithdrawn>()(
-  'ReviewRequestForAPreprintWasWithdrawn',
+export class ReviewRequestWasWithdrawn extends Schema.TaggedClass<ReviewRequestWasWithdrawn>()(
+  'ReviewRequestWasWithdrawn',
   {
     withdrawnAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
@@ -80,6 +83,7 @@ export class ReviewRequestForAPreprintWasWithdrawn extends Schema.TaggedClass<Re
       'requester-changed-their-mind',
     ]),
   },
+  { storedAs: 'ReviewRequestForAPreprintWasWithdrawn' },
 ) {}
 
 export class ReviewRequestFromAPreprintServerWasImported extends Schema.TaggedClass<ReviewRequestFromAPreprintServerWasImported>()(
@@ -113,65 +117,70 @@ export class ReviewRequestByAPrereviewerWasImported extends Schema.TaggedClass<R
   },
 ) {}
 
-export class ReviewRequestForAPreprintWasCategorized extends Schema.TaggedClass<ReviewRequestForAPreprintWasCategorized>()(
-  'ReviewRequestForAPreprintWasCategorized',
+export class ReviewRequestWasCategorized extends Schema.TaggedClass<ReviewRequestWasCategorized>()(
+  'ReviewRequestWasCategorized',
   {
     reviewRequestId: Uuid.UuidSchema,
     language: Iso639.Iso6391Schema,
     topics: Schema.Array(TopicIdSchema),
   },
+  { storedAs: 'ReviewRequestForAPreprintWasCategorized' },
 ) {}
 
-export class ReviewRequestForAPreprintWasRecategorized extends Schema.TaggedClass<ReviewRequestForAPreprintWasRecategorized>()(
-  'ReviewRequestForAPreprintWasRecategorized',
+export class ReviewRequestWasRecategorized extends Schema.TaggedClass<ReviewRequestWasRecategorized>()(
+  'ReviewRequestWasRecategorized',
   {
     reviewRequestId: Uuid.UuidSchema,
     language: Schema.optional(Iso639.Iso6391Schema),
     topics: Schema.optional(Schema.Array(TopicIdSchema)),
   },
+  { storedAs: 'ReviewRequestForAPreprintWasRecategorized' },
 ) {}
 
-export class FailedToCategorizeAReviewRequestForAPreprint extends Schema.TaggedClass<FailedToCategorizeAReviewRequestForAPreprint>()(
-  'FailedToCategorizeAReviewRequestForAPreprint',
+export class FailedToCategorizeAReviewRequest extends Schema.TaggedClass<FailedToCategorizeAReviewRequest>()(
+  'FailedToCategorizeAReviewRequest',
   {
     failedAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
     failureMessage: Schema.String,
   },
+  { storedAs: 'FailedToCategorizeAReviewRequestForAPreprint' },
 ) {}
 
-export class EmailToAcknowledgeAReviewRequestForAPreprintWasSent extends Schema.TaggedClass<EmailToAcknowledgeAReviewRequestForAPreprintWasSent>()(
-  'EmailToAcknowledgeAReviewRequestForAPreprintWasSent',
+export class EmailToAcknowledgeAReviewRequestWasSent extends Schema.TaggedClass<EmailToAcknowledgeAReviewRequestWasSent>()(
+  'EmailToAcknowledgeAReviewRequestWasSent',
   {
     sentAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
   },
+  { storedAs: 'EmailToAcknowledgeAReviewRequestForAPreprintWasSent' },
 ) {}
 
-export class ReviewRequestForAPreprintWasSharedOnTheCommunitySlack extends Schema.TaggedClass<ReviewRequestForAPreprintWasSharedOnTheCommunitySlack>()(
-  'ReviewRequestForAPreprintWasSharedOnTheCommunitySlack',
+export class ReviewRequestWasSharedOnTheCommunitySlack extends Schema.TaggedClass<ReviewRequestWasSharedOnTheCommunitySlack>()(
+  'ReviewRequestWasSharedOnTheCommunitySlack',
   {
     channelId: Slack.ChannelId,
     messageTimestamp: Slack.Timestamp,
     reviewRequestId: Uuid.UuidSchema,
   },
+  { storedAs: 'ReviewRequestForAPreprintWasSharedOnTheCommunitySlack' },
 ) {}
 
 export const ReviewRequestEvent = Schema.Union([
   ReviewRequestForAPreprintWasStarted,
-  PersonaForAReviewRequestForAPreprintWasChosen,
-  ReviewRequestForAPreprintWasPublished,
+  PersonaForAReviewRequestWasChosen,
+  ReviewRequestWasPublished,
   ReviewRequestForAPreprintWasReceived,
   ReviewRequestWasAccepted,
-  ReviewRequestForAPreprintWasRejected,
-  ReviewRequestForAPreprintWasWithdrawn,
+  ReviewRequestWasRejected,
+  ReviewRequestWasWithdrawn,
   ReviewRequestFromAPreprintServerWasImported,
   ReviewRequestByAPrereviewerWasImported,
-  ReviewRequestForAPreprintWasCategorized,
-  ReviewRequestForAPreprintWasRecategorized,
-  FailedToCategorizeAReviewRequestForAPreprint,
-  EmailToAcknowledgeAReviewRequestForAPreprintWasSent,
-  ReviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+  ReviewRequestWasCategorized,
+  ReviewRequestWasRecategorized,
+  FailedToCategorizeAReviewRequest,
+  EmailToAcknowledgeAReviewRequestWasSent,
+  ReviewRequestWasSharedOnTheCommunitySlack,
 ])
 
 export const ReviewRequestEventTypes = Array.map(

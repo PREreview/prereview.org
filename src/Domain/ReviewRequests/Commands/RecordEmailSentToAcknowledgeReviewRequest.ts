@@ -7,5 +7,5 @@ export interface Command {
 }
 
 export const decide = (command: Command): Events.ReviewRequestEvent => {
-  return new Events.EmailToAcknowledgeAReviewRequestForAPreprintWasSent(command)
+  return new Events.EmailToAcknowledgeAReviewRequestWasSent(command)
 }

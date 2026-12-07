@@ -45,27 +45,26 @@ const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestWasAcc
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
 })
-const reviewRequestForAPreprintWasRejected1 = new Events.ReviewRequestForAPreprintWasRejected({
+const reviewRequestWasRejected1 = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
   reason: 'not-a-preprint',
 })
-const reviewRequestForAPreprintWasRejected2 = new Events.ReviewRequestForAPreprintWasRejected({
+const reviewRequestWasRejected2 = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ minutes: 10 }),
   reviewRequestId,
   reason: 'unknown-preprint',
 })
-const otherReviewRequestForAPreprintWasRejected = new Events.ReviewRequestForAPreprintWasRejected({
+const otherReviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
   reason: 'not-a-preprint',
 })
-const reviewRequestForAPreprintWasSharedOnTheCommunitySlack =
-  new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
-    channelId: Slack.ChannelId.make('C123ABC456'),
-    messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
-    reviewRequestId,
-  })
+const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSharedOnTheCommunitySlack({
+  channelId: Slack.ChannelId.make('C123ABC456'),
+  messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
+  reviewRequestId,
+})
 
 describe('GetReceivedReviewRequest', () => {
   it.prop(
@@ -85,10 +84,7 @@ describe('GetReceivedReviewRequest', () => {
       fastCheck: {
         examples: [
           [[], reviewRequestId], // no events
-          [
-            [reviewRequestForAPreprintWasAccepted1, reviewRequestForAPreprintWasSharedOnTheCommunitySlack],
-            reviewRequestId,
-          ], // with events
+          [[reviewRequestForAPreprintWasAccepted1, reviewRequestWasSharedOnTheCommunitySlack], reviewRequestId], // with events
           [[otherReviewRequestForAPreprintWasReceived], reviewRequestId], // with events for other dataset review
         ],
       },
@@ -133,7 +129,7 @@ describe('GetReceivedReviewRequest', () => {
                 reviewRequestForAPreprintWasReceived1,
                 reviewRequestForAPreprintWasAccepted1,
                 otherReviewRequestForAPreprintWasReceived,
-                otherReviewRequestForAPreprintWasRejected,
+                otherReviewRequestWasRejected,
               ],
               reviewRequestId,
             ],
@@ -149,7 +145,7 @@ describe('GetReceivedReviewRequest', () => {
       fc
         .tuple(
           fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
-          fc.reviewRequestForAPreprintWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, rejected]) =>
           Tuple.make(Array.make(received, rejected as Events.ReviewRequestEvent), reviewRequestId),
@@ -163,13 +159,13 @@ describe('GetReceivedReviewRequest', () => {
     {
       fastCheck: {
         examples: [
-          [[[reviewRequestForAPreprintWasReceived1, reviewRequestForAPreprintWasRejected1], reviewRequestId]], // rejected
+          [[[reviewRequestForAPreprintWasReceived1, reviewRequestWasRejected1], reviewRequestId]], // rejected
           [
             [
               [
-                reviewRequestForAPreprintWasRejected1,
+                reviewRequestWasRejected1,
                 reviewRequestForAPreprintWasReceived1,
-                reviewRequestForAPreprintWasRejected2,
+                reviewRequestWasRejected2,
                 reviewRequestForAPreprintWasReceived2,
               ],
               reviewRequestId,
@@ -179,7 +175,7 @@ describe('GetReceivedReviewRequest', () => {
             [
               [
                 reviewRequestForAPreprintWasReceived1,
-                reviewRequestForAPreprintWasRejected1,
+                reviewRequestWasRejected1,
                 otherReviewRequestForAPreprintWasReceived,
                 otherReviewRequestForAPreprintWasAccepted,
               ],
@@ -231,7 +227,7 @@ describe('GetReceivedReviewRequest', () => {
             [
               [
                 reviewRequestForAPreprintWasReceived1,
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+                reviewRequestWasSharedOnTheCommunitySlack,
                 otherReviewRequestForAPreprintWasReceived,
                 otherReviewRequestForAPreprintWasAccepted,
                 otherReviewRequestForAPreprintWasReceived,

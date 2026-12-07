@@ -2577,29 +2577,29 @@ export const reviewRequestForAPreprintWasStarted = ({
     })
     .map(data => new Events.ReviewRequestForAPreprintWasStarted(data))
 
-export const personaForAReviewRequestForAPreprintWasChosen = ({
+export const personaForAReviewRequestWasChosen = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.PersonaForAReviewRequestForAPreprintWasChosen['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.PersonaForAReviewRequestForAPreprintWasChosen> =>
+  reviewRequestId?: fc.Arbitrary<Events.PersonaForAReviewRequestWasChosen['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.PersonaForAReviewRequestWasChosen> =>
   fc
     .record({
       reviewRequestId: reviewRequestId ?? uuid(),
       persona: constantFrom('public', 'pseudonym'),
     })
-    .map(data => new Events.PersonaForAReviewRequestForAPreprintWasChosen(data))
+    .map(data => new Events.PersonaForAReviewRequestWasChosen(data))
 
-export const reviewRequestForAPreprintWasPublished = ({
+export const reviewRequestWasPublished = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasPublished['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.ReviewRequestForAPreprintWasPublished> =>
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestWasPublished['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestWasPublished> =>
   fc
     .record({
       publishedAt: instant(),
       reviewRequestId: reviewRequestId ?? uuid(),
     })
-    .map(data => new Events.ReviewRequestForAPreprintWasPublished(data))
+    .map(data => new Events.ReviewRequestWasPublished(data))
 
 export const reviewRequestForAPreprintWasReceived = ({
   reviewRequestId,
@@ -2639,24 +2639,24 @@ export const reviewRequestWasAccepted = ({
     })
     .map(data => new Events.ReviewRequestWasAccepted(data))
 
-export const reviewRequestForAPreprintWasRejected = ({
+export const reviewRequestWasRejected = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasRejected['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.ReviewRequestForAPreprintWasRejected> =>
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestWasRejected['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestWasRejected> =>
   fc
     .record({
       rejectedAt: instant(),
       reviewRequestId: reviewRequestId ?? uuid(),
       reason: constantFrom('not-a-preprint', 'unknown-preprint'),
     })
-    .map(data => new Events.ReviewRequestForAPreprintWasRejected(data))
+    .map(data => new Events.ReviewRequestWasRejected(data))
 
-export const reviewRequestForAPreprintWasWithdrawn = ({
+export const reviewRequestWasWithdrawn = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasWithdrawn['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.ReviewRequestForAPreprintWasWithdrawn> =>
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestWasWithdrawn['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestWasWithdrawn> =>
   fc
     .record({
       withdrawnAt: instant(),
@@ -2667,7 +2667,7 @@ export const reviewRequestForAPreprintWasWithdrawn = ({
         'requester-changed-their-mind',
       ),
     })
-    .map(data => new Events.ReviewRequestForAPreprintWasWithdrawn(data))
+    .map(data => new Events.ReviewRequestWasWithdrawn(data))
 
 export const reviewRequestFromAPreprintServerWasImported = ({
   reviewRequestId,
@@ -2708,24 +2708,24 @@ export const reviewRequestByAPrereviewerWasImported = ({
     })
     .map(data => new Events.ReviewRequestByAPrereviewerWasImported(data))
 
-export const reviewRequestForAPreprintWasCategorized = ({
+export const reviewRequestWasCategorized = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasCategorized['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.ReviewRequestForAPreprintWasCategorized> =>
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestWasCategorized['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestWasCategorized> =>
   fc
     .record({
       reviewRequestId: reviewRequestId ?? uuid(),
       language: languageCode(),
       topics: fc.array(topicId()),
     })
-    .map(data => new Events.ReviewRequestForAPreprintWasCategorized(data))
+    .map(data => new Events.ReviewRequestWasCategorized(data))
 
-export const reviewRequestForAPreprintWasRecategorized = ({
+export const reviewRequestWasRecategorized = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasRecategorized['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.ReviewRequestForAPreprintWasRecategorized> =>
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestWasRecategorized['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestWasRecategorized> =>
   fc
     .record(
       {
@@ -2735,45 +2735,45 @@ export const reviewRequestForAPreprintWasRecategorized = ({
       },
       { requiredKeys: ['reviewRequestId'] },
     )
-    .map(data => new Events.ReviewRequestForAPreprintWasRecategorized(data))
+    .map(data => new Events.ReviewRequestWasRecategorized(data))
 
-export const failedToCategorizeAReviewRequestForAPreprint = ({
+export const failedToCategorizeAReviewRequest = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.FailedToCategorizeAReviewRequestForAPreprint['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.FailedToCategorizeAReviewRequestForAPreprint> =>
+  reviewRequestId?: fc.Arbitrary<Events.FailedToCategorizeAReviewRequest['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.FailedToCategorizeAReviewRequest> =>
   fc
     .record({
       failedAt: instant(),
       reviewRequestId: reviewRequestId ?? uuid(),
       failureMessage: fc.string(),
     })
-    .map(data => new Events.FailedToCategorizeAReviewRequestForAPreprint(data))
+    .map(data => new Events.FailedToCategorizeAReviewRequest(data))
 
-export const emailToAcknowledgeAReviewRequestForAPreprintWasSent = ({
+export const emailToAcknowledgeAReviewRequestWasSent = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.EmailToAcknowledgeAReviewRequestForAPreprintWasSent['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.EmailToAcknowledgeAReviewRequestForAPreprintWasSent> =>
+  reviewRequestId?: fc.Arbitrary<Events.EmailToAcknowledgeAReviewRequestWasSent['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.EmailToAcknowledgeAReviewRequestWasSent> =>
   fc
     .record({
       sentAt: instant(),
       reviewRequestId: reviewRequestId ?? uuid(),
     })
-    .map(data => new Events.EmailToAcknowledgeAReviewRequestForAPreprintWasSent(data))
+    .map(data => new Events.EmailToAcknowledgeAReviewRequestWasSent(data))
 
-export const reviewRequestForAPreprintWasSharedOnTheCommunitySlack = ({
+export const reviewRequestWasSharedOnTheCommunitySlack = ({
   reviewRequestId,
 }: {
-  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack['reviewRequestId']>
-} = {}): fc.Arbitrary<Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack> =>
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestWasSharedOnTheCommunitySlack['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestWasSharedOnTheCommunitySlack> =>
   fc
     .record({
       channelId: slackChannelId(),
       messageTimestamp: slackTimestamp(),
       reviewRequestId: reviewRequestId ?? uuid(),
     })
-    .map(data => new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack(data))
+    .map(data => new Events.ReviewRequestWasSharedOnTheCommunitySlack(data))
 
 export const reviewRequestEvent = (
   args: {
@@ -2782,18 +2782,18 @@ export const reviewRequestEvent = (
 ): fc.Arbitrary<Events.ReviewRequestEvent> =>
   fc.oneof(
     reviewRequestForAPreprintWasStarted(args),
-    personaForAReviewRequestForAPreprintWasChosen(args),
+    personaForAReviewRequestWasChosen(args),
     reviewRequestForAPreprintWasReceived(args),
     reviewRequestWasAccepted(args),
-    reviewRequestForAPreprintWasRejected(args),
-    reviewRequestForAPreprintWasWithdrawn(args),
+    reviewRequestWasRejected(args),
+    reviewRequestWasWithdrawn(args),
     reviewRequestFromAPreprintServerWasImported(args),
     reviewRequestByAPrereviewerWasImported(args),
-    reviewRequestForAPreprintWasCategorized(args),
-    reviewRequestForAPreprintWasRecategorized(args),
-    failedToCategorizeAReviewRequestForAPreprint(args),
-    emailToAcknowledgeAReviewRequestForAPreprintWasSent(args),
-    reviewRequestForAPreprintWasSharedOnTheCommunitySlack(args),
+    reviewRequestWasCategorized(args),
+    reviewRequestWasRecategorized(args),
+    failedToCategorizeAReviewRequest(args),
+    emailToAcknowledgeAReviewRequestWasSent(args),
+    reviewRequestWasSharedOnTheCommunitySlack(args),
   )
 
 export const emailToInviteAuthorSent = (): fc.Arbitrary<Events.EmailToInviteAuthorSent> =>

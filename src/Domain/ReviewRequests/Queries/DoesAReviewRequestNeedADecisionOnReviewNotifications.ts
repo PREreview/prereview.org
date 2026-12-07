@@ -25,11 +25,7 @@ const decisionMadeFilter = Events.EventFilter({
 })
 
 const reviewRequestFilter = Events.EventFilter({
-  types: [
-    'ReviewRequestForAPreprintWasStarted',
-    'ReviewRequestForAPreprintWasPublished',
-    'ReviewRequestByAPrereviewerWasImported',
-  ],
+  types: ['ReviewRequestForAPreprintWasStarted', 'ReviewRequestWasPublished', 'ReviewRequestByAPrereviewerWasImported'],
 })
 
 interface State {
@@ -97,7 +93,7 @@ const updateReviewRequestsByIdStateWithPertinentEvent = (
   Match.valueTags(event, {
     ReviewRequestForAPreprintWasStarted: event =>
       HashMap.set(state, event.reviewRequestId, { publicationStatus: 'pending' as const }),
-    ReviewRequestForAPreprintWasPublished: event =>
+    ReviewRequestWasPublished: event =>
       HashMap.modify(state, event.reviewRequestId, review => ({ ...review, publicationStatus: 'published' as const })),
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.set(state, event.reviewRequestId, { publicationStatus: 'published' as const }),
@@ -114,7 +110,7 @@ const updateReviewRequestIdsByInputStateWithPertinentEvent = (
         inputToHashKey({ requesterId: event.requesterId, preprintId: event.preprintId }),
         event.reviewRequestId,
       ),
-    ReviewRequestForAPreprintWasPublished: () => state,
+    ReviewRequestWasPublished: () => state,
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.set(
         state,

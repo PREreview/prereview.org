@@ -14,18 +14,16 @@ const reviewRequestWasAccepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
 })
-const reviewRequestForAPreprintWasSharedOnTheCommunitySlack =
-  new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
-    channelId: Slack.ChannelId.make('C123ABC456'),
-    messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
-    reviewRequestId,
-  })
-const otherReviewRequestForAPreprintWasSharedOnTheCommunitySlack =
-  new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
-    channelId: Slack.ChannelId.make('C123ABC442'),
-    messageTimestamp: Slack.Timestamp.make('1401383885.000059'),
-    reviewRequestId: otherReviewRequestId,
-  })
+const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSharedOnTheCommunitySlack({
+  channelId: Slack.ChannelId.make('C123ABC456'),
+  messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
+  reviewRequestId,
+})
+const otherReviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSharedOnTheCommunitySlack({
+  channelId: Slack.ChannelId.make('C123ABC442'),
+  messageTimestamp: Slack.Timestamp.make('1401383885.000059'),
+  reviewRequestId: otherReviewRequestId,
+})
 
 const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
@@ -57,7 +55,7 @@ describe('foldState', () => {
         examples: [
           [[[], reviewRequestId]], // no events
           [[[reviewRequestWasAccepted], reviewRequestId]], // with events
-          [[[otherReviewRequestForAPreprintWasSharedOnTheCommunitySlack], reviewRequestId]], // for other review request
+          [[[otherReviewRequestWasSharedOnTheCommunitySlack], reviewRequestId]], // for other review request
         ],
       },
     },
@@ -67,7 +65,7 @@ describe('foldState', () => {
     'already shared',
     [
       fc
-        .reviewRequestForAPreprintWasSharedOnTheCommunitySlack()
+        .reviewRequestWasSharedOnTheCommunitySlack()
         .map(event => Tuple.make(Array.make(event as Events.ReviewRequestEvent), event.reviewRequestId, event)),
     ],
     ([[events, reviewRequestId, shared]]) => {
@@ -80,28 +78,19 @@ describe('foldState', () => {
     {
       fastCheck: {
         examples: [
+          [[[reviewRequestWasSharedOnTheCommunitySlack], reviewRequestId, reviewRequestWasSharedOnTheCommunitySlack]], // was shared
           [
             [
-              [reviewRequestForAPreprintWasSharedOnTheCommunitySlack],
+              [reviewRequestWasAccepted, reviewRequestWasSharedOnTheCommunitySlack],
               reviewRequestId,
-              reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
-            ],
-          ], // was shared
-          [
-            [
-              [reviewRequestWasAccepted, reviewRequestForAPreprintWasSharedOnTheCommunitySlack],
-              reviewRequestId,
-              reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+              reviewRequestWasSharedOnTheCommunitySlack,
             ],
           ], // other events
           [
             [
-              [
-                reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
-                otherReviewRequestForAPreprintWasSharedOnTheCommunitySlack,
-              ],
+              [reviewRequestWasSharedOnTheCommunitySlack, otherReviewRequestWasSharedOnTheCommunitySlack],
               reviewRequestId,
-              reviewRequestForAPreprintWasSharedOnTheCommunitySlack,
+              reviewRequestWasSharedOnTheCommunitySlack,
             ],
           ], // other review request too
         ],
@@ -117,7 +106,7 @@ describe('decide', () => {
     expect(result).toStrictEqual(
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasSharedOnTheCommunitySlack({
+          new Events.ReviewRequestWasSharedOnTheCommunitySlack({
             channelId: command.channelId,
             messageTimestamp: command.messageTimestamp,
             reviewRequestId: command.reviewRequestId,

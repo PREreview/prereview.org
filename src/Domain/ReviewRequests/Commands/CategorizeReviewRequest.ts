@@ -24,7 +24,7 @@ export class HasBeenCategorized extends Data.TaggedClass('HasBeenCategorized')<{
 
 export const createFilter = (reviewRequestId: Uuid.Uuid) =>
   Events.EventFilter({
-    types: ['ReviewRequestForAPreprintWasCategorized', 'ReviewRequestForAPreprintWasRecategorized'],
+    types: ['ReviewRequestWasCategorized', 'ReviewRequestWasRecategorized'],
     predicates: { reviewRequestId },
   })
 
@@ -36,10 +36,10 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
 
 const foldStateWithPertinentEvent = (
   state: State,
-  event: Events.ReviewRequestForAPreprintWasCategorized | Events.ReviewRequestForAPreprintWasRecategorized,
+  event: Events.ReviewRequestWasCategorized | Events.ReviewRequestWasRecategorized,
 ): State =>
   Match.valueTags(event, {
-    ReviewRequestForAPreprintWasCategorized: event =>
+    ReviewRequestWasCategorized: event =>
       Match.valueTags(state, {
         NotCategorized: () =>
           new HasBeenCategorized({
@@ -48,7 +48,7 @@ const foldStateWithPertinentEvent = (
           }),
         HasBeenCategorized: state => state,
       }),
-    ReviewRequestForAPreprintWasRecategorized: event =>
+    ReviewRequestWasRecategorized: event =>
       Match.valueTags(state, {
         NotCategorized: state => state,
         HasBeenCategorized: state =>
@@ -67,7 +67,7 @@ export const decide: {
     NotCategorized: () =>
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasCategorized({
+          new Events.ReviewRequestWasCategorized({
             language: command.language,
             topics: command.topics,
             reviewRequestId: command.reviewRequestId,
@@ -88,11 +88,11 @@ export const decide: {
 const constructRecategorizationEvent = (
   state: HasBeenCategorized,
   command: Command,
-): Events.ReviewRequestForAPreprintWasRecategorized => {
+): Events.ReviewRequestWasRecategorized => {
   const language = Equal.equals(command.language, state.language) ? undefined : command.language
   const topics = Equal.equals(command.topics, state.topics) ? undefined : command.topics
 
-  return new Events.ReviewRequestForAPreprintWasRecategorized({
+  return new Events.ReviewRequestWasRecategorized({
     reviewRequestId: command.reviewRequestId,
     language,
     topics,

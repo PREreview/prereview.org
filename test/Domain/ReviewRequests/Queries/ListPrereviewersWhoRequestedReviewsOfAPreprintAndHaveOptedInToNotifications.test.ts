@@ -24,11 +24,11 @@ const request1Started = new Events.ReviewRequestForAPreprintWasStarted({
   requesterId: prereviewer1,
   reviewRequestId: request1Id,
 })
-const request1Published = new Events.ReviewRequestForAPreprintWasPublished({
+const request1Published = new Events.ReviewRequestWasPublished({
   publishedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
 })
-const request1Withdrawn = new Events.ReviewRequestForAPreprintWasWithdrawn({
+const request1Withdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: now.subtract({ minutes: 10 }),
   reviewRequestId: request1Id,
   reason: 'preprint-withdrawn-from-preprint-server',
@@ -45,7 +45,7 @@ const request2Started = new Events.ReviewRequestForAPreprintWasStarted({
   requesterId: prereviewer2,
   reviewRequestId: request2Id,
 })
-const request2Published = new Events.ReviewRequestForAPreprintWasPublished({
+const request2Published = new Events.ReviewRequestWasPublished({
   publishedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request2Id,
 })

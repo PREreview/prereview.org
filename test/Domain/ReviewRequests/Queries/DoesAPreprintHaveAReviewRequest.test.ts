@@ -40,20 +40,20 @@ const request1Started2 = new Events.ReviewRequestForAPreprintWasStarted({
   requesterId: OrcidId.OrcidId('0000-0002-6109-0367'),
   reviewRequestId: request1Id,
 })
-const request1Published1 = new Events.ReviewRequestForAPreprintWasPublished({
+const request1Published1 = new Events.ReviewRequestWasPublished({
   publishedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
 })
-const request1Withdrawn = new Events.ReviewRequestForAPreprintWasWithdrawn({
+const request1Withdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: now.subtract({ minutes: 10 }),
   reviewRequestId: request1Id,
   reason: 'preprint-withdrawn-from-preprint-server',
 })
-const request1Published2 = new Events.ReviewRequestForAPreprintWasPublished({
+const request1Published2 = new Events.ReviewRequestWasPublished({
   publishedAt: now.subtract({ minutes: 10 }),
   reviewRequestId: request1Id,
 })
-const request1Categorized = new Events.ReviewRequestForAPreprintWasCategorized({
+const request1Categorized = new Events.ReviewRequestWasCategorized({
   language: 'es',
   topics: ['13741', '12422'],
   reviewRequestId: request1Id,

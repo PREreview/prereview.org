@@ -10,14 +10,14 @@ import type * as Preprints from '../../Preprints/index.ts'
 
 const eventTypes = [
   'ReviewRequestForAPreprintWasStarted',
-  'ReviewRequestForAPreprintWasPublished',
+  'ReviewRequestWasPublished',
   'ReviewRequestForAPreprintWasReceived',
   'ReviewRequestWasAccepted',
-  'ReviewRequestForAPreprintWasWithdrawn',
+  'ReviewRequestWasWithdrawn',
   'ReviewRequestByAPrereviewerWasImported',
   'ReviewRequestFromAPreprintServerWasImported',
-  'ReviewRequestForAPreprintWasCategorized',
-  'ReviewRequestForAPreprintWasRecategorized',
+  'ReviewRequestWasCategorized',
+  'ReviewRequestWasRecategorized',
 ] as const
 
 type PertinentEvent = Events.EventSubset<typeof eventTypes>
@@ -64,7 +64,7 @@ const updateStateWithPertinentEvent = (map: State, event: PertinentEvent): State
         preprintId: event.preprintId,
         requesterId: event.requesterId,
       }),
-    ReviewRequestForAPreprintWasPublished: event =>
+    ReviewRequestWasPublished: event =>
       HashMap.modify(
         map,
         event.reviewRequestId,
@@ -97,7 +97,7 @@ const updateStateWithPertinentEvent = (map: State, event: PertinentEvent): State
             published: event.acceptedAt,
           }) satisfies PublishedReviewRequest,
       ),
-    ReviewRequestForAPreprintWasWithdrawn: event => HashMap.remove(map, event.reviewRequestId),
+    ReviewRequestWasWithdrawn: event => HashMap.remove(map, event.reviewRequestId),
     ReviewRequestByAPrereviewerWasImported: event =>
       HashMap.set(map, event.reviewRequestId, {
         _tag: 'PublishedReviewRequest',
@@ -122,7 +122,7 @@ const updateStateWithPertinentEvent = (map: State, event: PertinentEvent): State
         preprintId: event.preprintId,
         requesterId: undefined,
       }),
-    ReviewRequestForAPreprintWasCategorized: event =>
+    ReviewRequestWasCategorized: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
         ...review,
         fields: Array.dedupe(Array.map(event.topics, getTopicField)),
@@ -131,7 +131,7 @@ const updateStateWithPertinentEvent = (map: State, event: PertinentEvent): State
         language: event.language,
         topics: event.topics,
       })),
-    ReviewRequestForAPreprintWasRecategorized: event =>
+    ReviewRequestWasRecategorized: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
         ...review,
         language: event.language ?? review.language,

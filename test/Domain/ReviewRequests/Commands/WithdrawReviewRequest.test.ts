@@ -24,7 +24,7 @@ const started = new Events.ReviewRequestForAPreprintWasStarted({
   reviewRequestId: request1Id,
 })
 
-const published = new Events.ReviewRequestForAPreprintWasPublished({
+const published = new Events.ReviewRequestWasPublished({
   publishedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
 })
@@ -42,7 +42,7 @@ const accepted = new Events.ReviewRequestWasAccepted({
   reviewRequestId: request1Id,
 })
 
-const rejected = new Events.ReviewRequestForAPreprintWasRejected({
+const rejected = new Events.ReviewRequestWasRejected({
   rejectedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
   reason: 'unknown-preprint',
@@ -63,7 +63,7 @@ const importedPreprintServer = new Events.ReviewRequestFromAPreprintServerWasImp
   reviewRequestId: request1Id,
 })
 
-const withdrawn = new Events.ReviewRequestForAPreprintWasWithdrawn({
+const withdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: now.subtract({ minutes: 10 }),
   reviewRequestId: request1Id,
   reason: 'preprint-withdrawn-from-preprint-server',
@@ -101,7 +101,7 @@ describe('review request has not been accepted (%s)', () => {
     expect(actual).toStrictEqual(
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasWithdrawn({
+          new Events.ReviewRequestWasWithdrawn({
             withdrawnAt: input.withdrawnAt,
             reviewRequestId: input.reviewRequestId,
             reason: input.reason,
@@ -140,7 +140,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
     expect(actual).toStrictEqual(
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasWithdrawn({
+          new Events.ReviewRequestWasWithdrawn({
             withdrawnAt: input.withdrawnAt,
             reviewRequestId: input.reviewRequestId,
             reason: input.reason,

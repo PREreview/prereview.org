@@ -23,7 +23,7 @@ const started = new Events.ReviewRequestForAPreprintWasStarted({
 })
 
 const publishedAt = (instant: string) =>
-  new Events.ReviewRequestForAPreprintWasPublished({
+  new Events.ReviewRequestWasPublished({
     publishedAt: Temporal.Instant.from(instant),
     reviewRequestId: requestId,
   })
@@ -42,7 +42,7 @@ const accepted = new Events.ReviewRequestWasAccepted({
 })
 
 const withdrawnAt = (instant: string) =>
-  new Events.ReviewRequestForAPreprintWasWithdrawn({
+  new Events.ReviewRequestWasWithdrawn({
     withdrawnAt: Temporal.Instant.from(instant),
     reviewRequestId: requestId,
     reason: 'requester-changed-their-mind',
@@ -57,7 +57,7 @@ const otherRequestImported = new Events.ReviewRequestByAPrereviewerWasImported({
   reviewRequestId: otherRequestId,
 })
 
-const otherRequestWithdrawn = new Events.ReviewRequestForAPreprintWasWithdrawn({
+const otherRequestWithdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: Temporal.Instant.from('2026-11-04T09:00:00Z'),
   reviewRequestId: otherRequestId,
   reason: 'mistakenly-requested',

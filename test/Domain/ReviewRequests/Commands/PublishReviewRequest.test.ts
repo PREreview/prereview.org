@@ -30,27 +30,27 @@ const started = new Events.ReviewRequestForAPreprintWasStarted({
   requesterId: requester1,
 })
 
-const persona1 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const persona1 = new Events.PersonaForAReviewRequestWasChosen({
   persona: 'pseudonym',
   reviewRequestId: commandRequestId,
 })
 
-const persona2 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const persona2 = new Events.PersonaForAReviewRequestWasChosen({
   persona: 'public',
   reviewRequestId: commandRequestId,
 })
 
-const persona3 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const persona3 = new Events.PersonaForAReviewRequestWasChosen({
   persona: 'pseudonym',
   reviewRequestId: requestId1,
 })
 
-const published1 = new Events.ReviewRequestForAPreprintWasPublished({
+const published1 = new Events.ReviewRequestWasPublished({
   publishedAt: now,
   reviewRequestId: commandRequestId,
 })
 
-const published2 = new Events.ReviewRequestForAPreprintWasPublished({
+const published2 = new Events.ReviewRequestWasPublished({
   publishedAt: now,
   reviewRequestId: requestId1,
 })
@@ -104,8 +104,8 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 })
 
 describe.each<[string, ReadonlyArray<Events.Event>, ReviewRequests.ReviewRequestNotReadyToBePublished['missing']]>([
-  ['missing a persona', [started], ['PersonaForAReviewRequestForAPreprintWasChosen']],
-  ["another request's persona", [started, persona3], ['PersonaForAReviewRequestForAPreprintWasChosen']],
+  ['missing a persona', [started], ['PersonaForAReviewRequestWasChosen']],
+  ["another request's persona", [started, persona3], ['PersonaForAReviewRequestWasChosen']],
 ])('not ready to be published (%s)', (_case, events, expectedMissing) => {
   it('rejects the command with an error', () => {
     const { foldState, decide } = _.PublishReviewRequest
@@ -135,7 +135,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
     expect(actual).toStrictEqual(
       Result.succeed(
         Option.some(
-          new Events.ReviewRequestForAPreprintWasPublished({
+          new Events.ReviewRequestWasPublished({
             publishedAt: input.publishedAt,
             reviewRequestId: input.reviewRequestId,
           }),

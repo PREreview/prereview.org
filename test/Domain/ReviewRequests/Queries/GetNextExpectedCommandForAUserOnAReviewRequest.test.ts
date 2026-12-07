@@ -23,17 +23,17 @@ const started = new Events.ReviewRequestForAPreprintWasStarted({
   startedAt: now,
 })
 
-const publicChosen = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const publicChosen = new Events.PersonaForAReviewRequestWasChosen({
   reviewRequestId: reviewRequestId1,
   persona: 'public',
 })
 
-const pseudonymChosen = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const pseudonymChosen = new Events.PersonaForAReviewRequestWasChosen({
   reviewRequestId: reviewRequestId1,
   persona: 'pseudonym',
 })
 
-const published = new Events.ReviewRequestForAPreprintWasPublished({
+const published = new Events.ReviewRequestWasPublished({
   reviewRequestId: reviewRequestId1,
   publishedAt: now,
 })

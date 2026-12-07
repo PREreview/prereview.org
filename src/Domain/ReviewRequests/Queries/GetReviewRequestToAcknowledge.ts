@@ -28,8 +28,8 @@ const createFilter = ({ reviewRequestId }: Input) =>
     types: [
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestWasAccepted',
-      'ReviewRequestForAPreprintWasRejected',
-      'EmailToAcknowledgeAReviewRequestForAPreprintWasSent',
+      'ReviewRequestWasRejected',
+      'EmailToAcknowledgeAReviewRequestWasSent',
     ],
     predicates: { reviewRequestId },
   })
@@ -45,7 +45,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       () => new Errors.UnknownReviewRequest({}),
     )
 
-    if (Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasRejected'))) {
+    if (Array.some(filteredEvents, hasTag('ReviewRequestWasRejected'))) {
       return yield* Result.fail(new Errors.ReviewRequestHasBeenRejected({}))
     }
 
@@ -53,7 +53,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       return yield* Result.fail(new Errors.ReviewRequestHasNotBeenAccepted({}))
     }
 
-    if (Array.some(filteredEvents, hasTag('EmailToAcknowledgeAReviewRequestForAPreprintWasSent'))) {
+    if (Array.some(filteredEvents, hasTag('EmailToAcknowledgeAReviewRequestWasSent'))) {
       return yield* Result.fail(new Errors.ReviewRequestWasAlreadyAcknowledged({}))
     }
 

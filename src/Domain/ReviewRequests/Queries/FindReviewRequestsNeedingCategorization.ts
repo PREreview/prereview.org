@@ -7,19 +7,19 @@ export type Result = ReadonlyArray<{ id: Uuid.Uuid; publishedAt: Temporal.Instan
 
 const filter = Events.EventFilter({
   types: [
-    'ReviewRequestForAPreprintWasPublished',
+    'ReviewRequestWasPublished',
     'ReviewRequestWasAccepted',
     'ReviewRequestFromAPreprintServerWasImported',
     'ReviewRequestByAPrereviewerWasImported',
-    'ReviewRequestForAPreprintWasWithdrawn',
-    'ReviewRequestForAPreprintWasCategorized',
+    'ReviewRequestWasWithdrawn',
+    'ReviewRequestWasCategorized',
   ],
 })
 
 const query = (events: ReadonlyArray<Events.Event>): Result => {
   const state = HashMap.mutate(HashMap.empty<Uuid.Uuid, Temporal.Instant>(), initialState =>
     Array.reduce(events, initialState, (state, event) => {
-      if (event._tag === 'ReviewRequestForAPreprintWasPublished') {
+      if (event._tag === 'ReviewRequestWasPublished') {
         return HashMap.set(state, event.reviewRequestId, event.publishedAt)
       }
       if (event._tag === 'ReviewRequestWasAccepted') {
@@ -31,10 +31,10 @@ const query = (events: ReadonlyArray<Events.Event>): Result => {
       if (event._tag === 'ReviewRequestFromAPreprintServerWasImported') {
         return HashMap.set(state, event.reviewRequestId, event.publishedAt)
       }
-      if (event._tag === 'ReviewRequestForAPreprintWasWithdrawn') {
+      if (event._tag === 'ReviewRequestWasWithdrawn') {
         return HashMap.remove(state, event.reviewRequestId)
       }
-      if (event._tag === 'ReviewRequestForAPreprintWasCategorized') {
+      if (event._tag === 'ReviewRequestWasCategorized') {
         return HashMap.remove(state, event.reviewRequestId)
       }
       return state

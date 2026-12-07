@@ -35,22 +35,22 @@ const started2 = new Events.ReviewRequestForAPreprintWasStarted({
   requesterId: requesterId1,
 })
 
-const chosen1 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const chosen1 = new Events.PersonaForAReviewRequestWasChosen({
   persona: commandPersona,
   reviewRequestId: commandRequestId,
 })
 
-const chosen2 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const chosen2 = new Events.PersonaForAReviewRequestWasChosen({
   persona: 'public',
   reviewRequestId: commandRequestId,
 })
 
-const chosen3 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const chosen3 = new Events.PersonaForAReviewRequestWasChosen({
   persona: 'pseudonym',
   reviewRequestId: commandRequestId,
 })
 
-const chosen4 = new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+const chosen4 = new Events.PersonaForAReviewRequestWasChosen({
   persona: 'public',
   reviewRequestId: requestId1,
 })
@@ -81,7 +81,7 @@ const received = new Events.ReviewRequestForAPreprintWasReceived({
   reviewRequestId: commandRequestId,
 })
 
-const published = new Events.ReviewRequestForAPreprintWasPublished({
+const published = new Events.ReviewRequestWasPublished({
   publishedAt: now,
   reviewRequestId: commandRequestId,
 })
@@ -123,7 +123,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
     expect(actual).toStrictEqual(
       Result.succeed(
         Option.some(
-          new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+          new Events.PersonaForAReviewRequestWasChosen({
             persona: input.persona,
             reviewRequestId: commandRequestId,
           }),
@@ -148,7 +148,7 @@ describe('persona has been chosen', () => {
       expect(actual).toStrictEqual(
         Result.succeed(
           Option.some(
-            new Events.PersonaForAReviewRequestForAPreprintWasChosen({
+            new Events.PersonaForAReviewRequestWasChosen({
               persona: input.persona,
               reviewRequestId: commandRequestId,
             }),
