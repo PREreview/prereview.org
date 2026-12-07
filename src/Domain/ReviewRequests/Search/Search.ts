@@ -1,4 +1,5 @@
 import { Array, Context, Effect, pipe, Scope, Tuple } from 'effect'
+import type { Datasets } from '../../Datasets/index.ts'
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
 import { ReviewRequestsAreUnavailable } from '../Errors.ts'
@@ -10,9 +11,9 @@ export type Search = (
   query: Input,
 ) => Effect.Effect<PageOfReviewRequests, ReviewRequestsNotFound | ReviewRequestsAreUnavailable>
 
-export const Search: Effect.Effect<Search, never, Preprints | StatefulQueries.StatefulQueries> = Effect.gen(
+export const Search: Effect.Effect<Search, never, Datasets | Preprints | StatefulQueries.StatefulQueries> = Effect.gen(
   function* () {
-    const context = yield* Effect.map(Effect.context<Preprints>(), Context.omit(Scope.Scope))
+    const context = yield* Effect.map(Effect.context<Datasets | Preprints>(), Context.omit(Scope.Scope))
 
     const searchForPublishedReviewRequests = yield* Queries.makeStatefulQuery(SearchForPublishedReviewRequests)
 

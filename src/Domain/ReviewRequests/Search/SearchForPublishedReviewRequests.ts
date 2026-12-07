@@ -1,10 +1,11 @@
-import { Array, Boolean, Equal, HashMap, Match, Option, Order, Result, Schema, Struct } from 'effect'
+import { Array, Boolean, Data, Equal, HashMap, Match, Option, Order, Result, Schema, Struct } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import { getRegistrant, type Registrant } from '../../../types/Doi.ts'
 import { type FieldId, FieldIdSchema } from '../../../types/field.ts'
 import { Temporal, type Uuid } from '../../../types/index.ts'
 import { Iso6391Schema } from '../../../types/iso639.ts'
 import { getTopicField, type TopicId } from '../../../types/Topic.ts'
+import * as Datasets from '../../Datasets/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
@@ -19,12 +20,22 @@ export interface PageOfListedReviewRequests {
   readonly reviewRequests: Array.NonEmptyReadonlyArray<ListedReviewRequest>
 }
 
-export interface ListedReviewRequest {
-  readonly id: Uuid.Uuid
-  readonly published: Temporal.Instant
-  readonly topics: ReadonlyArray<TopicId>
-  readonly preprintId: Preprints.IndeterminatePreprintId
-}
+export type ListedReviewRequest = Data.TaggedEnum<{
+  PreprintReviewRequest: {
+    readonly id: Uuid.Uuid
+    readonly published: Temporal.Instant
+    readonly topics: ReadonlyArray<TopicId>
+    readonly preprintId: Preprints.IndeterminatePreprintId
+  }
+  DatasetReviewRequest: {
+    readonly id: Uuid.Uuid
+    readonly published: Temporal.Instant
+    readonly topics: ReadonlyArray<TopicId>
+    readonly datasetId: Datasets.DatasetId
+  }
+}>
+
+export const ListedReviewRequest = Data.taggedEnum<ListedReviewRequest>()
 
 export type Input = typeof Input.Type
 
@@ -41,6 +52,7 @@ const eventTypes = [
   'ReviewRequestForAPreprintWasStarted',
   'ReviewRequestWasPublished',
   'ReviewRequestForAPreprintWasReceived',
+  'ReviewRequestForADatasetWasReceived',
   'ReviewRequestWasAccepted',
   'ReviewRequestWasWithdrawn',
   'ReviewRequestByAPrereviewerWasImported',
@@ -53,11 +65,15 @@ type PertinentEvent = Events.EventSubset<typeof eventTypes>
 
 const filter = Events.EventFilter({ types: eventTypes })
 
+type Subject =
+  | { readonly _tag: 'Preprint'; readonly preprintId: Preprints.IndeterminatePreprintId }
+  | { readonly _tag: 'Dataset'; readonly datasetId: Datasets.DatasetId }
+
 interface PublishedReviewRequest {
   published: Temporal.Instant
   fields: ReadonlyArray<FieldId>
   language: LanguageCode | undefined
-  preprintId: Preprints.IndeterminatePreprintId
+  subject: Subject
   topics: ReadonlyArray<TopicId>
 }
 
@@ -65,16 +81,16 @@ interface UnpublishedReviewRequest {
   published: undefined
   fields: ReadonlyArray<FieldId>
   language: LanguageCode | undefined
-  preprintId: Preprints.IndeterminatePreprintId
+  subject: Subject
   topics: ReadonlyArray<TopicId>
 }
 
 interface State {
   readonly reviewRequests: HashMap.HashMap<Uuid.Uuid, PublishedReviewRequest | UnpublishedReviewRequest>
-  readonly mostRecentReviewRequestsByPreprint: HashMap.HashMap<string, PublishedReviewRequest & { id: Uuid.Uuid }>
+  readonly mostRecentReviewRequestsBySubject: HashMap.HashMap<string, PublishedReviewRequest & { id: Uuid.Uuid }>
 }
 
-const initialState: State = { reviewRequests: HashMap.empty(), mostRecentReviewRequestsByPreprint: HashMap.empty() }
+const initialState: State = { reviewRequests: HashMap.empty(), mostRecentReviewRequestsBySubject: HashMap.empty() }
 
 const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray<Events.Event>): State => {
   const reviewRequestsToRebuild = new Set<Uuid.Uuid>()
@@ -91,26 +107,26 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
     }),
   )
 
-  const mostRecentReviewRequestsByPreprint = HashMap.mutate(
-    state.mostRecentReviewRequestsByPreprint,
-    mutableMostRecentReviewRequestsByPreprint =>
+  const mostRecentReviewRequestsBySubject = HashMap.mutate(
+    state.mostRecentReviewRequestsBySubject,
+    mutableMostRecentReviewRequestsBySubject =>
       Array.reduce(
         reviewRequestsToRebuild,
-        mutableMostRecentReviewRequestsByPreprint,
-        (currentMostRecentReviewRequestsByPreprint, reviewRequestId) => {
+        mutableMostRecentReviewRequestsBySubject,
+        (currentMostRecentReviewRequestsBySubject, reviewRequestId) => {
           const reviewRequest = Option.getOrUndefined(HashMap.get(reviewRequests, reviewRequestId))
 
           if (!reviewRequest?.published) {
-            return currentMostRecentReviewRequestsByPreprint
+            return currentMostRecentReviewRequestsBySubject
           }
 
-          const preprintId = preprintIdToString(reviewRequest.preprintId)
+          const subject = subjectToString(reviewRequest.subject)
 
-          const currentMostRecentReviewRequest = HashMap.get(currentMostRecentReviewRequestsByPreprint, preprintId)
+          const currentMostRecentReviewRequest = HashMap.get(currentMostRecentReviewRequestsBySubject, subject)
 
           return Option.match(currentMostRecentReviewRequest, {
             onNone: () =>
-              HashMap.set(currentMostRecentReviewRequestsByPreprint, preprintId, {
+              HashMap.set(currentMostRecentReviewRequestsBySubject, subject, {
                 ...reviewRequest,
                 id: reviewRequestId,
               }),
@@ -121,10 +137,10 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
                   reviewRequest.published,
                 )
               ) {
-                return currentMostRecentReviewRequestsByPreprint
+                return currentMostRecentReviewRequestsBySubject
               }
 
-              return HashMap.set(currentMostRecentReviewRequestsByPreprint, preprintId, {
+              return HashMap.set(currentMostRecentReviewRequestsBySubject, subject, {
                 ...reviewRequest,
                 id: reviewRequestId,
               })
@@ -134,12 +150,20 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
       ),
   )
 
-  return { reviewRequests, mostRecentReviewRequestsByPreprint }
+  return { reviewRequests, mostRecentReviewRequestsBySubject }
 }
 
 const preprintIdToString: (preprintId: Preprints.IndeterminatePreprintId) => string = Schema.encodeSync(
   Preprints.IndeterminatePreprintIdFromStringSchema,
 )
+
+const datasetIdToString: (datasetId: Datasets.DatasetId) => string = Schema.encodeSync(Datasets.DatasetIdFromString)
+
+const subjectToString = (subject: Subject): string =>
+  Match.valueTags(subject, {
+    Preprint: ({ preprintId }) => preprintIdToString(preprintId),
+    Dataset: ({ datasetId }) => datasetIdToString(datasetId),
+  })
 
 const updateReviewRequestStateWithPertinentEvent = (
   map: State['reviewRequests'],
@@ -152,7 +176,7 @@ const updateReviewRequestStateWithPertinentEvent = (
         topics: [],
         fields: [],
         language: undefined,
-        preprintId: event.preprintId,
+        subject: { _tag: 'Preprint', preprintId: event.preprintId },
       }),
     ReviewRequestWasPublished: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
@@ -165,7 +189,15 @@ const updateReviewRequestStateWithPertinentEvent = (
         topics: [],
         fields: [],
         language: undefined,
-        preprintId: event.preprintId,
+        subject: { _tag: 'Preprint', preprintId: event.preprintId },
+      }),
+    ReviewRequestForADatasetWasReceived: event =>
+      HashMap.set(map, event.reviewRequestId, {
+        published: undefined,
+        topics: [],
+        fields: [],
+        language: undefined,
+        subject: { _tag: 'Dataset', datasetId: event.datasetId },
       }),
     ReviewRequestWasAccepted: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
@@ -179,7 +211,7 @@ const updateReviewRequestStateWithPertinentEvent = (
         topics: [],
         fields: [],
         language: undefined,
-        preprintId: event.preprintId,
+        subject: { _tag: 'Preprint', preprintId: event.preprintId },
       }),
     ReviewRequestFromAPreprintServerWasImported: event =>
       HashMap.set(map, event.reviewRequestId, {
@@ -187,7 +219,7 @@ const updateReviewRequestStateWithPertinentEvent = (
         topics: [],
         fields: [],
         language: undefined,
-        preprintId: event.preprintId,
+        subject: { _tag: 'Preprint', preprintId: event.preprintId },
       }),
     ReviewRequestWasCategorized: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({
@@ -205,45 +237,47 @@ const updateReviewRequestStateWithPertinentEvent = (
 
 const query = (state: State, input: Input): Result =>
   Result.gen(function* () {
-    const filteredMostRecentReviewRequestsByPreprint = HashMap.filter(
-      state.mostRecentReviewRequestsByPreprint,
+    const filteredMostRecentReviewRequestsBySubject = HashMap.filter(
+      state.mostRecentReviewRequestsBySubject,
       reviewRequest =>
         Boolean.every([
           input.language === undefined || Equal.equals(reviewRequest.language, input.language),
           input.field === undefined || Array.contains(reviewRequest.fields, input.field),
           input.doiRegistrants === undefined ||
-            (typeof reviewRequest.preprintId.value === 'string' &&
-              Array.contains(input.doiRegistrants, getRegistrant(reviewRequest.preprintId.value))),
+            (reviewRequest.subject._tag === 'Preprint' &&
+              typeof reviewRequest.subject.preprintId.value === 'string' &&
+              Array.contains(input.doiRegistrants, getRegistrant(reviewRequest.subject.preprintId.value))),
         ]),
     )
 
-    const sortedLatestReviewRequestForEachPreprint = Array.reverse(
+    const sortedLatestReviewRequestForEachSubject = Array.reverse(
       Array.sortWith(
-        HashMap.values(filteredMostRecentReviewRequestsByPreprint),
+        HashMap.values(filteredMostRecentReviewRequestsBySubject),
         Struct.get('published'),
         Temporal.OrderInstant,
       ),
     )
 
-    const pagesOfLatestReviewRequestForEachPreprint = Array.chunksOf(sortedLatestReviewRequestForEachPreprint, 5)
+    const pagesOfLatestReviewRequestForEachSubject = Array.chunksOf(sortedLatestReviewRequestForEachSubject, 5)
 
-    const pageOfLatestReviewRequestForEachPreprint = yield* Result.fromOption(
-      Array.get(pagesOfLatestReviewRequestForEachPreprint, input.page - 1),
+    const pageOfLatestReviewRequestForEachSubject = yield* Result.fromOption(
+      Array.get(pagesOfLatestReviewRequestForEachSubject, input.page - 1),
       () => new Errors.NoReviewRequestsFound({}),
     )
 
     return {
       currentPage: input.page,
-      totalPages: pagesOfLatestReviewRequestForEachPreprint.length,
+      totalPages: pagesOfLatestReviewRequestForEachSubject.length,
       field: input.field,
       language: input.language,
       doiRegistrants: input.doiRegistrants,
-      reviewRequests: Array.map(pageOfLatestReviewRequestForEachPreprint, reviewRequest => ({
-        id: reviewRequest.id,
-        published: reviewRequest.published,
-        topics: reviewRequest.topics,
-        preprintId: reviewRequest.preprintId,
-      })),
+      reviewRequests: Array.map(pageOfLatestReviewRequestForEachSubject, ({ id, published, topics, subject }) =>
+        Match.valueTags(subject, {
+          Preprint: ({ preprintId }) =>
+            ListedReviewRequest.PreprintReviewRequest({ id, published, topics, preprintId }),
+          Dataset: ({ datasetId }) => ListedReviewRequest.DatasetReviewRequest({ id, published, topics, datasetId }),
+        }),
+      ),
     }
   })
 
