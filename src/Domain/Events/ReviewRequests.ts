@@ -86,7 +86,7 @@ export class ReviewRequestWasRejected extends Schema.TaggedClass<ReviewRequestWa
   {
     rejectedAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
-    reason: Schema.Literals(['not-a-preprint', 'unknown-preprint']),
+    reason: Schema.Literals(['not-a-preprint', 'unknown-preprint', 'not-a-dataset', 'unknown-dataset']),
   },
   { formerTags: ['ReviewRequestForAPreprintWasRejected'] },
 ) {}

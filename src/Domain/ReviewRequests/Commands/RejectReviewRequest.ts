@@ -7,7 +7,7 @@ import * as Errors from '../Errors.ts'
 export interface Command {
   readonly rejectedAt: Temporal.Instant
   readonly reviewRequestId: Uuid.Uuid
-  readonly reason: 'not-a-preprint' | 'unknown-preprint'
+  readonly reason: 'not-a-preprint' | 'unknown-preprint' | 'not-a-dataset' | 'unknown-dataset'
 }
 
 export type Error =
