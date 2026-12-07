@@ -2072,6 +2072,7 @@ export const receivedReviewRequestForADataset = (): fc.Arbitrary<ReviewRequests.
 
 export const reviewRequestToAcknowledgeDetails = (): fc.Arbitrary<ReviewRequestToAcknowledgeDetails> =>
   fc.record({
+    _tag: constant('ReviewRequestForAPreprintToAcknowledge'),
     requester: fc.record({ name: name(), emailAddress: emailAddress() }),
     preprintId: indeterminatePreprintId(),
   })
@@ -2079,7 +2080,7 @@ export const reviewRequestToAcknowledgeDetails = (): fc.Arbitrary<ReviewRequestT
 export const reviewRequestToAcknowledge = (): fc.Arbitrary<ReviewRequests.ReviewRequestToAcknowledge> =>
   fc.record({
     requester: fc.record({ name: name(), emailAddress: emailAddress() }),
-    preprint: preprintTitle(),
+    subject: preprintTitle(),
   })
 
 export const commentWasStarted = ({

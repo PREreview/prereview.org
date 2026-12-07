@@ -11,7 +11,7 @@ it.effect.prop(
     Effect.gen(function* () {
       const actual = yield* _.Enrich(details)
 
-      expect(actual).toStrictEqual({ requester: details.requester, preprint })
+      expect(actual).toStrictEqual({ requester: details.requester, subject: preprint })
     }).pipe(Effect.provide(Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }))),
 )
 

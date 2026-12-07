@@ -321,6 +321,7 @@ describe('Query', () => {
           )
           .map(([requester, received, accepted]) =>
             Tuple.make(Array.make<Array.NonEmptyArray<Events.Event>>(received, accepted), reviewRequestId, {
+              _tag: 'ReviewRequestForAPreprintToAcknowledge' as const,
               requester,
               preprintId: received.preprintId,
             }),
@@ -339,6 +340,7 @@ describe('Query', () => {
                 [reviewRequestForAPreprintWasReceived1, reviewRequestForAPreprintWasAccepted1],
                 reviewRequestId,
                 {
+                  _tag: 'ReviewRequestForAPreprintToAcknowledge',
                   requester: {
                     name: Name.Name('Josiah Carberry'),
                     emailAddress: EmailAddress.EmailAddress('jcarberry@example.com'),
@@ -357,6 +359,7 @@ describe('Query', () => {
                 ],
                 reviewRequestId,
                 {
+                  _tag: 'ReviewRequestForAPreprintToAcknowledge',
                   requester: {
                     name: Name.Name('Jean-Baptiste Botul'),
                     emailAddress: EmailAddress.EmailAddress('jbbotul@example.com'),
@@ -376,6 +379,7 @@ describe('Query', () => {
                 ],
                 reviewRequestId,
                 {
+                  _tag: 'ReviewRequestForAPreprintToAcknowledge',
                   requester: {
                     name: Name.Name('Josiah Carberry'),
                     emailAddress: EmailAddress.EmailAddress('jcarberry@example.com'),

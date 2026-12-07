@@ -4,7 +4,7 @@ import type { ReviewRequestToAcknowledgeDetails } from './Query.ts'
 
 export interface ReviewRequestToAcknowledge {
   readonly requester: ReviewRequestToAcknowledgeDetails['requester']
-  readonly preprint: PreprintTitle
+  readonly subject: PreprintTitle
 }
 
 export class ReviewRequestIsUnavailable extends Data.TaggedError('ReviewRequestIsUnavailable')<{ cause?: unknown }> {}

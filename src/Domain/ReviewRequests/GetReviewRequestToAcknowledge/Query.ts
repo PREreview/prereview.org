@@ -5,7 +5,10 @@ import { Queries } from '../../Events/index.ts'
 import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface ReviewRequestToAcknowledgeDetails {
+export type ReviewRequestToAcknowledgeDetails = ReviewRequestForAPreprintToAcknowledgeDetails
+
+export interface ReviewRequestForAPreprintToAcknowledgeDetails {
+  readonly _tag: 'ReviewRequestForAPreprintToAcknowledge'
   readonly requester: { name: Name.Name; emailAddress: EmailAddress.EmailAddress }
   readonly preprintId: Preprints.IndeterminatePreprintId
 }
@@ -63,7 +66,12 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
 
     return yield* Option.match(requester, {
       onNone: () => Result.fail(new Errors.ReviewRequestCannotBeAcknowledged({})),
-      onSome: requester => Result.succeed({ requester, preprintId: received.preprintId }),
+      onSome: requester =>
+        Result.succeed({
+          _tag: 'ReviewRequestForAPreprintToAcknowledge' as const,
+          requester,
+          preprintId: received.preprintId,
+        }),
     })
   })
 

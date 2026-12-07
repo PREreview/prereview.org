@@ -9,7 +9,7 @@ export const AcknowledgeReviewRequest = Effect.fn('ReviewRequests.acknowledgeRev
   function* (reviewRequestId: Uuid.Uuid) {
     const reviewRequest = yield* ReviewRequests.getReviewRequestToAcknowledge(reviewRequestId)
 
-    yield* Email.acknowledgeReviewRequest({ requester: reviewRequest.requester, subject: reviewRequest.preprint })
+    yield* Email.acknowledgeReviewRequest({ requester: reviewRequest.requester, subject: reviewRequest.subject })
 
     const sentAt = yield* Temporal.currentInstant
 

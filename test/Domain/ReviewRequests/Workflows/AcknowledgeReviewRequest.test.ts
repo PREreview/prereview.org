@@ -37,7 +37,7 @@ describe('AcknowledgeReviewRequest', () => {
           expect(actual).toStrictEqual(Result.void)
           expect(acknowledgeReviewRequest).toHaveBeenCalledWith({
             requester: reviewRequest.requester,
-            subject: reviewRequest.preprint,
+            subject: reviewRequest.subject,
           })
         }).pipe(
           Effect.provide([
