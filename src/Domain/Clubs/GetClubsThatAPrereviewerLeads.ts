@@ -1,4 +1,4 @@
-import { Array, Filter, Option } from 'effect'
+import { Array, Filter, pipe } from 'effect'
 import type { OrcidId } from '../../types/OrcidId.ts'
 import type { ClubDetails, ClubName } from './Clubs.ts'
 
@@ -11,9 +11,8 @@ export const GetClubsThatAPrereviewerLeads =
   (input: Input): Result =>
     Array.filterMap(
       clubs,
-      Filter.fromPredicateOption(club =>
-        Array.contains(club.leads, input)
-          ? Option.some({ id: club.id, language: club.name.language, name: club.name.text, slug: club.slug })
-          : Option.none(),
+      pipe(
+        Filter.fromPredicate((club: ClubDetails) => Array.contains(club.leads, input)),
+        Filter.map(club => ({ id: club.id, language: club.name.language, name: club.name.text, slug: club.slug })),
       ),
     )

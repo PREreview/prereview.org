@@ -196,10 +196,9 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result => {
   const invitations = MutableHashSet.fromIterable(
     Array.filterMap(
       filteredEvents,
-      Filter.fromPredicateOption(event =>
-        event._tag === 'InvitationToAppearOnADatasetReviewAddedToTheList'
-          ? Option.some(event.invitationId)
-          : Option.none(),
+      pipe(
+        Filter.tagged<Events.Event>()('InvitationToAppearOnADatasetReviewAddedToTheList'),
+        Filter.map(Struct.get('invitationId')),
       ),
     ),
   )
