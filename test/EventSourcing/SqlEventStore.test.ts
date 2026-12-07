@@ -176,6 +176,54 @@ describe.each<[string, Layer.Layer<SqlClient.SqlClient, unknown>]>([
     )
   })
 
+  describe("when the event can't be committed", () => {
+    it.effect.prop(
+      'append fails without storing it',
+      [fc.array(TestEvents.event()), TestEvents.event()],
+      ([existingEvents, event]) =>
+        Effect.gen(function* () {
+          const eventStore = yield* _.make(TestEvents.Event)
+
+          yield* Effect.forEach(existingEvents, eventStore.append)
+          yield* rejectNewEvents
+
+          const error = yield* Effect.flip(eventStore.append(event))
+
+          expect(error).toBeInstanceOf(EventStore.FailedToCommitEvent)
+
+          const all = yield* allEvents(eventStore)
+
+          expect(all).toStrictEqual(existingEvents)
+        }).pipe(Effect.provide(Uuid.layer), Effect.provide(TestSqlClient)),
+      { fastCheck: { numRuns: 10 }, timeout: Duration.toMillis('60 seconds') },
+    )
+
+    it.effect.prop(
+      'appendIf fails without storing it',
+      [fc.array(TestEvents.event()), TestEvents.event()],
+      ([existingEvents, event]) =>
+        Effect.gen(function* () {
+          const eventStore = yield* _.make(TestEvents.Event)
+
+          yield* Effect.forEach(existingEvents, eventStore.append)
+
+          const filter = TestEvents.EventFilter({ types: TestEvents.EventTypes })
+          const lastKnownPosition = Option.map(yield* eventStore.query(filter), Struct.get('lastKnownPosition'))
+
+          yield* rejectNewEvents
+
+          const error = yield* Effect.flip(eventStore.appendIf(event, { filter, lastKnownPosition }))
+
+          expect(error).toBeInstanceOf(EventStore.FailedToCommitEvent)
+
+          const all = yield* allEvents(eventStore)
+
+          expect(all).toStrictEqual(existingEvents)
+        }).pipe(Effect.provide(Uuid.layer), Effect.provide(TestSqlClient)),
+      { fastCheck: { numRuns: 10 }, timeout: Duration.toMillis('60 seconds') },
+    )
+  })
+
   const thingId = 'thing'
   const otherThingId = 'other-thing'
 
@@ -1127,6 +1175,38 @@ const RealPgClient = Layer.unwrap(
     return PgClient.layer({ url: Redacted.make(container.getConnectionUri()) })
   }),
 )
+
+const rejectNewEvents = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient
+
+  yield* sql.onDialectOrElse({
+    pg: () =>
+      Effect.andThen(
+        sql`
+          CREATE FUNCTION reject_new_events () RETURNS TRIGGER LANGUAGE plpgsql AS $$
+          BEGIN
+            RAISE EXCEPTION 'rejected';
+          END
+          $$
+        `,
+        sql`
+          CREATE TRIGGER reject_new_events BEFORE INSERT ON events FOR EACH ROW
+          EXECUTE FUNCTION reject_new_events ()
+        `,
+      ),
+    orElse: () => sql`
+      CREATE TRIGGER reject_new_events BEFORE INSERT ON events
+      BEGIN
+      SELECT
+        RAISE (
+          ABORT,
+          'rejected'
+        );
+
+      END
+    `,
+  })
+})
 
 const allEvents = (eventStore: EventStore.EventStore<TestEvents.Event>) =>
   Effect.map(Stream.runCollect(eventStore.all), eventsIn)
