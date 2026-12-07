@@ -13,6 +13,7 @@ import {
   Record,
   Schema,
   SchemaTransformation,
+  String,
   Struct,
   Tuple,
 } from 'effect'
@@ -267,7 +268,7 @@ export function plainText(
   return new PlainText({ value })
 }
 
-export const hasText = (html: Html): boolean => plainText(html).toString().trim().length > 0
+export const hasText = (html: Html): boolean => String.hasNonWhitespace(plainText(html).toString())
 
 export const RawHtmlC = C.make(
   pipe(

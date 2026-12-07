@@ -1,4 +1,4 @@
-import { type Brand, Option, pipe, Result, Schema } from 'effect'
+import { type Brand, Option, pipe, Result, Schema, String } from 'effect'
 import * as C from 'io-ts/lib/Codec.js'
 import * as D from 'io-ts/lib/Decoder.js'
 import { EffectToFpts } from '../RefactoringUtilities/index.ts'
@@ -14,13 +14,11 @@ export const NonEmptyStringC = C.fromDecoder(
 
 export const NonEmptyStringSchema = pipe(
   Schema.String,
-  Schema.refine(isNonEmptyString, { message: 'string is empty' }),
+  Schema.check(Schema.makeFilter(String.hasNonWhitespace, { message: 'string is empty' })),
   Schema.brand('NonEmptyString'),
 )
 
-export function isNonEmptyString(value: string): value is NonEmptyString {
-  return value.trim().length > 0
-}
+export const isNonEmptyString = Schema.is(NonEmptyStringSchema)
 
 export const NonEmptyString = (nonEmptyString: string) => NonEmptyStringSchema.make(nonEmptyString)
 
