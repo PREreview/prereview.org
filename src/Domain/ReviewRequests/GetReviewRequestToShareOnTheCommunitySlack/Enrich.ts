@@ -20,5 +20,9 @@ export const Enrich = Effect.fn('ReviewRequests.getReviewRequestToShareOnTheComm
     { concurrency: 'unbounded' },
   )
 
-  return { author, preprint } satisfies ReviewRequestToShareOnTheCommunitySlack
+  return {
+    _tag: 'ReviewRequestForAPreprintToShare',
+    author,
+    preprint,
+  } satisfies ReviewRequestToShareOnTheCommunitySlack
 })

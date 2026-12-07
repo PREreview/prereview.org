@@ -227,6 +227,7 @@ describe('Query', () => {
 
       expect(actual).toStrictEqual(
         Result.succeed({
+          _tag: 'ReviewRequestForAPreprintToShare',
           author: { _tag: 'Prereviewer', orcidId: expected[0].requesterId, persona: expected[1].persona },
           preprintId: expected[0].preprintId,
         }),
@@ -308,6 +309,7 @@ describe('Query', () => {
 
       expect(actual).toStrictEqual(
         Result.succeed({
+          _tag: 'ReviewRequestForAPreprintToShare',
           author: { _tag: 'Requester', name: Option.map(expected[0].requester, Struct.get('name')) },
           preprintId: expected[0].preprintId,
         }),
@@ -376,6 +378,7 @@ describe('Query', () => {
 
         expect(actual).toStrictEqual(
           Result.succeed({
+            _tag: 'ReviewRequestForAPreprintToShare',
             author: { _tag: 'Prereviewer', orcidId: expected.requester.orcidId, persona: expected.requester.persona },
             preprintId: expected.preprintId,
           }),
@@ -416,6 +419,7 @@ describe('Query', () => {
 
         expect(actual).toStrictEqual(
           Result.succeed({
+            _tag: 'ReviewRequestForAPreprintToShare',
             author: { _tag: 'Requester', name: Option.map(expected.requester, Struct.get('name')) },
             preprintId: expected.preprintId,
           }),

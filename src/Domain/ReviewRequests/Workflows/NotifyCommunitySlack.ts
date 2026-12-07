@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Effect, Match } from 'effect'
 import { CommunitySlack } from '../../../ExternalInteractions/index.ts'
 import type { Uuid } from '../../../types/index.ts'
 import * as Commands from '../Commands/index.ts'
@@ -9,7 +9,9 @@ export const NotifyCommunitySlack = Effect.fn('ReviewRequests.notifyCommunitySla
   function* (reviewRequestId: Uuid.Uuid) {
     const reviewRequest = yield* ReviewRequests.getReviewRequestToShareOnTheCommunitySlack(reviewRequestId)
 
-    const message = yield* CommunitySlack.sharePreprintReviewRequest(reviewRequest)
+    const message = yield* Match.valueTags(reviewRequest, {
+      ReviewRequestForAPreprintToShare: CommunitySlack.sharePreprintReviewRequest,
+    })
 
     yield* Commands.recordReviewRequestSharedOnTheCommunitySlack({
       channelId: message.channelId,

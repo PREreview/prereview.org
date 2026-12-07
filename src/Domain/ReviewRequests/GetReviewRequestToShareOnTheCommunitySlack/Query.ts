@@ -5,7 +5,10 @@ import { Queries } from '../../Events/index.ts'
 import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface ReviewRequestToShareOnTheCommunitySlackDetails {
+export type ReviewRequestToShareOnTheCommunitySlackDetails = ReviewRequestForAPreprintToShareOnTheCommunitySlackDetails
+
+export interface ReviewRequestForAPreprintToShareOnTheCommunitySlackDetails {
+  readonly _tag: 'ReviewRequestForAPreprintToShare'
   readonly author:
     | { readonly _tag: 'Prereviewer'; readonly orcidId: OrcidId.OrcidId; readonly persona: 'public' | 'pseudonym' }
     | { readonly _tag: 'Requester'; readonly name: Option.Option<Name.Name> }
@@ -49,6 +52,7 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
         onNone: () => Result.fail(new Errors.UnknownReviewRequest({})),
         onSome: ([started]) =>
           Result.succeed({
+            _tag: 'ReviewRequestForAPreprintToShare',
             author: { _tag: 'Prereviewer', orcidId: started.requesterId, persona: persona.value.persona },
             preprintId: started.preprintId,
           } satisfies ReviewRequestToShareOnTheCommunitySlackDetails),
@@ -65,6 +69,7 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
           pipe(
             Array.findLast(filteredEvents, hasTag('ReviewRequestFromAPreprintServerWasImported')),
             Option.andThen((imported): ReviewRequestToShareOnTheCommunitySlackDetails => ({
+              _tag: 'ReviewRequestForAPreprintToShare',
               author: { _tag: 'Requester', name: Option.map(imported.requester, Struct.get('name')) },
               preprintId: imported.preprintId,
             })),
@@ -72,6 +77,7 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
               pipe(
                 Array.findLast(filteredEvents, hasTag('ReviewRequestByAPrereviewerWasImported')),
                 Option.andThen((imported): ReviewRequestToShareOnTheCommunitySlackDetails => ({
+                  _tag: 'ReviewRequestForAPreprintToShare',
                   author: {
                     _tag: 'Prereviewer',
                     orcidId: imported.requester.orcidId,
@@ -86,6 +92,7 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
         ),
       onSome: ([received]) =>
         Result.succeed({
+          _tag: 'ReviewRequestForAPreprintToShare',
           author: { _tag: 'Requester', name: Option.map(received.requester, Struct.get('name')) },
           preprintId: received.preprintId,
         } satisfies ReviewRequestToShareOnTheCommunitySlackDetails),

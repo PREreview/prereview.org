@@ -2083,13 +2083,14 @@ export const reviewRequestToShareOnTheCommunitySlackDetails = ({
   author?: fc.Arbitrary<ReviewRequestToShareOnTheCommunitySlackDetails['author']>
 } = {}): fc.Arbitrary<ReviewRequestToShareOnTheCommunitySlackDetails> =>
   fc.record({
+    _tag: constant('ReviewRequestForAPreprintToShare'),
     author: author ?? fc.oneof(prereviewerAuthor(), requesterAuthor()),
     preprintId: indeterminatePreprintId(),
   })
 
 export const reviewRequestToShareOnTheCommunitySlack =
   (): fc.Arbitrary<ReviewRequests.ReviewRequestToShareOnTheCommunitySlack> =>
-    fc.record({ author: maybe(name()), preprint: preprint() })
+    fc.record({ _tag: constant('ReviewRequestForAPreprintToShare'), author: maybe(name()), preprint: preprint() })
 
 export const reviewRequestToAcknowledgeDetails = (): fc.Arbitrary<ReviewRequestToAcknowledgeDetails> =>
   fc.oneof(reviewRequestForAPreprintToAcknowledgeDetails(), reviewRequestForADatasetToAcknowledgeDetails())

@@ -17,7 +17,11 @@ describe('requested by a PREreviewer', () => {
       Effect.gen(function* () {
         const actual = yield* _.Enrich(details)
 
-        expect(actual).toStrictEqual({ author: getPersonaName(persona), preprint })
+        expect(actual).toStrictEqual({
+          _tag: 'ReviewRequestForAPreprintToShare',
+          author: getPersonaName(persona),
+          preprint,
+        })
       }).pipe(
         Effect.provide([
           Layer.mock(Preprints, { getPreprint: () => Effect.succeed(preprint) }),
@@ -37,7 +41,11 @@ describe('requested by a PREreviewer', () => {
       Effect.gen(function* () {
         const actual = yield* _.Enrich(details)
 
-        expect(actual).toStrictEqual({ author: getPersonaName(persona), preprint })
+        expect(actual).toStrictEqual({
+          _tag: 'ReviewRequestForAPreprintToShare',
+          author: getPersonaName(persona),
+          preprint,
+        })
       }).pipe(
         Effect.provide([
           Layer.mock(Preprints, { getPreprint: () => Effect.succeed(preprint) }),
@@ -72,9 +80,9 @@ it.effect.prop(
   [fc.requesterAuthor(), fc.indeterminatePreprintId(), fc.preprint()],
   ([author, preprintId, preprint]) =>
     Effect.gen(function* () {
-      const actual = yield* _.Enrich({ author, preprintId })
+      const actual = yield* _.Enrich({ _tag: 'ReviewRequestForAPreprintToShare', author, preprintId })
 
-      expect(actual).toStrictEqual({ author: author.name, preprint })
+      expect(actual).toStrictEqual({ _tag: 'ReviewRequestForAPreprintToShare', author: author.name, preprint })
     }).pipe(
       Effect.provide([
         Layer.mock(Preprints, { getPreprint: () => Effect.succeed(preprint) }),
