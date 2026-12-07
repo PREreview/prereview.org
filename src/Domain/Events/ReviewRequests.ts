@@ -23,7 +23,7 @@ export class PersonaForAReviewRequestWasChosen extends Schema.TaggedClass<Person
     reviewRequestId: Uuid.UuidSchema,
     persona: Schema.Literals(['public', 'pseudonym']),
   },
-  { storedAs: 'PersonaForAReviewRequestForAPreprintWasChosen' },
+  { formerTags: ['PersonaForAReviewRequestForAPreprintWasChosen'] },
 ) {}
 
 export class ReviewRequestWasPublished extends Schema.TaggedClass<ReviewRequestWasPublished>()(
@@ -32,7 +32,7 @@ export class ReviewRequestWasPublished extends Schema.TaggedClass<ReviewRequestW
     publishedAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
   },
-  { storedAs: 'ReviewRequestForAPreprintWasPublished' },
+  { formerTags: ['ReviewRequestForAPreprintWasPublished'] },
 ) {}
 
 export class ReviewRequestForAPreprintWasReceived extends Schema.TaggedClass<ReviewRequestForAPreprintWasReceived>()(
@@ -69,7 +69,7 @@ export class ReviewRequestWasRejected extends Schema.TaggedClass<ReviewRequestWa
     reviewRequestId: Uuid.UuidSchema,
     reason: Schema.Literals(['not-a-preprint', 'unknown-preprint']),
   },
-  { storedAs: 'ReviewRequestForAPreprintWasRejected' },
+  { formerTags: ['ReviewRequestForAPreprintWasRejected'] },
 ) {}
 
 export class ReviewRequestWasWithdrawn extends Schema.TaggedClass<ReviewRequestWasWithdrawn>()(
@@ -83,7 +83,7 @@ export class ReviewRequestWasWithdrawn extends Schema.TaggedClass<ReviewRequestW
       'requester-changed-their-mind',
     ]),
   },
-  { storedAs: 'ReviewRequestForAPreprintWasWithdrawn' },
+  { formerTags: ['ReviewRequestForAPreprintWasWithdrawn'] },
 ) {}
 
 export class ReviewRequestFromAPreprintServerWasImported extends Schema.TaggedClass<ReviewRequestFromAPreprintServerWasImported>()(
@@ -124,7 +124,7 @@ export class ReviewRequestWasCategorized extends Schema.TaggedClass<ReviewReques
     language: Iso639.Iso6391Schema,
     topics: Schema.Array(TopicIdSchema),
   },
-  { storedAs: 'ReviewRequestForAPreprintWasCategorized' },
+  { formerTags: ['ReviewRequestForAPreprintWasCategorized'] },
 ) {}
 
 export class ReviewRequestWasRecategorized extends Schema.TaggedClass<ReviewRequestWasRecategorized>()(
@@ -134,7 +134,7 @@ export class ReviewRequestWasRecategorized extends Schema.TaggedClass<ReviewRequ
     language: Schema.optional(Iso639.Iso6391Schema),
     topics: Schema.optional(Schema.Array(TopicIdSchema)),
   },
-  { storedAs: 'ReviewRequestForAPreprintWasRecategorized' },
+  { formerTags: ['ReviewRequestForAPreprintWasRecategorized'] },
 ) {}
 
 export class FailedToCategorizeAReviewRequest extends Schema.TaggedClass<FailedToCategorizeAReviewRequest>()(
@@ -144,7 +144,7 @@ export class FailedToCategorizeAReviewRequest extends Schema.TaggedClass<FailedT
     reviewRequestId: Uuid.UuidSchema,
     failureMessage: Schema.String,
   },
-  { storedAs: 'FailedToCategorizeAReviewRequestForAPreprint' },
+  { formerTags: ['FailedToCategorizeAReviewRequestForAPreprint'] },
 ) {}
 
 export class EmailToAcknowledgeAReviewRequestWasSent extends Schema.TaggedClass<EmailToAcknowledgeAReviewRequestWasSent>()(
@@ -153,7 +153,7 @@ export class EmailToAcknowledgeAReviewRequestWasSent extends Schema.TaggedClass<
     sentAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
   },
-  { storedAs: 'EmailToAcknowledgeAReviewRequestForAPreprintWasSent' },
+  { formerTags: ['EmailToAcknowledgeAReviewRequestForAPreprintWasSent'] },
 ) {}
 
 export class ReviewRequestWasSharedOnTheCommunitySlack extends Schema.TaggedClass<ReviewRequestWasSharedOnTheCommunitySlack>()(
@@ -163,7 +163,7 @@ export class ReviewRequestWasSharedOnTheCommunitySlack extends Schema.TaggedClas
     messageTimestamp: Slack.Timestamp,
     reviewRequestId: Uuid.UuidSchema,
   },
-  { storedAs: 'ReviewRequestForAPreprintWasSharedOnTheCommunitySlack' },
+  { formerTags: ['ReviewRequestForAPreprintWasSharedOnTheCommunitySlack'] },
 ) {}
 
 export const ReviewRequestEvent = Schema.Union([
