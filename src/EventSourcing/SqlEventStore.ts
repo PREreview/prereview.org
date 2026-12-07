@@ -458,6 +458,21 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
       orElse: () => Effect.void,
     })
 
+  const eventTypeLocks = (types: ReadonlyArray<E['_tag']>) =>
+    sql.onDialectOrElse({
+      pg: () =>
+        Array.map(
+          Array.sort(Array.dedupe(types), Order.String),
+          type => sql`
+            SELECT
+              pg_advisory_xact_lock(
+                hashtextextended (${`events:${type}`}, 0)
+              )
+          `,
+        ),
+      orElse: Array.empty,
+    })
+
   const append: EventStore.EventStore<E>['append'] = Effect.fn('SqlEventStore.append')(
     function* (event) {
       const id = yield* generateUuid
@@ -467,19 +482,20 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
         event,
       })
 
-      yield* pipe(
-        lockEventTypes([event._tag]),
-        Effect.andThen(sql`
+      const statements = [
+        ...eventTypeLocks([event._tag]),
+        sql`
           INSERT INTO
             events (id, type, payload)
           SELECT
             ${encoded.id},
             ${encoded.type},
             ${isPgClient(sql) ? sql.json(encoded.payload) : sql`${JSON.stringify(encoded.payload)}`}
-        `.raw),
-        Effect.andThen(Schema.decodeUnknownEffect(SqlQueryResults)),
-        sql.withTransaction,
-      )
+        `,
+      ]
+
+      // @effect/sql-pg runs a batch as one transaction; other clients may run it one statement at a time.
+      yield* isPgClient(sql) ? sql.batch(statements) : sql.withTransaction(sql.batch(statements))
 
       yield* SubscriptionRef.update(version, n => n + 1)
     },
