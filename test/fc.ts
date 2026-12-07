@@ -108,7 +108,7 @@ import type {
 import * as Prereviewers from '../src/Domain/Prereviewers/index.ts'
 import type { ReviewRequestToAcknowledgeDetails } from '../src/Domain/ReviewRequests/GetReviewRequestToAcknowledge/Query.ts'
 import type { ReviewRequestToShareOnTheCommunitySlackDetails } from '../src/Domain/ReviewRequests/GetReviewRequestToShareOnTheCommunitySlack/Query.ts'
-import * as ReviewRequests from '../src/Domain/ReviewRequests/index.ts'
+import type * as ReviewRequests from '../src/Domain/ReviewRequests/index.ts'
 import { type ContentfulConfig, ContentfulId } from '../src/ExternalApis/Contentful/index.ts'
 import { type CoarNotify, type Nodemailer, type OpenAlex, Slack } from '../src/ExternalApis/index.ts'
 import type { GhostPage } from '../src/ExternalInteractions/index.ts'
@@ -2028,34 +2028,6 @@ export const datasetReviewDataForZenodoRecord = ({
       declaredIfAiWasUsedToGenerateNewIdeasForADatasetReview().map(Struct.get('generativeAiIdeas')),
     ),
   })
-
-export const publishedPrereviewerReviewRequest = ({
-  persona,
-}: {
-  persona?: fc.Arbitrary<'public' | 'pseudonym'>
-} = {}): fc.Arbitrary<ReviewRequests.PublishedPrereviewerReviewRequest> =>
-  fc
-    .record({
-      author: fc.record({ orcidId: orcidId(), persona: persona ?? constantFrom('public', 'pseudonym') }),
-      preprintId: indeterminatePreprintId(),
-      id: uuid(),
-      published: instant(),
-    })
-    .map(args => new ReviewRequests.PublishedPrereviewerReviewRequest(args))
-
-export const publishedReceivedReviewRequest = (): fc.Arbitrary<ReviewRequests.PublishedReceivedReviewRequest> =>
-  fc
-    .record({
-      _tag: constant('PublishedReceivedReviewRequest'),
-      author: maybe(fc.record({ name: name() })),
-      preprintId: indeterminatePreprintId(),
-      id: uuid(),
-      published: instant(),
-    })
-    .map(args => new ReviewRequests.PublishedReceivedReviewRequest(args))
-
-export const publishedReviewRequest = (): fc.Arbitrary<ReviewRequests.PublishedReviewRequest> =>
-  fc.oneof(publishedPrereviewerReviewRequest(), publishedReceivedReviewRequest())
 
 export const receivedReviewRequestForAPreprint = (): fc.Arbitrary<ReviewRequests.ReceivedReviewRequestForAPreprint> =>
   fc.record({
