@@ -29,21 +29,21 @@ export const CreateEmail: (
               <mj-text>${t('hiName')({ name: reviewRequest.requester.name })}</mj-text>
               <mj-text
                 >${t('thanksReviewRequest')({
-                    preprintTitle: html`<cite ${languageAttributesFor(reviewRequest.subject.language)}
-                      >${reviewRequest.subject.title}</cite
-                    >`,
-                  })}</mj-text
+                  preprintTitle: html`<cite ${languageAttributesFor(reviewRequest.subject.language)}
+                    >${reviewRequest.subject.title}</cite
+                  >`,
+                })}</mj-text
               >
               <mj-text>${t('reviewRequestSharedWithCommunity')({ slackChannel: '#request-a-review' })}</mj-text>
               <mj-text>
                 ${t('reviewRequestSlackCommunity')({
-                    slackLink: html`<a href="https://bit.ly/PREreview-Slack">bit.ly/PREreview-Slack</a>`,
-                  })}
+                  slackLink: html`<a href="https://bit.ly/PREreview-Slack">bit.ly/PREreview-Slack</a>`,
+                })}
               </mj-text>
               <mj-text>
                 ${t('haveAnyQuestions')({
-                    emailAddress: html`<a href="mailto:help@prereview.org">help@prereview.org</a>`,
-                  })}
+                  emailAddress: html`<a href="mailto:help@prereview.org">help@prereview.org</a>`,
+                })}
               </mj-text>
               <mj-text>${t('allTheBest')()}<br />PREreview</mj-text>
             </mj-column>
@@ -61,9 +61,9 @@ export const CreateEmail: (
               <mj-text font-size="11px">${t('footerCommunity')()}</mj-text>
               <mj-text font-size="11px"
                 >${t('footerJoinHtml')({
-                    prereviewLink: text => html`<a href="https://prereview.org">${text}</a>`,
-                    slackLink: text => html`<a href="https://bit.ly/PREreview-Slack">${text}</a>`,
-                  })}</mj-text
+                  prereviewLink: text => html`<a href="https://prereview.org">${text}</a>`,
+                  slackLink: text => html`<a href="https://bit.ly/PREreview-Slack">${text}</a>`,
+                })}</mj-text
               >
             </mj-column>
           </mj-section>
