@@ -12,6 +12,7 @@ import {
   Ref,
   Schedule,
   Schema,
+  SchemaAST,
   SchemaGetter,
   SchemaIssue,
   Scope,
@@ -26,7 +27,23 @@ import { Uuid } from '../types/index.ts'
 import * as EventFilter from './EventFilter.ts'
 import * as EventStore from './EventStore.ts'
 
+declare module 'effect/Schema' {
+  // oxlint-disable-next-line typescript/no-namespace
+  namespace Annotations {
+    interface Annotations {
+      /** Tags an event was stored under before it was renamed. They're read, but no longer written. */
+      readonly formerTags?: ReadonlyArray<string> | undefined
+      /** The tag to store an event under while it's being renamed, until all running code can read its new tag. */
+      readonly storedAs?: string | undefined
+    }
+  }
+}
+
 class UnexpectedEventFound extends Data.TaggedError('UnexpectedEventFound') {}
+
+export class TagClaimedByMoreThanOneEvent extends Data.TaggedError('TagClaimedByMoreThanOneEvent')<{
+  readonly tag: string
+}> {}
 
 export const PageSize = Context.Reference<number>('SqlEventStore/PageSize', { defaultValue: () => 5000 })
 
@@ -48,8 +65,9 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
   const pageSize = yield* PageSize
   const generateUuid = (yield* Uuid.GenerateUuid).v4()
   const version = yield* SubscriptionRef.make(0)
-  const eventsTableInsert = EventsTableInsert(schema)
-  const eventsTableSelect = EventsTableSelect(schema)
+  const tags = yield* StoredTags(schema)
+  const eventsTableInsert = EventsTableInsert(schema, tags)
+  const eventsTableSelect = EventsTableSelect(schema, tags)
   const matches = EventFilter.matches(schema)
 
   yield* sql.onDialectOrElse({
@@ -141,7 +159,7 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
     sql.or(
       Array.map(Array.ensure(filter), filter => {
         if (!filter.predicates || Struct.keys(filter.predicates).length === 0) {
-          return sql.in('type', filter.types)
+          return sql.in('type', tags.storedUnder(filter.types))
         }
 
         const predicateEncoder = Schema.Struct<Schema.Struct.Fields>(
@@ -158,7 +176,7 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
         ) as Record.ReadonlyRecord<string, string | number>
 
         return sql.and([
-          sql.in('type', filter.types),
+          sql.in('type', tags.storedUnder(filter.types)),
           ...sql.onDialectOrElse({
             pg: () => [
               sql`payload @> ${isPgClient(sql) ? sql.json(encodedPredicates) : JSON.stringify(encodedPredicates)}`,
@@ -446,7 +464,7 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
     sql.onDialectOrElse({
       pg: () =>
         Array.map(
-          Array.sort(Array.dedupe(types), Order.String),
+          Array.sort(Array.dedupe(tags.storedUnder(types)), Order.String),
           type => sql`
             SELECT
               pg_advisory_xact_lock(
@@ -595,7 +613,47 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
   return { all, since, subscribe, latestCursor, loadCheckpoint, saveCheckpoint, query, append, appendIf }
 })
 
-const EventsTableInsert = <E extends EventFilter.AnyEvent, RD, RE>(schema: EventSchema<E, RD, RE>) =>
+interface StoredTags {
+  readonly storeAs: (tag: string) => string
+  readonly storedUnder: (tags: ReadonlyArray<string>) => ReadonlyArray<string>
+  readonly fromStored: (type: string) => string
+}
+
+const StoredTags = <E extends EventFilter.AnyEvent, RD, RE>(
+  schema: EventSchema<E, RD, RE>,
+): Effect.Effect<StoredTags> => {
+  const members = Array.map(schema.members, member => {
+    const annotations = SchemaAST.resolve(member.ast)
+    const storeAs = annotations?.storedAs ?? member.identifier
+
+    return {
+      tag: member.identifier,
+      storeAs,
+      storedUnder: Array.dedupe([member.identifier, storeAs, ...(annotations?.formerTags ?? [])]),
+    }
+  })
+
+  const claimed = Array.flatMap(members, ({ storedUnder }) => storedUnder)
+  const claimedTwice = Array.findFirst(claimed, (tag, i) => claimed.indexOf(tag) !== i)
+
+  if (Option.isSome(claimedTwice)) {
+    return Effect.die(new TagClaimedByMoreThanOneEvent({ tag: claimedTwice.value }))
+  }
+
+  const storeAs = Record.fromEntries(Array.map(members, ({ tag, storeAs }) => [tag, storeAs]))
+  const storedUnder = Record.fromEntries(Array.map(members, ({ tag, storedUnder }) => [tag, storedUnder]))
+  const fromStored = Record.fromEntries(
+    Array.flatMap(members, ({ tag, storedUnder }) => Array.map(storedUnder, stored => [stored, tag] as const)),
+  )
+
+  return Effect.succeed({
+    storeAs: tag => storeAs[tag] ?? tag,
+    storedUnder: tags => Array.flatMap(tags, tag => storedUnder[tag] ?? [tag]),
+    fromStored: type => fromStored[type] ?? type,
+  })
+}
+
+const EventsTableInsert = <E extends EventFilter.AnyEvent, RD, RE>(schema: EventSchema<E, RD, RE>, tags: StoredTags) =>
   Schema.Struct({
     id: Uuid.UuidSchema,
     type: Schema.String,
@@ -623,14 +681,14 @@ const EventsTableInsert = <E extends EventFilter.AnyEvent, RD, RE>(schema: Event
               Effect.mapError(error => error.issue),
             )
 
-            return { ...rest, type: _tag, payload }
+            return { ...rest, type: tags.storeAs(_tag), payload }
           }),
         ),
       },
     ),
   )
 
-const EventsTableSelect = <E extends EventFilter.AnyEvent, RD, RE>(schema: EventSchema<E, RD, RE>) =>
+const EventsTableSelect = <E extends EventFilter.AnyEvent, RD, RE>(schema: EventSchema<E, RD, RE>, tags: StoredTags) =>
   Schema.Struct({
     id: Uuid.UuidSchema,
     position: EventStore.Position,
@@ -651,7 +709,7 @@ const EventsTableSelect = <E extends EventFilter.AnyEvent, RD, RE>(schema: Event
       {
         decode: SchemaGetter.transformEffect(({ type, payload, ...rest }) =>
           Effect.gen(function* () {
-            const event = yield* Schema.decodeUnknownEffect(schema)({ _tag: type, ...payload }).pipe(
+            const event = yield* Schema.decodeUnknownEffect(schema)({ _tag: tags.fromStored(type), ...payload }).pipe(
               Effect.mapError(error => error.issue),
             )
 

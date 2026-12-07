@@ -5,12 +5,14 @@ import {
   Deferred,
   Duration,
   Effect,
+  Exit,
   Fiber,
   Layer,
   Option,
   pipe,
   Queue,
   Redacted,
+  Result,
   Schema,
   Stream,
   Struct,
@@ -834,6 +836,123 @@ describe.each<[string, Layer.Layer<SqlClient.SqlClient, unknown>]>([
       }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
     )
   })
+
+  describe('with a renamed event', () => {
+    it.effect('reads events stored under its former tag', () =>
+      Effect.gen(function* () {
+        const [event, otherEvent] = sample(TestEvents.thingStarted(), 2)
+        const formerEventStore = yield* _.make(TestEvents.Event)
+        const eventStore = yield* _.make(RenamedEvent)
+        const cursor = yield* eventStore.latestCursor
+
+        yield* formerEventStore.append(event!)
+        yield* formerEventStore.append(otherEvent!)
+
+        const queried = yield* eventStore.query(
+          RenamedEventFilter({ types: ['ThingBegan'], predicates: { thingId: event!.thingId } }),
+        )
+        const all = yield* Stream.runCollect(eventStore.all)
+        const subscribed = yield* Queue.takeN(yield* receive(eventStore.subscribe({ after: cursor })), 2)
+
+        const expected = new ThingBegan({ thingId: event!.thingId })
+        const otherExpected = new ThingBegan({ thingId: otherEvent!.thingId })
+        expect(queried).toStrictEqual(Option.some({ events: [expected], lastKnownPosition: expect.anything() }))
+        expect(eventsIn(all)).toStrictEqual([expected, otherExpected])
+        expect(subscribed).toStrictEqual([expected, otherExpected])
+      }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+    )
+
+    it.effect('stores events under its current tag', () =>
+      Effect.gen(function* () {
+        const [thingId] = sample(fc.uuid(), 1)
+        const sql = yield* SqlClient.SqlClient
+        const eventStore = yield* _.make(RenamedEvent)
+
+        yield* eventStore.append(new ThingBegan({ thingId: thingId! }))
+
+        const rows = yield* sql`
+          SELECT
+            type
+          FROM
+            events
+        `
+
+        expect(rows).toStrictEqual([{ type: 'ThingBegan' }])
+      }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+    )
+
+    it.effect('checks append conditions against events stored under its former tag', () =>
+      Effect.gen(function* () {
+        const [event] = sample(TestEvents.thingStarted(), 1)
+        const formerEventStore = yield* _.make(TestEvents.Event)
+        const eventStore = yield* _.make(RenamedEvent)
+
+        yield* formerEventStore.append(event!)
+
+        const actual = yield* Effect.flip(
+          eventStore.appendIf(new ThingBegan({ thingId: event!.thingId }), {
+            filter: RenamedEventFilter({ types: ['ThingBegan'], predicates: { thingId: event!.thingId } }),
+            lastKnownPosition: Option.none(),
+          }),
+        )
+
+        expect(actual).toBeInstanceOf(EventStore.NewEventsFound)
+      }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+    )
+
+    describe('while it is still stored under its former tag', () => {
+      it.effect('stores events under its former tag', () =>
+        Effect.gen(function* () {
+          const [thingId] = sample(fc.uuid(), 1)
+          const sql = yield* SqlClient.SqlClient
+          const formerEventStore = yield* _.make(TestEvents.Event)
+          const eventStore = yield* _.make(RenamedEventStoredAsFormerTag)
+
+          yield* eventStore.append(new ThingBeganStoredAsThingStarted({ thingId: thingId! }))
+
+          const rows = yield* sql`
+            SELECT
+              type
+            FROM
+              events
+          `
+          const readByFormerEventStore = yield* allEvents(formerEventStore)
+
+          expect(rows).toStrictEqual([{ type: 'ThingStarted' }])
+          expect(readByFormerEventStore).toStrictEqual([new TestEvents.ThingStarted({ thingId: thingId! })])
+        }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+      )
+
+      it.effect('reads events stored under either tag', () =>
+        Effect.gen(function* () {
+          const [formerThingId, currentThingId] = sample(fc.uuid(), 2)
+          const formerEventStore = yield* _.make(TestEvents.Event)
+          const renamedEventStore = yield* _.make(RenamedEvent)
+          const eventStore = yield* _.make(RenamedEventStoredAsFormerTag)
+
+          yield* formerEventStore.append(new TestEvents.ThingStarted({ thingId: formerThingId! }))
+          yield* renamedEventStore.append(new ThingBegan({ thingId: currentThingId! }))
+
+          const actual = yield* Stream.runCollect(eventStore.all)
+
+          expect(eventsIn(actual)).toStrictEqual([
+            new ThingBeganStoredAsThingStarted({ thingId: formerThingId! }),
+            new ThingBeganStoredAsThingStarted({ thingId: currentThingId! }),
+          ])
+        }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+      )
+    })
+
+    it.effect('refuses a tag claimed by more than one event', () =>
+      Effect.gen(function* () {
+        const actual = yield* Effect.exit(_.make(Schema.Union([ThingBegan, TestEvents.ThingStarted])))
+
+        expect(Exit.findDefect(actual)).toStrictEqual(
+          Result.succeed(new _.TagClaimedByMoreThanOneEvent({ tag: 'ThingStarted' })),
+        )
+      }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+    )
+  })
 })
 
 describe('on Postgres', () => {
@@ -1087,6 +1206,59 @@ describe('on a real Postgres', { skip: process.env['SKIP_CONTAINER_TESTS'] === '
   )
 
   it.effect(
+    "doesn't append past an event stored under a former tag from another transaction",
+    () =>
+      Effect.gen(function* () {
+        const [firstEvent] = sample(TestEvents.thingStarted(), 1)
+        const [thingId] = sample(fc.uuid(), 1)
+        const sql = yield* SqlClient.SqlClient
+        const formerEventStore = yield* _.make(TestEvents.Event)
+        const eventStore = yield* _.make(RenamedEvent)
+        const firstEventAppended = yield* Deferred.make<undefined>()
+        const commitFirstEvent = yield* Deferred.make<undefined>()
+
+        const firstTransaction = yield* pipe(
+          formerEventStore.append(firstEvent!),
+          Effect.andThen(Deferred.succeed(firstEventAppended, undefined)),
+          Effect.andThen(Deferred.await(commitFirstEvent)),
+          sql.withTransaction,
+          Effect.forkScoped,
+        )
+
+        yield* Deferred.await(firstEventAppended)
+
+        const secondAppend = yield* Effect.forkScoped(
+          eventStore.appendIf(new ThingBegan({ thingId: thingId! }), {
+            filter: RenamedEventFilter({ types: ['ThingBegan'] }),
+            lastKnownPosition: Option.none(),
+          }),
+        )
+
+        yield* Effect.raceFirst(
+          Effect.repeat(
+            sql`
+              SELECT
+                1
+              FROM
+                pg_stat_activity
+              WHERE
+                wait_event_type = 'Lock'
+            `,
+            { until: Array.isReadonlyArrayNonEmpty },
+          ),
+          Fiber.await(secondAppend),
+        )
+        yield* Deferred.succeed(commitFirstEvent, undefined)
+        yield* Fiber.join(firstTransaction)
+
+        const actual = yield* Effect.flip(Fiber.join(secondAppend))
+
+        expect(actual).toBeInstanceOf(EventStore.NewEventsFound)
+      }).pipe(Effect.provide([Uuid.layer, RealPgClient])),
+    { timeout: Duration.toMillis('1 minute') },
+  )
+
+  it.effect(
     "doesn't miss events written while a subscriber is handling earlier ones",
     () =>
       Effect.gen(function* () {
@@ -1207,6 +1379,24 @@ const rejectNewEvents = Effect.gen(function* () {
     `,
   })
 })
+
+class ThingBegan extends Schema.TaggedClass<ThingBegan>()(
+  'ThingBegan',
+  { thingId: Schema.String },
+  { formerTags: ['ThingStarted'] },
+) {}
+
+class ThingBeganStoredAsThingStarted extends Schema.TaggedClass<ThingBeganStoredAsThingStarted>()(
+  'ThingBegan',
+  { thingId: Schema.String },
+  { storedAs: 'ThingStarted' },
+) {}
+
+const RenamedEvent = Schema.Union([ThingBegan, TestEvents.ThingFinished])
+
+const RenamedEventFilter = EventFilter.make(RenamedEvent)
+
+const RenamedEventStoredAsFormerTag = Schema.Union([ThingBeganStoredAsThingStarted, TestEvents.ThingFinished])
 
 const allEvents = (eventStore: EventStore.EventStore<TestEvents.Event>) =>
   Effect.map(Stream.runCollect(eventStore.all), eventsIn)

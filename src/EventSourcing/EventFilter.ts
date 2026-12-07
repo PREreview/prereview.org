@@ -1,4 +1,4 @@
-import { Array, type Brand, Equal, identity, Option, Record, Schema, Struct, type Types } from 'effect'
+import { Array, type Brand, Equal, identity, Option, Record, Schema, type SchemaAST, Struct, type Types } from 'effect'
 
 export interface AnyEvent {
   readonly _tag: string
@@ -6,7 +6,11 @@ export interface AnyEvent {
 
 export interface EventSchema<E extends AnyEvent> {
   readonly Type: E
-  readonly members: ReadonlyArray<{ readonly identifier: string; readonly fields: Schema.Struct.Fields }>
+  readonly members: ReadonlyArray<{
+    readonly identifier: string
+    readonly fields: Schema.Struct.Fields
+    readonly ast: SchemaAST.AST
+  }>
 }
 
 export type EventFilter<E extends AnyEvent> = (ClauseInput<E> | ReadonlyArray<ClauseInput<E>>) &
