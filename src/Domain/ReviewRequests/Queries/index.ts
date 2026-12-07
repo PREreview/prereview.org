@@ -6,7 +6,6 @@ import { DoesAReviewRequestNeedAContactAddressToBeVerified } from './DoesAReview
 import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications.ts'
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer.ts'
 import { FindReviewRequestsNeedingCategorization } from './FindReviewRequestsNeedingCategorization.ts'
-import { GetFiveMostRecentReviewRequests } from './GetFiveMostRecentReviewRequests.ts'
 import { GetNextExpectedCommandForAUserOnAReviewRequest } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 import { GetPersonaChoice } from './GetPersonaChoice.ts'
 import { GetPublishedReviewRequestByAPrereviewer } from './GetPublishedReviewRequestByAPrereviewer.ts'
@@ -28,7 +27,6 @@ export class ReviewRequestQueries extends Context.Service<
     getPersonaChoice: Queries.FromStatefulQuery<typeof GetPersonaChoice>
     getReviewRequestReadyToBePublished: Queries.FromStatefulQuery<typeof GetReviewRequestReadyToBePublished>
     getPublishedReviewRequestByAPrereviewer: Queries.FromStatefulQuery<typeof GetPublishedReviewRequestByAPrereviewer>
-    getFiveMostRecentReviewRequests: Queries.FromStatefulQuery<typeof GetFiveMostRecentReviewRequests>
     getReceivedReviewRequest: Queries.FromOnDemandQuery<typeof GetReceivedReviewRequest>
     searchForPublishedReviewRequests: Queries.FromStatefulQuery<typeof SearchForPublishedReviewRequests>
     findReviewRequestsNeedingCategorization: Queries.FromOnDemandQuery<typeof FindReviewRequestsNeedingCategorization>
@@ -71,10 +69,6 @@ export const getPublishedReviewRequestByAPrereviewer = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['getPublishedReviewRequestByAPrereviewer']>
 ) => ReviewRequestQueries.use(service => service.getPublishedReviewRequestByAPrereviewer(...args))
 
-export const getFiveMostRecentReviewRequests = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['getFiveMostRecentReviewRequests']>
-) => ReviewRequestQueries.use(service => service.getFiveMostRecentReviewRequests(...args))
-
 export const getReceivedReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['getReceivedReviewRequest']>
 ) => ReviewRequestQueries.use(service => service.getReceivedReviewRequest(...args))
@@ -113,7 +107,6 @@ export const doesAReviewRequestNeedADecisionOnReviewNotifications = (
 ) => ReviewRequestQueries.use(service => service.doesAReviewRequestNeedADecisionOnReviewNotifications(...args))
 
 export type { ContactAddress } from './DoesAReviewRequestNeedAContactAddressToBeVerified.ts'
-export type { RecentReviewRequest } from './GetFiveMostRecentReviewRequests.ts'
 export type { NextExpectedCommand } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 export type {
   ReceivedReviewRequest,
@@ -169,7 +162,6 @@ const makeReviewRequestQueries: Effect.Effect<
     }),
     getPersonaChoice: yield* Queries.makeStatefulQuery(GetPersonaChoice),
     getPublishedReviewRequestByAPrereviewer: yield* Queries.makeStatefulQuery(GetPublishedReviewRequestByAPrereviewer),
-    getFiveMostRecentReviewRequests: yield* Queries.makeStatefulQuery(GetFiveMostRecentReviewRequests),
     getReceivedReviewRequest: yield* Queries.makeOnDemandQuery(GetReceivedReviewRequest),
     searchForPublishedReviewRequests: yield* Queries.makeStatefulQuery(SearchForPublishedReviewRequests),
     findReviewRequestsNeedingCategorization: yield* Queries.makeOnDemandQuery(FindReviewRequestsNeedingCategorization),
