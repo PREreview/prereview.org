@@ -1,5 +1,5 @@
-import { Duration, Effect, pipe, Schema, Struct } from 'effect'
-import { Activity, DurableClock, Workflow } from 'effect/workflow'
+import { Effect, pipe, Schedule, Schema, Struct } from 'effect'
+import { Activity, Workflow } from 'effect/workflow'
 import { DoiSchema } from '../../../../types/Doi.ts'
 import { Temporal, Uuid } from '../../../../types/index.ts'
 import * as Errors from '../../Errors.ts'
@@ -16,7 +16,7 @@ export const PublishCommentRecord = Workflow.make('PublishCommentRecord', {
   idempotencyKey: Struct.get('commentId'),
 })
 
-export const layer = PublishCommentRecord.toLayer(({ commentId }, executionId) =>
+export const layer = PublishCommentRecord.toLayer(({ commentId }) =>
   Effect.gen(function* () {
     const { recordId, doi } = yield* pipe(
       Activity.make({
@@ -25,7 +25,10 @@ export const layer = PublishCommentRecord.toLayer(({ commentId }, executionId) =
         error: PublishCommentRecord.errorSchema,
         execute: CreateRecordOnZenodo(commentId),
       }),
-      retryWithBackoff(executionId, 'CreateRecordOnZenodo'),
+      Activity.retry({
+        times: 10,
+        schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
+      }),
     )
 
     yield* pipe(
@@ -34,7 +37,10 @@ export const layer = PublishCommentRecord.toLayer(({ commentId }, executionId) =
         error: PublishCommentRecord.errorSchema,
         execute: RecordAssignedDoi(commentId, doi, recordId),
       }),
-      retryWithBackoff(executionId, 'RecordAssignedDoi'),
+      Activity.retry({
+        times: 10,
+        schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
+      }),
     )
 
     const publishedAt = yield* pipe(
@@ -44,7 +50,10 @@ export const layer = PublishCommentRecord.toLayer(({ commentId }, executionId) =
         error: PublishCommentRecord.errorSchema,
         execute: PublishRecordOnZenodo(recordId),
       }),
-      retryWithBackoff(executionId, 'PublishRecordOnZenodo'),
+      Activity.retry({
+        times: 10,
+        schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
+      }),
     )
 
     yield* pipe(
@@ -53,30 +62,10 @@ export const layer = PublishCommentRecord.toLayer(({ commentId }, executionId) =
         error: PublishCommentRecord.errorSchema,
         execute: RecordPublication(commentId, publishedAt),
       }),
-      retryWithBackoff(executionId, 'RecordPublication'),
+      Activity.retry({
+        times: 10,
+        schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
+      }),
     )
   }),
 )
-
-const retryWithBackoff =
-  (executionId: string, name: string) =>
-  <A, E, R>(activity: Effect.Effect<A, E, R>) =>
-    pipe(
-      Effect.gen(function* () {
-        const currentAttempt = yield* Activity.CurrentAttempt
-
-        if (currentAttempt === 1) {
-          return
-        }
-
-        yield* DurableClock.sleep({
-          name: `sleep-${executionId}-${name}-${currentAttempt}`,
-          duration: Duration.min(
-            Duration.times(Duration.minutes(10), Math.pow(2, currentAttempt - 2)),
-            Duration.hours(12),
-          ),
-        })
-      }),
-      Effect.andThen(activity),
-      Activity.retry({ times: 10 }),
-    )

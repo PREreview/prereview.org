@@ -1,5 +1,5 @@
-import { Duration, Effect, Layer, pipe, Struct } from 'effect'
-import { Activity, DurableClock, Workflow } from 'effect/workflow'
+import { Layer, pipe, Schedule, Struct } from 'effect'
+import { Activity, Workflow } from 'effect/workflow'
 import { Uuid } from '../../../types/index.ts'
 import * as Errors from '../Errors.ts'
 import { CheckIfUserHasAVerifiedEmailAddress as executeCheckIfUserHasAVerifiedEmailAddress } from './CheckIfUserHasAVerifiedEmailAddress.ts'
@@ -24,49 +24,32 @@ export const WithdrawCommentOnZenodo = Workflow.make('WithdrawCommentOnZenodo', 
   idempotencyKey: Struct.get('commentId'),
 })
 
-const retryWithBackoff =
-  (executionId: string, name: string) =>
-  <A, E, R>(activity: Effect.Effect<A, E, R>) =>
-    pipe(
-      Effect.gen(function* () {
-        const currentAttempt = yield* Activity.CurrentAttempt
-
-        if (currentAttempt === 1) {
-          return
-        }
-
-        yield* DurableClock.sleep({
-          name: `sleep-${executionId}-${name}-${currentAttempt}`,
-          duration: Duration.min(
-            Duration.times(Duration.minutes(10), Math.pow(2, currentAttempt - 2)),
-            Duration.hours(12),
-          ),
-        })
-      }),
-      Effect.andThen(activity),
-      Activity.retry({ times: 10 }),
-    )
-
 export const workflowsLayer = Layer.mergeAll(
   PublishCommentRecord.layer,
-  CheckIfUserHasAVerifiedEmailAddress.toLayer(({ commentId }, executionId) =>
+  CheckIfUserHasAVerifiedEmailAddress.toLayer(({ commentId }) =>
     pipe(
       Activity.make({
         name: CheckIfUserHasAVerifiedEmailAddress._tag,
         error: CheckIfUserHasAVerifiedEmailAddress.errorSchema,
         execute: executeCheckIfUserHasAVerifiedEmailAddress(commentId),
       }),
-      retryWithBackoff(executionId, CheckIfUserHasAVerifiedEmailAddress._tag),
+      Activity.retry({
+        times: 10,
+        schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
+      }),
     ),
   ),
-  WithdrawCommentOnZenodo.toLayer(({ commentId }, executionId) =>
+  WithdrawCommentOnZenodo.toLayer(({ commentId }) =>
     pipe(
       Activity.make({
         name: 'WithdrawOnZenodo',
         error: WithdrawCommentOnZenodo.errorSchema,
         execute: WithdrawOnZenodo(commentId),
       }),
-      retryWithBackoff(executionId, 'WithdrawOnZenodo'),
+      Activity.retry({
+        times: 10,
+        schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
+      }),
     ),
   ),
 )
