@@ -442,22 +442,6 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
     })
   }, provideSchemaServices)
 
-  const lockEventTypes = (types: ReadonlyArray<E['_tag']>) =>
-    sql.onDialectOrElse({
-      pg: () =>
-        Effect.forEach(
-          Array.sort(Array.dedupe(types), Order.String),
-          type => sql`
-            SELECT
-              pg_advisory_xact_lock(
-                hashtextextended (${`events:${type}`}, 0)
-              )
-          `,
-          { discard: true },
-        ),
-      orElse: () => Effect.void,
-    })
-
   const eventTypeLocks = (types: ReadonlyArray<E['_tag']>) =>
     sql.onDialectOrElse({
       pg: () =>
@@ -540,9 +524,9 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
         `,
       })
 
-      const results = yield* pipe(
-        lockEventTypes([event._tag, ...Array.flatMap(Array.ensure(appendCondition.filter), Struct.get('types'))]),
-        Effect.andThen(sql`
+      const statements = [
+        ...eventTypeLocks([event._tag, ...Array.flatMap(Array.ensure(appendCondition.filter), Struct.get('types'))]),
+        sql`
           INSERT INTO
             events (id, type, payload)
           SELECT
@@ -551,11 +535,15 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
             ${isPgClient(sql) ? sql.json(encoded.payload) : sql`${JSON.stringify(encoded.payload)}`}
           WHERE
             (${condition})
-        `.raw),
-        Effect.andThen(Schema.decodeUnknownEffect(SqlQueryResults)),
-        sql.withTransaction,
-      )
-      if (results.rowsAffected !== 1) {
+          RETURNING
+            id
+        `,
+      ]
+
+      // @effect/sql-pg runs a batch as one transaction; other clients may run it one statement at a time.
+      const results = yield* isPgClient(sql) ? sql.batch(statements) : sql.withTransaction(sql.batch(statements))
+
+      if (!Option.exists(Array.last(results), inserted => inserted.length === 1)) {
         return yield* new EventStore.NewEventsFound()
       }
 
@@ -680,12 +668,6 @@ const EventsTableSelect = <E extends EventFilter.AnyEvent, RD, RE>(schema: Event
   )
 
 const isPgClient = (sql: SqlClient.SqlClient): sql is PgClient.PgClient & SqlClient.SqlClient => PgClient.TypeId in sql
-
-const LibsqlResults = Schema.Struct({ rowsAffected: Schema.Number })
-
-const PgResults = Schema.Struct({ rowsAffected: Schema.Number }).pipe(Schema.encodeKeys({ rowsAffected: 'rowCount' }))
-
-const SqlQueryResults = Schema.Union([LibsqlResults, PgResults])
 
 const CursorRow = Schema.Struct({
   position: EventStore.Position,
