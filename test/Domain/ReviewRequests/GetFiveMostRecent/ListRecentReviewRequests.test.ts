@@ -1,5 +1,6 @@
 import { Temporal } from '@js-temporal/polyfill'
 import { Array, Option, Result } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/GetFiveMostRecent/ListRecentReviewRequests.ts'
@@ -20,6 +21,9 @@ const request6Id = Uuid.Uuid('46a5b91d-2719-4a76-b894-49f669f9cc14')
 const request7Id = Uuid.Uuid('6b1c8df6-0bb2-4c5b-82a1-af654de00e3d')
 const request8Id = Uuid.Uuid('dfc93fc9-f661-4fab-979b-d14e168c93a0')
 const request9Id = Uuid.Uuid('f8d3deca-594e-4902-a831-53add29edfcc')
+const request10Id = Uuid.Uuid('0f5c1b3e-7d1a-4c8e-9a2b-3e4f5a6b7c8d')
+const request11Id = Uuid.Uuid('a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d')
+const request12Id = Uuid.Uuid('5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9')
 
 const preprintId1 = new Preprints.BiorxivPreprintId({ value: Doi.Doi('10.1101/12345') })
 const preprintId2 = new Preprints.MedrxivPreprintId({ value: Doi.Doi('10.1101/67890') })
@@ -27,6 +31,9 @@ const preprintId3 = new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('1
 const preprintId4 = new Preprints.AdvancePreprintId({ value: Doi.Doi('10.31124/12345') })
 const preprintId5 = new Preprints.AdvancePreprintId({ value: Doi.Doi('10.31124/67890') })
 const preprintId6 = new Preprints.PreprintsorgPreprintId({ value: Doi.Doi('10.20944/12345') })
+
+const datasetId1 = new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') })
+const datasetId2 = new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.12345') })
 
 const now = Temporal.Now.instant()
 
@@ -192,6 +199,40 @@ const request9Categorized = new Events.ReviewRequestWasCategorized({
   topics: [],
   reviewRequestId: request9Id,
 })
+const request10Received = new Events.ReviewRequestForADatasetWasReceived({
+  receivedAt: now.subtract({ hours: 200 }),
+  receivedFrom: new URL('http://example.com'),
+  datasetId: datasetId1,
+  requester: Option.some(requester1),
+  reviewRequestId: request10Id,
+})
+const request10Accepted = new Events.ReviewRequestWasAccepted({
+  acceptedAt: now.subtract({ hours: 2 }),
+  reviewRequestId: request10Id,
+})
+const request10Categorized = new Events.ReviewRequestWasCategorized({
+  language: 'en',
+  topics: ['10102'],
+  reviewRequestId: request10Id,
+})
+const request11Received = new Events.ReviewRequestForADatasetWasReceived({
+  receivedAt: now.subtract({ hours: 200 }),
+  receivedFrom: new URL('http://example.com'),
+  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
+  requester: Option.some(requester2),
+  reviewRequestId: request11Id,
+})
+const request11Accepted = new Events.ReviewRequestWasAccepted({
+  acceptedAt: now.subtract({ hours: 8 }),
+  reviewRequestId: request11Id,
+})
+const request12Received = new Events.ReviewRequestForADatasetWasReceived({
+  receivedAt: now.subtract({ hours: 1 }),
+  receivedFrom: new URL('http://example.com'),
+  datasetId: datasetId2,
+  requester: Option.some(requester3),
+  reviewRequestId: request12Id,
+})
 
 test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', [], []],
@@ -202,30 +243,111 @@ test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
     'imported only',
     [request8Imported, request8Categorized, request9Imported, request9Categorized],
     [
-      {
+      _.ListedReviewRequest.PreprintReviewRequest({
         id: request8Imported.reviewRequestId,
         published: request8Imported.publishedAt,
         topics: request8Categorized.topics,
         preprintId: request8Imported.preprintId,
-      },
-      {
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
         id: request9Imported.reviewRequestId,
         published: request9Imported.publishedAt,
         topics: request9Categorized.topics,
         preprintId: request9Imported.preprintId,
-      },
+      }),
     ],
   ],
   [
     'multiple requests for same preprint',
     [request1Started1, request1Published1, request1Categorized1, request8Imported, request8Categorized],
     [
-      {
+      _.ListedReviewRequest.PreprintReviewRequest({
         id: request1Id,
         published: request1Published1.publishedAt,
         topics: request1Categorized1.topics,
         preprintId: request1Started1.preprintId,
-      },
+      }),
+    ],
+  ],
+  [
+    'datasets only',
+    [request10Received, request10Accepted, request10Categorized, request12Received],
+    [
+      _.ListedReviewRequest.DatasetReviewRequest({
+        id: request10Id,
+        published: request10Accepted.acceptedAt,
+        topics: request10Categorized.topics,
+        datasetId: request10Received.datasetId,
+      }),
+    ],
+  ],
+  [
+    'multiple requests for same dataset',
+    [request10Received, request10Accepted, request10Categorized, request11Received, request11Accepted],
+    [
+      _.ListedReviewRequest.DatasetReviewRequest({
+        id: request10Id,
+        published: request10Accepted.acceptedAt,
+        topics: request10Categorized.topics,
+        datasetId: request10Received.datasetId,
+      }),
+    ],
+  ],
+  [
+    'preprints and datasets',
+    [
+      request2Received,
+      request2Accepted,
+      request2Categorized,
+      request3Received,
+      request3Accepted,
+      request3Categorized,
+      request4Received,
+      request4Accepted,
+      request4Categorized,
+      request5Received,
+      request5Accepted,
+      request5Categorized,
+      request6Received,
+      request6Accepted,
+      request6Categorized,
+      request10Received,
+      request10Accepted,
+      request10Categorized,
+      request11Received,
+      request11Accepted,
+    ],
+    [
+      _.ListedReviewRequest.PreprintReviewRequest({
+        id: request2Id,
+        published: request2Accepted.acceptedAt,
+        topics: request2Categorized.topics,
+        preprintId: request2Received.preprintId,
+      }),
+      _.ListedReviewRequest.DatasetReviewRequest({
+        id: request10Id,
+        published: request10Accepted.acceptedAt,
+        topics: request10Categorized.topics,
+        datasetId: request10Received.datasetId,
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
+        id: request4Id,
+        published: request4Accepted.acceptedAt,
+        topics: request4Categorized.topics,
+        preprintId: request4Received.preprintId,
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
+        id: request5Id,
+        published: request5Accepted.acceptedAt,
+        topics: request5Categorized.topics,
+        preprintId: request5Received.preprintId,
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
+        id: request6Id,
+        published: request6Accepted.acceptedAt,
+        topics: request6Categorized.topics,
+        preprintId: request6Received.preprintId,
+      }),
     ],
   ],
   [
@@ -263,36 +385,36 @@ test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
       request9Categorized,
     ],
     [
-      {
+      _.ListedReviewRequest.PreprintReviewRequest({
         id: request2Id,
         published: request2Accepted.acceptedAt,
         topics: request2Categorized.topics,
         preprintId: request2Received.preprintId,
-      },
-      {
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
         id: request1Id,
         published: request1Published2.publishedAt,
         topics: request1Categorized2.topics,
         preprintId: request1Started2.preprintId,
-      },
-      {
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
         id: request4Id,
         published: request4Accepted.acceptedAt,
         topics: request4Recategorized.topics!,
         preprintId: request4Received.preprintId,
-      },
-      {
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
         id: request5Id,
         published: request5Accepted.acceptedAt,
         topics: request5Recategorized.topics!,
         preprintId: request5Received.preprintId,
-      },
-      {
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
         id: request6Id,
         published: request6Accepted.acceptedAt,
         topics: request6Categorized.topics,
         preprintId: request6Received.preprintId,
-      },
+      }),
     ],
   ],
 ])('%s', (_name, events, expected) => {
