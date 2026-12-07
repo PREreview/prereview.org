@@ -1,2 +1,2 @@
 export * from './GetFiveMostRecent.ts'
-export type * from './Types.ts'
+export * from './Types.ts'

@@ -1,6 +1,7 @@
 import { Array, Effect, Layer } from 'effect'
 import { PreprintIsNotFound, PreprintIsUnavailable, Preprints } from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/GetFiveMostRecent/Enrich.ts'
+import { RecentPreprintReviewRequest } from '../../../../src/Domain/ReviewRequests/GetFiveMostRecent/Types.ts'
 import { getTopicField, getTopicSubfield } from '../../../../src/types/Topic.ts'
 import * as fc from '../../../fc.ts'
 import { expect, it } from '../../../vitest.ts'
@@ -20,12 +21,14 @@ it.effect.prop(
     Effect.gen(function* () {
       const actual = yield* _.Enrich(reviewRequest)
 
-      expect(actual).toStrictEqual({
-        published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
-        preprint,
-        fields: Array.dedupe(Array.map(reviewRequest.topics, getTopicField)),
-        subfields: Array.dedupe(Array.map(reviewRequest.topics, getTopicSubfield)),
-      })
+      expect(actual).toStrictEqual(
+        new RecentPreprintReviewRequest({
+          published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
+          preprint,
+          fields: Array.dedupe(Array.map(reviewRequest.topics, getTopicField)),
+          subfields: Array.dedupe(Array.map(reviewRequest.topics, getTopicSubfield)),
+        }),
+      )
     }).pipe(Effect.provide(Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }))),
 )
 

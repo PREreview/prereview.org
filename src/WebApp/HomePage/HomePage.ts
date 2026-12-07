@@ -25,7 +25,7 @@ export const createPage = ({
 }: {
   locale: SupportedLocale
   recentPrereviews: ReadonlyArray<Prereviews.RecentPreprintPrereview | Prereviews.RecentDatasetPrereview>
-  recentReviewRequests: ReadonlyArray<ReviewRequests.ReviewRequest>
+  recentReviewRequests: ReadonlyArray<ReviewRequests.RecentReviewRequest>
   statistics: { prereviews: number; servers: number; users: number }
   publicUrl: URL
 }) =>
@@ -292,57 +292,105 @@ export const createPage = ({
               <h2 id="recent-review-requests-title">${translate(locale, 'home-page', 'requestsTitle')()}</h2>
             </header>
             <ol class="cards" aria-labelledby="recent-review-requests-title" tabindex="0">
-              ${requests.map(
-                (request, index) => html`
-                  <li>
-                    <article aria-labelledby="request-${index}-title">
-                      <h3 id="request-${index}-title" class="visually-hidden">
-                        ${translate(
-                          locale,
-                          'requests-list',
-                          'requestTitle',
-                        )({
-                          preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
-                            >${request.preprint.title}</cite
-                          >`,
-                        })}
-                      </h3>
+              ${requests.map((request, index) =>
+                Match.valueTags(request, {
+                  RecentPreprintReviewRequest: request => html`
+                    <li>
+                      <article aria-labelledby="request-${index}-title">
+                        <h3 id="request-${index}-title" class="visually-hidden">
+                          ${translate(
+                            locale,
+                            'requests-list',
+                            'requestTitle',
+                          )({
+                            preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
+                              >${request.preprint.title}</cite
+                            >`,
+                          })}
+                        </h3>
 
-                      <a
-                        href="${format(writeReviewMatch.formatter, {
-                          id: request.preprint.id,
-                        })}"
-                      >
-                        ${translate(
-                          locale,
-                          'requests-list',
-                          'requestText',
-                        )({
-                          preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
-                            >${request.preprint.title}</cite
-                          >`,
-                        })}
-                      </a>
+                        <a
+                          href="${format(writeReviewMatch.formatter, {
+                            id: request.preprint.id,
+                          })}"
+                        >
+                          ${translate(
+                            locale,
+                            'requests-list',
+                            'requestText',
+                          )({
+                            preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
+                              >${request.preprint.title}</cite
+                            >`,
+                          })}
+                        </a>
 
-                      ${
-                        request.subfields.length > 0
-                          ? html`
-                              <ul class="categories">
-                                ${request.subfields.map(subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
-                              </ul>
-                            `
-                          : ''
-                      }
+                        ${
+                          request.subfields.length > 0
+                            ? html`
+                                <ul class="categories">
+                                  ${request.subfields.map(subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
+                                </ul>
+                              `
+                            : ''
+                        }
 
-                      <dl>
-                        <dt>${translate(locale, 'requests-list', 'requestPublished')()}</dt>
-                        <dd>${renderDate(locale)(request.published)}</dd>
-                        <dt>${translate(locale, 'requests-list', 'requestServer')()}</dt>
-                        <dd>${Preprints.getServerName(request.preprint.id)}</dd>
-                      </dl>
-                    </article>
-                  </li>
-                `,
+                        <dl>
+                          <dt>${translate(locale, 'requests-list', 'requestPublished')()}</dt>
+                          <dd>${renderDate(locale)(request.published)}</dd>
+                          <dt>${translate(locale, 'requests-list', 'requestServer')()}</dt>
+                          <dd>${Preprints.getServerName(request.preprint.id)}</dd>
+                        </dl>
+                      </article>
+                    </li>
+                  `,
+                  RecentDatasetReviewRequest: request => html`
+                    <li>
+                      <article aria-labelledby="request-${index}-title">
+                        <h3 id="request-${index}-title" class="visually-hidden">
+                          ${translate(
+                            locale,
+                            'requests-list',
+                            'requestTitle',
+                          )({
+                            preprint: html`<cite ${languageAttributesFor(request.dataset.language)}
+                              >${request.dataset.title}</cite
+                            >`,
+                          })}
+                        </h3>
+
+                        <a href="${Routes.ReviewThisDataset.href({ datasetId: request.dataset.id })}">
+                          ${translate(
+                            locale,
+                            'requests-list',
+                            'requestText',
+                          )({
+                            preprint: html`<cite ${languageAttributesFor(request.dataset.language)}
+                              >${request.dataset.title}</cite
+                            >`,
+                          })}
+                        </a>
+
+                        ${
+                          request.subfields.length > 0
+                            ? html`
+                                <ul class="categories">
+                                  ${request.subfields.map(subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
+                                </ul>
+                              `
+                            : ''
+                        }
+
+                        <dl>
+                          <dt>${translate(locale, 'requests-list', 'requestPublished')()}</dt>
+                          <dd>${renderDate(locale)(request.published)}</dd>
+                          <dt>${translate(locale, 'dataset-reviews-list', 'repository')()}</dt>
+                          <dd>${Datasets.getRepositoryName(request.dataset.id)}</dd>
+                        </dl>
+                      </article>
+                    </li>
+                  `,
+                }),
               )}
             </ol>
 
