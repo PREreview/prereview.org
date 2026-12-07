@@ -3,7 +3,8 @@ import type * as Preprints from '../../Domain/Preprints/index.ts'
 import { plainText } from '../../html.ts'
 
 const minLength = 20
-const maxLength = 2000
+// OpenAlex says the text "must not exceed 2000 characters", but it rejects exactly 2,000.
+const maxLength = 1999
 
 export const TextFromPreprint = (
   preprint: Pick<Preprints.Preprint, 'title' | 'abstract'>,

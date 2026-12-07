@@ -64,22 +64,22 @@ describe('TextFromPreprint', () => {
     expect(actual).toStrictEqual(Option.some({ title: 't'.repeat(10), abstract: 'a'.repeat(10) }))
   })
 
-  it.prop('shortens the abstract to fit 2,000 characters', [fc.languageCode()], ([language]) => {
+  it.prop('shortens the abstract to fit 1,999 characters', [fc.languageCode()], ([language]) => {
     const actual = _.TextFromPreprint({
       title: { language, text: rawHtml('t'.repeat(100)) },
       abstract: { language, text: rawHtml('a'.repeat(2000)) },
     })
 
-    expect(actual).toStrictEqual(Option.some({ title: 't'.repeat(100), abstract: 'a'.repeat(1900) }))
+    expect(actual).toStrictEqual(Option.some({ title: 't'.repeat(100), abstract: 'a'.repeat(1899) }))
   })
 
-  it.prop('shortens the title to 2,000 characters and drops the abstract', [fc.languageCode()], ([language]) => {
+  it.prop('shortens the title to 1,999 characters and drops the abstract', [fc.languageCode()], ([language]) => {
     const actual = _.TextFromPreprint({
-      title: { language, text: rawHtml('t'.repeat(2001)) },
+      title: { language, text: rawHtml('t'.repeat(2000)) },
       abstract: { language, text: rawHtml('a'.repeat(100)) },
     })
 
-    expect(actual).toStrictEqual(Option.some({ title: 't'.repeat(2000) }))
+    expect(actual).toStrictEqual(Option.some({ title: 't'.repeat(1999) }))
   })
 
   it.prop('counts characters, not UTF-16 code units', [fc.languageCode()], ([language]) => {
@@ -88,6 +88,6 @@ describe('TextFromPreprint', () => {
       abstract: { language, text: rawHtml('🧪'.repeat(1001)) },
     })
 
-    expect(actual).toStrictEqual(Option.some({ title: '🧬'.repeat(1000), abstract: '🧪'.repeat(1000) }))
+    expect(actual).toStrictEqual(Option.some({ title: '🧬'.repeat(1000), abstract: '🧪'.repeat(999) }))
   })
 })
