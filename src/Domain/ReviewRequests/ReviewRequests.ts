@@ -1,12 +1,10 @@
 import type { Temporal } from '@js-temporal/polyfill'
-import { Array, Context, Data, Effect, flow, Layer, pipe, Scope, Tuple } from 'effect'
+import { type Array, Context, Data, Effect, flow, Layer, pipe, Scope } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { Html } from '../../html.ts'
-import type { Registrant } from '../../types/Doi.ts'
 import type { FieldId } from '../../types/field.ts'
 import type { OrcidId } from '../../types/index.ts'
 import type { SubfieldId } from '../../types/subfield.ts'
-import { getTopicField, getTopicSubfield } from '../../types/Topic.ts'
 import type { PreprintId } from '../Preprints/index.ts'
 import * as Preprints from '../Preprints/index.ts'
 import * as Commands from './Commands/index.ts'
@@ -17,6 +15,7 @@ import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/i
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
 import * as Queries from './Queries/index.ts'
+import { Search } from './Search/index.ts'
 
 export interface ReviewRequest {
   readonly published: Temporal.PlainDate
@@ -60,12 +59,7 @@ export class ReviewRequests extends Context.Service<
     listForPrereviewer: (
       requesterId: OrcidId.OrcidId,
     ) => Effect.Effect<ReadonlyArray<ReviewRequestForPrereviewer>, ReviewRequestsAreUnavailable>
-    search: (query: {
-      field?: FieldId
-      language?: LanguageCode
-      page: number
-      doiRegistrants?: Array.NonEmptyReadonlyArray<Registrant<Preprints.IndeterminatePreprintIdWithDoi['value']>>
-    }) => Effect.Effect<PageOfReviewRequests, ReviewRequestsNotFound | ReviewRequestsAreUnavailable>
+    search: Search
   }
 >()('ReviewRequests') {
   static readonly doesADatasetHaveAReviewRequest = (
@@ -131,39 +125,7 @@ export const layer = pipe(
           Effect.provide(context),
           Effect.withSpan('ReviewRequests.listForPrereviewer'),
         ),
-        search: flow(
-          Queries.searchForPublishedReviewRequests,
-          Effect.andThen(pageOfReviewRequests =>
-            pipe(
-              pageOfReviewRequests.reviewRequests,
-              Effect.partition(
-                Effect.fnUntraced(function* (reviewRequest) {
-                  return {
-                    ...reviewRequest,
-                    published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
-                    preprint: yield* Preprints.getPreprintTitle(reviewRequest.preprintId),
-                    fields: Array.dedupe(Array.map(reviewRequest.topics, getTopicField)),
-                    subfields: Array.dedupe(Array.map(reviewRequest.topics, getTopicSubfield)),
-                  }
-                }),
-                { concurrency: 'unbounded' },
-              ),
-              Effect.map(Tuple.get(0)),
-              Effect.andThen(
-                Array.match({
-                  onNonEmpty: reviewRequests => Effect.succeed({ ...pageOfReviewRequests, reviewRequests }),
-                  onEmpty: () => new ReviewRequestsAreUnavailable({ cause: 'no results remain after hiding failures' }),
-                }),
-              ),
-            ),
-          ),
-          Effect.catchTags({
-            NoReviewRequestsFound: error => new ReviewRequestsNotFound({ cause: error }),
-            UnableToQuery: error => new ReviewRequestsAreUnavailable({ cause: error }),
-          }),
-          Effect.provide(context),
-          Effect.withSpan('ReviewRequests.search'),
-        ),
+        search: yield* Search,
       }
     }),
   ),
