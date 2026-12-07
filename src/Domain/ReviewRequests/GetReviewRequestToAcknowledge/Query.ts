@@ -1,16 +1,24 @@
-import { Array, Option, Result, type Types } from 'effect'
+import { Array, Match, Option, Result, type Types } from 'effect'
 import { type EmailAddress, type Name, Uuid } from '../../../types/index.ts'
+import type * as Datasets from '../../Datasets/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export type ReviewRequestToAcknowledgeDetails = ReviewRequestForAPreprintToAcknowledgeDetails
+export type ReviewRequestToAcknowledgeDetails =
+  ReviewRequestForAPreprintToAcknowledgeDetails | ReviewRequestForADatasetToAcknowledgeDetails
 
 export interface ReviewRequestForAPreprintToAcknowledgeDetails {
   readonly _tag: 'ReviewRequestForAPreprintToAcknowledge'
   readonly requester: { name: Name.Name; emailAddress: EmailAddress.EmailAddress }
   readonly preprintId: Preprints.IndeterminatePreprintId
+}
+
+export interface ReviewRequestForADatasetToAcknowledgeDetails {
+  readonly _tag: 'ReviewRequestForADatasetToAcknowledge'
+  readonly requester: { name: Name.Name; emailAddress: EmailAddress.EmailAddress }
+  readonly datasetId: Datasets.DatasetId
 }
 
 export type Input = typeof Input.Type
@@ -30,6 +38,7 @@ const createFilter = (reviewRequestId: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
+      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasAccepted',
       'ReviewRequestWasRejected',
       'EmailToAcknowledgeAReviewRequestWasSent',
@@ -44,7 +53,10 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
     const filteredEvents = Array.filter(events, Events.matches(filter))
 
     const received = yield* Result.fromOption(
-      Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived')),
+      Array.findLast(
+        filteredEvents,
+        hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived'),
+      ),
       () => new Errors.UnknownReviewRequest({}),
     )
 
@@ -67,11 +79,20 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
     return yield* Option.match(requester, {
       onNone: () => Result.fail(new Errors.ReviewRequestCannotBeAcknowledged({})),
       onSome: requester =>
-        Result.succeed({
-          _tag: 'ReviewRequestForAPreprintToAcknowledge' as const,
-          requester,
-          preprintId: received.preprintId,
-        }),
+        Result.succeed(
+          Match.valueTags(received, {
+            ReviewRequestForAPreprintWasReceived: (received): ReviewRequestToAcknowledgeDetails => ({
+              _tag: 'ReviewRequestForAPreprintToAcknowledge',
+              requester,
+              preprintId: received.preprintId,
+            }),
+            ReviewRequestForADatasetWasReceived: (received): ReviewRequestToAcknowledgeDetails => ({
+              _tag: 'ReviewRequestForADatasetToAcknowledge',
+              requester,
+              datasetId: received.datasetId,
+            }),
+          }),
+        ),
     })
   })
 

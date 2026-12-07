@@ -2070,12 +2070,26 @@ export const receivedReviewRequestForADataset = (): fc.Arbitrary<ReviewRequests.
     id: uuid(),
   })
 
-export const reviewRequestToAcknowledgeDetails = (): fc.Arbitrary<ReviewRequestToAcknowledgeDetails> =>
+export const reviewRequestForAPreprintToAcknowledgeDetails = (): fc.Arbitrary<
+  Extract<ReviewRequestToAcknowledgeDetails, { _tag: 'ReviewRequestForAPreprintToAcknowledge' }>
+> =>
   fc.record({
     _tag: constant('ReviewRequestForAPreprintToAcknowledge'),
     requester: fc.record({ name: name(), emailAddress: emailAddress() }),
     preprintId: indeterminatePreprintId(),
   })
+
+export const reviewRequestForADatasetToAcknowledgeDetails = (): fc.Arbitrary<
+  Extract<ReviewRequestToAcknowledgeDetails, { _tag: 'ReviewRequestForADatasetToAcknowledge' }>
+> =>
+  fc.record({
+    _tag: constant('ReviewRequestForADatasetToAcknowledge'),
+    requester: fc.record({ name: name(), emailAddress: emailAddress() }),
+    datasetId: datasetId(),
+  })
+
+export const reviewRequestToAcknowledgeDetails = (): fc.Arbitrary<ReviewRequestToAcknowledgeDetails> =>
+  fc.oneof(reviewRequestForAPreprintToAcknowledgeDetails(), reviewRequestForADatasetToAcknowledgeDetails())
 
 export const reviewRequestToAcknowledge = (): fc.Arbitrary<ReviewRequests.ReviewRequestToAcknowledge> =>
   fc.record({
@@ -2672,6 +2686,7 @@ export const reviewRequestForADatasetWasReceived = ({
 export const reviewRequestWasReceived = (
   args: {
     reviewRequestId?: fc.Arbitrary<Events.ReviewRequestEvent['reviewRequestId']>
+    requester?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived['requester']>
   } = {},
 ): fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived | Events.ReviewRequestForADatasetWasReceived> =>
   fc.oneof(reviewRequestForAPreprintWasReceived(args), reviewRequestForADatasetWasReceived(args))
