@@ -3387,7 +3387,7 @@ export const invitedToBeAnAuthor: Fixtures<
       ),
     )
 
-    await page.setContent(String(emails[0]?.html))
+    await openEmail(page, baseURL, String(emails[0]?.html))
 
     await use(page)
   },
@@ -3493,7 +3493,7 @@ export const invitedToBeADatasetReviewAuthor: Fixtures<
       ),
     )
 
-    await page.setContent(String(emails[0]?.html))
+    await openEmail(page, baseURL, String(emails[0]?.html))
 
     await use(page)
   },
@@ -3594,7 +3594,7 @@ export const invitedMyselfToBeADatasetReviewAuthor: Fixtures<
       ),
     )
 
-    await page.setContent(String(emails[0]?.html))
+    await openEmail(page, baseURL, String(emails[0]?.html))
 
     await use(page)
   },
@@ -3668,6 +3668,16 @@ export const seedEvents = (
 })
 
 export const test = baseTest.extend(appFixtures)
+
+// Opening the email on the app's origin keeps its links same-origin. In WebKit, following a link from a blank page to
+// one with a Cross-Origin-Opener-Policy fails with an 'Assertion error'.
+// https://github.com/microsoft/playwright/issues/44254
+const openEmail = async (page: Page, baseURL: string, html: string) => {
+  const url = new URL('/email', baseURL).href
+
+  await page.route(url, route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }), { times: 1 })
+  await page.goto(url)
+}
 
 export const waitForNotBusy = async (page: Page) => {
   await page.waitForLoadState()
