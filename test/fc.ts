@@ -2709,7 +2709,48 @@ export const reviewRequestForADatasetWasReceived = ({
     })
     .map(data => new Events.ReviewRequestForADatasetWasReceived(data))
 
-export const reviewRequestWasReceived = (
+export const reviewRequestWasReceived = ({
+  reviewRequestId,
+  requester,
+}: {
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestWasReceived['reviewRequestId']>
+  requester?: fc.Arbitrary<Events.ReviewRequestWasReceived['requester']>
+} = {}): fc.Arbitrary<Events.ReviewRequestWasReceived> =>
+  fc
+    .record({
+      receivedAt: instant(),
+      receivedFrom: url(),
+      subject: doi(),
+      reviewRequestId: reviewRequestId ?? uuid(),
+      requester:
+        requester ??
+        maybe(
+          fc.record({
+            name: name(),
+            orcidId: fc.option(orcidId(), { nil: undefined }),
+            sciProfilesId: fc.option(sciProfilesId(), { nil: undefined }),
+            emailAddress: fc.option(emailAddress(), { nil: undefined }),
+          }),
+        ),
+    })
+    .map(data => new Events.ReviewRequestWasReceived(data))
+
+export const reviewRequestSubjectWasRecognized = ({
+  reviewRequestId,
+}: {
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestSubjectWasRecognized['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestSubjectWasRecognized> =>
+  fc
+    .record({
+      reviewRequestId: reviewRequestId ?? uuid(),
+      subject: fc.oneof(
+        fc.record({ type: fc.constant('preprint' as const), id: indeterminatePreprintId() }),
+        fc.record({ type: fc.constant('dataset' as const), id: datasetId() }),
+      ),
+    })
+    .map(data => new Events.ReviewRequestSubjectWasRecognized(data))
+
+export const reviewRequestForAPreprintOrDatasetWasReceived = (
   args: {
     reviewRequestId?: fc.Arbitrary<Events.ReviewRequestEvent['reviewRequestId']>
     requester?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived['requester']>
@@ -2738,7 +2779,14 @@ export const reviewRequestWasRejected = ({
     .record({
       rejectedAt: instant(),
       reviewRequestId: reviewRequestId ?? uuid(),
-      reason: constantFrom('not-a-preprint', 'unknown-preprint', 'not-a-dataset', 'unknown-dataset'),
+      reason: constantFrom(
+        'not-a-preprint',
+        'unknown-preprint',
+        'not-a-dataset',
+        'unknown-dataset',
+        'unknown-work',
+        'unsupported-work',
+      ),
     })
     .map(data => new Events.ReviewRequestWasRejected(data))
 
@@ -2875,6 +2923,8 @@ export const reviewRequestEvent = (
     personaForAReviewRequestWasChosen(args),
     reviewRequestForAPreprintWasReceived(args),
     reviewRequestForADatasetWasReceived(args),
+    reviewRequestWasReceived(args),
+    reviewRequestSubjectWasRecognized(args),
     reviewRequestWasAccepted(args),
     reviewRequestWasRejected(args),
     reviewRequestWasWithdrawn(args),

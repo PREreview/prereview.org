@@ -112,7 +112,7 @@ describe('foldState', () => {
     'already received',
     [
       fc
-        .oneof(fc.reviewRequestWasReceived(), fc.reviewRequestFromAPreprintServerWasImported())
+        .oneof(fc.reviewRequestForAPreprintOrDatasetWasReceived(), fc.reviewRequestFromAPreprintServerWasImported())
         .map(event => Tuple.make(Array.make(event as Events.ReviewRequestEvent), event.reviewRequestId)),
     ],
     ([[events, reviewRequestId]]) => {

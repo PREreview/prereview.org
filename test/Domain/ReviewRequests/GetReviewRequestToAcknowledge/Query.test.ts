@@ -133,7 +133,7 @@ describe('Query', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, rejected]) =>
@@ -221,7 +221,7 @@ describe('Query', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.emailToAcknowledgeAReviewRequestWasSent({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
@@ -270,7 +270,7 @@ describe('Query', () => {
       [
         fc
           .tuple(
-            fc.reviewRequestWasReceived({
+            fc.reviewRequestForAPreprintOrDatasetWasReceived({
               reviewRequestId: fc.constant(reviewRequestId),
               requester: fc.maybe(fc.record({ name: fc.name() })),
             }),

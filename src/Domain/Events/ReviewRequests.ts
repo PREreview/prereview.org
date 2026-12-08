@@ -1,7 +1,7 @@
-import { Array, Schema } from 'effect'
+import { Array, Schema, SchemaTransformation, Tuple } from 'effect'
 import { SensitiveData } from '../../EventSourcing/index.ts'
 import { Slack } from '../../ExternalApis/index.ts'
-import { EmailAddress, Iso639, Name, OrcidId, SciProfilesId, Temporal, Uuid } from '../../types/index.ts'
+import { Doi, EmailAddress, Iso639, Name, OrcidId, SciProfilesId, Temporal, Uuid } from '../../types/index.ts'
 import { TopicIdSchema } from '../../types/Topic.ts'
 import * as Datasets from '../Datasets/index.ts'
 import * as Preprints from '../Preprints/index.ts'
@@ -72,6 +72,42 @@ export class ReviewRequestForADatasetWasReceived extends Schema.TaggedClass<Revi
   },
 ) {}
 
+const SubjectFromString = Schema.TemplateLiteralParser(['doi:', Doi.DoiSchema]).pipe(
+  Schema.decodeTo(
+    Schema.toType(Doi.DoiSchema),
+    SchemaTransformation.transform({ decode: Tuple.get(1), encode: doi => ['doi:', doi] as const }),
+  ),
+)
+
+export class ReviewRequestWasReceived extends Schema.TaggedClass<ReviewRequestWasReceived>()(
+  'ReviewRequestWasReceived',
+  {
+    receivedAt: Temporal.InstantSchema,
+    receivedFrom: Schema.URLFromString,
+    subject: SubjectFromString,
+    reviewRequestId: Uuid.UuidSchema,
+    requester: SensitiveData.SensitiveData(
+      Schema.Struct({
+        name: Name.NameSchema,
+        orcidId: Schema.optional(OrcidId.OrcidIdSchema),
+        sciProfilesId: Schema.optional(SciProfilesId.SciProfilesIdSchema),
+        emailAddress: Schema.optional(EmailAddress.EmailAddressSchema),
+      }),
+    ),
+  },
+) {}
+
+export class ReviewRequestSubjectWasRecognized extends Schema.TaggedClass<ReviewRequestSubjectWasRecognized>()(
+  'ReviewRequestSubjectWasRecognized',
+  {
+    reviewRequestId: Uuid.UuidSchema,
+    subject: Schema.Union([
+      Schema.Struct({ type: Schema.Literal('preprint'), id: Preprints.IndeterminatePreprintIdFromStringSchema }),
+      Schema.Struct({ type: Schema.Literal('dataset'), id: Datasets.DatasetIdFromString }),
+    ]),
+  },
+) {}
+
 export class ReviewRequestWasAccepted extends Schema.TaggedClass<ReviewRequestWasAccepted>()(
   'ReviewRequestWasAccepted',
   {
@@ -86,7 +122,14 @@ export class ReviewRequestWasRejected extends Schema.TaggedClass<ReviewRequestWa
   {
     rejectedAt: Temporal.InstantSchema,
     reviewRequestId: Uuid.UuidSchema,
-    reason: Schema.Literals(['not-a-preprint', 'unknown-preprint', 'not-a-dataset', 'unknown-dataset']),
+    reason: Schema.Literals([
+      'not-a-preprint',
+      'unknown-preprint',
+      'not-a-dataset',
+      'unknown-dataset',
+      'unknown-work',
+      'unsupported-work',
+    ]),
   },
   { formerTags: ['ReviewRequestForAPreprintWasRejected'] },
 ) {}
@@ -191,6 +234,8 @@ export const ReviewRequestEvent = Schema.Union([
   ReviewRequestWasPublished,
   ReviewRequestForAPreprintWasReceived,
   ReviewRequestForADatasetWasReceived,
+  ReviewRequestWasReceived,
+  ReviewRequestSubjectWasRecognized,
   ReviewRequestWasAccepted,
   ReviewRequestWasRejected,
   ReviewRequestWasWithdrawn,

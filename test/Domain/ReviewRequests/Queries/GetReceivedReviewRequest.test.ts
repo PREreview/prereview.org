@@ -105,7 +105,7 @@ describe('GetReceivedReviewRequest', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, accepted]) =>
@@ -153,7 +153,7 @@ describe('GetReceivedReviewRequest', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, rejected]) =>
