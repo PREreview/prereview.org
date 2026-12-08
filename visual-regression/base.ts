@@ -1,4 +1,4 @@
-import { type Locator, test as baseTest, expect } from '@playwright/test'
+import { type Locator, type Page as PlaywrightPage, expect as baseExpect, test as baseTest } from '@playwright/test'
 import { HashSet, Match, String, pipe } from 'effect'
 import { HtmlValidate } from 'html-validate'
 import * as fs from 'node:fs/promises'
@@ -13,7 +13,77 @@ import {
   toPage,
 } from '../src/WebApp/Response/index.ts'
 
-export { expect } from '@playwright/test'
+export const expect = baseExpect.extend({
+  // Chromium 158 loses forced-colors rendering when a screenshot goes beyond the viewport, so we make sure it fits.
+  // https://github.com/microsoft/playwright/issues/44041
+  async toHaveScreenshot(
+    pageOrLocator: PlaywrightPage | Locator,
+    ...args: Parameters<ReturnType<typeof baseExpect<PlaywrightPage>>['toHaveScreenshot']>
+  ) {
+    const restoreViewport = await fitViewportToCaptureWhenForcingColorsInChromium(pageOrLocator, args[0])
+
+    try {
+      await baseExpect(pageOrLocator).toHaveScreenshot(...args)
+
+      return { pass: true, message: () => '', name: 'toHaveScreenshot' }
+    } catch (error) {
+      if (!(error instanceof Error)) {
+        throw error
+      }
+
+      return { pass: false, message: () => error.message, name: 'toHaveScreenshot' }
+    } finally {
+      await restoreViewport()
+    }
+  },
+})
+
+const fitViewportToCaptureWhenForcingColorsInChromium = async (
+  pageOrLocator: PlaywrightPage | Locator,
+  options: Parameters<ReturnType<typeof baseExpect<PlaywrightPage>>['toHaveScreenshot']>[0],
+) => {
+  const page = 'page' in pageOrLocator ? pageOrLocator.page() : pageOrLocator
+  const viewportSize = page.viewportSize()
+
+  if (
+    viewportSize === null ||
+    page.context().browser()?.browserType().name() !== 'chromium' ||
+    !(await page.evaluate(() => window.matchMedia('(forced-colors: active)').matches))
+  ) {
+    return () => Promise.resolve()
+  }
+
+  const captureHeight = await getCaptureHeight(pageOrLocator, options)
+
+  if (captureHeight <= viewportSize.height) {
+    return () => Promise.resolve()
+  }
+
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+
+  await page.setViewportSize({ width: viewportSize.width, height: Math.max(height, Math.ceil(captureHeight)) })
+
+  return () => page.setViewportSize(viewportSize)
+}
+
+const getCaptureHeight = async (
+  pageOrLocator: PlaywrightPage | Locator,
+  options: Parameters<ReturnType<typeof baseExpect<PlaywrightPage>>['toHaveScreenshot']>[0] = {},
+): Promise<number> => {
+  if ('page' in pageOrLocator) {
+    return (await pageOrLocator.boundingBox())?.height ?? 0
+  }
+
+  if (options.fullPage !== true) {
+    return 0
+  }
+
+  if (options.clip) {
+    return options.clip.y + options.clip.height
+  }
+
+  return pageOrLocator.evaluate(() => document.documentElement.scrollHeight)
+}
 
 interface ShowPage {
   baseURL: string
