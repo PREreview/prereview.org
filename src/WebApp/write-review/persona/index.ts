@@ -85,6 +85,12 @@ export const writeReviewPersona = ({
               ),
             state =>
               match(state)
+                .returnType<
+                  RT.ReaderTask<
+                    EffectToFpts.EffectEnv<FormStore.Store | Prereviewers.Prereviewers | Preprints>,
+                    PageResponse | RedirectResponse | StreamlinePageResponse
+                  >
+                >()
                 .with({ method: 'POST' }, handlePersonaForm)
                 .otherwise(state => RT.of(showPersonaForm(state))),
           ),
