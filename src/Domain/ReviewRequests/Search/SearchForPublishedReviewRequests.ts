@@ -153,6 +153,28 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
   return { reviewRequests, mostRecentReviewRequestsBySubject }
 }
 
+const sortedByState = new WeakMap<State, ReadonlyArray<PublishedReviewRequest & { id: Uuid.Uuid }>>()
+
+const mostRecentFirst = (state: State): ReadonlyArray<PublishedReviewRequest & { id: Uuid.Uuid }> => {
+  const cached = sortedByState.get(state)
+
+  if (cached !== undefined) {
+    return cached
+  }
+
+  const sorted = Array.reverse(
+    Array.sortWith(
+      HashMap.values(state.mostRecentReviewRequestsBySubject),
+      Struct.get('published'),
+      Temporal.OrderInstant,
+    ),
+  )
+
+  sortedByState.set(state, sorted)
+
+  return sorted
+}
+
 const preprintIdToString: (preprintId: Preprints.IndeterminatePreprintId) => string = Schema.encodeSync(
   Preprints.IndeterminatePreprintIdFromStringSchema,
 )
@@ -242,25 +264,15 @@ const updateReviewRequestStateWithPertinentEvent = (
 
 const query = (state: State, input: Input): Result =>
   Result.gen(function* () {
-    const filteredMostRecentReviewRequestsBySubject = HashMap.filter(
-      state.mostRecentReviewRequestsBySubject,
-      reviewRequest =>
-        Boolean.every([
-          input.language === undefined || Equal.equals(reviewRequest.language, input.language),
-          input.field === undefined || Array.contains(reviewRequest.fields, input.field),
-          input.doiRegistrants === undefined ||
-            (reviewRequest.subject._tag === 'Preprint' &&
-              typeof reviewRequest.subject.preprintId.value === 'string' &&
-              Array.contains(input.doiRegistrants, getRegistrant(reviewRequest.subject.preprintId.value))),
-        ]),
-    )
-
-    const sortedLatestReviewRequestForEachSubject = Array.reverse(
-      Array.sortWith(
-        HashMap.values(filteredMostRecentReviewRequestsBySubject),
-        Struct.get('published'),
-        Temporal.OrderInstant,
-      ),
+    const sortedLatestReviewRequestForEachSubject = Array.filter(mostRecentFirst(state), reviewRequest =>
+      Boolean.every([
+        input.language === undefined || Equal.equals(reviewRequest.language, input.language),
+        input.field === undefined || Array.contains(reviewRequest.fields, input.field),
+        input.doiRegistrants === undefined ||
+          (reviewRequest.subject._tag === 'Preprint' &&
+            typeof reviewRequest.subject.preprintId.value === 'string' &&
+            Array.contains(input.doiRegistrants, getRegistrant(reviewRequest.subject.preprintId.value))),
+      ]),
     )
 
     const pagesOfLatestReviewRequestForEachSubject = Array.chunksOf(sortedLatestReviewRequestForEachSubject, 5)

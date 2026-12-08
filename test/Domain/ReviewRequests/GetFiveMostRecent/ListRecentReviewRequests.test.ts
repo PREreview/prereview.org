@@ -1,11 +1,12 @@
 import { Temporal } from '@js-temporal/polyfill'
-import { Array, Option, Result } from 'effect'
+import { Array, Equal, Match, Option, Order, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/GetFiveMostRecent/ListRecentReviewRequests.ts'
 import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
-import { expect, test } from '../../../vitest.ts'
+import * as fc from '../../../fc.ts'
+import { expect, it, test } from '../../../vitest.ts'
 
 const requester1 = { name: Name.Name('Josiah Carberry') }
 const requester2 = { name: Name.Name('Jean-Baptiste Botul') }
@@ -532,3 +533,90 @@ test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
 
   expect(actual).toStrictEqual(Result.succeed(expected))
 })
+
+type Subject = Events.ReviewRequestSubjectWasRecognized['subject']
+
+// A small pool, so subjects repeat. preprintId1 and preprintId3 are the same preprint.
+const subjects: ReadonlyArray<Subject> = [
+  { type: 'preprint', id: preprintId1 },
+  { type: 'preprint', id: preprintId3 },
+  { type: 'preprint', id: preprintId2 },
+  { type: 'preprint', id: preprintId4 },
+  { type: 'preprint', id: preprintId5 },
+  { type: 'preprint', id: preprintId6 },
+  { type: 'dataset', id: datasetId1 },
+  { type: 'dataset', id: datasetId2 },
+]
+
+const isSameSubject = (self: Subject, that: Subject): boolean =>
+  Match.value(self).pipe(
+    Match.discriminatorsExhaustive('type')({
+      preprint: self => that.type === 'preprint' && Preprints.PreprintIdEquivalence(self.id, that.id),
+      dataset: self => that.type === 'dataset' && Equal.equals(self.id, that.id),
+    }),
+  )
+
+it.prop(
+  "matches listing each subject's most recent request, five subjects at most",
+  [
+    // Unique times, so ties can't make the expected order ambiguous
+    fc.uniqueArray(fc.record({ id: fc.uuid(), subject: fc.constantFrom(...subjects), acceptedAt: fc.instant() }), {
+      selector: request => request.acceptedAt.epochNanoseconds,
+      maxLength: 20,
+    }),
+  ],
+  ([requests]) => {
+    const events = Array.flatMap(requests, ({ id, subject, acceptedAt }) => [
+      new Events.ReviewRequestWasReceived({
+        receivedAt: acceptedAt,
+        receivedFrom: new URL('http://example.com'),
+        subject: subject.id.value,
+        requester: Option.none(),
+        reviewRequestId: id,
+      }),
+      new Events.ReviewRequestSubjectWasRecognized({ reviewRequestId: id, subject }),
+      new Events.ReviewRequestWasAccepted({ acceptedAt, reviewRequestId: id }),
+    ])
+
+    // The expected result: sort everything, keep the first request seen for each subject, then take five
+    const mostRecentFirst = Array.sort(
+      requests,
+      Order.flip(
+        Order.mapInput(
+          (a: Temporal.Instant, b: Temporal.Instant) => Temporal.Instant.compare(a, b),
+          (request: (typeof requests)[number]) => request.acceptedAt,
+        ),
+      ),
+    )
+    const expected = Array.take(
+      Array.reduce(mostRecentFirst, Array.empty<(typeof requests)[number]>(), (kept, request) =>
+        Array.some(kept, other => isSameSubject(other.subject, request.subject)) ? kept : [...kept, request],
+      ),
+      5,
+    )
+
+    const { initialState, updateStateWithEvents, query } = _.ListRecentReviewRequests
+
+    const state = Array.match(events, {
+      onNonEmpty: events => updateStateWithEvents(initialState, events),
+      onEmpty: () => initialState,
+    })
+
+    const actual = query(state)
+
+    expect(actual).toStrictEqual(
+      Result.succeed(
+        Array.map(expected, ({ id, subject, acceptedAt }) =>
+          Match.value(subject).pipe(
+            Match.discriminatorsExhaustive('type')({
+              preprint: ({ id: preprintId }) =>
+                _.ListedReviewRequest.PreprintReviewRequest({ id, published: acceptedAt, topics: [], preprintId }),
+              dataset: ({ id: datasetId }) =>
+                _.ListedReviewRequest.DatasetReviewRequest({ id, published: acceptedAt, topics: [], datasetId }),
+            }),
+          ),
+        ),
+      ),
+    )
+  },
+)

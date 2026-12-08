@@ -1,4 +1,4 @@
-import { Array, Data, Equal, type Equivalence, flow, HashMap, Match, Result, Struct } from 'effect'
+import { Array, Data, Equal, type Equivalence, flow, HashMap, Match, Order, pipe, Result, Struct } from 'effect'
 import { Temporal, type Uuid } from '../../../types/index.ts'
 import type { TopicId } from '../../../types/Topic.ts'
 import type * as Datasets from '../../Datasets/index.ts'
@@ -113,52 +113,55 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
     Array.reduce(Array.filter(events, Events.matches(filter)), mutableState, updateStateWithPertinentEvent),
   )
 
-const SubjectEquivalence: Equivalence.Equivalence<ListedReviewRequest> = (self, that) =>
+const isSameSubject: Equivalence.Equivalence<ReviewRequest> = (self, that) =>
   Match.valueTags(self, {
     PreprintReviewRequest: self =>
       that._tag === 'PreprintReviewRequest' && Preprints.PreprintIdEquivalence(self.preprintId, that.preprintId),
     DatasetReviewRequest: self => that._tag === 'DatasetReviewRequest' && Equal.equals(self.datasetId, that.datasetId),
   })
 
-const query = (state: State): Result => {
-  const publishedReviewRequests = Array.filterMap(Array.fromIterable(state), ([id, request]) => {
-    const published = request.published
+type PublishedReviewRequest = ReviewRequest & { readonly id: Uuid.Uuid; readonly published: Temporal.Instant }
 
-    if (published === undefined) {
-      return Result.failVoid
-    }
+const MostRecentFirst: Order.Order<PublishedReviewRequest> = Order.flip(
+  Order.mapInput(Temporal.OrderInstant, Struct.get('published')),
+)
 
-    return Result.succeed(
+const query = (state: State): Result =>
+  pipe(
+    Array.reduce(state, Array.empty<PublishedReviewRequest>(), (mostRecent, [id, request]) => {
+      const published = request.published
+
+      if (published === undefined) {
+        return mostRecent
+      }
+
+      const leastRecent = mostRecent[4]
+
+      if (leastRecent !== undefined && Temporal.OrderInstant(published, leastRecent.published) <= 0) {
+        return mostRecent
+      }
+
+      const reviewRequest = { ...request, id, published }
+
+      const [sameSubject, otherSubjects] = Array.partition(mostRecent, other =>
+        isSameSubject(other, reviewRequest) ? Result.succeed(other) : Result.fail(other),
+      )
+
+      if (Array.some(sameSubject, other => !Order.isLessThan(MostRecentFirst)(reviewRequest, other))) {
+        return mostRecent
+      }
+
+      return Array.take(Array.sort(Array.append(otherSubjects, reviewRequest), MostRecentFirst), 5)
+    }),
+    Array.map(request =>
       Match.valueTags(request, {
-        PreprintReviewRequest: ({ preprintId, topics }) =>
+        PreprintReviewRequest: ({ id, published, preprintId, topics }) =>
           ListedReviewRequest.PreprintReviewRequest({ id, published, topics, preprintId }),
-        DatasetReviewRequest: ({ datasetId, topics }) =>
+        DatasetReviewRequest: ({ id, published, datasetId, topics }) =>
           ListedReviewRequest.DatasetReviewRequest({ id, published, topics, datasetId }),
       }),
-    )
-  })
-
-  const sortedReviewRequests = Array.reverse(
-    Array.sortWith(publishedReviewRequests, Struct.get('published'), Temporal.OrderInstant),
+    ),
   )
-
-  const seenSubjects = Array.empty<ListedReviewRequest>()
-
-  return Array.dedupeWith(
-    Array.takeWhile(sortedReviewRequests, reviewRequest => {
-      if (Array.length(seenSubjects) >= 5) {
-        return false
-      }
-
-      if (!Array.containsWith(SubjectEquivalence)(seenSubjects, reviewRequest)) {
-        seenSubjects.push(reviewRequest)
-      }
-
-      return true
-    }),
-    SubjectEquivalence,
-  )
-}
 
 export const ListRecentReviewRequests = Queries.StatefulQuery({
   name: 'ReviewRequests.getFiveMostRecent.ListRecentReviewRequests',
