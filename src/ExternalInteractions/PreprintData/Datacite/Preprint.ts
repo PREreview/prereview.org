@@ -25,7 +25,7 @@ export const recordToPreprint: (
   Preprints.Preprint,
   Preprints.NotAPreprint | Preprints.PreprintIsUnavailable,
   LanguageDetection.LanguageDetection
-> = Effect.fnUntraced(function* (record) {
+> = Effect.fn('Datacite.recordToPreprint')(function* (record) {
   const id = yield* Effect.fromResult(determineDatacitePreprintId(record))
 
   yield* Effect.fromResult(ensureIsAPreprint(record.types, id))
@@ -160,20 +160,23 @@ const getTitle: (
   id: DatacitePreprintId,
   recordLanguage?: LanguageCode,
 ) => Effect.Effect<Preprints.Preprint['title'], Preprints.PreprintIsUnavailable, LanguageDetection.LanguageDetection> =
-  Effect.fnUntraced(function* (titles, id, recordLanguage) {
-    const text = sanitizeHtml(titles[0].title, { allowBlockLevel: false })
+  Effect.fnUntraced(
+    function* (titles, id, recordLanguage) {
+      const text = sanitizeHtml(titles[0].title, { allowBlockLevel: false })
 
-    const language = yield* Effect.catchTag(
-      detectLanguageForServer({ id, text, recordLanguage }),
-      'UnableToDetectLanguage',
-      error => new Preprints.PreprintIsUnavailable({ cause: error }),
-    )
+      const language = yield* Effect.catchTag(
+        detectLanguageForServer({ id, text, recordLanguage }),
+        'UnableToDetectLanguage',
+        error => new Preprints.PreprintIsUnavailable({ cause: error }),
+      )
 
-    return {
-      language,
-      text,
-    }
-  })
+      return {
+        language,
+        text,
+      }
+    },
+    Effect.annotateSpans({ text: 'title' }),
+  )
 
 const getAbstract: (
   descriptions: Datacite.Record['descriptions'],
@@ -202,6 +205,7 @@ const getAbstract: (
       onFailure: () => undefined,
     })
   },
+  Effect.annotateSpans({ text: 'abstract' }),
 )
 
 const detectLanguageForServer = ({

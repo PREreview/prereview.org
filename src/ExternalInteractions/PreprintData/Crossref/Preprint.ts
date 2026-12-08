@@ -70,7 +70,7 @@ export const workToPreprint: (
   Preprints.Preprint,
   Preprints.NotAPreprint | Preprints.PreprintIsUnavailable,
   LanguageDetection.LanguageDetection
-> = Effect.fnUntraced(function* (work) {
+> = Effect.fn('Crossref.workToPreprint')(function* (work) {
   yield* Effect.fromResult(ensureIsAPreprint(work))
 
   const id = yield* Effect.fromResult(determineCrossrefPreprintId(work))
@@ -132,22 +132,25 @@ const getTitle = (
   id: CrossrefPreprintId,
   workLanguage?: LanguageCode,
 ): Effect.Effect<Preprints.Preprint['title'], Preprints.PreprintIsUnavailable, LanguageDetection.LanguageDetection> =>
-  Array.match(title, {
-    onEmpty: () => new Preprints.PreprintIsUnavailable({ cause: { title } }),
-    onNonEmpty: flow(
-      title =>
-        Effect.succeed({
-          text: removeOuterBoldTags(sanitizeHtml(maybeDecode(title[0], id), { allowBlockLevel: false })),
-        }),
-      Effect.bind('language', ({ text }) =>
-        Effect.catchTag(
-          detectLanguageForServer({ id, text, workLanguage }),
-          'UnableToDetectLanguage',
-          error => new Preprints.PreprintIsUnavailable({ cause: error }),
+  pipe(
+    Array.match(title, {
+      onEmpty: () => new Preprints.PreprintIsUnavailable({ cause: { title } }),
+      onNonEmpty: flow(
+        title =>
+          Effect.succeed({
+            text: removeOuterBoldTags(sanitizeHtml(maybeDecode(title[0], id), { allowBlockLevel: false })),
+          }),
+        Effect.bind('language', ({ text }) =>
+          Effect.catchTag(
+            detectLanguageForServer({ id, text, workLanguage }),
+            'UnableToDetectLanguage',
+            error => new Preprints.PreprintIsUnavailable({ cause: error }),
+          ),
         ),
       ),
-    ),
-  })
+    }),
+    Effect.annotateSpans({ text: 'title' }),
+  )
 
 const getAbstract = (
   abstract: Crossref.Work['abstract'],
@@ -170,6 +173,7 @@ const getAbstract = (
             error => new Preprints.PreprintIsUnavailable({ cause: error }),
           ),
         ),
+        Effect.annotateSpans({ text: 'abstract' }),
       )
     : Effect.succeed(undefined)
 

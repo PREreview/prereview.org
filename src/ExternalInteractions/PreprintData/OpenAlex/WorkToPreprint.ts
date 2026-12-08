@@ -16,7 +16,7 @@ export const workToPreprint = (
   Preprints.NotAPreprint | Preprints.PreprintIsUnavailable,
   LanguageDetection.LanguageDetection
 >) =>
-  Effect.fnUntraced(function* (work) {
+  Effect.fn('OpenAlex.workToPreprint')(function* (work) {
     if (work.type !== 'preprint') {
       return yield* new Preprints.NotAPreprint({ cause: work.type })
     }
@@ -35,7 +35,7 @@ export const workToPreprint = (
     const titleText = sanitizeHtml(work.title, { allowBlockLevel: false })
 
     const titleLanguage = yield* Effect.catchTag(
-      getLanguage(titleText, workLanguage),
+      Effect.annotateSpans(getLanguage(titleText, workLanguage), { text: 'title' }),
       'UnableToDetectLanguage',
       error => new Preprints.PreprintIsUnavailable({ cause: error }),
     )
@@ -47,7 +47,7 @@ export const workToPreprint = (
         onSome: invertedIndex => {
           const text = sanitizeHtml(`<p>${encode(TextFromInvertedIndex(invertedIndex))}</p>`)
 
-          return Effect.match(getLanguage(text, workLanguage), {
+          return Effect.match(Effect.annotateSpans(getLanguage(text, workLanguage), { text: 'abstract' }), {
             onSuccess: language => ({ language, text }),
             onFailure: () => undefined,
           })
