@@ -41,7 +41,7 @@ export class ReviewRequestForAPreprintWasReceived extends Schema.TaggedClass<Rev
   {
     receivedAt: Temporal.InstantSchema,
     receivedFrom: Schema.URLFromString,
-    preprintId: Preprints.IndeterminatePreprintIdFromStringSchema,
+    preprintId: Preprints.IndeterminatePreprintIdWithDoiFromStringSchema,
     reviewRequestId: Uuid.UuidSchema,
     requester: SensitiveData.SensitiveData(
       Schema.Struct({

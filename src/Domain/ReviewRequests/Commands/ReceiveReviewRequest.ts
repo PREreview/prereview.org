@@ -7,7 +7,7 @@ import type * as Preprints from '../../Preprints/index.ts'
 export interface Command {
   readonly receivedAt: Temporal.Instant
   readonly receivedFrom: URL
-  readonly preprintId: Preprints.IndeterminatePreprintId
+  readonly preprintId: Preprints.IndeterminatePreprintIdWithDoi
   readonly reviewRequestId: Uuid.Uuid
   readonly requester: {
     readonly name: Name.Name

@@ -74,7 +74,7 @@ const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
     receivedAt: fc.instant(),
     receivedFrom: fc.url(),
-    preprintId: fc.indeterminatePreprintId(),
+    preprintId: fc.indeterminatePreprintIdWithDoi(),
     reviewRequestId: fc.uuid(),
     requester: fc.record({
       name: fc.name(),

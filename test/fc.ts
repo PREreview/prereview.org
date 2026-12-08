@@ -2668,7 +2668,7 @@ export const reviewRequestForAPreprintWasReceived = ({
     .record({
       receivedAt: instant(),
       receivedFrom: url(),
-      preprintId: indeterminatePreprintId(),
+      preprintId: indeterminatePreprintIdWithDoi(),
       reviewRequestId: reviewRequestId ?? uuid(),
       requester:
         requester ??
