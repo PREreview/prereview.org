@@ -10,11 +10,17 @@ export interface Command {
 }
 
 export type Error =
-  Errors.ReviewRequestHasBeenRejected | Errors.UnknownReviewRequest | Errors.ReviewRequestHasBeenWithdrawn
+  | Errors.ReviewRequestHasBeenRejected
+  | Errors.UnknownReviewRequest
+  | Errors.ReviewRequestHasBeenWithdrawn
+  | Errors.ReviewRequestSubjectHasNotBeenRecognized
 
-export type State = NotReceived | NotAccepted | HasBeenAccepted | HasBeenRejected | HasBeenWithdrawn
+export type State =
+  NotReceived | SubjectNotRecognized | NotAccepted | HasBeenAccepted | HasBeenRejected | HasBeenWithdrawn
 
 export class NotReceived extends Data.TaggedClass('NotReceived') {}
+
+export class SubjectNotRecognized extends Data.TaggedClass('SubjectNotRecognized') {}
 
 export class NotAccepted extends Data.TaggedClass('NotAccepted') {}
 
@@ -29,6 +35,8 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
     types: [
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestForADatasetWasReceived',
+      'ReviewRequestWasReceived',
+      'ReviewRequestSubjectWasRecognized',
       'ReviewRequestWasAccepted',
       'ReviewRequestWasRejected',
       'ReviewRequestWasWithdrawn',
@@ -40,7 +48,10 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
   const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
 
   if (
-    !Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived'))
+    !Array.some(
+      filteredEvents,
+      hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived', 'ReviewRequestWasReceived'),
+    )
   ) {
     return new NotReceived()
   }
@@ -57,6 +68,13 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
     return new HasBeenRejected()
   }
 
+  if (
+    Array.some(filteredEvents, hasTag('ReviewRequestWasReceived')) &&
+    !Array.some(filteredEvents, hasTag('ReviewRequestSubjectWasRecognized'))
+  ) {
+    return new SubjectNotRecognized()
+  }
+
   return new NotAccepted()
 }
 
@@ -68,6 +86,7 @@ export const decide: {
     NotReceived: () => Result.fail(new Errors.UnknownReviewRequest({})),
     HasBeenRejected: () => Result.fail(new Errors.ReviewRequestHasBeenRejected({})),
     HasBeenWithdrawn: () => Result.fail(new Errors.ReviewRequestHasBeenWithdrawn({})),
+    SubjectNotRecognized: () => Result.fail(new Errors.ReviewRequestSubjectHasNotBeenRecognized({})),
     HasBeenAccepted: () => Result.succeed(Option.none()),
     NotAccepted: () =>
       Result.succeed(

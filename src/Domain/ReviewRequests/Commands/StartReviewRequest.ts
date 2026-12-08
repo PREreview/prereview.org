@@ -27,6 +27,7 @@ const createFilter = (input: Input) =>
       'ReviewRequestForAPreprintWasStarted',
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestForADatasetWasReceived',
+      'ReviewRequestWasReceived',
       'ReviewRequestByAPrereviewerWasImported',
       'ReviewRequestFromAPreprintServerWasImported',
     ],

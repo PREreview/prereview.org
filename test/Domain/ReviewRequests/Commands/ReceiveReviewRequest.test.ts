@@ -18,6 +18,13 @@ const reviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPreprin
   requester: Option.some({ name: Name.Name('Josiah Carberry') }),
   reviewRequestId,
 })
+const reviewRequestWasReceived = new Events.ReviewRequestWasReceived({
+  receivedAt: Temporal.Now.instant().subtract({ hours: 2 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: Doi.Doi('10.5281/zenodo.1234567'),
+  requester: Option.some({ name: Name.Name('Josiah Carberry') }),
+  reviewRequestId,
+})
 const otherReviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPreprintWasReceived({
   receivedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   receivedFrom: new URL('http://example.com'),
@@ -112,7 +119,11 @@ describe('foldState', () => {
     'already received',
     [
       fc
-        .oneof(fc.reviewRequestForAPreprintOrDatasetWasReceived(), fc.reviewRequestFromAPreprintServerWasImported())
+        .oneof(
+          fc.reviewRequestForAPreprintOrDatasetWasReceived(),
+          fc.reviewRequestWasReceived(),
+          fc.reviewRequestFromAPreprintServerWasImported(),
+        )
         .map(event => Tuple.make(Array.make(event as Events.ReviewRequestEvent), event.reviewRequestId)),
     ],
     ([[events, reviewRequestId]]) => {
@@ -124,6 +135,7 @@ describe('foldState', () => {
       fastCheck: {
         examples: [
           [[[reviewRequestForAPreprintWasReceived], reviewRequestId]], // was received
+          [[[reviewRequestWasReceived], reviewRequestId]], // was received without a known subject
           [[[reviewRequestForAPreprintWasStarted], reviewRequestId]], // was started
           [[[reviewRequestByAPrereviewerWasImported], reviewRequestId]], // was imported from request by PREreviewer
           [[[reviewRequestForAPreprintWasImported], reviewRequestId]], // was imported

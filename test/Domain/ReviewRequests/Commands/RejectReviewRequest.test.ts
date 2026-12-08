@@ -19,6 +19,13 @@ const reviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPreprin
   requester: Option.some({ name: Name.Name('Josiah Carberry') }),
   reviewRequestId,
 })
+const reviewRequestWasReceived = new Events.ReviewRequestWasReceived({
+  receivedAt: Temporal.Now.instant().subtract({ hours: 2 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: Doi.Doi('10.5281/zenodo.1234567'),
+  requester: Option.some({ name: Name.Name('Josiah Carberry') }),
+  reviewRequestId,
+})
 const otherReviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPreprintWasReceived({
   receivedAt: Temporal.Now.instant().subtract({ hours: 2 }),
   receivedFrom: new URL('http://example.com'),
@@ -60,11 +67,26 @@ const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSha
   reviewRequestId,
 })
 
+const reviewRequestReceived = (
+  args: Parameters<typeof fc.reviewRequestWasReceived>[0] = {},
+): fc.Arbitrary<
+  | Events.ReviewRequestForAPreprintWasReceived
+  | Events.ReviewRequestForADatasetWasReceived
+  | Events.ReviewRequestWasReceived
+> => fc.oneof(fc.reviewRequestForAPreprintOrDatasetWasReceived(args), fc.reviewRequestWasReceived(args))
+
 const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
     rejectedAt: fc.instant(),
     reviewRequestId: fc.uuid(),
-    reason: fc.constantFrom('not-a-preprint', 'unknown-preprint', 'not-a-dataset', 'unknown-dataset'),
+    reason: fc.constantFrom(
+      'not-a-preprint',
+      'unknown-preprint',
+      'not-a-dataset',
+      'unknown-dataset',
+      'unknown-work',
+      'unsupported-work',
+    ),
   })
 
 describe('foldState', () => {
@@ -99,9 +121,9 @@ describe('foldState', () => {
   it.prop(
     'not yet rejected',
     [
-      fc
-        .reviewRequestForAPreprintOrDatasetWasReceived()
-        .map(received => Tuple.make(Array.of<Events.ReviewRequestEvent>(received), received.reviewRequestId)),
+      reviewRequestReceived().map(received =>
+        Tuple.make(Array.of<Events.ReviewRequestEvent>(received), received.reviewRequestId),
+      ),
     ],
     ([[events, reviewRequestId]]) => {
       const state = _.foldState(events, reviewRequestId)
@@ -112,6 +134,7 @@ describe('foldState', () => {
       fastCheck: {
         examples: [
           [[[reviewRequestForAPreprintWasReceived], reviewRequestId]], // not rejected
+          [[[reviewRequestWasReceived], reviewRequestId]], // subject not recognized
           [
             [
               [
@@ -135,7 +158,7 @@ describe('foldState', () => {
         .chain(reviewRequestId =>
           fc
             .tuple(
-              fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+              reviewRequestReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
               fc.reviewRequestWasWithdrawn({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>
@@ -155,6 +178,7 @@ describe('foldState', () => {
       fastCheck: {
         examples: [
           [[[reviewRequestForAPreprintWasReceived, reviewRequestWasWithdrawn], reviewRequestId]], // was withdrawn
+          [[[reviewRequestWasReceived, reviewRequestWasWithdrawn], reviewRequestId]], // subject not recognized
           [
             [
               [reviewRequestForAPreprintWasReceived, reviewRequestWasAccepted, reviewRequestWasWithdrawn],
@@ -195,7 +219,7 @@ describe('foldState', () => {
         .chain(reviewRequestId =>
           fc
             .tuple(
-              fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+              reviewRequestReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
               fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>
@@ -215,6 +239,7 @@ describe('foldState', () => {
       fastCheck: {
         examples: [
           [[[reviewRequestForAPreprintWasReceived, reviewRequestWasAccepted], reviewRequestId]], // was accepted
+          [[[reviewRequestWasReceived, reviewRequestWasAccepted], reviewRequestId]], // subject recognized
           [
             [
               [
@@ -249,7 +274,7 @@ describe('foldState', () => {
         .chain(reviewRequestId =>
           fc
             .tuple(
-              fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+              reviewRequestReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
               fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
             )
             .map(events =>
@@ -269,6 +294,7 @@ describe('foldState', () => {
       fastCheck: {
         examples: [
           [[[reviewRequestForAPreprintWasReceived, reviewRequestWasRejected], reviewRequestId]], // was rejected
+          [[[reviewRequestWasReceived, reviewRequestWasRejected], reviewRequestId]], // subject not recognized
           [
             [
               [

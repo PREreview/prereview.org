@@ -99,6 +99,14 @@ const receivedForADataset = new Events.ReviewRequestForADatasetWasReceived({
   reviewRequestId: commandRequestId,
 })
 
+const receivedWithoutAKnownSubject = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 2 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: Doi.Doi('10.5281/zenodo.1234567'),
+  requester: Option.some(importedRequester1),
+  reviewRequestId: commandRequestId,
+})
+
 const input = {
   startedAt: now,
   preprintId: commandPreprintId,
@@ -139,6 +147,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['started event with matching id', [started3]],
   ['received event with matching id', [received]],
   ['received for a dataset event with matching id', [receivedForADataset]],
+  ['received without a known subject event with matching id', [receivedWithoutAKnownSubject]],
   ['imported by prereviewer event with matching id', [importedByPrereviewer3]],
   ['imported from preprint server event with matching id', [importedFromPreprintServer]],
 ])('review request id already exists (%s)', (_case, events) => {

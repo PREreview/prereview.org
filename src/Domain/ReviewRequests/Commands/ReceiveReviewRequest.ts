@@ -28,6 +28,7 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
     types: [
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestForADatasetWasReceived',
+      'ReviewRequestWasReceived',
       'ReviewRequestForAPreprintWasStarted',
       'ReviewRequestFromAPreprintServerWasImported',
       'ReviewRequestByAPrereviewerWasImported',

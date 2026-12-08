@@ -7,7 +7,7 @@ import * as Errors from '../Errors.ts'
 export interface Command {
   readonly rejectedAt: Temporal.Instant
   readonly reviewRequestId: Uuid.Uuid
-  readonly reason: 'not-a-preprint' | 'unknown-preprint' | 'not-a-dataset' | 'unknown-dataset'
+  readonly reason: Events.ReviewRequestWasRejected['reason']
 }
 
 export type Error =
@@ -30,6 +30,7 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
     types: [
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestForADatasetWasReceived',
+      'ReviewRequestWasReceived',
       'ReviewRequestWasRejected',
       'ReviewRequestWasAccepted',
       'ReviewRequestWasWithdrawn',
@@ -41,7 +42,10 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
   const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
 
   if (
-    !Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived'))
+    !Array.some(
+      filteredEvents,
+      hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived', 'ReviewRequestWasReceived'),
+    )
   ) {
     return new NotReceived()
   }
