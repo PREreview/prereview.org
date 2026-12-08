@@ -27,4 +27,5 @@ export const reactionsWorker = EventSubscription.make('ReviewRequests/Reactions'
     Workflows.ProcessReceivedReviewRequest.execute(event, { discard: true }),
   ReviewRequestForADatasetWasReceived: event =>
     Workflows.ProcessReceivedReviewRequest.execute(event, { discard: true }),
+  ReviewRequestWasReceived: event => Workflows.ProcessReceivedReviewRequest.execute(event, { discard: true }),
 })

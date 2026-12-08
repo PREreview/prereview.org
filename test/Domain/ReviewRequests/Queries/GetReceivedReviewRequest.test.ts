@@ -77,7 +77,10 @@ describe('GetReceivedReviewRequest', () => {
             Predicate.not(
               Predicate.or(
                 Predicate.isTagged('ReviewRequestForAPreprintWasReceived'),
-                Predicate.isTagged('ReviewRequestForADatasetWasReceived'),
+                Predicate.or(
+                  Predicate.isTagged('ReviewRequestForADatasetWasReceived'),
+                  Predicate.isTagged('ReviewRequestWasReceived'),
+                ),
               ),
             ),
           ),
@@ -105,7 +108,10 @@ describe('GetReceivedReviewRequest', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.oneof(
+            fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+            fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          ),
           fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, accepted]) =>
@@ -153,7 +159,10 @@ describe('GetReceivedReviewRequest', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.oneof(
+            fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+            fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          ),
           fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, rejected]) =>
@@ -199,13 +208,20 @@ describe('GetReceivedReviewRequest', () => {
   it.prop(
     'not accepted or rejected',
     [
-      fc.reviewRequestForAPreprintWasReceived().map(received =>
-        Tuple.make(Array.make(received as Events.ReviewRequestEvent), {
-          _tag: 'ReceivedReviewRequestForAPreprint' as const,
-          preprintId: received.preprintId,
-          id: received.reviewRequestId,
-        }),
-      ),
+      fc
+        .indeterminatePreprintIdWithDoi()
+        .chain(preprintId =>
+          fc.tuple(
+            fc.constant(preprintId),
+            fc.reviewRequestForAPreprintWasReceived({ preprintId: fc.constant(preprintId) }),
+          ),
+        )
+        .map(([preprintId, received]) =>
+          Tuple.make(Array.make(received as Events.ReviewRequestEvent), {
+            id: received.reviewRequestId,
+            subject: preprintId.value,
+          }),
+        ),
     ],
     ([[events, expected]]) => {
       const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId: expected.id })
@@ -218,21 +234,13 @@ describe('GetReceivedReviewRequest', () => {
           [
             [
               [reviewRequestForAPreprintWasReceived1],
-              {
-                _tag: 'ReceivedReviewRequestForAPreprint',
-                preprintId: reviewRequestForAPreprintWasReceived1.preprintId,
-                id: reviewRequestForAPreprintWasReceived1.reviewRequestId,
-              },
+              { id: reviewRequestForAPreprintWasReceived1.reviewRequestId, subject: preprintId.value },
             ],
           ], // was received
           [
             [
               [reviewRequestForAPreprintWasReceived1, reviewRequestForAPreprintWasReceived2],
-              {
-                _tag: 'ReceivedReviewRequestForAPreprint',
-                preprintId: reviewRequestForAPreprintWasReceived2.preprintId,
-                id: reviewRequestForAPreprintWasReceived2.reviewRequestId,
-              },
+              { id: reviewRequestForAPreprintWasReceived2.reviewRequestId, subject: preprintId.value },
             ],
           ], // multiple times
           [
@@ -244,11 +252,7 @@ describe('GetReceivedReviewRequest', () => {
                 otherReviewRequestForAPreprintWasAccepted,
                 otherReviewRequestForAPreprintWasReceived,
               ],
-              {
-                _tag: 'ReceivedReviewRequestForAPreprint',
-                preprintId: reviewRequestForAPreprintWasReceived1.preprintId,
-                id: reviewRequestForAPreprintWasReceived1.reviewRequestId,
-              },
+              { id: reviewRequestForAPreprintWasReceived1.reviewRequestId, subject: preprintId.value },
             ],
           ], // with other events
         ],
@@ -261,9 +265,25 @@ describe('GetReceivedReviewRequest', () => {
     [
       fc.reviewRequestForADatasetWasReceived().map(received =>
         Tuple.make(Array.make(received as Events.ReviewRequestEvent), {
-          _tag: 'ReceivedReviewRequestForADataset' as const,
-          datasetId: received.datasetId,
           id: received.reviewRequestId,
+          subject: received.datasetId.value,
+        }),
+      ),
+    ],
+    ([[events, expected]]) => {
+      const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId: expected.id })
+
+      expect(actual).toStrictEqual(Result.succeed(expected))
+    },
+  )
+
+  it.prop(
+    'received without a known subject and not accepted or rejected',
+    [
+      fc.reviewRequestWasReceived().map(received =>
+        Tuple.make(Array.make(received as Events.ReviewRequestEvent), {
+          id: received.reviewRequestId,
+          subject: received.subject,
         }),
       ),
     ],

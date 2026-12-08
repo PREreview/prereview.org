@@ -1,23 +1,12 @@
 import { Array, Match, Result, type Types } from 'effect'
-import type { Uuid } from '../../../types/index.ts'
-import type * as Datasets from '../../Datasets/index.ts'
+import type { Doi, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
-import type * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
-export type ReceivedReviewRequest = ReceivedReviewRequestForAPreprint | ReceivedReviewRequestForADataset
-
-export interface ReceivedReviewRequestForAPreprint {
-  _tag: 'ReceivedReviewRequestForAPreprint'
-  preprintId: Preprints.IndeterminatePreprintId
-  id: Uuid.Uuid
-}
-
-export interface ReceivedReviewRequestForADataset {
-  _tag: 'ReceivedReviewRequestForADataset'
-  datasetId: Datasets.DatasetId
-  id: Uuid.Uuid
+export interface ReceivedReviewRequest {
+  readonly id: Uuid.Uuid
+  readonly subject: Doi.Doi
 }
 
 export interface Input {
@@ -34,6 +23,7 @@ const createFilter = ({ reviewRequestId }: Input) =>
     types: [
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestForADatasetWasReceived',
+      'ReviewRequestWasReceived',
       'ReviewRequestWasAccepted',
       'ReviewRequestWasRejected',
     ],
@@ -49,7 +39,11 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
     const received = yield* Result.fromOption(
       Array.findLast(
         filteredEvents,
-        hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived'),
+        hasTag(
+          'ReviewRequestForAPreprintWasReceived',
+          'ReviewRequestForADatasetWasReceived',
+          'ReviewRequestWasReceived',
+        ),
       ),
       () => new Errors.UnknownReviewRequest({}),
     )
@@ -64,14 +58,16 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
 
     return Match.valueTags(received, {
       ReviewRequestForAPreprintWasReceived: (received): ReceivedReviewRequest => ({
-        _tag: 'ReceivedReviewRequestForAPreprint',
-        preprintId: received.preprintId,
         id: received.reviewRequestId,
+        subject: received.preprintId.value,
       }),
       ReviewRequestForADatasetWasReceived: (received): ReceivedReviewRequest => ({
-        _tag: 'ReceivedReviewRequestForADataset',
-        datasetId: received.datasetId,
         id: received.reviewRequestId,
+        subject: received.datasetId.value,
+      }),
+      ReviewRequestWasReceived: (received): ReceivedReviewRequest => ({
+        id: received.reviewRequestId,
+        subject: received.subject,
       }),
     })
   })

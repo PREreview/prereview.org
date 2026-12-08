@@ -2029,18 +2029,14 @@ export const datasetReviewDataForZenodoRecord = ({
     ),
   })
 
-export const receivedReviewRequestForAPreprint = (): fc.Arbitrary<ReviewRequests.ReceivedReviewRequestForAPreprint> =>
+export const receivedReviewRequest = ({
+  subject,
+}: {
+  subject?: fc.Arbitrary<ReviewRequests.ReceivedReviewRequest['subject']>
+} = {}): fc.Arbitrary<ReviewRequests.ReceivedReviewRequest> =>
   fc.record({
-    _tag: constant('ReceivedReviewRequestForAPreprint'),
-    preprintId: indeterminatePreprintId(),
     id: uuid(),
-  })
-
-export const receivedReviewRequestForADataset = (): fc.Arbitrary<ReviewRequests.ReceivedReviewRequestForADataset> =>
-  fc.record({
-    _tag: constant('ReceivedReviewRequestForADataset'),
-    datasetId: datasetId(),
-    id: uuid(),
+    subject: subject ?? doi(),
   })
 
 export const reviewRequestForAPreprintToAcknowledgeDetails = (): fc.Arbitrary<
@@ -2658,9 +2654,11 @@ export const reviewRequestWasPublished = ({
     .map(data => new Events.ReviewRequestWasPublished(data))
 
 export const reviewRequestForAPreprintWasReceived = ({
+  preprintId,
   reviewRequestId,
   requester,
 }: {
+  preprintId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived['preprintId']>
   reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived['reviewRequestId']>
   requester?: fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived['requester']>
 } = {}): fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived> =>
@@ -2668,7 +2666,7 @@ export const reviewRequestForAPreprintWasReceived = ({
     .record({
       receivedAt: instant(),
       receivedFrom: url(),
-      preprintId: indeterminatePreprintIdWithDoi(),
+      preprintId: preprintId ?? indeterminatePreprintIdWithDoi(),
       reviewRequestId: reviewRequestId ?? uuid(),
       requester:
         requester ??

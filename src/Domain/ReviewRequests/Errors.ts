@@ -20,6 +20,10 @@ export class FailedToNotifyCommunitySlack extends Schema.TaggedError<FailedToNot
   { cause: Schema.optional(Schema.Defect()) },
 ) {}
 
+export class WorkIsNotFound extends Schema.TaggedError<WorkIsNotFound>()('WorkIsNotFound', {
+  cause: Schema.optional(Schema.Defect()),
+}) {}
+
 export class ReviewRequestWasAlreadyStarted extends Data.TaggedError('ReviewRequestWasAlreadyStarted')<{
   cause?: unknown
 }> {}

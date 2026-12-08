@@ -102,11 +102,7 @@ export const doesAReviewRequestNeedADecisionOnReviewNotifications = (
 
 export type { ContactAddress } from './DoesAReviewRequestNeedAContactAddressToBeVerified.ts'
 export type { NextExpectedCommand } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
-export type {
-  ReceivedReviewRequest,
-  ReceivedReviewRequestForADataset,
-  ReceivedReviewRequestForAPreprint,
-} from './GetReceivedReviewRequest.ts'
+export type { ReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
 export { ReviewRequestForStats } from './ListAllPublishedReviewRequestsForStats.ts'
 
 const makeReviewRequestQueries: Effect.Effect<

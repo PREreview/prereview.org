@@ -86,6 +86,7 @@ export const workflowsLayer = Layer.mergeAll(
           ProcessReceivedReviewRequest.errorSchema,
           Preprints.PreprintIsNotFound,
           Datasets.DatasetIsNotFound,
+          Errors.WorkIsNotFound,
         ]),
         execute: executeProcessReceivedReviewRequest(reviewRequestId),
       }),
@@ -94,7 +95,7 @@ export const workflowsLayer = Layer.mergeAll(
         schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
       }),
       Effect.catchTag(
-        ['PreprintIsNotFound', 'DatasetIsNotFound'],
+        ['PreprintIsNotFound', 'DatasetIsNotFound', 'WorkIsNotFound'],
         Effect.fnUntraced(function* (error) {
           const rejectedAt = yield* Temporal.currentInstant
 
@@ -105,6 +106,7 @@ export const workflowsLayer = Layer.mergeAll(
               reason: Match.valueTags(error, {
                 DatasetIsNotFound: () => 'unknown-dataset' as const,
                 PreprintIsNotFound: () => 'unknown-preprint' as const,
+                WorkIsNotFound: () => 'unknown-work' as const,
               }),
             }),
             Effect.ignore({ log: true }),
