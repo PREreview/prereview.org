@@ -81,7 +81,7 @@ describe('workToPreprint', () => {
   )
 })
 
-const stubWork = {
+const stubWork = new Crossref.Work({
   DOI: Doi('10.2139/ssrn.5186959'),
   resource: {
     primary: {
@@ -104,4 +104,4 @@ const stubWork = {
   'group-title': 'SSRN',
   type: 'posted-content',
   subtype: 'preprint',
-} satisfies typeof Crossref.Work.Type
+})

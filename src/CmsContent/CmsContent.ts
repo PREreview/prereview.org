@@ -9,7 +9,7 @@ import { translate, type SupportedLocale } from '../locales/index.ts'
 import * as Routes from '../routes.ts'
 import type { Slug } from '../types/Slug.ts'
 import type { BlogPostNotFound, PageNotFound } from './Errors.ts'
-import type { BlogPost, Page, PageOfBlogPosts } from './Types.ts'
+import { Page, type BlogPost, type PageOfBlogPosts } from './Types.ts'
 
 export class CmsContent extends Context.Service<
   CmsContent,
@@ -38,7 +38,7 @@ export class CmsContent extends Context.Service<
 
       if (loadPagesFromContentful) {
         return {
-          getPage: contentfulPages.getPage,
+          getPage: (slug, preview) => Effect.map(contentfulPages.getPage(slug, preview), page => new Page(page)),
           getBlogPost: contentfulPages.getBlogPost,
           getPageOfBlogPosts: contentfulPages.getPageOfBlogPosts,
           getPageOfBlogPostsForTag: contentfulPages.getPageOfBlogPostsForTag,
@@ -53,7 +53,7 @@ export class CmsContent extends Context.Service<
                 Effect.gen(function* () {
                   const page = yield* getPageFromGhost(slug)
 
-                  return { ...page, title: getTitle(slug, page.locale), js: HashSet.empty() }
+                  return new Page({ ...page, title: getTitle(slug, page.locale), js: HashSet.empty() })
                 }),
                 Effect.catchTag('PageIsUnavailable', error => new Queries.UnableToQuery({ cause: error })),
               ),

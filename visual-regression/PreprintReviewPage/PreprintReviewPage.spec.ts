@@ -33,13 +33,13 @@ test('content looks right with anonymous authors', async ({ showPage }) => {
   const response = createPreprintReviewPage({
     id: 1234,
     locale: DefaultLocale,
-    review: {
+    review: new Prereview({
       ...review,
       authors: {
         ...review.authors,
         anonymous: 3,
       },
-    },
+    }),
     comments: [],
   })
 
@@ -52,7 +52,7 @@ test('content looks right when in a club', async ({ showPage }) => {
   const response = createPreprintReviewPage({
     id: 1234,
     locale: DefaultLocale,
-    review: {
+    review: new Prereview({
       ...review,
       club: {
         id: Uuid('206ef17f-c5f3-44d3-acee-ba9b1f8299e9'),
@@ -60,7 +60,7 @@ test('content looks right when in a club', async ({ showPage }) => {
         name: Name('HHMI Transparent and Accountable Peer Review Training Program'),
         slug: Slug('hhmi-training-program'),
       },
-    },
+    }),
     comments: [],
   })
 
@@ -73,7 +73,7 @@ test("content looks right when it's requested", async ({ showPage }) => {
   const response = createPreprintReviewPage({
     id: 1234,
     locale: DefaultLocale,
-    review: { ...review, requested: true },
+    review: new Prereview({ ...review, requested: true }),
     comments: [],
   })
 
@@ -86,7 +86,7 @@ test("content looks right when it's live", async ({ showPage }) => {
   const response = createPreprintReviewPage({
     id: 1234,
     locale: DefaultLocale,
-    review: { ...review, live: true },
+    review: new Prereview({ ...review, live: true }),
     comments: [],
   })
 
@@ -99,7 +99,7 @@ test("content looks right when it's AI", async ({ showPage }) => {
   const response = createPreprintReviewPage({
     id: 1234,
     locale: DefaultLocale,
-    review: { ...review, license: 'CC0-1.0' },
+    review: new Prereview({ ...review, license: 'CC0-1.0' }),
     comments: [],
   })
 
@@ -112,7 +112,7 @@ test('content looks right with an addendum', async ({ showPage }) => {
   const response = createPreprintReviewPage({
     id: 1234,
     locale: DefaultLocale,
-    review: {
+    review: new Prereview({
       ...review,
       addendum: html`<p>The 'Competing interests' section should read:</p>
         <p>
@@ -120,7 +120,7 @@ test('content looks right with an addendum', async ({ showPage }) => {
           cofounded a start-up company (Resurrect Bio Ltd.) on resurrecting disease resistance. MPC has received fees
           from Resurrect Bio Ltd.
         </p>`,
-    },
+    }),
     comments: [],
   })
 

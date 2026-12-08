@@ -118,7 +118,7 @@ describe('recordToPreprint', () => {
   )
 })
 
-const stubRecord = {
+const stubRecord = new Datacite.Record({
   doi: Doi('10.17605/osf.io/eq8bk'),
   creators: [
     {
@@ -177,4 +177,4 @@ const stubRecord = {
   ],
   url: new URL('https://osf.io/eq8bk/'),
   relationships: { provider: 'cos' },
-} satisfies typeof Datacite.Record.Type
+})

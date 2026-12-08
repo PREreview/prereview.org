@@ -58,7 +58,7 @@ describe('recordToPreprint', () => {
   })
 })
 
-const stubRecord = {
+const stubRecord = new JapanLinkCenter.Record({
   content_type: 'GD',
   doi: Doi('10.51094/jxiv.1041'),
   url: new URL('https://doi.org/10.51094/jxiv.1041'),
@@ -100,4 +100,4 @@ const stubRecord = {
     },
   ],
   publication_date: Temporal.PlainDate.from('2025-01-28'),
-} satisfies typeof JapanLinkCenter.Record.Type
+})
