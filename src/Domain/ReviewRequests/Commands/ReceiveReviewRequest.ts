@@ -1,13 +1,12 @@
 import type { Temporal } from '@js-temporal/polyfill'
 import { Array, Data, Function, Match, Option } from 'effect'
-import type { EmailAddress, Name, OrcidId, SciProfilesId, Uuid } from '../../../types/index.ts'
+import type { Doi, EmailAddress, Name, OrcidId, SciProfilesId, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
-import type * as Preprints from '../../Preprints/index.ts'
 
 export interface Command {
   readonly receivedAt: Temporal.Instant
   readonly receivedFrom: URL
-  readonly preprintId: Preprints.IndeterminatePreprintIdWithDoi
+  readonly subject: Doi.Doi
   readonly reviewRequestId: Uuid.Uuid
   readonly requester: {
     readonly name: Name.Name
@@ -53,10 +52,10 @@ export const decide: {
     HasBeenReceived: () => Option.none(),
     NotReceived: () =>
       Option.some(
-        new Events.ReviewRequestForAPreprintWasReceived({
+        new Events.ReviewRequestWasReceived({
           receivedAt: command.receivedAt,
           receivedFrom: command.receivedFrom,
-          preprintId: command.preprintId,
+          subject: command.subject,
           reviewRequestId: command.reviewRequestId,
           requester: Option.some(command.requester),
         }),

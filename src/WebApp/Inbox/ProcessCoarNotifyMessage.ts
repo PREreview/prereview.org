@@ -24,7 +24,7 @@ export const ProcessCoarNotifyMessage = Effect.fn('Inbox.ProcessCoarNotifyMessag
     yield* ReviewRequests.receiveReviewRequest({
       receivedAt,
       receivedFrom: message.origin.id,
-      preprintId,
+      subject: preprintId.value,
       reviewRequestId: messageId,
       requester: ActorToRequester(message.actor),
     })

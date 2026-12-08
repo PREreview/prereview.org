@@ -74,7 +74,7 @@ const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
     receivedAt: fc.instant(),
     receivedFrom: fc.url(),
-    preprintId: fc.indeterminatePreprintIdWithDoi(),
+    subject: fc.doi(),
     reviewRequestId: fc.uuid(),
     requester: fc.record({
       name: fc.name(),
@@ -162,10 +162,10 @@ describe('decide', () => {
 
     expect(result).toStrictEqual(
       Option.some(
-        new Events.ReviewRequestForAPreprintWasReceived({
+        new Events.ReviewRequestWasReceived({
           receivedAt: command.receivedAt,
           receivedFrom: command.receivedFrom,
-          preprintId: command.preprintId,
+          subject: command.subject,
           reviewRequestId: command.reviewRequestId,
           requester: Option.some(command.requester),
         }),
