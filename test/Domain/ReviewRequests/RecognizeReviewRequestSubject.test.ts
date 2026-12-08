@@ -36,6 +36,14 @@ const receivedForAPreprint = new Events.ReviewRequestForAPreprintWasReceived({
   reviewRequestId: request1Id,
 })
 
+const receivedForADataset = new Events.ReviewRequestForADatasetWasReceived({
+  receivedAt: now.subtract({ hours: 2 }),
+  receivedFrom: new URL('http://example.com'),
+  datasetId,
+  requester: Option.some(requester),
+  reviewRequestId: request1Id,
+})
+
 const otherReceived = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 2 }),
   receivedFrom: new URL('http://example.com'),
@@ -89,7 +97,26 @@ const otherInput = {
 test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Option<Events.Event>, _.Error>]>([
   ['no events', [], input, Result.fail(new ReviewRequests.UnknownReviewRequest({}))],
   ['another review request', [otherReceived], input, Result.fail(new ReviewRequests.UnknownReviewRequest({}))],
-  ['received for a preprint', [receivedForAPreprint], input, Result.fail(new ReviewRequests.UnknownReviewRequest({}))],
+  ['received for the preprint', [receivedForAPreprint], otherInput, Result.succeed(Option.none())],
+  [
+    'received for a preprint',
+    [receivedForAPreprint],
+    input,
+    Result.fail(new ReviewRequests.ReviewRequestSubjectHasAlreadyBeenRecognized({})),
+  ],
+  ['received for the dataset', [receivedForADataset], input, Result.succeed(Option.none())],
+  [
+    'received for a dataset',
+    [receivedForADataset],
+    otherInput,
+    Result.fail(new ReviewRequests.ReviewRequestSubjectHasAlreadyBeenRecognized({})),
+  ],
+  [
+    'received for a preprint and withdrawn',
+    [receivedForAPreprint, withdrawn],
+    input,
+    Result.fail(new ReviewRequests.ReviewRequestHasBeenWithdrawn({})),
+  ],
   ['received', [received], input, Result.succeed(Option.some(recognized))],
   [
     'another review request recognized',
