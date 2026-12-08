@@ -1,6 +1,5 @@
 import { Temporal } from '@js-temporal/polyfill'
 import { Option, Result } from 'effect'
-import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/StartReviewRequest.ts'
@@ -91,14 +90,6 @@ const received = new Events.ReviewRequestForAPreprintWasReceived({
   reviewRequestId: commandRequestId,
 })
 
-const receivedForADataset = new Events.ReviewRequestForADatasetWasReceived({
-  receivedAt: now.subtract({ hours: 2 }),
-  receivedFrom: new URL('http://example.com'),
-  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
-  requester: Option.some(importedRequester1),
-  reviewRequestId: commandRequestId,
-})
-
 const receivedWithoutAKnownSubject = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 2 }),
   receivedFrom: new URL('http://example.com'),
@@ -146,7 +137,6 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['started event with matching id', [started3]],
   ['received event with matching id', [received]],
-  ['received for a dataset event with matching id', [receivedForADataset]],
   ['received without a known subject event with matching id', [receivedWithoutAKnownSubject]],
   ['imported by prereviewer event with matching id', [importedByPrereviewer3]],
   ['imported from preprint server event with matching id', [importedFromPreprintServer]],

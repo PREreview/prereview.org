@@ -205,12 +205,16 @@ const request9Categorized = new Events.ReviewRequestWasCategorized({
   topics: [],
   reviewRequestId: request9Id,
 })
-const request10Received = new Events.ReviewRequestForADatasetWasReceived({
+const request10Received = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 200 }),
   receivedFrom: new URL('http://example.com'),
-  datasetId: datasetId1,
+  subject: datasetId1.value,
   requester: Option.some(requester1),
   reviewRequestId: request10Id,
+})
+const request10Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request10Id,
+  subject: { type: 'dataset', id: datasetId1 },
 })
 const request10Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 2 }),
@@ -221,30 +225,43 @@ const request10Categorized = new Events.ReviewRequestWasCategorized({
   topics: ['10102'],
   reviewRequestId: request10Id,
 })
-const request11Received = new Events.ReviewRequestForADatasetWasReceived({
+const request11DatasetId = new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') })
+const request11Received = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 200 }),
   receivedFrom: new URL('http://example.com'),
-  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
+  subject: request11DatasetId.value,
   requester: Option.some(requester2),
   reviewRequestId: request11Id,
+})
+const request11Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request11Id,
+  subject: { type: 'dataset', id: request11DatasetId },
 })
 const request11Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 8 }),
   reviewRequestId: request11Id,
 })
-const request12Received = new Events.ReviewRequestForADatasetWasReceived({
+const request12Received = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 1 }),
   receivedFrom: new URL('http://example.com'),
-  datasetId: datasetId2,
+  subject: datasetId2.value,
   requester: Option.some(requester3),
   reviewRequestId: request12Id,
 })
-const request13Received = new Events.ReviewRequestForADatasetWasReceived({
+const request12Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request12Id,
+  subject: { type: 'dataset', id: datasetId2 },
+})
+const request13Received = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 200 }),
   receivedFrom: new URL('http://example.com'),
-  datasetId: datasetId3,
+  subject: datasetId3.value,
   requester: Option.some(requester4),
   reviewRequestId: request13Id,
+})
+const request13Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request13Id,
+  subject: { type: 'dataset', id: datasetId3 },
 })
 const request13Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 3 }),
@@ -364,11 +381,14 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
     { page: 1 },
     [
       request10Received,
+      request10Recognized,
       request10Accepted,
       request10Categorized,
       request11Received,
+      request11Recognized,
       request11Accepted,
       request12Received,
+      request12Recognized,
     ],
     Result.succeed({
       currentPage: 1,
@@ -381,7 +401,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
           id: request10Id,
           published: request10Accepted.acceptedAt,
           topics: request10Categorized.topics,
-          datasetId: request10Received.datasetId,
+          datasetId: datasetId1,
         }),
       ],
     }),
@@ -452,7 +472,14 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
   [
     'preprints and datasets',
     { page: 1 },
-    [request2Received, request2Accepted, request10Received, request10Accepted, request10Categorized],
+    [
+      request2Received,
+      request2Accepted,
+      request10Received,
+      request10Recognized,
+      request10Accepted,
+      request10Categorized,
+    ],
     Result.succeed({
       currentPage: 1,
       totalPages: 1,
@@ -470,7 +497,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
           id: request10Id,
           published: request10Accepted.acceptedAt,
           topics: request10Categorized.topics,
-          datasetId: request10Received.datasetId,
+          datasetId: datasetId1,
         }),
       ],
     }),
@@ -478,7 +505,15 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
   [
     'matches datasets on language and field',
     { page: 1, language: 'en' as const, field: getTopicField('10102') },
-    [request10Received, request10Accepted, request10Categorized, request13Received, request13Accepted],
+    [
+      request10Received,
+      request10Recognized,
+      request10Accepted,
+      request10Categorized,
+      request13Received,
+      request13Recognized,
+      request13Accepted,
+    ],
     Result.succeed({
       currentPage: 1,
       totalPages: 1,
@@ -490,7 +525,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
           id: request10Id,
           published: request10Accepted.acceptedAt,
           topics: request10Categorized.topics,
-          datasetId: request10Received.datasetId,
+          datasetId: datasetId1,
         }),
       ],
     }),
@@ -498,7 +533,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
   [
     'DOI registrants only match preprints',
     { page: 1, doiRegistrants: ['5281'] },
-    [request13Received, request13Accepted],
+    [request13Received, request13Recognized, request13Accepted],
     Result.fail(new ReviewRequests.NoReviewRequestsFound({})),
   ],
   [

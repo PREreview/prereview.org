@@ -41,7 +41,6 @@ const createFilter = (reviewRequestId: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasReceived',
       'ReviewRequestSubjectWasRecognized',
       'ReviewRequestWasAccepted',
@@ -58,14 +57,7 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
     const filteredEvents = Array.filter(events, Events.matches(filter))
 
     const received = yield* Result.fromOption(
-      Array.findLast(
-        filteredEvents,
-        hasTag(
-          'ReviewRequestForAPreprintWasReceived',
-          'ReviewRequestForADatasetWasReceived',
-          'ReviewRequestWasReceived',
-        ),
-      ),
+      Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestWasReceived')),
       () => new Errors.UnknownReviewRequest({}),
     )
 
@@ -112,17 +104,12 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
 type PertinentEvent = Events.EventsForFilter<ReturnType<typeof createFilter>>
 
 const getSubject = (
-  received: Types.ExtractTag<
-    PertinentEvent,
-    'ReviewRequestForAPreprintWasReceived' | 'ReviewRequestForADatasetWasReceived' | 'ReviewRequestWasReceived'
-  >,
+  received: Types.ExtractTag<PertinentEvent, 'ReviewRequestForAPreprintWasReceived' | 'ReviewRequestWasReceived'>,
   events: ReadonlyArray<PertinentEvent>,
 ): Result.Result<Subject, Errors.ReviewRequestSubjectHasNotBeenRecognized> =>
   Match.valueTags(received, {
     ReviewRequestForAPreprintWasReceived: (received): Result.Result<Subject> =>
       Result.succeed({ type: 'preprint', id: received.preprintId }),
-    ReviewRequestForADatasetWasReceived: (received): Result.Result<Subject> =>
-      Result.succeed({ type: 'dataset', id: received.datasetId }),
     ReviewRequestWasReceived: () =>
       Result.fromOption(
         Option.map(Array.findLast(events, hasTag('ReviewRequestSubjectWasRecognized')), Struct.get('subject')),

@@ -22,7 +22,6 @@ const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasReceived',
       'ReviewRequestWasAccepted',
       'ReviewRequestWasRejected',
@@ -37,14 +36,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
     const filteredEvents = Array.filter(events, Events.matches(filter))
 
     const received = yield* Result.fromOption(
-      Array.findLast(
-        filteredEvents,
-        hasTag(
-          'ReviewRequestForAPreprintWasReceived',
-          'ReviewRequestForADatasetWasReceived',
-          'ReviewRequestWasReceived',
-        ),
-      ),
+      Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestWasReceived')),
       () => new Errors.UnknownReviewRequest({}),
     )
 
@@ -60,10 +52,6 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       ReviewRequestForAPreprintWasReceived: (received): ReceivedReviewRequest => ({
         id: received.reviewRequestId,
         subject: received.preprintId.value,
-      }),
-      ReviewRequestForADatasetWasReceived: (received): ReceivedReviewRequest => ({
-        id: received.reviewRequestId,
-        subject: received.datasetId.value,
       }),
       ReviewRequestWasReceived: (received): ReceivedReviewRequest => ({
         id: received.reviewRequestId,

@@ -36,14 +36,6 @@ const receivedForAPreprint = new Events.ReviewRequestForAPreprintWasReceived({
   reviewRequestId: request1Id,
 })
 
-const receivedForADataset = new Events.ReviewRequestForADatasetWasReceived({
-  receivedAt: now.subtract({ hours: 2 }),
-  receivedFrom: new URL('http://example.com'),
-  datasetId,
-  requester: Option.some(requester),
-  reviewRequestId: request1Id,
-})
-
 const otherReceived = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 2 }),
   receivedFrom: new URL('http://example.com'),
@@ -102,13 +94,6 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Op
     'received for a preprint',
     [receivedForAPreprint],
     input,
-    Result.fail(new ReviewRequests.ReviewRequestSubjectHasAlreadyBeenRecognized({})),
-  ],
-  ['received for the dataset', [receivedForADataset], input, Result.succeed(Option.none())],
-  [
-    'received for a dataset',
-    [receivedForADataset],
-    otherInput,
     Result.fail(new ReviewRequests.ReviewRequestSubjectHasAlreadyBeenRecognized({})),
   ],
   [

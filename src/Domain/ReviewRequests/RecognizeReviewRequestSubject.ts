@@ -28,7 +28,6 @@ const createFilter = (input: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasReceived',
       'ReviewRequestSubjectWasRecognized',
       'ReviewRequestWasRejected',
@@ -47,11 +46,6 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State =>
           ...state,
           received: true,
           recognizedAs: Option.some({ type: 'preprint', id: received.preprintId }),
-        }),
-        ReviewRequestForADatasetWasReceived: (received): State => ({
-          ...state,
-          received: true,
-          recognizedAs: Option.some({ type: 'dataset', id: received.datasetId }),
         }),
         ReviewRequestWasReceived: () => ({ ...state, received: true }),
         ReviewRequestSubjectWasRecognized: recognized => ({ ...state, recognizedAs: Option.some(recognized.subject) }),

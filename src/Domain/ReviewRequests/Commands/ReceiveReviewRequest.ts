@@ -26,7 +26,6 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasReceived',
       'ReviewRequestForAPreprintWasStarted',
       'ReviewRequestFromAPreprintServerWasImported',

@@ -120,7 +120,7 @@ describe('foldState', () => {
     [
       fc
         .oneof(
-          fc.reviewRequestForAPreprintOrDatasetWasReceived(),
+          fc.reviewRequestForAPreprintWasReceived(),
           fc.reviewRequestWasReceived(),
           fc.reviewRequestFromAPreprintServerWasImported(),
         )

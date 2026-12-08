@@ -38,14 +38,6 @@ const received = new Events.ReviewRequestForAPreprintWasReceived({
   reviewRequestId: request1Id,
 })
 
-const receivedForADataset = new Events.ReviewRequestForADatasetWasReceived({
-  receivedAt: now.subtract({ hours: 2 }),
-  receivedFrom: new URL('http://example.com'),
-  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
-  requester: Option.some(requester1),
-  reviewRequestId: request1Id,
-})
-
 const receivedWithoutAKnownSubject = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 2 }),
   receivedFrom: new URL('http://example.com'),
@@ -114,7 +106,6 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['received for a preprint', [received]],
-  ['received for a dataset', [receivedForADataset]],
   ['received without a known subject', [receivedWithoutAKnownSubject]],
   ['received and subject recognized', [receivedWithoutAKnownSubject, recognized]],
 ])('review request has not been accepted (%s)', (_case, events) => {
@@ -141,7 +132,6 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['received for a preprint', [received, rejected]],
-  ['received for a dataset', [receivedForADataset, rejected]],
   ['received without a known subject', [receivedWithoutAKnownSubject, rejected]],
 ])('review request has been rejected (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
@@ -158,7 +148,6 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['started and published', [started, published]],
   ['received and accepted', [accepted, received]],
-  ['received for a dataset and accepted', [accepted, receivedForADataset]],
   ['received, subject recognized and accepted', [receivedWithoutAKnownSubject, recognized, accepted]],
   ['imported from a PREreviewer', [importedPrereviewer]],
   ['imported from a preprint server', [importedPreprintServer]],

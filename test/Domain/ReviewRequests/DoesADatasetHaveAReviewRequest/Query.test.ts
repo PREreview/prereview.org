@@ -15,12 +15,16 @@ const datasetId2 = new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.9
 
 const now = Temporal.Now.instant()
 
-const request1Received = new Events.ReviewRequestForADatasetWasReceived({
+const request1Received = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 2 }),
   receivedFrom: new URL('http://example.com'),
-  datasetId: datasetId1,
+  subject: datasetId1.value,
   requester: Option.some({ name: Name.Name('Josiah Carberry') }),
   reviewRequestId: request1Id,
+})
+const request1Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request1Id,
+  subject: { type: 'dataset', id: datasetId1 },
 })
 const request1Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 1 }),
@@ -36,12 +40,16 @@ const request1Withdrawn = new Events.ReviewRequestWasWithdrawn({
   reviewRequestId: request1Id,
   reason: 'mistakenly-requested',
 })
-const request2Received = new Events.ReviewRequestForADatasetWasReceived({
+const request2Received = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 3 }),
   receivedFrom: new URL('http://example.com'),
-  datasetId: datasetId2,
+  subject: datasetId2.value,
   requester: Option.some({ name: Name.Name('Jean-Baptiste Botul') }),
   reviewRequestId: request2Id,
+})
+const request2Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request2Id,
+  subject: { type: 'dataset', id: datasetId2 },
 })
 const request2Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 2 }),
@@ -79,26 +87,39 @@ const request3Withdrawn = new Events.ReviewRequestWasWithdrawn({
 
 test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', { datasetId: datasetId1 }, [], false],
-  ['received but not accepted', { datasetId: datasetId1 }, [request1Received], false],
-  ['received and accepted', { datasetId: datasetId1 }, [request1Received, request1Accepted], true],
-  ['received and rejected', { datasetId: datasetId1 }, [request1Received, request1Rejected], false],
+  ['received but not accepted', { datasetId: datasetId1 }, [request1Received, request1Recognized], false],
+  ['received and accepted', { datasetId: datasetId1 }, [request1Received, request1Recognized, request1Accepted], true],
+  ['received and rejected', { datasetId: datasetId1 }, [request1Received, request1Recognized, request1Rejected], false],
   [
     'accepted then withdrawn',
     { datasetId: datasetId1 },
-    [request1Received, request1Accepted, request1Withdrawn],
+    [request1Received, request1Recognized, request1Accepted, request1Withdrawn],
     false,
   ],
-  ['accepted for another dataset', { datasetId: datasetId1 }, [request2Received, request2Accepted], false],
+  [
+    'accepted for another dataset',
+    { datasetId: datasetId1 },
+    [request2Received, request2Recognized, request2Accepted],
+    false,
+  ],
   [
     'accepted for this and another dataset',
     { datasetId: datasetId2 },
-    [request1Received, request1Accepted, request2Received, request2Accepted],
+    [request1Received, request1Recognized, request1Accepted, request2Received, request2Recognized, request2Accepted],
     true,
   ],
   [
     'withdrawn for this dataset but accepted for another',
     { datasetId: datasetId1 },
-    [request1Received, request1Accepted, request2Received, request2Accepted, request1Withdrawn],
+    [
+      request1Received,
+      request1Recognized,
+      request1Accepted,
+      request2Received,
+      request2Recognized,
+      request2Accepted,
+      request1Withdrawn,
+    ],
     false,
   ],
   ['recognized but not accepted', { datasetId: datasetId1 }, [request3Received, request3RecognizedAsADataset], false],

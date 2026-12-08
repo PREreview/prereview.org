@@ -52,7 +52,6 @@ const eventTypes = [
   'ReviewRequestForAPreprintWasStarted',
   'ReviewRequestWasPublished',
   'ReviewRequestForAPreprintWasReceived',
-  'ReviewRequestForADatasetWasReceived',
   'ReviewRequestSubjectWasRecognized',
   'ReviewRequestWasAccepted',
   'ReviewRequestWasWithdrawn',
@@ -191,14 +190,6 @@ const updateReviewRequestStateWithPertinentEvent = (
         fields: [],
         language: undefined,
         subject: { _tag: 'Preprint', preprintId: event.preprintId },
-      }),
-    ReviewRequestForADatasetWasReceived: event =>
-      HashMap.set(map, event.reviewRequestId, {
-        published: undefined,
-        topics: [],
-        fields: [],
-        language: undefined,
-        subject: { _tag: 'Dataset', datasetId: event.datasetId },
       }),
     ReviewRequestSubjectWasRecognized: event =>
       HashMap.set(map, event.reviewRequestId, {

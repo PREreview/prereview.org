@@ -41,7 +41,6 @@ const createFilter = (reviewRequestId: Input) =>
       'PersonaForAReviewRequestWasChosen',
       'ReviewRequestWasPublished',
       'ReviewRequestForAPreprintWasReceived',
-      'ReviewRequestForADatasetWasReceived',
       'ReviewRequestWasReceived',
       'ReviewRequestSubjectWasRecognized',
       'ReviewRequestWasAccepted',
@@ -77,7 +76,7 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
 
     const received = Array.findLast(
       filteredEvents,
-      hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived', 'ReviewRequestWasReceived'),
+      hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestWasReceived'),
     )
 
     const accepted = Array.findLast(filteredEvents, hasTag('ReviewRequestWasAccepted'))
@@ -132,17 +131,12 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
 type PertinentEvent = Events.EventsForFilter<ReturnType<typeof createFilter>>
 
 const getSubject = (
-  received: Types.ExtractTag<
-    PertinentEvent,
-    'ReviewRequestForAPreprintWasReceived' | 'ReviewRequestForADatasetWasReceived' | 'ReviewRequestWasReceived'
-  >,
+  received: Types.ExtractTag<PertinentEvent, 'ReviewRequestForAPreprintWasReceived' | 'ReviewRequestWasReceived'>,
   events: ReadonlyArray<PertinentEvent>,
 ): Result.Result<Subject, Errors.ReviewRequestSubjectHasNotBeenRecognized> =>
   Match.valueTags(received, {
     ReviewRequestForAPreprintWasReceived: (received): Result.Result<Subject> =>
       Result.succeed({ type: 'preprint', id: received.preprintId }),
-    ReviewRequestForADatasetWasReceived: (received): Result.Result<Subject> =>
-      Result.succeed({ type: 'dataset', id: received.datasetId }),
     ReviewRequestWasReceived: () =>
       Result.fromOption(
         Option.map(Array.findLast(events, hasTag('ReviewRequestSubjectWasRecognized')), Struct.get('subject')),

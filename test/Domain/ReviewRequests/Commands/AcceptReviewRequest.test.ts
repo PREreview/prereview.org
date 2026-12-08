@@ -77,11 +77,8 @@ const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSha
 
 const reviewRequestReceived = (
   args: Parameters<typeof fc.reviewRequestWasReceived>[0] = {},
-): fc.Arbitrary<
-  | Events.ReviewRequestForAPreprintWasReceived
-  | Events.ReviewRequestForADatasetWasReceived
-  | Events.ReviewRequestWasReceived
-> => fc.oneof(fc.reviewRequestForAPreprintOrDatasetWasReceived(args), fc.reviewRequestWasReceived(args))
+): fc.Arbitrary<Events.ReviewRequestForAPreprintWasReceived | Events.ReviewRequestWasReceived> =>
+  fc.oneof(fc.reviewRequestForAPreprintWasReceived(args), fc.reviewRequestWasReceived(args))
 
 const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
@@ -123,7 +120,7 @@ describe('foldState', () => {
     [
       fc.oneof(
         fc
-          .reviewRequestForAPreprintOrDatasetWasReceived()
+          .reviewRequestForAPreprintWasReceived()
           .map(received => Tuple.make(Array.of<Events.ReviewRequestEvent>(received), received.reviewRequestId)),
         fc
           .uuid()

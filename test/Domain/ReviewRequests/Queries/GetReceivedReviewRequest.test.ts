@@ -77,10 +77,7 @@ describe('GetReceivedReviewRequest', () => {
             Predicate.not(
               Predicate.or(
                 Predicate.isTagged('ReviewRequestForAPreprintWasReceived'),
-                Predicate.or(
-                  Predicate.isTagged('ReviewRequestForADatasetWasReceived'),
-                  Predicate.isTagged('ReviewRequestWasReceived'),
-                ),
+                Predicate.isTagged('ReviewRequestWasReceived'),
               ),
             ),
           ),
@@ -109,7 +106,7 @@ describe('GetReceivedReviewRequest', () => {
       fc
         .tuple(
           fc.oneof(
-            fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+            fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
             fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           ),
           fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
@@ -160,7 +157,7 @@ describe('GetReceivedReviewRequest', () => {
       fc
         .tuple(
           fc.oneof(
-            fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+            fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
             fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           ),
           fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
@@ -257,23 +254,6 @@ describe('GetReceivedReviewRequest', () => {
           ], // with other events
         ],
       },
-    },
-  )
-
-  it.prop(
-    'received for a dataset and not accepted or rejected',
-    [
-      fc.reviewRequestForADatasetWasReceived().map(received =>
-        Tuple.make(Array.make(received as Events.ReviewRequestEvent), {
-          id: received.reviewRequestId,
-          subject: received.datasetId.value,
-        }),
-      ),
-    ],
-    ([[events, expected]]) => {
-      const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId: expected.id })
-
-      expect(actual).toStrictEqual(Result.succeed(expected))
     },
   )
 

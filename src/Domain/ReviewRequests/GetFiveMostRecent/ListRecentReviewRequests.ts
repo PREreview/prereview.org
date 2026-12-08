@@ -30,7 +30,6 @@ const filter = Events.EventFilter({
     'ReviewRequestForAPreprintWasStarted',
     'ReviewRequestWasPublished',
     'ReviewRequestForAPreprintWasReceived',
-    'ReviewRequestForADatasetWasReceived',
     'ReviewRequestSubjectWasRecognized',
     'ReviewRequestWasAccepted',
     'ReviewRequestWasWithdrawn',
@@ -73,12 +72,6 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
       HashMap.set(state, event.reviewRequestId, {
         _tag: 'PreprintReviewRequest',
         preprintId: event.preprintId,
-        topics: [],
-      }),
-    ReviewRequestForADatasetWasReceived: event =>
-      HashMap.set(state, event.reviewRequestId, {
-        _tag: 'DatasetReviewRequest',
-        datasetId: event.datasetId,
         topics: [],
       }),
     ReviewRequestSubjectWasRecognized: event =>

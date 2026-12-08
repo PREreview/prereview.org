@@ -54,24 +54,6 @@ export class ReviewRequestForAPreprintWasReceived extends Schema.TaggedClass<Rev
   },
 ) {}
 
-export class ReviewRequestForADatasetWasReceived extends Schema.TaggedClass<ReviewRequestForADatasetWasReceived>()(
-  'ReviewRequestForADatasetWasReceived',
-  {
-    receivedAt: Temporal.InstantSchema,
-    receivedFrom: Schema.URLFromString,
-    datasetId: Datasets.DatasetIdFromString,
-    reviewRequestId: Uuid.UuidSchema,
-    requester: SensitiveData.SensitiveData(
-      Schema.Struct({
-        name: Name.NameSchema,
-        orcidId: Schema.optional(OrcidId.OrcidIdSchema),
-        sciProfilesId: Schema.optional(SciProfilesId.SciProfilesIdSchema),
-        emailAddress: Schema.optional(EmailAddress.EmailAddressSchema),
-      }),
-    ),
-  },
-) {}
-
 const SubjectFromString = Schema.TemplateLiteralParser(['doi:', Doi.DoiSchema]).pipe(
   Schema.decodeTo(
     Schema.toType(Doi.DoiSchema),
@@ -233,7 +215,6 @@ export const ReviewRequestEvent = Schema.Union([
   PersonaForAReviewRequestWasChosen,
   ReviewRequestWasPublished,
   ReviewRequestForAPreprintWasReceived,
-  ReviewRequestForADatasetWasReceived,
   ReviewRequestWasReceived,
   ReviewRequestSubjectWasRecognized,
   ReviewRequestWasAccepted,

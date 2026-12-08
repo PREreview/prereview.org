@@ -105,10 +105,7 @@ describe('Query', () => {
             Predicate.not(
               Predicate.or(
                 Predicate.isTagged('ReviewRequestForAPreprintWasReceived'),
-                Predicate.or(
-                  Predicate.isTagged('ReviewRequestForADatasetWasReceived'),
-                  Predicate.isTagged('ReviewRequestWasReceived'),
-                ),
+                Predicate.isTagged('ReviewRequestWasReceived'),
               ),
             ),
           ),
@@ -136,7 +133,7 @@ describe('Query', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasRejected({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
         .map(([received, rejected]) =>
@@ -224,7 +221,7 @@ describe('Query', () => {
     [
       fc
         .tuple(
-          fc.reviewRequestForAPreprintOrDatasetWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestForAPreprintWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
           fc.emailToAcknowledgeAReviewRequestWasSent({ reviewRequestId: fc.constant(reviewRequestId) }),
         )
@@ -273,7 +270,7 @@ describe('Query', () => {
       [
         fc
           .tuple(
-            fc.reviewRequestForAPreprintOrDatasetWasReceived({
+            fc.reviewRequestForAPreprintWasReceived({
               reviewRequestId: fc.constant(reviewRequestId),
               requester: fc.maybe(fc.record({ name: fc.name() })),
             }),
@@ -407,36 +404,6 @@ describe('Query', () => {
             ], // other requests
           ],
         },
-      },
-    )
-
-    it.prop(
-      'can contact (dataset)',
-      [
-        fc
-          .record({ name: fc.name(), emailAddress: fc.emailAddress() })
-          .chain(requester =>
-            fc.tuple(
-              fc.constant(requester),
-              fc.reviewRequestForADatasetWasReceived({
-                reviewRequestId: fc.constant(reviewRequestId),
-                requester: fc.some(fc.constant(requester)),
-              }),
-              fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
-            ),
-          )
-          .map(([requester, received, accepted]) =>
-            Tuple.make(Array.make<Array.NonEmptyArray<Events.Event>>(received, accepted), reviewRequestId, {
-              _tag: 'ReviewRequestForADatasetToAcknowledge' as const,
-              requester,
-              datasetId: received.datasetId,
-            }),
-          ),
-      ],
-      ([[events, reviewRequestId, expected]]) => {
-        const actual = _.Query.query(events, reviewRequestId)
-
-        expect(actual).toStrictEqual(Result.succeed(expected))
       },
     )
 
