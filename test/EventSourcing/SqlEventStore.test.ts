@@ -953,6 +953,90 @@ describe.each<[string, Layer.Layer<SqlClient.SqlClient, unknown>]>([
       }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
     )
   })
+
+  describe('with a renamed value', () => {
+    it.effect('reads events stored with its former value', () =>
+      Effect.gen(function* () {
+        const [thingId, otherThingId] = sample(fc.uuid(), 2)
+        const formerEventStore = yield* _.make(TestEvents.Event)
+        const eventStore = yield* _.make(RenamedValueEvent)
+
+        yield* formerEventStore.append(new TestEvents.ThingRated({ thingId: thingId!, rating: 'good' }))
+        yield* formerEventStore.append(new TestEvents.ThingRated({ thingId: otherThingId!, rating: 'bad' }))
+        yield* eventStore.append(new ThingRatedWithRenamedValue({ thingId: otherThingId!, rating: 'great' }))
+
+        const actual = yield* eventStore.query(
+          RenamedValueEventFilter({ types: ['ThingRated'], predicates: { rating: 'great' } }),
+        )
+
+        expect(actual).toStrictEqual(
+          Option.some({
+            events: [
+              new ThingRatedWithRenamedValue({ thingId: thingId!, rating: 'great' }),
+              new ThingRatedWithRenamedValue({ thingId: otherThingId!, rating: 'great' }),
+            ],
+            lastKnownPosition: expect.anything(),
+          }),
+        )
+      }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+    )
+
+    it.effect('reads all events with their current value', () =>
+      Effect.gen(function* () {
+        const [thingId] = sample(fc.uuid(), 1)
+        const formerEventStore = yield* _.make(TestEvents.Event)
+        const eventStore = yield* _.make(RenamedValueEvent)
+
+        yield* formerEventStore.append(new TestEvents.ThingRated({ thingId: thingId!, rating: 'good' }))
+
+        const actual = yield* Stream.runCollect(eventStore.all)
+
+        expect(eventsIn(actual)).toStrictEqual([new ThingRatedWithRenamedValue({ thingId: thingId!, rating: 'great' })])
+      }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+    )
+
+    it.effect('combines with other predicates', () =>
+      Effect.gen(function* () {
+        const [thingId, otherThingId] = sample(fc.uuid(), 2)
+        const formerEventStore = yield* _.make(TestEvents.Event)
+        const eventStore = yield* _.make(RenamedValueEvent)
+
+        yield* formerEventStore.append(new TestEvents.ThingRated({ thingId: thingId!, rating: 'good' }))
+        yield* formerEventStore.append(new TestEvents.ThingRated({ thingId: otherThingId!, rating: 'good' }))
+
+        const actual = yield* eventStore.query(
+          RenamedValueEventFilter({ types: ['ThingRated'], predicates: { thingId: thingId!, rating: 'great' } }),
+        )
+
+        expect(actual).toStrictEqual(
+          Option.some({
+            events: [new ThingRatedWithRenamedValue({ thingId: thingId!, rating: 'great' })],
+            lastKnownPosition: expect.anything(),
+          }),
+        )
+      }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+    )
+
+    it.effect('stores its current value', () =>
+      Effect.gen(function* () {
+        const [thingId] = sample(fc.uuid(), 1)
+        const sql = yield* SqlClient.SqlClient
+        const eventStore = yield* _.make(RenamedValueEvent)
+
+        yield* eventStore.append(new ThingRatedWithRenamedValue({ thingId: thingId!, rating: 'great' }))
+
+        const rows = yield* sql`
+          SELECT
+            payload
+          FROM
+            events
+        `
+
+        expect(JSON.stringify(rows)).toContain('great')
+        expect(JSON.stringify(rows)).not.toContain('good')
+      }).pipe(Effect.provide([Uuid.layer, TestSqlClient])),
+    )
+  })
 })
 
 describe('on Postgres', () => {
@@ -1380,6 +1464,34 @@ const rejectNewEvents = Effect.gen(function* () {
   })
 })
 
+describe('formerValues', () => {
+  it('accepts former values for fields that are encoded as strings', () => {
+    Schema.TaggedClass<ThingRatedWithRenamedValue>()(
+      'ThingRated',
+      { thingId: Schema.String, rating: Schema.Literals(['great', 'bad']) },
+      { formerValues: { rating: { good: 'great', poor: 'bad' } } },
+    )
+  })
+
+  it('rejects former values for fields the event does not have', () => {
+    Schema.TaggedClass<ThingRatedWithRenamedValue>()(
+      'ThingRated',
+      // @ts-expect-error there's no ratings field (reported here as no overload matches)
+      { thingId: Schema.String, rating: Schema.Literals(['great', 'bad']) },
+      { formerValues: { ratings: { good: 'great' } } },
+    )
+  })
+
+  it('rejects current values the field cannot hold', () => {
+    Schema.TaggedClass<ThingRatedWithRenamedValue>()(
+      'ThingRated',
+      // @ts-expect-error excellent isn't a rating (reported here as no overload matches)
+      { thingId: Schema.String, rating: Schema.Literals(['great', 'bad']) },
+      { formerValues: { rating: { good: 'excellent' } } },
+    )
+  })
+})
+
 class ThingBegan extends Schema.TaggedClass<ThingBegan>()(
   'ThingBegan',
   { thingId: Schema.String },
@@ -1413,3 +1525,13 @@ const receive = Effect.fnUntraced(function* <A extends AnyEvent, E, R>(pages: St
 
 const eventsIn = <A extends AnyEvent>(pages: ReadonlyArray<EventStore.Page<A>>) =>
   Array.flatMap(pages, Array.map(Struct.get('event')))
+
+class ThingRatedWithRenamedValue extends Schema.TaggedClass<ThingRatedWithRenamedValue>()(
+  'ThingRated',
+  { thingId: Schema.String, rating: Schema.Literals(['great', 'bad']) },
+  { formerValues: { rating: { good: 'great' } } },
+) {}
+
+const RenamedValueEvent = Schema.Union([ThingRatedWithRenamedValue, TestEvents.ThingFinished])
+
+const RenamedValueEventFilter = EventFilter.make(RenamedValueEvent)

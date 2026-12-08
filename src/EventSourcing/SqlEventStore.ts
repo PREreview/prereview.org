@@ -8,8 +8,10 @@ import {
   Option,
   Order,
   pipe,
+  Predicate,
   Record,
   Ref,
+  Result,
   Schedule,
   Schema,
   SchemaAST,
@@ -27,9 +29,25 @@ import { Uuid } from '../types/index.ts'
 import * as EventFilter from './EventFilter.ts'
 import * as EventStore from './EventStore.ts'
 
+type FormerValuesByField = Readonly<Record<string, Readonly<Record<string, string>>>>
+
+type FormerValuesFor<TypeParameters> = TypeParameters extends readonly [infer Struct extends Schema.Top]
+  ? {
+      readonly [Field in keyof Struct['Encoded'] as Struct['Encoded'][Field] extends string ? Field : never]?: Readonly<
+        Record<string, Struct['Encoded'][Field]>
+      >
+    }
+  : never
+
 declare module 'effect/Schema' {
   // oxlint-disable-next-line typescript/no-namespace
   namespace Annotations {
+    // oxlint-disable-next-line no-unused-vars -- merging needs the same type parameters as Effect's interface
+    interface Declaration<T, TypeParameters extends ReadonlyArray<Constraint> = readonly []> {
+      /** Values a field was stored with before they were renamed, mapped to their current values. They're read, but no longer written. */
+      readonly formerValues?: FormerValuesFor<TypeParameters> | undefined
+    }
+
     interface Annotations {
       /** Tags an event was stored under before it was renamed. They're read, but no longer written. */
       readonly formerTags?: ReadonlyArray<string> | undefined
@@ -67,7 +85,8 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
   const version = yield* SubscriptionRef.make(0)
   const tags = yield* StoredTags(schema)
   const eventsTableInsert = EventsTableInsert(schema, tags)
-  const eventsTableSelect = EventsTableSelect(schema, tags)
+  const values = StoredValues(schema)
+  const eventsTableSelect = EventsTableSelect(schema, tags, values)
   const matches = EventFilter.matches(schema)
 
   yield* sql.onDialectOrElse({
@@ -175,16 +194,48 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
           filter.predicates,
         ) as Record.ReadonlyRecord<string, string | number>
 
-        return sql.and([
-          sql.in('type', tags.storedUnder(filter.types)),
-          ...sql.onDialectOrElse({
-            pg: () => [
-              sql`payload @> ${isPgClient(sql) ? sql.json(encodedPredicates) : JSON.stringify(encodedPredicates)}`,
-            ],
-            orElse: () =>
-              Array.map(Record.toEntries(encodedPredicates), ([key, value]) => sql`payload ->> ${key} = ${value}`),
-          }),
-        ])
+        const predicatesFor = (types: ReadonlyArray<string>) => {
+          const [withFormerValues, plain] = Array.partition(Record.toEntries(encodedPredicates), ([key, value]) =>
+            Array.match(Array.dedupe(Array.flatMap(types, type => values.storedAs(type, key, value))), {
+              onEmpty: () => Result.fail([key, value] as const),
+              onNonEmpty: storedAs =>
+                storedAs.length === 1 ? Result.fail([key, value] as const) : Result.succeed([key, storedAs] as const),
+            }),
+          )
+
+          return [
+            ...sql.onDialectOrElse({
+              pg: () =>
+                Array.match(plain, {
+                  onEmpty: Array.empty,
+                  onNonEmpty: plain => {
+                    const json = Record.fromEntries(plain)
+
+                    return [sql`payload @> ${isPgClient(sql) ? sql.json(json) : JSON.stringify(json)}`]
+                  },
+                }),
+              orElse: () => Array.map(plain, ([key, value]) => sql`payload ->> ${key} = ${value}`),
+            }),
+            ...Array.map(withFormerValues, ([key, storedAs]) => sql`payload ->> ${key} IN ${sql.in(storedAs)}`),
+          ]
+        }
+
+        const hasFormerValues = Array.some(filter.types, type =>
+          Array.some(
+            Record.toEntries(encodedPredicates),
+            ([key, value]) => values.storedAs(type, key, value).length > 1,
+          ),
+        )
+
+        if (!hasFormerValues) {
+          return sql.and([sql.in('type', tags.storedUnder(filter.types)), ...predicatesFor(filter.types)])
+        }
+
+        return sql.or(
+          Array.map(filter.types, type =>
+            sql.and([sql.in('type', tags.storedUnder([type])), ...predicatesFor([type])]),
+          ),
+        )
       }),
     )
 
@@ -653,6 +704,39 @@ const StoredTags = <E extends EventFilter.AnyEvent, RD, RE>(
   })
 }
 
+interface StoredValues {
+  readonly fromStored: (tag: string, payload: Record.ReadonlyRecord<string, unknown>) => Record<string, unknown>
+  readonly storedAs: (
+    tag: string,
+    field: string,
+    value: string | number,
+  ) => Array.NonEmptyReadonlyArray<string | number>
+}
+
+const getFormerValues = (annotations: unknown): FormerValuesByField =>
+  Predicate.hasProperty(annotations, 'formerValues') && Predicate.isObject(annotations.formerValues)
+    ? (annotations.formerValues as FormerValuesByField)
+    : {}
+
+const StoredValues = <E extends EventFilter.AnyEvent, RD, RE>(schema: EventSchema<E, RD, RE>): StoredValues => {
+  const formerValues = Record.fromEntries(
+    Array.map(schema.members, member => [member.identifier, getFormerValues(SchemaAST.resolve(member.ast))] as const),
+  )
+
+  return {
+    fromStored: (tag, payload) =>
+      Record.map(payload, (value, field) =>
+        typeof value === 'string' ? (formerValues[tag]?.[field]?.[value] ?? value) : value,
+      ),
+    storedAs: (tag, field, value) => [
+      value,
+      ...Array.filterMap(Record.toEntries(formerValues[tag]?.[field] ?? {}), ([former, current]) =>
+        current === value ? Result.succeed(former) : Result.failVoid,
+      ),
+    ],
+  }
+}
+
 const EventsTableInsert = <E extends EventFilter.AnyEvent, RD, RE>(schema: EventSchema<E, RD, RE>, tags: StoredTags) =>
   Schema.Struct({
     id: Uuid.UuidSchema,
@@ -688,7 +772,11 @@ const EventsTableInsert = <E extends EventFilter.AnyEvent, RD, RE>(schema: Event
     ),
   )
 
-const EventsTableSelect = <E extends EventFilter.AnyEvent, RD, RE>(schema: EventSchema<E, RD, RE>, tags: StoredTags) =>
+const EventsTableSelect = <E extends EventFilter.AnyEvent, RD, RE>(
+  schema: EventSchema<E, RD, RE>,
+  tags: StoredTags,
+  values: StoredValues,
+) =>
   Schema.Struct({
     id: Uuid.UuidSchema,
     position: EventStore.Position,
@@ -709,9 +797,11 @@ const EventsTableSelect = <E extends EventFilter.AnyEvent, RD, RE>(schema: Event
       {
         decode: SchemaGetter.transformEffect(({ type, payload, ...rest }) =>
           Effect.gen(function* () {
-            const event = yield* Schema.decodeUnknownEffect(schema)({ _tag: tags.fromStored(type), ...payload }).pipe(
-              Effect.mapError(error => error.issue),
-            )
+            const tag = tags.fromStored(type)
+            const event = yield* Schema.decodeUnknownEffect(schema)({
+              _tag: tag,
+              ...values.fromStored(tag, payload),
+            }).pipe(Effect.mapError(error => error.issue))
 
             return { ...rest, event }
           }),
