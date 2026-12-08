@@ -59,7 +59,7 @@ const accepted = new Events.ReviewRequestWasAccepted({
 const rejected = new Events.ReviewRequestWasRejected({
   rejectedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
-  reason: 'unknown-preprint',
+  reason: 'unknown-work',
 })
 
 const importedPrereviewer = new Events.ReviewRequestByAPrereviewerWasImported({

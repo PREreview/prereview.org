@@ -44,12 +44,12 @@ const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestWasAcc
 const reviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
-  reason: 'not-a-preprint',
+  reason: 'unsupported-work',
 })
 const otherReviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
-  reason: 'unknown-preprint',
+  reason: 'unknown-work',
 })
 const reviewRequestWasWithdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: Temporal.Now.instant().subtract({ hours: 1 }),
@@ -76,7 +76,7 @@ const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
     rejectedAt: fc.instant(),
     reviewRequestId: fc.uuid(),
-    reason: fc.constantFrom('not-a-preprint', 'unknown-preprint', 'unknown-work', 'unsupported-work'),
+    reason: fc.constantFrom('unknown-work', 'unsupported-work'),
   })
 
 describe('foldState', () => {

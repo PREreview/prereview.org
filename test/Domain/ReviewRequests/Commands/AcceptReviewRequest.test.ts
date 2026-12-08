@@ -44,12 +44,12 @@ const otherReviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPr
 const reviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
-  reason: 'not-a-preprint',
+  reason: 'unsupported-work',
 })
 const otherReviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
-  reason: 'unknown-preprint',
+  reason: 'unknown-work',
 })
 const reviewRequestWasWithdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: Temporal.Now.instant().subtract({ hours: 1 }),

@@ -2746,7 +2746,7 @@ export const reviewRequestWasRejected = ({
     .record({
       rejectedAt: instant(),
       reviewRequestId: reviewRequestId ?? uuid(),
-      reason: constantFrom('not-a-preprint', 'unknown-preprint', 'unknown-work', 'unsupported-work'),
+      reason: constantFrom('unknown-work', 'unsupported-work'),
     })
     .map(data => new Events.ReviewRequestWasRejected(data))
 

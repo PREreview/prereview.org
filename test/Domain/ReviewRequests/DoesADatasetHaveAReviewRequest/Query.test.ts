@@ -33,7 +33,7 @@ const request1Accepted = new Events.ReviewRequestWasAccepted({
 const request1Rejected = new Events.ReviewRequestWasRejected({
   rejectedAt: now.subtract({ hours: 1 }),
   reviewRequestId: request1Id,
-  reason: 'unknown-preprint',
+  reason: 'unknown-work',
 })
 const request1Withdrawn = new Events.ReviewRequestWasWithdrawn({
   withdrawnAt: now.subtract({ minutes: 10 }),

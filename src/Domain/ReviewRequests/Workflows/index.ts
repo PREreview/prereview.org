@@ -102,7 +102,7 @@ export const workflowsLayer = Layer.mergeAll(
               rejectedAt,
               reviewRequestId,
               reason: Match.valueTags(error, {
-                PreprintIsNotFound: () => 'unknown-preprint' as const,
+                PreprintIsNotFound: () => 'unknown-work' as const,
                 WorkIsNotFound: () => 'unknown-work' as const,
               }),
             }),

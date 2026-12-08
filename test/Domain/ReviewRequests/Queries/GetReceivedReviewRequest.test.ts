@@ -48,17 +48,17 @@ const otherReviewRequestForAPreprintWasAccepted = new Events.ReviewRequestWasAcc
 const reviewRequestWasRejected1 = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId,
-  reason: 'not-a-preprint',
+  reason: 'unsupported-work',
 })
 const reviewRequestWasRejected2 = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ minutes: 10 }),
   reviewRequestId,
-  reason: 'unknown-preprint',
+  reason: 'unknown-work',
 })
 const otherReviewRequestWasRejected = new Events.ReviewRequestWasRejected({
   rejectedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   reviewRequestId: otherReviewRequestId,
-  reason: 'not-a-preprint',
+  reason: 'unsupported-work',
 })
 const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSharedOnTheCommunitySlack({
   channelId: Slack.ChannelId.make('C123ABC456'),
