@@ -1,16 +1,4 @@
-import {
-  Array,
-  Data,
-  flow,
-  Match,
-  Option,
-  pipe,
-  type Predicate,
-  Result,
-  Schema,
-  SchemaTransformation,
-  Tuple,
-} from 'effect'
+import { Array, Data, flow, Match, Option, pipe, type Predicate, Result, Schema, SchemaTransformation } from 'effect'
 import { Url, UrlParams } from 'effect/http'
 import { Doi } from '../../types/index.ts'
 
@@ -59,12 +47,7 @@ export const DatasetIdFromDoi = DatasetDoiSchema.pipe(
   ),
 )
 
-export const DatasetIdFromString = Schema.TemplateLiteralParser(['doi:', DatasetIdFromDoi]).pipe(
-  Schema.decodeTo(
-    Schema.toType(DatasetId),
-    SchemaTransformation.transform({ decode: Tuple.get(1), encode: id => ['doi:', id] as const }),
-  ),
-)
+export const DatasetIdFromString = Doi.DoiFromPrefixedStringSchema.pipe(Schema.decodeTo(DatasetIdFromDoi))
 
 export const isDatasetDoi: Predicate.Refinement<Doi.Doi, DatasetId['value']> = Schema.is(DatasetDoiSchema)
 

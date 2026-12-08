@@ -324,14 +324,8 @@ const PhilsciPreprintIdFromNumberSchema = Schema.Int.check(Schema.isGreaterThanO
   ),
 )
 
-export const IndeterminatePreprintIdWithDoiFromStringSchema = Schema.TemplateLiteralParser([
-  'doi:',
-  IndeterminatePreprintIdFromDoiSchema,
-]).pipe(
-  Schema.decodeTo(
-    Schema.toType(IndeterminatePreprintIdWithDoi),
-    SchemaTransformation.transform({ decode: Tuple.get(1), encode: id => ['doi:', id] as const }),
-  ),
+export const IndeterminatePreprintIdWithDoiFromStringSchema = Doi.DoiFromPrefixedStringSchema.pipe(
+  Schema.decodeTo(IndeterminatePreprintIdFromDoiSchema),
 )
 
 export const PhilsciPreprintIdFromStringSchema = Schema.TemplateLiteralParser([

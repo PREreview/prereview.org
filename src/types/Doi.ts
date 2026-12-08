@@ -1,5 +1,15 @@
 import * as Doi from 'doi-ts'
-import { type Array, Effect, type Equivalence, pipe, Schema, SchemaGetter, SchemaIssue } from 'effect'
+import {
+  type Array,
+  Effect,
+  type Equivalence,
+  pipe,
+  Schema,
+  SchemaGetter,
+  SchemaIssue,
+  SchemaTransformation,
+  Tuple,
+} from 'effect'
 import * as C from 'io-ts/lib/Codec.js'
 import * as D from 'io-ts/lib/Decoder.js'
 import { FptsToEffect } from '../RefactoringUtilities/index.ts'
@@ -24,6 +34,16 @@ export const DoiFromUrlSchema: Schema.Codec<Doi.Doi, string> = Schema.URLFromStr
     ),
     encode: SchemaGetter.transformEffect(doi => Effect.succeed(Doi.toUrl(doi))),
   }),
+)
+
+export const DoiFromPrefixedStringSchema: Schema.Codec<Doi.Doi, `doi:${string}`> = Schema.TemplateLiteralParser([
+  'doi:',
+  DoiSchema,
+]).pipe(
+  Schema.decodeTo(
+    Schema.toType(DoiSchema),
+    SchemaTransformation.transform({ decode: Tuple.get(1), encode: doi => ['doi:', doi] as const }),
+  ),
 )
 
 export const parse = FptsToEffect.optionK(Doi.parse)
