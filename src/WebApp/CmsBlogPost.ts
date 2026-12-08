@@ -9,6 +9,7 @@ import { renderDate } from '../time.ts'
 import type { Name } from '../types/Name.ts'
 import type { Slug } from '../types/Slug.ts'
 import { HavingProblemsPage } from './HavingProblemsPage/index.ts'
+import { PageNotFound } from './PageNotFound/index.ts'
 import { PageResponse } from './Response/index.ts'
 
 export const CmsBlogPostPage = Effect.fn('CmsBlogPostPage')(
@@ -106,7 +107,10 @@ export const CmsBlogPostPage = Effect.fn('CmsBlogPostPage')(
       js: Array.fromIterable(content.js),
     })
   },
-  Effect.catch(() => HavingProblemsPage),
+  Effect.catchTags({
+    BlogPostNotFound: () => PageNotFound,
+    UnableToQuery: () => HavingProblemsPage,
+  }),
 )
 
 const back = pipe(

@@ -2,19 +2,17 @@ import { Array, Effect, pipe } from 'effect'
 import type { BlogPost } from '../../../CmsContent/index.ts'
 import { Queries } from '../../../Domain/Events/index.ts'
 import type { Prereviews } from '../../../Domain/Prereviews/index.ts'
-import {
-  Contentful,
-  ContentfulIsUnavailable,
-  LinkContext,
-  UsePreviewApi,
-} from '../../../ExternalApis/Contentful/index.ts'
+import { Contentful, LinkContext, UsePreviewApi } from '../../../ExternalApis/Contentful/index.ts'
 import type { Slug } from '../../../types/Slug.ts'
+import { BlogPostNotFound } from '../Errors.ts'
 import { EntryToContentfulBlogPost } from './EntryToContentfulBlogPost.ts'
 
 export const GetBlogPost: (
   slug: Slug,
   preview?: boolean,
-) => Effect.Effect<BlogPost, Queries.UnableToQuery, Contentful | Prereviews> = Effect.fn('ContentfulPages.getBlogPost')(
+) => Effect.Effect<BlogPost, Queries.UnableToQuery | BlogPostNotFound, Contentful | Prereviews> = Effect.fn(
+  'ContentfulPages.getBlogPost',
+)(
   function* (slug) {
     yield* Effect.annotateCurrentSpan({ slug })
 
@@ -27,7 +25,7 @@ export const GetBlogPost: (
     })
 
     if (!Array.isReadonlyArrayNonEmpty(entries.items)) {
-      return yield* new ContentfulIsUnavailable({ cause: 'blog post is not found' })
+      return yield* new BlogPostNotFound({})
     }
 
     return yield* Effect.provideService(EntryToContentfulBlogPost(entries.items[0]), LinkContext, entries)

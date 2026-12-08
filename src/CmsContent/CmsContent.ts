@@ -8,14 +8,17 @@ import { html } from '../html.ts'
 import { translate, type SupportedLocale } from '../locales/index.ts'
 import * as Routes from '../routes.ts'
 import type { Slug } from '../types/Slug.ts'
-import type { PageNotFound } from './Errors.ts'
+import type { BlogPostNotFound, PageNotFound } from './Errors.ts'
 import type { BlogPost, Page, PageOfBlogPosts } from './Types.ts'
 
 export class CmsContent extends Context.Service<
   CmsContent,
   {
     getPage: (slug: Slug, preview?: boolean) => Effect.Effect<Page, Queries.UnableToQuery, Locale>
-    getBlogPost: (slug: Slug, preview?: boolean) => Effect.Effect<BlogPost, Queries.UnableToQuery, Locale>
+    getBlogPost: (
+      slug: Slug,
+      preview?: boolean,
+    ) => Effect.Effect<BlogPost, Queries.UnableToQuery | BlogPostNotFound, Locale>
     getPageOfBlogPosts: (
       channel: 'blog' | 'newsletter' | 'weeknote',
       page: number,
