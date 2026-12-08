@@ -99,7 +99,7 @@
     "stylelint-plugin-logical-css": "^2.1.1",
     "ts-deepmerge": "^8.0.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }
