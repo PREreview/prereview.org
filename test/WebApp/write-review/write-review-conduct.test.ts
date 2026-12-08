@@ -202,7 +202,7 @@ describe('writeReviewConduct', () => {
     [
       fc.indeterminatePreprintId(),
       fc.preprintTitle(),
-      fc.record({ conduct: fc.string() }, { requiredKeys: [] }),
+      fc.record({ conduct: fc.string().filter(value => value !== 'yes') }, { requiredKeys: [] }),
       fc.user(),
       fc.supportedLocale(),
       fc.form(),

@@ -219,7 +219,10 @@ describe('writeReviewPersona', () => {
     [
       fc.indeterminatePreprintId(),
       fc.preprintTitle(),
-      fc.record({ persona: fc.string() }, { requiredKeys: [] }),
+      fc.record(
+        { persona: fc.string().filter(value => value !== 'public' && value !== 'pseudonym') },
+        { requiredKeys: [] },
+      ),
       fc.user(),
       fc.publicPersona(),
       fc.pseudonymPersona(),
