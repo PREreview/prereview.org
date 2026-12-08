@@ -62,6 +62,10 @@ export class ReviewRequestHasNotBeenAccepted extends Data.TaggedError('ReviewReq
   cause?: unknown
 }> {}
 
+export class ReviewRequestSubjectHasAlreadyBeenRecognized extends Data.TaggedError(
+  'ReviewRequestSubjectHasAlreadyBeenRecognized',
+)<{ cause?: unknown }> {}
+
 export class ReviewRequestSubjectHasNotBeenRecognized extends Data.TaggedError(
   'ReviewRequestSubjectHasNotBeenRecognized',
 )<{ cause?: unknown }> {}

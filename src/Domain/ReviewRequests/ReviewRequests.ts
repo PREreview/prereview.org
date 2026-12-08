@@ -4,6 +4,7 @@ import type { LanguageCode } from 'iso-639-1'
 import type { Html } from '../../html.ts'
 import type { OrcidId } from '../../types/index.ts'
 import type { SubfieldId } from '../../types/subfield.ts'
+import { Commands as EventCommands } from '../Events/index.ts'
 import type { PreprintId } from '../Preprints/index.ts'
 import * as Preprints from '../Preprints/index.ts'
 import * as Commands from './Commands/index.ts'
@@ -14,6 +15,7 @@ import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/i
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
 import * as Queries from './Queries/index.ts'
+import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
 import { Search } from './Search/index.ts'
 
 export interface ReviewRequestForPrereviewer {
@@ -37,6 +39,7 @@ export class ReviewRequests extends Context.Service<
     listForPrereviewer: (
       requesterId: OrcidId.OrcidId,
     ) => Effect.Effect<ReadonlyArray<ReviewRequestForPrereviewer>, ReviewRequestsAreUnavailable>
+    recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
     search: Search
   }
 >()('ReviewRequests') {
@@ -55,6 +58,10 @@ export class ReviewRequests extends Context.Service<
   static readonly getReviewRequestToShareOnTheCommunitySlack = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToShareOnTheCommunitySlack']>
   ) => ReviewRequests.use(service => service.getReviewRequestToShareOnTheCommunitySlack(...args))
+
+  static readonly recognizeReviewRequestSubject = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
+  ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
 }
 
 export const getFiveMostRecent = ReviewRequests.use(service => service.getFiveMostRecent)
@@ -103,6 +110,7 @@ export const layer = pipe(
           Effect.provide(context),
           Effect.withSpan('ReviewRequests.listForPrereviewer'),
         ),
+        recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
         search: yield* Search,
       }
     }),
