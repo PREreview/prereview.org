@@ -76,14 +76,7 @@ const command = (): fc.Arbitrary<_.Command> =>
   fc.record({
     rejectedAt: fc.instant(),
     reviewRequestId: fc.uuid(),
-    reason: fc.constantFrom(
-      'not-a-preprint',
-      'unknown-preprint',
-      'not-a-dataset',
-      'unknown-dataset',
-      'unknown-work',
-      'unsupported-work',
-    ),
+    reason: fc.constantFrom('not-a-preprint', 'unknown-preprint', 'unknown-work', 'unsupported-work'),
   })
 
 describe('foldState', () => {

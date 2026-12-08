@@ -1,7 +1,6 @@
 import { Effect, Inspectable, Layer, Match, pipe, Schedule, Schema, Struct } from 'effect'
 import { Activity, Workflow } from 'effect/workflow'
 import { Temporal, Uuid } from '../../../types/index.ts'
-import * as Datasets from '../../Datasets/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
@@ -85,7 +84,6 @@ export const workflowsLayer = Layer.mergeAll(
         error: Schema.Union([
           ProcessReceivedReviewRequest.errorSchema,
           Preprints.PreprintIsNotFound,
-          Datasets.DatasetIsNotFound,
           Errors.WorkIsNotFound,
         ]),
         execute: executeProcessReceivedReviewRequest(reviewRequestId),
@@ -95,7 +93,7 @@ export const workflowsLayer = Layer.mergeAll(
         schedule: Schedule.min([Schedule.exponential('10 minutes'), Schedule.spaced('12 hours')]),
       }),
       Effect.catchTag(
-        ['PreprintIsNotFound', 'DatasetIsNotFound', 'WorkIsNotFound'],
+        ['PreprintIsNotFound', 'WorkIsNotFound'],
         Effect.fnUntraced(function* (error) {
           const rejectedAt = yield* Temporal.currentInstant
 
@@ -104,7 +102,6 @@ export const workflowsLayer = Layer.mergeAll(
               rejectedAt,
               reviewRequestId,
               reason: Match.valueTags(error, {
-                DatasetIsNotFound: () => 'unknown-dataset' as const,
                 PreprintIsNotFound: () => 'unknown-preprint' as const,
                 WorkIsNotFound: () => 'unknown-work' as const,
               }),
