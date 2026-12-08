@@ -1,4 +1,5 @@
 import { Effect } from 'effect'
+import * as Datasets from '../../Domain/Datasets/index.ts'
 import * as Preprints from '../../Domain/Preprints/index.ts'
 import * as ReviewRequests from '../../Domain/ReviewRequests/index.ts'
 import type { CoarNotify } from '../../ExternalApis/index.ts'
@@ -16,21 +17,19 @@ export const ProcessCoarNotifyMessage = Effect.fn('Inbox.ProcessCoarNotifyMessag
     messageId: Uuid.Uuid
     receivedAt: Temporal.Instant
   }) {
-    const preprintId = yield* Effect.fromOption(
-      Preprints.parsePreprintDoi(message.object['ietf:cite-as']),
-      () => new Preprints.NotAPreprint({ cause: `failed to parse as preprint Doi: ${message.object['ietf:cite-as']}` }),
-    )
+    const subject = message.object['ietf:cite-as']
+
+    if (!Preprints.isPreprintDoi(subject) && !Datasets.isDatasetDoi(subject)) {
+      return yield* new Errors.RejectedRequestReview({ cause: `not a preprint or dataset DOI: ${subject}` })
+    }
 
     yield* ReviewRequests.receiveReviewRequest({
       receivedAt,
       receivedFrom: message.origin.id,
-      subject: preprintId.value,
+      subject,
       reviewRequestId: messageId,
       requester: ActorToRequester(message.actor),
     })
   },
-  Effect.catchTags({
-    NotAPreprint: error => new Errors.RejectedRequestReview({ cause: error }),
-    UnableToHandleCommand: error => new Errors.FailedToProcessRequestReview({ cause: error }),
-  }),
+  Effect.catchTag('UnableToHandleCommand', error => new Errors.FailedToProcessRequestReview({ cause: error })),
 )

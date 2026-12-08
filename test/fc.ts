@@ -732,6 +732,9 @@ export const nonDatasetDoi = (): fc.Arbitrary<Doi> =>
     preprintDoi().filter(Predicate.not(hasRegistrant('5281'))),
   )
 
+export const nonPreprintOrDatasetDoi = (): fc.Arbitrary<Doi> =>
+  nonPreprintDoi().filter(Predicate.not(Datasets.isDatasetDoi))
+
 export const datasetDoi = (): fc.Arbitrary<Datasets.DatasetId['value']> => datasetId().map(id => id.value)
 
 export const nonPreprintUrl = (): fc.Arbitrary<URL> =>

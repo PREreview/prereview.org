@@ -2018,6 +2018,44 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
       },
     })
 
+    fetch.get('https://api.openalex.org/works/https://doi.org/10.5061/dryad.wstqjq2n3', {
+      body: {
+        id: 'https://openalex.org/W6910903532',
+        doi: 'https://doi.org/10.5061/dryad.wstqjq2n3',
+        title: 'Metadata collected from 500 articles in the field of ecology and evolution',
+        type: 'dataset',
+        publication_date: '2022-09-02',
+        language: 'en',
+        primary_location: { landing_page_url: 'https://zenodo.org/record/7045882', source: null },
+        abstract_inverted_index: null,
+        authorships: [],
+        keywords: [],
+        topics: [
+          {
+            id: 'https://openalex.org/T10102',
+            display_name: 'scientometrics and bibliometrics research',
+            subfield: { id: 'https://openalex.org/subfields/3309', display_name: 'Library and Information Sciences' },
+            field: { id: 'https://openalex.org/fields/33', display_name: 'Social Sciences' },
+            domain: { id: 'https://openalex.org/domains/2', display_name: 'Social Sciences' },
+          },
+          {
+            id: 'https://openalex.org/T13607',
+            display_name: 'Academic Publishing and Open Access',
+            subfield: { id: 'https://openalex.org/subfields/3309', display_name: 'Library and Information Sciences' },
+            field: { id: 'https://openalex.org/fields/33', display_name: 'Social Sciences' },
+            domain: { id: 'https://openalex.org/domains/2', display_name: 'Social Sciences' },
+          },
+          {
+            id: 'https://openalex.org/T11937',
+            display_name: 'Research Data Management Practices',
+            subfield: { id: 'https://openalex.org/subfields/1710', display_name: 'Information Systems' },
+            field: { id: 'https://openalex.org/fields/17', display_name: 'Computer Science' },
+            domain: { id: 'https://openalex.org/domains/3', display_name: 'Physical Sciences' },
+          },
+        ],
+      },
+    })
+
     fetch.get('https://api.datacite.org/dois/10.5061%2Fdryad.wstqjq2n3', {
       body: {
         data: {
@@ -2212,6 +2250,128 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
             media: { data: { id: '10.5061/dryad.wstqjq2n3', type: 'media' } },
             references: { data: [] },
             citations: { data: [{ id: '10.22541/au.161818075.53734576/v1', type: 'dois' }] },
+            parts: { data: [] },
+            partOf: { data: [] },
+            versions: { data: [] },
+            versionOf: { data: [] },
+          },
+        },
+      },
+    })
+
+    fetch.get('https://api.openalex.org/works/https://doi.org/10.5281/zenodo.7045882', {
+      body: {
+        id: 'https://openalex.org/W6910903533',
+        doi: 'https://doi.org/10.5281/zenodo.7045882',
+        title: 'Survey responses on open research practices',
+        type: 'dataset',
+        publication_date: '2022-09-02',
+        language: 'en',
+        primary_location: { landing_page_url: 'https://zenodo.org/record/7045882', source: null },
+        abstract_inverted_index: null,
+        authorships: [],
+        keywords: [],
+        topics: [
+          {
+            id: 'https://openalex.org/T11937',
+            display_name: 'Research Data Management Practices',
+            subfield: { id: 'https://openalex.org/subfields/1710', display_name: 'Information Systems' },
+            field: { id: 'https://openalex.org/fields/17', display_name: 'Computer Science' },
+            domain: { id: 'https://openalex.org/domains/3', display_name: 'Physical Sciences' },
+          },
+        ],
+      },
+    })
+
+    fetch.get('https://api.datacite.org/dois/10.5281%2Fzenodo.7045882', {
+      body: {
+        data: {
+          id: '10.5281/zenodo.7045882',
+          type: 'dois',
+          attributes: {
+            doi: '10.5281/zenodo.7045882',
+            prefix: '10.5281',
+            suffix: 'zenodo.7045882',
+            identifiers: [],
+            alternateIdentifiers: [],
+            creators: [
+              {
+                name: 'Carberry, Josiah',
+                nameType: 'Personal',
+                givenName: 'Josiah',
+                familyName: 'Carberry',
+                affiliation: ['Brown University'],
+                nameIdentifiers: [],
+              },
+            ],
+            titles: [{ title: 'Survey responses on open research practices' }],
+            publisher: 'Zenodo',
+            container: {},
+            publicationYear: 2022,
+            subjects: [],
+            contributors: [],
+            dates: [{ date: '2022-09-02', dateType: 'Issued' }],
+            language: 'en',
+            types: {
+              ris: 'DATA',
+              bibtex: 'misc',
+              citeproc: 'dataset',
+              schemaOrg: 'Dataset',
+              resourceTypeGeneral: 'Dataset',
+            },
+            relatedIdentifiers: [],
+            relatedItems: [],
+            sizes: [],
+            formats: [],
+            version: null,
+            rightsList: [
+              {
+                rights: 'Creative Commons Attribution 4.0 International',
+                rightsUri: 'https://creativecommons.org/licenses/by/4.0/legalcode',
+                schemeUri: 'https://spdx.org/licenses/',
+                rightsIdentifier: 'cc-by-4.0',
+                rightsIdentifierScheme: 'SPDX',
+              },
+            ],
+            descriptions: [
+              {
+                description:
+                  'Anonymized responses to a survey of researchers about how they share data, code and preprints.',
+                descriptionType: 'Abstract',
+              },
+            ],
+            geoLocations: [],
+            fundingReferences: [],
+            url: 'https://zenodo.org/record/7045882',
+            contentUrl: null,
+            metadataVersion: 1,
+            schemaVersion: 'http://datacite.org/schema/kernel-4',
+            source: 'api',
+            isActive: true,
+            state: 'findable',
+            reason: null,
+            viewCount: 0,
+            viewsOverTime: [],
+            downloadCount: 0,
+            downloadsOverTime: [],
+            referenceCount: 0,
+            citationCount: 0,
+            citationsOverTime: [],
+            partCount: 0,
+            partOfCount: 0,
+            versionCount: 0,
+            versionOfCount: 0,
+            created: '2022-09-02T10:00:00.000Z',
+            registered: '2022-09-02T10:00:01.000Z',
+            published: '2022',
+            updated: '2022-09-02T10:00:02.000Z',
+          },
+          relationships: {
+            client: { data: { id: 'cern.zenodo', type: 'clients' } },
+            provider: { data: { id: 'cern', type: 'providers' } },
+            media: { data: { id: '10.5281/zenodo.7045882', type: 'media' } },
+            references: { data: [] },
+            citations: { data: [] },
             parts: { data: [] },
             partOf: { data: [] },
             versions: { data: [] },

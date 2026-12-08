@@ -10,7 +10,11 @@ import { describe, expect, it, vi } from '../../vitest.ts'
 describe('ProcessCoarNotifyMessage', () => {
   it.effect.prop(
     'when the command can be completed',
-    [fc.coarNotifyRequestReview({ objectCiteAs: fc.preprintDoi() }), fc.uuid(), fc.instant()],
+    [
+      fc.coarNotifyRequestReview({ objectCiteAs: fc.oneof(fc.preprintDoi(), fc.datasetDoi()) }),
+      fc.uuid(),
+      fc.instant(),
+    ],
     ([message, messageId, receivedAt]) =>
       Effect.gen(function* () {
         const receiveReviewRequest = vi.fn<
@@ -37,7 +41,7 @@ describe('ProcessCoarNotifyMessage', () => {
   it.effect.prop(
     "when the command can't be completed",
     [
-      fc.coarNotifyRequestReview({ objectCiteAs: fc.preprintDoi() }),
+      fc.coarNotifyRequestReview({ objectCiteAs: fc.oneof(fc.preprintDoi(), fc.datasetDoi()) }),
       fc.uuid(),
       fc.instant(),
       fc.anything().map(cause => new UnableToHandleCommand({ cause })),
@@ -51,8 +55,8 @@ describe('ProcessCoarNotifyMessage', () => {
   )
 
   it.effect.prop(
-    'when the DOI is not for a preprint',
-    [fc.coarNotifyRequestReview({ objectCiteAs: fc.nonPreprintDoi() }), fc.uuid(), fc.instant()],
+    'when the DOI is not for a preprint or a dataset',
+    [fc.coarNotifyRequestReview({ objectCiteAs: fc.nonPreprintOrDatasetDoi() }), fc.uuid(), fc.instant()],
     ([message, messageId, receivedAt]) =>
       Effect.gen(function* () {
         const actual = yield* pipe(_.ProcessCoarNotifyMessage({ message, messageId, receivedAt }), Effect.result)
