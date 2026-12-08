@@ -62,13 +62,21 @@ export const GetAllPublishedPreprintReviewsForReviewsData: Effect.Effect<
                 Option.none(),
               ),
             ),
+            Effect.catchTag('PreprintIsNotFound', error =>
+              Effect.as(
+                Effect.logWarning('Skipping a PREreview of a preprint that cannot be found').pipe(
+                  Effect.annotateLogs({ id: review.id, error }),
+                ),
+                Option.none(),
+              ),
+            ),
           ),
         { concurrency: 10 },
       ),
     ),
     Effect.map(Array.getSomes),
     Effect.catchTag(
-      ['PreprintIsNotFound', 'PreprintIsUnavailable', 'UnableToQuery', 'UnknownPrereviewer'],
+      ['PreprintIsUnavailable', 'UnableToQuery', 'UnknownPrereviewer'],
       error => new PrereviewsAreUnavailable({ cause: error }),
     ),
     Effect.provideContext(context),
