@@ -3631,7 +3631,7 @@ export const showSpotlight: Fixtures<
   showSpotlight: async ({ fetch }, use) => {
     fetch.get({
       url: 'https://cdn.contentful.com/spaces/spaceId/environments/environmentId/entries',
-      query: { content_type: 'banner', limit: 1, order: 'sys.createdAt' },
+      query: { content_type: 'banner', limit: '1', order: 'sys.createdAt' },
       response: {
         body: {
           total: 1,
