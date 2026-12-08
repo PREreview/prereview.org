@@ -16,6 +16,7 @@ export type GetReviewRequestToAcknowledge = (
   | Errors.ReviewRequestWasAlreadyAcknowledged
   | Errors.ReviewRequestHasBeenRejected
   | Errors.ReviewRequestHasNotBeenAccepted
+  | Errors.ReviewRequestSubjectHasNotBeenRecognized
   | Errors.UnknownReviewRequest
   | ReviewRequestIsUnavailable
 >

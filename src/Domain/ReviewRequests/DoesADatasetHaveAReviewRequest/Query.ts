@@ -11,7 +11,12 @@ const Input = Schema.Struct({ datasetId: Datasets.DatasetIdFromString })
 export type Result = boolean
 
 const filter = Events.EventFilter({
-  types: ['ReviewRequestForADatasetWasReceived', 'ReviewRequestWasAccepted', 'ReviewRequestWasWithdrawn'],
+  types: [
+    'ReviewRequestForADatasetWasReceived',
+    'ReviewRequestSubjectWasRecognized',
+    'ReviewRequestWasAccepted',
+    'ReviewRequestWasWithdrawn',
+  ],
 })
 
 type PertinentEvent = Events.EventsForFilter<typeof filter>
@@ -27,6 +32,14 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
   Match.valueTags(event, {
     ReviewRequestForADatasetWasReceived: received =>
       HashMap.set(state, received.reviewRequestId, { datasetId: received.datasetId, accepted: false }),
+    ReviewRequestSubjectWasRecognized: recognized =>
+      Match.value(recognized.subject).pipe(
+        Match.discriminatorsExhaustive('type')({
+          dataset: subject =>
+            HashMap.set(state, recognized.reviewRequestId, { datasetId: subject.id, accepted: false }),
+          preprint: () => state,
+        }),
+      ),
     ReviewRequestWasAccepted: accepted =>
       HashMap.modify(state, accepted.reviewRequestId, reviewRequest => ({ ...reviewRequest, accepted: true })),
     ReviewRequestWasWithdrawn: withdrawn => HashMap.remove(state, withdrawn.reviewRequestId),

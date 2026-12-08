@@ -1,5 +1,5 @@
 import { Temporal } from '@js-temporal/polyfill'
-import { Array, Option, Predicate, Result, Tuple } from 'effect'
+import { Array, Match, Option, Predicate, Result, Tuple } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/GetReviewRequestToAcknowledge/Query.ts'
@@ -105,7 +105,10 @@ describe('Query', () => {
             Predicate.not(
               Predicate.or(
                 Predicate.isTagged('ReviewRequestForAPreprintWasReceived'),
-                Predicate.isTagged('ReviewRequestForADatasetWasReceived'),
+                Predicate.or(
+                  Predicate.isTagged('ReviewRequestForADatasetWasReceived'),
+                  Predicate.isTagged('ReviewRequestWasReceived'),
+                ),
               ),
             ),
           ),
@@ -434,6 +437,69 @@ describe('Query', () => {
         const actual = _.Query.query(events, reviewRequestId)
 
         expect(actual).toStrictEqual(Result.succeed(expected))
+      },
+    )
+
+    it.prop(
+      'can contact (recognized subject)',
+      [
+        fc
+          .record({ name: fc.name(), emailAddress: fc.emailAddress() })
+          .chain(requester =>
+            fc.tuple(
+              fc.constant(requester),
+              fc.reviewRequestWasReceived({
+                reviewRequestId: fc.constant(reviewRequestId),
+                requester: fc.some(fc.constant(requester)),
+              }),
+              fc.reviewRequestSubjectWasRecognized({ reviewRequestId: fc.constant(reviewRequestId) }),
+              fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
+            ),
+          )
+          .map(([requester, received, recognized, accepted]) =>
+            Tuple.make(
+              Array.make<Array.NonEmptyArray<Events.Event>>(received, recognized, accepted),
+              reviewRequestId,
+              Match.value(recognized.subject).pipe(
+                Match.discriminatorsExhaustive('type')({
+                  preprint: ({ id }): _.ReviewRequestToAcknowledgeDetails => ({
+                    _tag: 'ReviewRequestForAPreprintToAcknowledge',
+                    requester,
+                    preprintId: id,
+                  }),
+                  dataset: ({ id }): _.ReviewRequestToAcknowledgeDetails => ({
+                    _tag: 'ReviewRequestForADatasetToAcknowledge',
+                    requester,
+                    datasetId: id,
+                  }),
+                }),
+              ),
+            ),
+          ),
+      ],
+      ([[events, reviewRequestId, expected]]) => {
+        const actual = _.Query.query(events, reviewRequestId)
+
+        expect(actual).toStrictEqual(Result.succeed(expected))
+      },
+    )
+
+    it.prop(
+      'subject not recognized',
+      [
+        fc
+          .tuple(
+            fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+            fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
+          )
+          .map(([received, accepted]) =>
+            Tuple.make(Array.make<Array.NonEmptyArray<Events.Event>>(received, accepted), reviewRequestId),
+          ),
+      ],
+      ([[events, reviewRequestId]]) => {
+        const actual = _.Query.query(events, reviewRequestId)
+
+        expect(actual).toStrictEqual(Result.fail(new ReviewRequests.ReviewRequestSubjectHasNotBeenRecognized({})))
       },
     )
   })

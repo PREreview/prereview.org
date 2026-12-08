@@ -4,14 +4,17 @@ import type { Datasets } from '../../Datasets/index.ts'
 import { type EventStore, Queries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
 import type { Prereviewers } from '../../Prereviewers/index.ts'
-import type { UnknownReviewRequest } from '../Errors.ts'
+import type { ReviewRequestSubjectHasNotBeenRecognized, UnknownReviewRequest } from '../Errors.ts'
 import { Enrich } from './Enrich.ts'
 import { Query } from './Query.ts'
 import { ReviewRequestIsUnavailable, type ReviewRequestToShareOnTheCommunitySlack } from './Types.ts'
 
 export type GetReviewRequestToShareOnTheCommunitySlack = (
   reviewRequestId: Uuid.Uuid,
-) => Effect.Effect<ReviewRequestToShareOnTheCommunitySlack, UnknownReviewRequest | ReviewRequestIsUnavailable>
+) => Effect.Effect<
+  ReviewRequestToShareOnTheCommunitySlack,
+  ReviewRequestSubjectHasNotBeenRecognized | UnknownReviewRequest | ReviewRequestIsUnavailable
+>
 
 export const GetReviewRequestToShareOnTheCommunitySlack: Effect.Effect<
   GetReviewRequestToShareOnTheCommunitySlack,

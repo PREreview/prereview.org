@@ -3,14 +3,17 @@ import type { Uuid } from '../../../types/index.ts'
 import type { Datasets } from '../../Datasets/index.ts'
 import { type EventStore, Queries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
-import type { UnknownReviewRequest } from '../Errors.ts'
+import type { ReviewRequestSubjectHasNotBeenRecognized, UnknownReviewRequest } from '../Errors.ts'
 import { Enrich } from './Enrich.ts'
 import { Query } from './Query.ts'
 import { ReviewRequestIsUnavailable, type ReviewRequestToCategorize } from './Types.ts'
 
 export type GetReviewRequestToCategorize = (
   reviewRequestId: Uuid.Uuid,
-) => Effect.Effect<ReviewRequestToCategorize, UnknownReviewRequest | ReviewRequestIsUnavailable>
+) => Effect.Effect<
+  ReviewRequestToCategorize,
+  ReviewRequestSubjectHasNotBeenRecognized | UnknownReviewRequest | ReviewRequestIsUnavailable
+>
 
 export const GetReviewRequestToCategorize: Effect.Effect<
   GetReviewRequestToCategorize,

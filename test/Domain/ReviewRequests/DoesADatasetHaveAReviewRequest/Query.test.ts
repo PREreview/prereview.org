@@ -2,6 +2,7 @@ import { Temporal } from '@js-temporal/polyfill'
 import { Array, Option, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
+import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/DoesADatasetHaveAReviewRequest/Query.ts'
 import { Doi, Name, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
@@ -46,6 +47,35 @@ const request2Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 2 }),
   reviewRequestId: request2Id,
 })
+const request3Id = Uuid.Uuid('0bd0b8f2-6d2f-4f3b-9e6d-5e1f0f9f1c2a')
+
+const request3Received = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 2 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: datasetId1.value,
+  requester: Option.some({ name: Name.Name('Josiah Carberry') }),
+  reviewRequestId: request3Id,
+})
+const request3RecognizedAsADataset = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request3Id,
+  subject: { type: 'dataset', id: datasetId1 },
+})
+const request3RecognizedAsAPreprint = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request3Id,
+  subject: {
+    type: 'preprint',
+    id: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/2024.01.01.12345') }),
+  },
+})
+const request3Accepted = new Events.ReviewRequestWasAccepted({
+  acceptedAt: now.subtract({ hours: 1 }),
+  reviewRequestId: request3Id,
+})
+const request3Withdrawn = new Events.ReviewRequestWasWithdrawn({
+  withdrawnAt: now.subtract({ minutes: 10 }),
+  reviewRequestId: request3Id,
+  reason: 'mistakenly-requested',
+})
 
 test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', { datasetId: datasetId1 }, [], false],
@@ -69,6 +99,31 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
     'withdrawn for this dataset but accepted for another',
     { datasetId: datasetId1 },
     [request1Received, request1Accepted, request2Received, request2Accepted, request1Withdrawn],
+    false,
+  ],
+  ['recognized but not accepted', { datasetId: datasetId1 }, [request3Received, request3RecognizedAsADataset], false],
+  [
+    'recognized and accepted',
+    { datasetId: datasetId1 },
+    [request3Received, request3RecognizedAsADataset, request3Accepted],
+    true,
+  ],
+  [
+    'recognized, accepted then withdrawn',
+    { datasetId: datasetId1 },
+    [request3Received, request3RecognizedAsADataset, request3Accepted, request3Withdrawn],
+    false,
+  ],
+  [
+    'recognized and accepted for another dataset',
+    { datasetId: datasetId2 },
+    [request3Received, request3RecognizedAsADataset, request3Accepted],
+    false,
+  ],
+  [
+    'recognized as a preprint and accepted',
+    { datasetId: datasetId1 },
+    [request3Received, request3RecognizedAsAPreprint, request3Accepted],
     false,
   ],
 ])('Query (%s)', (_name, input, events, expected) => {

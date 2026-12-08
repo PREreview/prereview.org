@@ -27,6 +27,9 @@ const request10Id = Uuid.Uuid('0f5c1b3e-7d1a-4c8e-9a2b-3e4f5a6b7c8d')
 const request11Id = Uuid.Uuid('a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d')
 const request12Id = Uuid.Uuid('5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9')
 const request13Id = Uuid.Uuid('c7d8e9f0-a1b2-4c3d-8e4f-5a6b7c8d9e0f')
+const request14Id = Uuid.Uuid('c2e1f0a3-8b7d-4c6e-9f5a-1b2c3d4e5f60')
+const request15Id = Uuid.Uuid('d3f2a1b4-9c8e-4d7f-a06b-2c3d4e5f6a71')
+const request16Id = Uuid.Uuid('e4a3b2c5-ad9f-4e80-b17c-3d4e5f6a7b82')
 
 const preprintId1 = new Preprints.BiorxivPreprintId({ value: Doi.Doi('10.1101/12345') })
 const preprintId2 = new Preprints.MedrxivPreprintId({ value: Doi.Doi('10.1101/67890') })
@@ -247,6 +250,48 @@ const request13Accepted = new Events.ReviewRequestWasAccepted({
   acceptedAt: now.subtract({ hours: 3 }),
   reviewRequestId: request13Id,
 })
+const request14Received = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 4 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: datasetId2.value,
+  requester: Option.some(requester1),
+  reviewRequestId: request14Id,
+})
+const request14Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request14Id,
+  subject: { type: 'dataset', id: datasetId2 },
+})
+const request14Accepted = new Events.ReviewRequestWasAccepted({
+  acceptedAt: now.subtract({ hours: 3 }),
+  reviewRequestId: request14Id,
+})
+const request14Categorized = new Events.ReviewRequestWasCategorized({
+  language: 'en',
+  topics: ['10102'],
+  reviewRequestId: request14Id,
+})
+const request15Received = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 5 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: preprintId9.value,
+  requester: Option.some(requester2),
+  reviewRequestId: request15Id,
+})
+const request15Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request15Id,
+  subject: { type: 'preprint', id: preprintId9 },
+})
+const request15Accepted = new Events.ReviewRequestWasAccepted({
+  acceptedAt: now.subtract({ hours: 4 }),
+  reviewRequestId: request15Id,
+})
+const request16Received = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 1 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: preprintId8.value,
+  requester: Option.some(requester3),
+  reviewRequestId: request16Id,
+})
 
 test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', { page: 1 }, [], Result.fail(new ReviewRequests.NoReviewRequestsFound({}))],
@@ -337,6 +382,69 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
           published: request10Accepted.acceptedAt,
           topics: request10Categorized.topics,
           datasetId: request10Received.datasetId,
+        }),
+      ],
+    }),
+  ],
+  [
+    'recognized subjects',
+    { page: 1 },
+    [
+      request14Received,
+      request14Recognized,
+      request14Accepted,
+      request14Categorized,
+      request15Received,
+      request15Recognized,
+      request15Accepted,
+      request16Received,
+    ],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      language: undefined,
+      field: undefined,
+      doiRegistrants: undefined,
+      reviewRequests: [
+        _.ListedReviewRequest.DatasetReviewRequest({
+          id: request14Id,
+          published: request14Accepted.acceptedAt,
+          topics: request14Categorized.topics,
+          datasetId: datasetId2,
+        }),
+        _.ListedReviewRequest.PreprintReviewRequest({
+          id: request15Id,
+          published: request15Accepted.acceptedAt,
+          topics: [],
+          preprintId: preprintId9,
+        }),
+      ],
+    }),
+  ],
+  [
+    'DOI registrants match recognized preprints',
+    { page: 1, doiRegistrants: ['22541'] },
+    [
+      request14Received,
+      request14Recognized,
+      request14Accepted,
+      request14Categorized,
+      request15Received,
+      request15Recognized,
+      request15Accepted,
+    ],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      language: undefined,
+      field: undefined,
+      doiRegistrants: ['22541'],
+      reviewRequests: [
+        _.ListedReviewRequest.PreprintReviewRequest({
+          id: request15Id,
+          published: request15Accepted.acceptedAt,
+          topics: [],
+          preprintId: preprintId9,
         }),
       ],
     }),

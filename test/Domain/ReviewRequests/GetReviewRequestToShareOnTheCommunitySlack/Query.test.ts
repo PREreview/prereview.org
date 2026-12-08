@@ -1,5 +1,5 @@
 import { Temporal } from '@js-temporal/polyfill'
-import { Array, Option, Predicate, Result, Struct, Tuple } from 'effect'
+import { Array, Match, Option, Predicate, Result, Struct, Tuple } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/GetReviewRequestToShareOnTheCommunitySlack/Query.ts'
@@ -388,6 +388,62 @@ describe('Query', () => {
           datasetId: received.datasetId,
         }),
       )
+    },
+  )
+
+  it.prop(
+    'has been accepted (recognized subject)',
+    [
+      fc
+        .tuple(
+          fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestSubjectWasRecognized({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
+        )
+        .map(([received, recognized, accepted]) =>
+          Tuple.make(
+            Array.make<Array.NonEmptyArray<Events.ReviewRequestEvent>>(received, recognized, accepted),
+            reviewRequestId,
+            Match.value(recognized.subject).pipe(
+              Match.discriminatorsExhaustive('type')({
+                preprint: ({ id }): _.ReviewRequestToShareOnTheCommunitySlackDetails => ({
+                  _tag: 'ReviewRequestForAPreprintToShare',
+                  author: { _tag: 'Requester', name: Option.map(received.requester, Struct.get('name')) },
+                  preprintId: id,
+                }),
+                dataset: ({ id }): _.ReviewRequestToShareOnTheCommunitySlackDetails => ({
+                  _tag: 'ReviewRequestForADatasetToShare',
+                  author: { _tag: 'Requester', name: Option.map(received.requester, Struct.get('name')) },
+                  datasetId: id,
+                }),
+              }),
+            ),
+          ),
+        ),
+    ],
+    ([[events, reviewRequestId, expected]]) => {
+      const actual = _.Query.query(events, reviewRequestId)
+
+      expect(actual).toStrictEqual(Result.succeed(expected))
+    },
+  )
+
+  it.prop(
+    'has been accepted without the subject being recognized',
+    [
+      fc
+        .tuple(
+          fc.reviewRequestWasReceived({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasAccepted({ reviewRequestId: fc.constant(reviewRequestId) }),
+        )
+        .map(([received, accepted]) =>
+          Tuple.make(Array.make<Array.NonEmptyArray<Events.ReviewRequestEvent>>(received, accepted), reviewRequestId),
+        ),
+    ],
+    ([[events, reviewRequestId]]) => {
+      const actual = _.Query.query(events, reviewRequestId)
+
+      expect(actual).toStrictEqual(Result.fail(new ReviewRequests.ReviewRequestSubjectHasNotBeenRecognized({})))
     },
   )
 

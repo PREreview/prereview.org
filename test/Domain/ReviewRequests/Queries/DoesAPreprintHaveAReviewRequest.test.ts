@@ -1,5 +1,6 @@
 import { Temporal } from '@js-temporal/polyfill'
 import { Array, Option, Result } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Queries/DoesAPreprintHaveAReviewRequest.ts'
@@ -20,6 +21,7 @@ const request6Id = Uuid.Uuid('46a5b91d-2719-4a76-b894-49f669f9cc14')
 const request7Id = Uuid.Uuid('6b1c8df6-0bb2-4c5b-82a1-af654de00e3d')
 const request8Id = Uuid.Uuid('dfc93fc9-f661-4fab-979b-d14e168c93a0')
 const request9Id = Uuid.Uuid('f8d3deca-594e-4902-a831-53add29edfcc')
+const request10Id = Uuid.Uuid('c2e1f0a3-8b7d-4c6e-9f5a-1b2c3d4e5f60')
 
 const preprintId1 = new Preprints.BiorxivPreprintId({ value: Doi.Doi('10.1101/12345') })
 const preprintId2 = new Preprints.MedrxivPreprintId({ value: Doi.Doi('10.1101/67890') })
@@ -137,6 +139,25 @@ const request9Imported = new Events.ReviewRequestFromAPreprintServerWasImported(
   requester: Option.some(requester1),
   reviewRequestId: request9Id,
 })
+const request10Received = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 2 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: preprintId4.value,
+  requester: Option.some(requester1),
+  reviewRequestId: request10Id,
+})
+const request10RecognizedAsAPreprint = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request10Id,
+  subject: { type: 'preprint', id: preprintId4 },
+})
+const request10RecognizedAsADataset = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request10Id,
+  subject: { type: 'dataset', id: new Datasets.ZenodoDatasetId({ value: Doi.Doi('10.5281/zenodo.12345') }) },
+})
+const request10Accepted = new Events.ReviewRequestWasAccepted({
+  acceptedAt: now.subtract({ hours: 1 }),
+  reviewRequestId: request10Id,
+})
 
 test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', { preprintId: preprintId1 }, [], false],
@@ -155,6 +176,24 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
     true,
   ],
   ['with an indeterminate preprint ID', { preprintId: preprintId1 }, [request3Received, request3Accepted], true],
+  [
+    'recognized and accepted',
+    { preprintId: preprintId4 },
+    [request10Received, request10RecognizedAsAPreprint, request10Accepted],
+    true,
+  ],
+  [
+    'recognized but not accepted',
+    { preprintId: preprintId4 },
+    [request10Received, request10RecognizedAsAPreprint],
+    false,
+  ],
+  [
+    'recognized as a dataset and accepted',
+    { preprintId: preprintId4 },
+    [request10Received, request10RecognizedAsADataset, request10Accepted],
+    false,
+  ],
   ['has been withdrawn', { preprintId: preprintId1 }, [request1Started1, request1Published1, request1Withdrawn], false],
   ['has been imported from a PREreviewer', { preprintId: preprintId1 }, [request8Imported], true],
   ['has been imported from a preprint server', { preprintId: preprintId2 }, [request9Imported], true],

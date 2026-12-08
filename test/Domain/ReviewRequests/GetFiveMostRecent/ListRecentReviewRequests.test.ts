@@ -24,6 +24,9 @@ const request9Id = Uuid.Uuid('f8d3deca-594e-4902-a831-53add29edfcc')
 const request10Id = Uuid.Uuid('0f5c1b3e-7d1a-4c8e-9a2b-3e4f5a6b7c8d')
 const request11Id = Uuid.Uuid('a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d')
 const request12Id = Uuid.Uuid('5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9')
+const request13Id = Uuid.Uuid('c2e1f0a3-8b7d-4c6e-9f5a-1b2c3d4e5f60')
+const request14Id = Uuid.Uuid('d3f2a1b4-9c8e-4d7f-a06b-2c3d4e5f6a71')
+const request15Id = Uuid.Uuid('e4a3b2c5-ad9f-4e80-b17c-3d4e5f6a7b82')
 
 const preprintId1 = new Preprints.BiorxivPreprintId({ value: Doi.Doi('10.1101/12345') })
 const preprintId2 = new Preprints.MedrxivPreprintId({ value: Doi.Doi('10.1101/67890') })
@@ -31,6 +34,7 @@ const preprintId3 = new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('1
 const preprintId4 = new Preprints.AdvancePreprintId({ value: Doi.Doi('10.31124/12345') })
 const preprintId5 = new Preprints.AdvancePreprintId({ value: Doi.Doi('10.31124/67890') })
 const preprintId6 = new Preprints.PreprintsorgPreprintId({ value: Doi.Doi('10.20944/12345') })
+const preprintId7 = new Preprints.PreprintsorgPreprintId({ value: Doi.Doi('10.20944/67890') })
 
 const datasetId1 = new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') })
 const datasetId2 = new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.12345') })
@@ -233,6 +237,48 @@ const request12Received = new Events.ReviewRequestForADatasetWasReceived({
   requester: Option.some(requester3),
   reviewRequestId: request12Id,
 })
+const request13Received = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 4 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: datasetId2.value,
+  requester: Option.some(requester1),
+  reviewRequestId: request13Id,
+})
+const request13Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request13Id,
+  subject: { type: 'dataset', id: datasetId2 },
+})
+const request13Accepted = new Events.ReviewRequestWasAccepted({
+  acceptedAt: now.subtract({ hours: 3 }),
+  reviewRequestId: request13Id,
+})
+const request13Categorized = new Events.ReviewRequestWasCategorized({
+  language: 'en',
+  topics: ['10102'],
+  reviewRequestId: request13Id,
+})
+const request14Received = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 5 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: preprintId7.value,
+  requester: Option.some(requester2),
+  reviewRequestId: request14Id,
+})
+const request14Recognized = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: request14Id,
+  subject: { type: 'preprint', id: preprintId7 },
+})
+const request14Accepted = new Events.ReviewRequestWasAccepted({
+  acceptedAt: now.subtract({ hours: 4 }),
+  reviewRequestId: request14Id,
+})
+const request15Received = new Events.ReviewRequestWasReceived({
+  receivedAt: now.subtract({ hours: 1 }),
+  receivedFrom: new URL('http://example.com'),
+  subject: preprintId6.value,
+  requester: Option.some(requester3),
+  reviewRequestId: request15Id,
+})
 
 test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', [], []],
@@ -290,6 +336,33 @@ test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
         published: request10Accepted.acceptedAt,
         topics: request10Categorized.topics,
         datasetId: request10Received.datasetId,
+      }),
+    ],
+  ],
+  [
+    'recognized subjects',
+    [
+      request13Received,
+      request13Recognized,
+      request13Accepted,
+      request13Categorized,
+      request14Received,
+      request14Recognized,
+      request14Accepted,
+      request15Received,
+    ],
+    [
+      _.ListedReviewRequest.DatasetReviewRequest({
+        id: request13Id,
+        published: request13Accepted.acceptedAt,
+        topics: request13Categorized.topics,
+        datasetId: datasetId2,
+      }),
+      _.ListedReviewRequest.PreprintReviewRequest({
+        id: request14Id,
+        published: request14Accepted.acceptedAt,
+        topics: [],
+        preprintId: preprintId7,
       }),
     ],
   ],

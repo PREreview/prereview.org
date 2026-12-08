@@ -1,5 +1,6 @@
 import { Temporal } from '@js-temporal/polyfill'
 import { Array, Option, Result } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as _ from '../../../../src/Domain/PreprintReviews/GetAllPublishedPreprintReviewsForReviewsData/WasAReviewRequested.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
@@ -34,6 +35,24 @@ const received = new Events.ReviewRequestForAPreprintWasReceived({
   preprintId,
   requester: Option.some({ name: Name.Name('Josiah Carberry') }),
   reviewRequestId: requestId,
+})
+
+const receivedWithoutAKnownSubject = new Events.ReviewRequestWasReceived({
+  receivedAt: Temporal.Instant.from('2026-11-01T09:00:00Z'),
+  receivedFrom: new URL('http://example.com'),
+  subject: preprintId.value,
+  requester: Option.some({ name: Name.Name('Josiah Carberry') }),
+  reviewRequestId: requestId,
+})
+
+const recognizedAsAPreprint = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: requestId,
+  subject: { type: 'preprint', id: indeterminatePreprintId },
+})
+
+const recognizedAsADataset = new Events.ReviewRequestSubjectWasRecognized({
+  reviewRequestId: requestId,
+  subject: { type: 'dataset', id: new Datasets.ZenodoDatasetId({ value: Doi.Doi('10.5281/zenodo.12345') }) },
 })
 
 const accepted = new Events.ReviewRequestWasAccepted({
@@ -98,6 +117,24 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
     { preprintId, published: reviewPublished },
     [received, accepted],
     true,
+  ],
+  [
+    'recognized as a preprint before the review',
+    { preprintId, published: reviewPublished },
+    [receivedWithoutAKnownSubject, recognizedAsAPreprint, accepted],
+    true,
+  ],
+  [
+    'recognized as a preprint but not accepted',
+    { preprintId, published: reviewPublished },
+    [receivedWithoutAKnownSubject, recognizedAsAPreprint],
+    false,
+  ],
+  [
+    'recognized as a dataset',
+    { preprintId, published: reviewPublished },
+    [receivedWithoutAKnownSubject, recognizedAsADataset, accepted],
+    false,
   ],
   ['received from a preprint server but not accepted', { preprintId, published: reviewPublished }, [received], false],
   ['imported request by a PREreviewer', { preprintId, published: reviewPublished }, [importedFromAPrereviewer], true],

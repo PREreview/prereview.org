@@ -1,4 +1,4 @@
-import { Array, Match, Option, pipe, Result, type Types } from 'effect'
+import { Array, Match, Option, pipe, Result, Struct, type Types } from 'effect'
 import { Uuid } from '../../../types/index.ts'
 import type * as Datasets from '../../Datasets/index.ts'
 import * as Events from '../../Events/index.ts'
@@ -23,7 +23,12 @@ export type Input = typeof Input.Type
 
 const Input = Uuid.UuidSchema
 
-export type Result = Result.Result<ReviewRequestToCategorizeDetails, Errors.UnknownReviewRequest>
+export type Result = Result.Result<
+  ReviewRequestToCategorizeDetails,
+  Errors.ReviewRequestSubjectHasNotBeenRecognized | Errors.UnknownReviewRequest
+>
+
+type Subject = Events.ReviewRequestSubjectWasRecognized['subject']
 
 const createFilter = (reviewRequestId: Input) =>
   Events.EventFilter({
@@ -33,6 +38,8 @@ const createFilter = (reviewRequestId: Input) =>
       'ReviewRequestWasPublished',
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestForADatasetWasReceived',
+      'ReviewRequestWasReceived',
+      'ReviewRequestSubjectWasRecognized',
       'ReviewRequestWasAccepted',
       'ReviewRequestByAPrereviewerWasImported',
       'ReviewRequestFromAPreprintServerWasImported',
@@ -62,7 +69,7 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
 
     const received = Array.findLast(
       filteredEvents,
-      hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived'),
+      hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestForADatasetWasReceived', 'ReviewRequestWasReceived'),
     )
 
     const accepted = Array.findLast(filteredEvents, hasTag('ReviewRequestWasAccepted'))
@@ -81,19 +88,42 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
           () => new Errors.UnknownReviewRequest({}),
         ),
       onSome: ([received]) =>
-        Result.succeed(
-          Match.valueTags(received, {
-            ReviewRequestForAPreprintWasReceived: (received): ReviewRequestToCategorizeDetails => ({
-              _tag: 'ReviewRequestForAPreprintToCategorize',
-              preprintId: received.preprintId,
+        Result.map(getSubject(received, filteredEvents), subject =>
+          Match.value(subject).pipe(
+            Match.discriminatorsExhaustive('type')({
+              preprint: ({ id }): ReviewRequestToCategorizeDetails => ({
+                _tag: 'ReviewRequestForAPreprintToCategorize',
+                preprintId: id,
+              }),
+              dataset: ({ id }): ReviewRequestToCategorizeDetails => ({
+                _tag: 'ReviewRequestForADatasetToCategorize',
+                datasetId: id,
+              }),
             }),
-            ReviewRequestForADatasetWasReceived: (received): ReviewRequestToCategorizeDetails => ({
-              _tag: 'ReviewRequestForADatasetToCategorize',
-              datasetId: received.datasetId,
-            }),
-          }),
+          ),
         ),
     })
+  })
+
+type PertinentEvent = Events.EventsForFilter<ReturnType<typeof createFilter>>
+
+const getSubject = (
+  received: Types.ExtractTag<
+    PertinentEvent,
+    'ReviewRequestForAPreprintWasReceived' | 'ReviewRequestForADatasetWasReceived' | 'ReviewRequestWasReceived'
+  >,
+  events: ReadonlyArray<PertinentEvent>,
+): Result.Result<Subject, Errors.ReviewRequestSubjectHasNotBeenRecognized> =>
+  Match.valueTags(received, {
+    ReviewRequestForAPreprintWasReceived: (received): Result.Result<Subject> =>
+      Result.succeed({ type: 'preprint', id: received.preprintId }),
+    ReviewRequestForADatasetWasReceived: (received): Result.Result<Subject> =>
+      Result.succeed({ type: 'dataset', id: received.datasetId }),
+    ReviewRequestWasReceived: () =>
+      Result.fromOption(
+        Option.map(Array.findLast(events, hasTag('ReviewRequestSubjectWasRecognized')), Struct.get('subject')),
+        () => new Errors.ReviewRequestSubjectHasNotBeenRecognized({}),
+      ),
   })
 
 export const Query = Queries.OnDemandQuery({
