@@ -323,10 +323,9 @@ export const RequestAReviewNeedToVerifyEmailAddress = Route({
 })
 
 export const RequestAReviewReceiveNotifications = Route({
-  path: '/preprints/:preprintId/request-a-prereview/receive-notifications',
-  href: params =>
-    `/preprints/${encodeURIComponent(Schema.encodeSync(PreprintIdSchema)(params.preprintId))}/request-a-prereview/receive-notifications`,
-  schema: Schema.Struct({ preprintId: PreprintIdSchema }),
+  path: '/request-a-review/:reviewRequestId/receive-notifications',
+  href: params => `/request-a-review/${params.reviewRequestId}/receive-notifications`,
+  schema: Schema.Struct({ reviewRequestId: Uuid.UuidSchema }),
 })
 
 export const RequestAReviewCheckYourRequest = Route({

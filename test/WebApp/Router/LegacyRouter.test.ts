@@ -205,6 +205,7 @@ describe('LegacyRouter', () => {
         'choose-name',
         'enter-email-address',
         'need-to-verify-email-address',
+        'receive-notifications',
         'check-your-request',
         'request-published',
       ),

@@ -1,6 +1,5 @@
-import { Array, Effect, Schema } from 'effect'
+import { Array, Effect } from 'effect'
 import { Locale } from '../../../Context.ts'
-import * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
@@ -86,42 +85,17 @@ export const CheckYourRequestSubmission: ({
     }),
 )
 
-const isPreprintId = Schema.is(Preprints.IndeterminatePreprintId)
-
 const showPublished = (reviewRequestId: Uuid.Uuid) =>
   Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) }))
 
-const showMissing = Effect.fnUntraced(
-  function* (reviewRequestId: Uuid.Uuid, { missing }: ReviewRequests.ReviewRequestNotReadyToBePublished) {
-    const firstMissing = Array.headNonEmpty(missing)
+const showMissing = (reviewRequestId: Uuid.Uuid, { missing }: ReviewRequests.ReviewRequestNotReadyToBePublished) =>
+  Effect.succeed(RedirectResponse({ location: routeForMissing[Array.headNonEmpty(missing)].href({ reviewRequestId }) }))
 
-    if (firstMissing === 'PersonaForAReviewRequestWasChosen') {
-      return RedirectResponse({ location: Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId }) })
-    }
-
-    if (firstMissing === 'ContactAddressVerified') {
-      return RedirectResponse({ location: Routes.RequestAReviewEnterEmailAddress.href({ reviewRequestId }) })
-    }
-
-    // Until this page uses the review request ID, it needs the preprint ID.
-    const user = yield* EnsureUserIsLoggedIn
-
-    const { subject } = yield* ReviewRequests.ReviewRequests.getPersonaChoice({
-      reviewRequestId,
-      requesterId: user.orcid,
-    })
-
-    if (!isPreprintId(subject)) {
-      return yield* HavingProblemsPage
-    }
-
-    return RedirectResponse({ location: Routes.RequestAReviewReceiveNotifications.href({ preprintId: subject }) })
-  },
-  (effect, reviewRequestId) =>
-    Effect.catchTags(effect, {
-      ReviewRequestHasBeenPublished: () => showPublished(reviewRequestId),
-      ReviewRequestsAreUnavailable: () => HavingProblemsPage,
-      UnknownReviewRequest: () => PageNotFound,
-      UserIsNotLoggedIn: () => HavingProblemsPage,
-    }),
-)
+const routeForMissing = {
+  PersonaForAReviewRequestWasChosen: Routes.RequestAReviewChooseYourPersona,
+  ContactAddressVerified: Routes.RequestAReviewEnterEmailAddress,
+  DecisionOnReviewNotifications: Routes.RequestAReviewReceiveNotifications,
+} satisfies Record<
+  ReviewRequests.ReviewRequestNotReadyToBePublished['missing'][number],
+  Routes.Route<{ reviewRequestId: Uuid.Uuid }>
+>

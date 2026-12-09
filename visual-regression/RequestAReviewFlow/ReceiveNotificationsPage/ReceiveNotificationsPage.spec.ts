@@ -1,7 +1,6 @@
 import { Result } from 'effect'
-import { BiorxivPreprintId } from '../../../src/Domain/Preprints/index.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
-import { Doi } from '../../../src/types/Doi.ts'
+import { Uuid } from '../../../src/types/Uuid.ts'
 import * as ReceiveNotificationsForm from '../../../src/WebApp/RequestAReviewFlow/ReceiveNotificationsPage/ReceiveNotificationsForm.ts'
 import * as _ from '../../../src/WebApp/RequestAReviewFlow/ReceiveNotificationsPage/ReceiveNotificationsPage.ts'
 import { expect, test } from '../../base.ts'
@@ -10,7 +9,7 @@ test('content looks right', async ({ showPage }) => {
   const response = _.renderReceiveNotificationsPage({
     form: new ReceiveNotificationsForm.EmptyForm(),
     locale,
-    preprintId,
+    reviewRequestId,
   })
 
   const content = await showPage(response)
@@ -24,7 +23,7 @@ test('content looks right when fields are missing', async ({ showPage }) => {
       receiveNotifications: Result.fail(new ReceiveNotificationsForm.Missing()),
     }),
     locale,
-    preprintId,
+    reviewRequestId,
   })
 
   const content = await showPage(response)
@@ -32,6 +31,6 @@ test('content looks right when fields are missing', async ({ showPage }) => {
   await expect(content).toHaveScreenshot()
 })
 
-const preprintId = new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') })
+const reviewRequestId = Uuid('1e4959fa-b753-4b00-aece-3851ad7b1488')
 
 const locale = DefaultLocale

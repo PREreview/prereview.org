@@ -1,10 +1,10 @@
 import { Effect, Match } from 'effect'
 import type { UrlParams } from 'effect/http'
 import { Locale } from '../../../Context.ts'
-import { type IndeterminatePreprintId, Preprints } from '../../../Domain/Preprints/index.ts'
 import { Prereviewers } from '../../../Domain/Prereviewers/index.ts'
-import { ReviewRequestQueries } from '../../../Domain/ReviewRequests/index.ts'
+import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
+import type { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
 import { HavingProblemsPage } from '../../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../../PageNotFound/index.ts'
@@ -13,68 +13,60 @@ import * as ReceiveNotificationsForm from './ReceiveNotificationsForm.ts'
 import { renderReceiveNotificationsPage } from './ReceiveNotificationsPage.ts'
 
 export const ReceiveNotificationsPage: (input: {
-  preprintId: IndeterminatePreprintId
-}) => Effect.Effect<Response, never, Locale | Preprints | ReviewRequestQueries> = Effect.fn(
+  reviewRequestId: Uuid.Uuid
+}) => Effect.Effect<Response, never, Locale | ReviewRequests.ReviewRequests> = Effect.fn(
   'RequestAReviewFlow.ReceiveNotificationsPage',
 )(
-  function* ({ preprintId }) {
-    const preprints = yield* Preprints
-    const reviewRequestQueries = yield* ReviewRequestQueries
+  function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const preprint = yield* preprints.getPreprintTitle(preprintId)
-
-    const needADecision = yield* reviewRequestQueries.doesAReviewRequestNeedADecisionOnReviewNotifications({
+    const needADecision = yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
+      reviewRequestId,
       requesterId: user.orcid,
-      preprintId,
     })
 
     if (!needADecision) {
-      return RedirectResponse({ location: CheckYourRequestByPreprintId.href({ preprintId: preprint.id }) })
+      return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })
     }
 
     return renderReceiveNotificationsPage({
       form: new ReceiveNotificationsForm.EmptyForm(),
       locale,
-      preprintId: preprint.id,
+      reviewRequestId,
     })
   },
-  (result, { preprintId }) =>
+  (result, { reviewRequestId }) =>
     Effect.catchTags(result, {
-      PreprintIsNotFound: () => PageNotFound,
-      PreprintIsUnavailable: () => HavingProblemsPage,
       ReviewRequestHasBeenPublished: () =>
-        Effect.succeed(RedirectResponse({ location: PublishedByPreprintId.href({ preprintId }) })),
-      UnableToQuery: () => HavingProblemsPage,
+        Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) })),
+      ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnknownReviewRequest: () => PageNotFound,
       UserIsNotLoggedIn: () =>
-        Effect.succeed(LogInResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId }) })),
+        Effect.succeed(
+          LogInResponse({ location: Routes.RequestAReviewReceiveNotifications.href({ reviewRequestId }) }),
+        ),
     }),
 )
 
 export const ReceiveNotificationsSubmission: (input: {
   body: UrlParams.UrlParams
-  preprintId: IndeterminatePreprintId
-}) => Effect.Effect<Response, never, Locale | Preprints | Prereviewers | ReviewRequestQueries> = Effect.fn(
+  reviewRequestId: Uuid.Uuid
+}) => Effect.Effect<Response, never, Locale | Prereviewers | ReviewRequests.ReviewRequests> = Effect.fn(
   'RequestAReviewFlow.ReceiveNotificationsSubmission',
 )(
-  function* ({ body, preprintId }) {
-    const preprints = yield* Preprints
-    const reviewRequestQueries = yield* ReviewRequestQueries
+  function* ({ body, reviewRequestId }) {
     const prereviewers = yield* Prereviewers
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const preprint = yield* preprints.getPreprintTitle(preprintId)
-
-    const needADecision = yield* reviewRequestQueries.doesAReviewRequestNeedADecisionOnReviewNotifications({
+    const needADecision = yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
+      reviewRequestId,
       requesterId: user.orcid,
-      preprintId,
     })
 
     if (!needADecision) {
-      return RedirectResponse({ location: CheckYourRequestByPreprintId.href({ preprintId: preprint.id }) })
+      return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })
     }
 
     const form = ReceiveNotificationsForm.fromBody(body)
@@ -87,35 +79,23 @@ export const ReceiveNotificationsSubmission: (input: {
           yield* prereviewers.optOutOfNotificationsForReviewsPublishedInResponseToRequests(user.orcid)
         }
 
-        return RedirectResponse({ location: CheckYourRequestByPreprintId.href({ preprintId: preprint.id }) })
+        return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })
       }),
       InvalidForm: (form: ReceiveNotificationsForm.InvalidForm) =>
-        Effect.succeed(renderReceiveNotificationsPage({ preprintId: preprint.id, form, locale })),
+        Effect.succeed(renderReceiveNotificationsPage({ reviewRequestId, form, locale })),
     })
   },
-  (result, { preprintId }) =>
+  (result, { reviewRequestId }) =>
     Effect.catchTags(result, {
-      PreprintIsNotFound: () => PageNotFound,
-      PreprintIsUnavailable: () => HavingProblemsPage,
       ReviewRequestHasBeenPublished: () =>
-        Effect.succeed(RedirectResponse({ location: PublishedByPreprintId.href({ preprintId }) })),
+        Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) })),
+      ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnableToHandleCommand: () => HavingProblemsPage,
-      UnableToQuery: () => HavingProblemsPage,
       UnknownPrereviewer: () => HavingProblemsPage,
       UnknownReviewRequest: () => PageNotFound,
       UserIsNotLoggedIn: () =>
-        Effect.succeed(LogInResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId }) })),
+        Effect.succeed(
+          LogInResponse({ location: Routes.RequestAReviewReceiveNotifications.href({ reviewRequestId }) }),
+        ),
     }),
 )
-
-// Until this page uses the review request ID, go through the redirect in LegacyRouter.
-const CheckYourRequestByPreprintId = {
-  href: ({ preprintId }: { preprintId: IndeterminatePreprintId }) =>
-    `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/check-your-request` as const,
-}
-
-// Until this page uses the review request ID, go through the redirect in LegacyRouter.
-const PublishedByPreprintId = {
-  href: ({ preprintId }: { preprintId: IndeterminatePreprintId }) =>
-    `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/request-published` as const,
-}

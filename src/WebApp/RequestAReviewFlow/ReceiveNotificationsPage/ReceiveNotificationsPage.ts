@@ -1,21 +1,21 @@
 import { Match, pipe, Result } from 'effect'
-import type { PreprintId } from '../../../Domain/Preprints/index.ts'
 import { html, plainText, rawHtml } from '../../../html.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { errorPrefix, errorSummary } from '../../../shared-translation-elements.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
+import type { Uuid } from '../../../types/index.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 import type { InvalidForm, ReceiveNotificationsForm } from './ReceiveNotificationsForm.ts'
 
 export function renderReceiveNotificationsPage({
   form,
   locale,
-  preprintId,
+  reviewRequestId,
 }: {
   form: ReceiveNotificationsForm
   locale: SupportedLocale
-  preprintId: PreprintId
+  reviewRequestId: Uuid.Uuid
 }) {
   const hasAnError = form._tag === 'InvalidForm'
   const t = translate(locale, 'request-review-flow')
@@ -24,7 +24,7 @@ export function renderReceiveNotificationsPage({
     status: hasAnError ? StatusCodes.BadRequest : StatusCodes.OK,
     title: pipe(t('beNotifiedWhenReviewPublished')(), errorPrefix(locale, hasAnError), plainText),
     main: html`
-      <form method="post" action="${Routes.RequestAReviewReceiveNotifications.href({ preprintId })}" novalidate>
+      <form method="post" action="${Routes.RequestAReviewReceiveNotifications.href({ reviewRequestId })}" novalidate>
         ${hasAnError ? pipe(form, toErrorItems(locale), errorSummary(locale)) : ''}
 
         <div ${rawHtml(hasAnError ? 'class="error"' : '')}>
@@ -105,7 +105,7 @@ export function renderReceiveNotificationsPage({
         <button>${t('forms', 'saveContinueButton')()}</button>
       </form>
     `,
-    canonical: Routes.RequestAReviewReceiveNotifications.href({ preprintId }),
+    canonical: Routes.RequestAReviewReceiveNotifications.href({ reviewRequestId }),
     skipToLabel: 'form',
     js: hasAnError ? ['error-summary.js'] : [],
   })

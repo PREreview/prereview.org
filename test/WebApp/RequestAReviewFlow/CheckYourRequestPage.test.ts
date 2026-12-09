@@ -1,4 +1,4 @@
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Layer } from 'effect'
 import { Locale } from '../../../src/Context.ts'
 import * as Prereviewers from '../../../src/Domain/Prereviewers/index.ts'
 import * as ReviewRequests from '../../../src/Domain/ReviewRequests/index.ts'
@@ -72,43 +72,28 @@ describe('CheckYourRequestPage', () => {
   )
 
   it.effect.prop(
-    "when a name hasn't been chosen",
-    [fc.uuid(), fc.user(), fc.supportedLocale()],
-    ([reviewRequestId, user, locale]) =>
-      Effect.gen(function* () {
-        const actual = yield* _.CheckYourRequestPage({ reviewRequestId })
-
-        expect(actual).toStrictEqual({
-          _tag: 'RedirectResponse',
-          status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId }),
-        })
-      }).pipe(
-        Effect.provide([
-          Layer.succeed(Locale, locale),
-          Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getReviewRequestReadyToBePublished: () =>
-              new ReviewRequests.ReviewRequestNotReadyToBePublished({
-                missing: ['PersonaForAReviewRequestWasChosen', 'ContactAddressVerified'],
-              }),
-          }),
-          Layer.mock(Prereviewers.Prereviewers, {}),
-        ]),
+    "when the request isn't ready to be published",
+    [
+      fc.uuid(),
+      fc.user(),
+      fc.supportedLocale(),
+      fc.constantFrom(
+        [
+          ['PersonaForAReviewRequestWasChosen', 'ContactAddressVerified'],
+          Routes.RequestAReviewChooseYourPersona,
+        ] as const,
+        [['ContactAddressVerified', 'DecisionOnReviewNotifications'], Routes.RequestAReviewEnterEmailAddress] as const,
+        [['DecisionOnReviewNotifications'], Routes.RequestAReviewReceiveNotifications] as const,
       ),
-  )
-
-  it.effect.prop(
-    "when an email address hasn't been verified",
-    [fc.uuid(), fc.user(), fc.supportedLocale()],
-    ([reviewRequestId, user, locale]) =>
+    ],
+    ([reviewRequestId, user, locale, [missing, expected]]) =>
       Effect.gen(function* () {
         const actual = yield* _.CheckYourRequestPage({ reviewRequestId })
 
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewEnterEmailAddress.href({ reviewRequestId }),
+          location: expected.href({ reviewRequestId }),
         })
       }).pipe(
         Effect.provide([
@@ -116,35 +101,7 @@ describe('CheckYourRequestPage', () => {
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
             getReviewRequestReadyToBePublished: () =>
-              new ReviewRequests.ReviewRequestNotReadyToBePublished({
-                missing: ['ContactAddressVerified', 'DecisionOnReviewNotifications'],
-              }),
-          }),
-          Layer.mock(Prereviewers.Prereviewers, {}),
-        ]),
-      ),
-  )
-
-  it.effect.prop(
-    "when a preprint request doesn't have a decision on notifications",
-    [fc.uuid(), fc.user(), fc.preprintId(), fc.supportedLocale()],
-    ([reviewRequestId, user, preprintId, locale]) =>
-      Effect.gen(function* () {
-        const actual = yield* _.CheckYourRequestPage({ reviewRequestId })
-
-        expect(actual).toStrictEqual({
-          _tag: 'RedirectResponse',
-          status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewReceiveNotifications.href({ preprintId }),
-        })
-      }).pipe(
-        Effect.provide([
-          Layer.succeed(Locale, locale),
-          Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getReviewRequestReadyToBePublished: () =>
-              new ReviewRequests.ReviewRequestNotReadyToBePublished({ missing: ['DecisionOnReviewNotifications'] }),
-            getPersonaChoice: () => Effect.succeed({ subject: preprintId, persona: Option.some('public') }),
+              new ReviewRequests.ReviewRequestNotReadyToBePublished({ missing }),
           }),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
