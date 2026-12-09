@@ -14,7 +14,9 @@ type ImportedEvent = Events.EventsForFilter<typeof importedFilter>
 
 const importedFilter = Events.EventFilter({ types: ['PreprintReviewImported'] })
 
-const withdrawnFilter = Events.EventFilter({ types: ['PreprintReviewWasWithdrawn'] })
+const withdrawnFilter = Events.EventFilter({
+  types: ['PreprintReviewWasWithdrawn', 'PreprintReviewWithdrawalImported'],
+})
 
 interface State {
   readonly reviews: HashMap.HashMap<string, HashMap.HashMap<number, Temporal.Instant>>
