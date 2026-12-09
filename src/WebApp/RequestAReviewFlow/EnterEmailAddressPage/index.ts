@@ -33,7 +33,7 @@ export const EnterEmailAddressPage: ({
     })
 
     if (contactAddress._tag === 'VerifiedContactAddress') {
-      return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint.id }) })
+      return RedirectResponse({ location: CheckYourRequestByPreprintId.href({ preprintId: preprint.id }) })
     }
 
     const form = EnterEmailAddressForm.fromContactAddress(contactAddress)
@@ -71,13 +71,14 @@ export const EnterEmailAddressSubmission: ({
 
     const preprint = yield* preprints.getPreprintTitle(preprintId)
 
-    const { contactAddress } = yield* reviewRequestQueries.doesAReviewRequestNeedAContactAddressToBeVerified({
-      requesterId: user.orcid,
-      preprintId,
-    })
+    const { contactAddress, reviewRequestId } =
+      yield* reviewRequestQueries.doesAReviewRequestNeedAContactAddressToBeVerified({
+        requesterId: user.orcid,
+        preprintId,
+      })
 
     if (contactAddress._tag === 'VerifiedContactAddress') {
-      return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint.id }) })
+      return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })
     }
 
     const form = EnterEmailAddressForm.fromBody(body)
@@ -87,7 +88,7 @@ export const EnterEmailAddressSubmission: ({
         yield* contactEmailAddresses.startVerificationOfContactEmailAddress({
           orcidId: user.orcid,
           emailAddress: form.emailAddress,
-          resumeAt: Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint.id }),
+          resumeAt: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }),
         })
 
         return RedirectResponse({
@@ -101,7 +102,7 @@ export const EnterEmailAddressSubmission: ({
   (result, { preprintId }) =>
     Effect.catchTags(result, {
       ContactEmailAddressHasAlreadyBeenVerified: () =>
-        Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ preprintId }) })),
+        Effect.succeed(RedirectResponse({ location: CheckYourRequestByPreprintId.href({ preprintId }) })),
       PreprintIsNotFound: () => PageNotFound,
       PreprintIsUnavailable: () => HavingProblemsPage,
       ReviewRequestHasBeenPublished: () =>
@@ -113,3 +114,9 @@ export const EnterEmailAddressSubmission: ({
         Effect.succeed(LogInResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId }) })),
     }),
 )
+
+// Until this page uses the review request ID, go through the redirect in LegacyRouter.
+const CheckYourRequestByPreprintId = {
+  href: ({ preprintId }: { preprintId: IndeterminatePreprintId }) =>
+    `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/check-your-request` as const,
+}

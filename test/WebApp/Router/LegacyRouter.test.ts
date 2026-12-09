@@ -196,18 +196,23 @@ describe('LegacyRouter', () => {
   )
 
   it.effect.prop(
-    'redirects choosing a name for a preprint to the review request',
-    [fc.user(), fc.uuid(), fc.constantFrom('PublishedReviewRequest', 'ReviewRequestPendingPublication')],
-    ([user, reviewRequestId, tag]) =>
+    'redirects a page for requesting a review of a preprint to the review request',
+    [
+      fc.user(),
+      fc.uuid(),
+      fc.constantFrom('PublishedReviewRequest', 'ReviewRequestPendingPublication'),
+      fc.constantFrom('choose-name', 'check-your-request'),
+    ],
+    ([user, reviewRequestId, tag, page]) =>
       Effect.gen(function* () {
         const request = HttpServerRequest.fromWeb(
-          new Request('http://localhost/preprints/doi-10.1101-2020.08.27.270835/request-a-prereview/choose-name'),
+          new Request(`http://localhost/preprints/doi-10.1101-2020.08.27.270835/request-a-prereview/${page}`),
         )
 
         const response = yield* handleRequest(request)
 
         expect(response.status).toStrictEqual(StatusCodes.SeeOther)
-        expect(response.headers['location']).toStrictEqual(`/request-a-review/${reviewRequestId}/choose-name`)
+        expect(response.headers['location']).toStrictEqual(`/request-a-review/${reviewRequestId}/${page}`)
         expect(response.headers['cache-control']).toStrictEqual('no-cache, private')
         expect(response.headers['vary']).toStrictEqual('Cookie')
       }).pipe(

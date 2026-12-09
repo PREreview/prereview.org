@@ -14,7 +14,7 @@ import * as Routes from '../../routes.ts'
 import * as StatusCodes from '../../StatusCodes.ts'
 import { Doi } from '../../types/Doi.ts'
 import { Slug } from '../../types/Slug.ts'
-import { UuidSchema } from '../../types/Uuid.ts'
+import { type Uuid, UuidSchema } from '../../types/Uuid.ts'
 import { LoggedInUser } from '../../user.ts'
 import { HavingProblemsPage } from '../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../PageNotFound/index.ts'
@@ -328,9 +328,9 @@ const BlogPostRoutes = Array.map(
   slug => MakeRoute(`/${slug}`, movedPermanently(Routes.BlogPost.href({ slug: Slug(slug) }))),
 )
 
-const LegacyRoutesRequiringAUser = [
+const MakeReviewRequestRoute = (page: string, route: Routes.Route<{ reviewRequestId: Uuid }>) =>
   MakeRoute(
-    '/preprints/:preprintId/request-a-prereview/choose-name',
+    `/preprints/:preprintId/request-a-prereview/${page}`,
     pipe(
       HttpRouter.schemaParams(Schema.Struct({ preprintId: PreprintIdSchema })),
       Effect.andThen(({ preprintId }) =>
@@ -345,19 +345,18 @@ const LegacyRoutesRequiringAUser = [
           Effect.flatMap(
             Option.match({
               onNone: (): Effect.Effect<Response.Response, never, Locale> => PageNotFound,
-              onSome: ({ id }) =>
-                Effect.succeed(
-                  RedirectResponse({
-                    location: Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId: id }),
-                  }),
-                ),
+              onSome: ({ id }) => Effect.succeed(RedirectResponse({ location: route.href({ reviewRequestId: id }) })),
             }),
           ),
           Effect.catchTag('ReviewRequestsAreUnavailable', () => HavingProblemsPage),
         ),
       ),
     ),
-  ),
+  )
+
+const LegacyRoutesRequiringAUser = [
+  MakeReviewRequestRoute('choose-name', Routes.RequestAReviewChooseYourPersona),
+  MakeReviewRequestRoute('check-your-request', Routes.RequestAReviewCheckYourRequest),
 ]
 
 export const LegacyRouter = [

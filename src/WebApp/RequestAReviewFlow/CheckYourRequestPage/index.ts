@@ -1,11 +1,10 @@
-import { Array, Effect } from 'effect'
+import { Array, Effect, Match, Schema } from 'effect'
 import { Locale } from '../../../Context.ts'
-import type { IndeterminatePreprintId } from '../../../Domain/Preprints/index.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
-import { Temporal } from '../../../types/index.ts'
+import { Temporal, type Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
 import { HavingProblemsPage } from '../../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../../PageNotFound/index.ts'
@@ -19,103 +18,119 @@ import { CheckYourRequestPage as MakeResponse } from './CheckYourRequestPage.ts'
 import { FailureMessage } from './FailureMessage.ts'
 
 export const CheckYourRequestPage: ({
-  preprintId,
+  reviewRequestId,
 }: {
-  preprintId: IndeterminatePreprintId
+  reviewRequestId: Uuid.Uuid
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  ReviewRequests.ReviewRequestQueries | Prereviewers.Prereviewers | Preprints.Preprints | Locale
+  ReviewRequests.ReviewRequests | Prereviewers.Prereviewers | Locale
 > = Effect.fn('RequestAReviewFlow.CheckYourRequestPage')(
-  function* ({ preprintId }) {
+  function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const preprint = yield* Preprints.getPreprintTitle(preprintId)
-
-    const reviewRequest = yield* ReviewRequests.getReviewRequestReadyToBePublished({
+    const reviewRequest = yield* ReviewRequests.ReviewRequests.getReviewRequestReadyToBePublished({
+      reviewRequestId,
       requesterId: user.orcid,
-      preprintId: preprint.id,
-    }).pipe(
-      Effect.bind('persona', ({ personaChoice }) =>
-        Prereviewers.getPersona({ orcidId: user.orcid, persona: personaChoice }),
-      ),
-    )
+    })
 
-    return MakeResponse({ preprint: preprint.id, reviewRequest, locale })
+    const persona = yield* Prereviewers.getPersona({ orcidId: user.orcid, persona: reviewRequest.persona })
+
+    return MakeResponse({ reviewRequest: { reviewRequestId, persona }, locale })
   },
-  (error, { preprintId }) =>
+  (error, { reviewRequestId }) =>
     Effect.catchTags(error, {
-      PreprintIsNotFound: () => PageNotFound,
-      PreprintIsUnavailable: () => HavingProblemsPage,
-      ReviewRequestHasBeenPublished: () =>
-        Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ preprintId }) })),
-      ReviewRequestNotReadyToBePublished: error =>
-        Effect.succeed(
-          RedirectResponse({ location: routeForMissing[Array.headNonEmpty(error.missing)].href({ preprintId }) }),
-        ),
+      ReviewRequestHasBeenPublished: showPublished,
+      ReviewRequestNotReadyToBePublished: error => showMissing(reviewRequestId, error),
+      ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnableToGetPersona: () => HavingProblemsPage,
-      UnableToQuery: () => HavingProblemsPage,
       UnknownReviewRequest: () => PageNotFound,
       UserIsNotLoggedIn: () =>
-        Effect.succeed(LogInResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId }) })),
+        Effect.succeed(LogInResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })),
     }),
 )
 
 export const CheckYourRequestSubmission: ({
-  preprintId,
+  reviewRequestId,
 }: {
-  preprintId: IndeterminatePreprintId
+  reviewRequestId: Uuid.Uuid
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  ReviewRequests.ReviewRequestCommands | ReviewRequests.ReviewRequestQueries | Preprints.Preprints | Locale
+  ReviewRequests.ReviewRequests | ReviewRequests.ReviewRequestCommands | Locale
 > = Effect.fn('RequestAReviewFlow.CheckYourRequestSubmission')(
-  function* ({ preprintId }) {
+  function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
 
-    const preprint = yield* Preprints.getPreprintTitle(preprintId)
-
-    const { reviewRequestId } = yield* ReviewRequests.getReviewRequestReadyToBePublished({
+    const { subject } = yield* ReviewRequests.ReviewRequests.getReviewRequestReadyToBePublished({
+      reviewRequestId,
       requesterId: user.orcid,
-      preprintId: preprint.id,
     })
 
     const publishedAt = yield* Temporal.currentInstant
 
     yield* ReviewRequests.publishReviewRequest({ publishedAt, reviewRequestId })
 
-    return RedirectResponse({ location: Routes.RequestAReviewPublished.href({ preprintId: preprint.id }) })
+    return yield* showPublished({ subject })
   },
-  (error, { preprintId }) =>
+  (error, { reviewRequestId }) =>
     Effect.catchTags(error, {
-      PreprintIsNotFound: () => PageNotFound,
-      PreprintIsUnavailable: () => Locale.useSync(FailureMessage),
-      ReviewRequestHasBeenPublished: () =>
-        Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ preprintId }) })),
-      ReviewRequestNotReadyToBePublished: error =>
-        Effect.succeed(
-          RedirectResponse({ location: routeForMissing[Array.headNonEmpty(error.missing)].href({ preprintId }) }),
-        ),
+      ReviewRequestHasBeenPublished: showPublished,
+      ReviewRequestNotReadyToBePublished: error => showMissing(reviewRequestId, error),
+      ReviewRequestsAreUnavailable: () => Locale.useSync(FailureMessage),
       UnableToHandleCommand: () => Locale.useSync(FailureMessage),
-      UnableToQuery: () => Locale.useSync(FailureMessage),
       UnknownReviewRequest: () => PageNotFound,
       UserIsNotLoggedIn: () =>
-        Effect.succeed(LogInResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId }) })),
+        Effect.succeed(LogInResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })),
     }),
 )
 
-// Until this page uses the review request ID, go through the redirect in LegacyRouter.
-const ChooseYourPersonaByPreprintId = {
-  href: ({ preprintId }: { preprintId: Preprints.IndeterminatePreprintId }) =>
-    `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/choose-name` as const,
-}
+const isPreprintId = Schema.is(Preprints.IndeterminatePreprintId)
+
+// Until the published page uses the review request ID, it needs the preprint ID.
+const showPublished = ({ subject }: Pick<ReviewRequests.ReviewRequestHasBeenPublished, 'subject'>) =>
+  Match.value(subject).pipe(
+    Match.when(isPreprintId, preprintId =>
+      Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ preprintId }) })),
+    ),
+    Match.orElse(() => HavingProblemsPage),
+  )
+
+const showMissing = Effect.fnUntraced(
+  function* (reviewRequestId: Uuid.Uuid, { missing }: ReviewRequests.ReviewRequestNotReadyToBePublished) {
+    const firstMissing = Array.headNonEmpty(missing)
+
+    if (firstMissing === 'PersonaForAReviewRequestWasChosen') {
+      return RedirectResponse({ location: Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId }) })
+    }
+
+    // Until these pages use the review request ID, they need the preprint ID.
+    const user = yield* EnsureUserIsLoggedIn
+
+    const { subject } = yield* ReviewRequests.ReviewRequests.getPersonaChoice({
+      reviewRequestId,
+      requesterId: user.orcid,
+    })
+
+    if (!isPreprintId(subject)) {
+      return yield* HavingProblemsPage
+    }
+
+    return RedirectResponse({ location: routeForMissing[firstMissing].href({ preprintId: subject }) })
+  },
+  Effect.catchTags({
+    ReviewRequestHasBeenPublished: showPublished,
+    ReviewRequestsAreUnavailable: () => HavingProblemsPage,
+    UnknownReviewRequest: () => PageNotFound,
+    UserIsNotLoggedIn: () => HavingProblemsPage,
+  }),
+)
 
 const routeForMissing = {
   ContactAddressVerified: Routes.RequestAReviewEnterEmailAddress,
   DecisionOnReviewNotifications: Routes.RequestAReviewReceiveNotifications,
-  PersonaForAReviewRequestWasChosen: ChooseYourPersonaByPreprintId,
 } satisfies Record<
-  ReviewRequests.ReviewRequestNotReadyToBePublished['missing'][number],
-  Pick<Routes.Route<{ preprintId: Preprints.IndeterminatePreprintId }>, 'href'>
+  Exclude<ReviewRequests.ReviewRequestNotReadyToBePublished['missing'][number], 'PersonaForAReviewRequestWasChosen'>,
+  Routes.Route<{ preprintId: Preprints.IndeterminatePreprintId }>
 >

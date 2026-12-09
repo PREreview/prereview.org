@@ -24,14 +24,15 @@ export const NeedToVerifyEmailAddressPage: ({
 
     const preprint = yield* preprints.getPreprintTitle(preprintId)
 
-    const { contactAddress } = yield* reviewRequestQueries.doesAReviewRequestNeedAContactAddressToBeVerified({
-      requesterId: user.orcid,
-      preprintId,
-    })
+    const { contactAddress, reviewRequestId } =
+      yield* reviewRequestQueries.doesAReviewRequestNeedAContactAddressToBeVerified({
+        requesterId: user.orcid,
+        preprintId,
+      })
 
     return Match.valueTags(contactAddress, {
       VerifiedContactAddress: () =>
-        RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint.id }) }),
+        RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) }),
       UnverifiedContactAddress: contactAddress =>
         renderNeedToVerifyEmailAddressPage({ preprintId: preprint.id, emailAddress: contactAddress.value, locale }),
       NoContactAddress: () =>

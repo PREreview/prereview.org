@@ -31,7 +31,7 @@ export const ReceiveNotificationsPage: (input: {
     })
 
     if (!needADecision) {
-      return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint.id }) })
+      return RedirectResponse({ location: CheckYourRequestByPreprintId.href({ preprintId: preprint.id }) })
     }
 
     return renderReceiveNotificationsPage({
@@ -74,7 +74,7 @@ export const ReceiveNotificationsSubmission: (input: {
     })
 
     if (!needADecision) {
-      return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint.id }) })
+      return RedirectResponse({ location: CheckYourRequestByPreprintId.href({ preprintId: preprint.id }) })
     }
 
     const form = ReceiveNotificationsForm.fromBody(body)
@@ -87,7 +87,7 @@ export const ReceiveNotificationsSubmission: (input: {
           yield* prereviewers.optOutOfNotificationsForReviewsPublishedInResponseToRequests(user.orcid)
         }
 
-        return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint.id }) })
+        return RedirectResponse({ location: CheckYourRequestByPreprintId.href({ preprintId: preprint.id }) })
       }),
       InvalidForm: (form: ReceiveNotificationsForm.InvalidForm) =>
         Effect.succeed(renderReceiveNotificationsPage({ preprintId: preprint.id, form, locale })),
@@ -107,3 +107,9 @@ export const ReceiveNotificationsSubmission: (input: {
         Effect.succeed(LogInResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId }) })),
     }),
 )
+
+// Until this page uses the review request ID, go through the redirect in LegacyRouter.
+const CheckYourRequestByPreprintId = {
+  href: ({ preprintId }: { preprintId: IndeterminatePreprintId }) =>
+    `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/check-your-request` as const,
+}

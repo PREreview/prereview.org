@@ -1,6 +1,5 @@
 import { pipe } from 'effect'
 import { format } from 'fp-ts-routing'
-import type { PreprintId } from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import { html, plainText, type Html } from '../../../html.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
@@ -12,11 +11,9 @@ import { StreamlinePageResponse } from '../../Response/index.ts'
 const visuallyHidden = (s: Html) => html`<span class="visually-hidden">${s}</span>`
 
 export function CheckYourRequestPage({
-  preprint,
   reviewRequest,
   locale,
 }: {
-  preprint: PreprintId
   reviewRequest: { persona: Prereviewers.Persona; reviewRequestId: Uuid.Uuid }
   locale: SupportedLocale
 }) {
@@ -30,7 +27,11 @@ export function CheckYourRequestPage({
     >`,
     main: html`
       <single-use-form>
-        <form method="post" action="${Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint })}" novalidate>
+        <form
+          method="post"
+          action="${Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId: reviewRequest.reviewRequestId })}"
+          novalidate
+        >
           <h1>${t('checkYourRequest')()}</h1>
 
           <div class="summary-card">
@@ -60,7 +61,7 @@ export function CheckYourRequestPage({
         </form>
       </single-use-form>
     `,
-    canonical: Routes.RequestAReviewCheckYourRequest.href({ preprintId: preprint }),
+    canonical: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId: reviewRequest.reviewRequestId }),
     skipToLabel: 'form',
     js: ['single-use-form.js'],
   })
