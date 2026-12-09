@@ -201,7 +201,13 @@ describe('LegacyRouter', () => {
       fc.user(),
       fc.uuid(),
       fc.constantFrom('PublishedReviewRequest', 'ReviewRequestPendingPublication'),
-      fc.constantFrom('choose-name', 'enter-email-address', 'check-your-request', 'request-published'),
+      fc.constantFrom(
+        'choose-name',
+        'enter-email-address',
+        'need-to-verify-email-address',
+        'check-your-request',
+        'request-published',
+      ),
     ],
     ([user, reviewRequestId, tag, page]) =>
       Effect.gen(function* () {

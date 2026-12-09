@@ -1,16 +1,15 @@
-import type { PreprintId } from '../../../Domain/Preprints/index.ts'
 import { html, plainText } from '../../../html.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
-import type { EmailAddress } from '../../../types/index.ts'
+import type { EmailAddress, Uuid } from '../../../types/index.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 
 export const renderNeedToVerifyEmailAddressPage = ({
-  preprintId,
+  reviewRequestId,
   emailAddress,
   locale,
 }: {
-  preprintId: PreprintId
+  reviewRequestId: Uuid.Uuid
   emailAddress: EmailAddress.EmailAddress
   locale: SupportedLocale
 }) => {
@@ -25,6 +24,6 @@ export const renderNeedToVerifyEmailAddressPage = ({
 
       <p>${t('closePageOnceVerified')()}</p>
     `,
-    canonical: Routes.RequestAReviewNeedToVerifyEmailAddress.href({ preprintId }),
+    canonical: Routes.RequestAReviewNeedToVerifyEmailAddress.href({ reviewRequestId }),
   })
 }

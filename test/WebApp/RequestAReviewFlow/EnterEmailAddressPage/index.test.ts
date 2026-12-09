@@ -1,4 +1,4 @@
-import { Effect, Layer, Option } from 'effect'
+import { Effect, Layer } from 'effect'
 import { UrlParams } from 'effect/http'
 import { Locale } from '../../../../src/Context.ts'
 import { ContactEmailAddresses } from '../../../../src/Domain/ContactEmailAddresses/index.ts'
@@ -148,9 +148,9 @@ describe('EnterEmailAddressPage', () => {
 
 describe('EnterEmailAddressSubmission', () => {
   it.effect.prop(
-    'when the form is completed for a preprint request',
-    [fc.uuid(), fc.user(), unverifiedContactAddress(), fc.emailAddress(), fc.preprintId(), fc.supportedLocale()],
-    ([reviewRequestId, user, contactAddress, emailAddress, preprintId, locale]) =>
+    'when the form is completed',
+    [fc.uuid(), fc.user(), unverifiedContactAddress(), fc.emailAddress(), fc.supportedLocale()],
+    ([reviewRequestId, user, contactAddress, emailAddress, locale]) =>
       Effect.gen(function* () {
         const startVerificationOfContactEmailAddress = vi.fn<
           (typeof ContactEmailAddresses.Service)['startVerificationOfContactEmailAddress']
@@ -164,7 +164,7 @@ describe('EnterEmailAddressSubmission', () => {
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewNeedToVerifyEmailAddress.href({ preprintId }),
+          location: Routes.RequestAReviewNeedToVerifyEmailAddress.href({ reviewRequestId }),
         })
         expect(startVerificationOfContactEmailAddress).toHaveBeenCalledWith({
           orcidId: user.orcid,
@@ -177,7 +177,6 @@ describe('EnterEmailAddressSubmission', () => {
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
             getContactAddressForAReviewRequest: () => Effect.succeed(contactAddress),
-            getPersonaChoice: () => Effect.succeed({ subject: preprintId, persona: Option.none() }),
           }),
         ]),
       ),

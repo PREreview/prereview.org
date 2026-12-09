@@ -1,8 +1,7 @@
-import { Effect, Match, Schema } from 'effect'
+import { Effect, Match } from 'effect'
 import type { UrlParams } from 'effect/http'
 import { Locale } from '../../../Context.ts'
 import { ContactEmailAddresses } from '../../../Domain/ContactEmailAddresses/index.ts'
-import * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
@@ -81,19 +80,7 @@ export const EnterEmailAddressSubmission: ({
           resumeAt: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }),
         })
 
-        // Until the next page uses the review request ID, it needs the preprint ID.
-        const { subject } = yield* ReviewRequests.ReviewRequests.getPersonaChoice({
-          reviewRequestId,
-          requesterId: user.orcid,
-        })
-
-        if (!isPreprintId(subject)) {
-          return yield* HavingProblemsPage
-        }
-
-        return RedirectResponse({
-          location: Routes.RequestAReviewNeedToVerifyEmailAddress.href({ preprintId: subject }),
-        })
+        return RedirectResponse({ location: Routes.RequestAReviewNeedToVerifyEmailAddress.href({ reviewRequestId }) })
       }),
       InvalidForm: (form: EnterEmailAddressForm.InvalidForm) =>
         Effect.succeed(renderEnterEmailAddressPage({ reviewRequestId, form, locale })),
@@ -112,5 +99,3 @@ export const EnterEmailAddressSubmission: ({
         Effect.succeed(LogInResponse({ location: Routes.RequestAReviewEnterEmailAddress.href({ reviewRequestId }) })),
     }),
 )
-
-const isPreprintId = Schema.is(Preprints.IndeterminatePreprintId)
