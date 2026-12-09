@@ -51,6 +51,10 @@ export class ReviewRequests extends Context.Service<
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
 }
 
+export const findReviewRequestByAPrereviewer = (
+  ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
+) => ReviewRequests.use(service => service.findReviewRequestByAPrereviewer(...args))
+
 export const getFiveMostRecent = ReviewRequests.use(service => service.getFiveMostRecent)
 
 export const search = (...args: Parameters<(typeof ReviewRequests.Service)['search']>) =>

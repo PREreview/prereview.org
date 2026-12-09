@@ -44,10 +44,6 @@ export const doesAPreprintHaveAReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['doesAPreprintHaveAReviewRequest']>
 ) => ReviewRequestQueries.use(service => service.doesAPreprintHaveAReviewRequest(...args))
 
-export const findReviewRequestByAPrereviewer = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['findReviewRequestByAPrereviewer']>
-) => ReviewRequestQueries.use(service => service.findReviewRequestByAPrereviewer(...args))
-
 export const getNextExpectedCommandForAUserOnAReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']>
 ) => ReviewRequestQueries.use(service => service.getNextExpectedCommandForAUserOnAReviewRequest(...args))

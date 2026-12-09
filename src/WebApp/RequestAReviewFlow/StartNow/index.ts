@@ -19,6 +19,7 @@ export const StartNow: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse,
   never,
+  | ReviewRequests.ReviewRequests
   | ReviewRequests.ReviewRequestCommands
   | ReviewRequests.ReviewRequestQueries
   | Preprints.Preprints
@@ -33,7 +34,7 @@ export const StartNow: ({
 
     const reviewRequestId = yield* ReviewRequests.findReviewRequestByAPrereviewer({
       requesterId: user.orcid,
-      preprintId: preprint.id,
+      subject: preprint.id,
     })
 
     return yield* Option.match(reviewRequestId, {
@@ -80,6 +81,7 @@ export const StartNow: ({
       PreprintIsNotFound: () => PageNotFound,
       PreprintIsUnavailable: () => HavingProblemsPage,
       ReviewRequestWasAlreadyStarted: () => HavingProblemsPage,
+      ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnableToHandleCommand: () => HavingProblemsPage,
       UnableToQuery: () => HavingProblemsPage,
       UserIsNotLoggedIn: () =>

@@ -28,7 +28,7 @@ describe('requestReviewStart', () => {
         ([preprintId, user, preprintTitle, locale, uuid, nextExpectedCommand]) =>
           Effect.gen(function* () {
             const findReviewRequestByAPrereviewer = vi.fn<
-              (typeof ReviewRequests.ReviewRequestQueries.Service)['findReviewRequestByAPrereviewer']
+              (typeof ReviewRequests.ReviewRequests.Service)['findReviewRequestByAPrereviewer']
             >(() => Effect.succeedNone)
             const getNextExpectedCommandForAUserOnAReviewRequest = vi.fn<
               (typeof ReviewRequests.ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']
@@ -38,10 +38,8 @@ describe('requestReviewStart', () => {
             >(() => Effect.void)
 
             const actual = yield* Effect.provide(_.StartNow({ preprintId }), [
-              Layer.mock(ReviewRequests.ReviewRequestQueries, {
-                findReviewRequestByAPrereviewer,
-                getNextExpectedCommandForAUserOnAReviewRequest,
-              }),
+              Layer.mock(ReviewRequests.ReviewRequests, { findReviewRequestByAPrereviewer }),
+              Layer.mock(ReviewRequests.ReviewRequestQueries, { getNextExpectedCommandForAUserOnAReviewRequest }),
               Layer.mock(ReviewRequests.ReviewRequestCommands, { startReviewRequest }),
             ])
 
@@ -52,7 +50,7 @@ describe('requestReviewStart', () => {
             })
             expect(findReviewRequestByAPrereviewer).toHaveBeenCalledWith({
               requesterId: user.orcid,
-              preprintId: preprintTitle.id,
+              subject: preprintTitle.id,
             })
             expect(startReviewRequest).toHaveBeenCalledWith({
               startedAt: expect.anything(),
@@ -106,9 +104,8 @@ describe('requestReviewStart', () => {
               Layer.succeed(LoggedInUser, user),
               Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
               Layer.mock(ReviewRequests.ReviewRequestCommands, { startReviewRequest: () => error }),
-              Layer.mock(ReviewRequests.ReviewRequestQueries, {
-                findReviewRequestByAPrereviewer: () => Effect.succeedNone,
-              }),
+              Layer.mock(ReviewRequests.ReviewRequests, { findReviewRequestByAPrereviewer: () => Effect.succeedNone }),
+              Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
               Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
             ]),
           ),
@@ -139,9 +136,10 @@ describe('requestReviewStart', () => {
             Layer.succeed(LoggedInUser, user),
             Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
             Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {
+            Layer.mock(ReviewRequests.ReviewRequests, {
               findReviewRequestByAPrereviewer: () => Effect.succeedSome(reviewRequest),
             }),
+            Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
             Layer.mock(Uuid.GenerateUuid, {}),
           ]),
         ),
@@ -177,8 +175,10 @@ describe('requestReviewStart', () => {
             Layer.succeed(LoggedInUser, user),
             Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
             Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {
+            Layer.mock(ReviewRequests.ReviewRequests, {
               findReviewRequestByAPrereviewer: () => Effect.succeedSome(reviewRequest),
+            }),
+            Layer.mock(ReviewRequests.ReviewRequestQueries, {
               getNextExpectedCommandForAUserOnAReviewRequest: () => Effect.succeed(nextExpectedCommand),
             }),
             Layer.mock(Uuid.GenerateUuid, {}),
@@ -203,6 +203,7 @@ describe('requestReviewStart', () => {
           Layer.succeed(Locale, locale),
           Layer.mock(Preprints.Preprints, {}),
           Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
+          Layer.mock(ReviewRequests.ReviewRequests, {}),
           Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
         ]),
