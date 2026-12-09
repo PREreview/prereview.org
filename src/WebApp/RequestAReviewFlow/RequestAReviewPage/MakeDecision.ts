@@ -1,5 +1,6 @@
 import { Array, Effect, Match, Option, Result, flow, identity, pipe } from 'effect'
 import type { UrlParams } from 'effect/http'
+import * as Datasets from '../../../Domain/Datasets/index.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as Decision from './Decision.ts'
 import * as RequestAReviewForm from './RequestAReviewForm.ts'
@@ -17,9 +18,24 @@ export const makeDecision = ({
       () => method === 'POST',
       () => Decision.ShowEmptyForm,
     ),
-    Effect.andThen(extractPreprintId(body)),
-    Effect.andThen(resolvePreprintId),
-    Effect.match({ onFailure: identity, onSuccess: Decision.BeginFlow }),
+    Effect.andThen(RequestAReviewForm.fromBody(body)),
+    Effect.andThen(form =>
+      form._tag === 'CompletedForm' ? Effect.succeed(form) : Effect.fail(Decision.ShowFormWithErrors(form)),
+    ),
+    Effect.andThen(({ whichPreprint }) =>
+      pipe(
+        extractPreprintId(whichPreprint),
+        Effect.andThen(resolvePreprintId),
+        Effect.map(Decision.BeginFlow),
+        Effect.catchTag(['ShowNotAPreprint', 'ShowUnsupportedDoi', 'ShowUnsupportedUrl'], decision =>
+          Option.match(findDatasetId(whichPreprint), {
+            onNone: () => Effect.fail(decision),
+            onSome: dataset => Effect.succeed(Decision.BeginFlowForADataset(dataset)),
+          }),
+        ),
+      ),
+    ),
+    Effect.match({ onFailure: identity, onSuccess: identity }),
   )
 
 const resolvePreprintId = (
@@ -38,37 +54,37 @@ const resolvePreprintId = (
     }),
   )
 
-const extractPreprintId = (
-  body: UrlParams.UrlParams,
-): Effect.Effect<
+const extractPreprintId: (
+  whichPreprint: RequestAReviewForm.CompletedForm['whichPreprint'],
+) => Effect.Effect<
   Array.NonEmptyReadonlyArray<Preprints.IndeterminatePreprintId>,
-  Decision.ShowFormWithErrors | Decision.ShowUnsupportedDoi | Decision.ShowUnsupportedUrl
-> =>
-  pipe(
-    RequestAReviewForm.fromBody(body),
-    Effect.andThen(form =>
-      form._tag === 'CompletedForm' ? Effect.succeed(form) : Effect.fail(Decision.ShowFormWithErrors(form)),
+  Decision.ShowUnsupportedDoi | Decision.ShowUnsupportedUrl
+> = flow(
+  Match.value,
+  Match.when(
+    Match.string,
+    flow(
+      Preprints.parsePreprintDoi,
+      Option.andThen(Array.of),
+      Result.fromOption(() => Decision.ShowUnsupportedDoi),
     ),
-    Effect.andThen(form =>
-      pipe(
-        Match.value(form.whichPreprint),
-        Match.when(
-          Match.string,
-          flow(
-            Preprints.parsePreprintDoi,
-            Option.andThen(Array.of),
-            Result.fromOption(() => Decision.ShowUnsupportedDoi),
-          ),
-        ),
-        Match.when(
-          Match.instanceOfUnsafe(URL),
-          flow(
-            Preprints.fromUrl,
-            Array.match({ onEmpty: () => Result.fail(Decision.ShowUnsupportedUrl), onNonEmpty: Result.succeed }),
-          ),
-        ),
-        Match.exhaustive,
-        Effect.fromResult,
-      ),
+  ),
+  Match.when(
+    Match.instanceOfUnsafe(URL),
+    flow(
+      Preprints.fromUrl,
+      Array.match({ onEmpty: () => Result.fail(Decision.ShowUnsupportedUrl), onNonEmpty: Result.succeed }),
     ),
-  )
+  ),
+  Match.exhaustive,
+  Effect.fromResult,
+)
+
+const findDatasetId: (
+  whichPreprint: RequestAReviewForm.CompletedForm['whichPreprint'],
+) => Option.Option<Datasets.DatasetId> = flow(
+  Match.value,
+  Match.when(Match.string, Datasets.parseDatasetDoi),
+  Match.when(Match.instanceOfUnsafe(URL), Datasets.fromUrl),
+  Match.exhaustive,
+)

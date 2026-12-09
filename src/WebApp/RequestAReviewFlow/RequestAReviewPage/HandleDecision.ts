@@ -16,6 +16,10 @@ export const handleDecision = Match.typeTags<Decision.Decision, Effect.Effect<Re
     Effect.succeed(
       Response.RedirectResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId: preprint }) }),
     ),
+  BeginFlowForADataset: ({ dataset }) =>
+    Effect.succeed(
+      Response.RedirectResponse({ location: Routes.RequestAReviewOfThisDataset.href({ datasetId: dataset }) }),
+    ),
   ShowError: () => HavingProblemsPage,
   ShowFormWithErrors: ({ form }) => Locale.useSync(locale => RequestAPrereviewPage(form, locale)),
   ShowNotAPreprint: () => Locale.useSync(locale => NotAPreprintPage(locale)),

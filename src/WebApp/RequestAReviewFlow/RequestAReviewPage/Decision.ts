@@ -1,8 +1,10 @@
+import type * as Datasets from '../../../Domain/Datasets/index.ts'
 import type { IndeterminatePreprintId, PreprintId } from '../../../Domain/Preprints/index.ts'
 import type * as RequestAReviewForm from './RequestAReviewForm.ts'
 
 export type Decision =
   | BeginFlow
+  | BeginFlowForADataset
   | ShowError
   | ShowNotAPreprint
   | ShowUnknownPreprint
@@ -14,6 +16,11 @@ export type Decision =
 export interface BeginFlow {
   _tag: 'BeginFlow'
   preprint: PreprintId
+}
+
+export interface BeginFlowForADataset {
+  _tag: 'BeginFlowForADataset'
+  dataset: Datasets.DatasetId
 }
 
 export interface ShowError {
@@ -47,6 +54,11 @@ export interface ShowEmptyForm {
 }
 
 export const BeginFlow = (preprint: PreprintId): BeginFlow => ({ _tag: 'BeginFlow', preprint })
+
+export const BeginFlowForADataset = (dataset: Datasets.DatasetId): BeginFlowForADataset => ({
+  _tag: 'BeginFlowForADataset',
+  dataset,
+})
 
 export const ShowError: ShowError = { _tag: 'ShowError' }
 

@@ -1,5 +1,6 @@
-import { Array, Effect, Layer, Option, Result, Tuple } from 'effect'
+import { Array, Effect, Layer, Option, Predicate, Result, Tuple } from 'effect'
 import { UrlParams } from 'effect/http'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import {
   BiorxivOrMedrxivPreprintId,
@@ -22,6 +23,24 @@ import { describe, expect, it, vi } from '../../../vitest.ts'
 
 describe('makeDecision', () => {
   describe('when the form has been submitted', () => {
+    it.effect.prop(
+      'when it is a dataset',
+      [
+        fc.oneof(
+          fc.datasetId().map(id => Tuple.make(id.value.toString(), id)),
+          fc.supportedDatasetUrl().map(([url, id]) => Tuple.make(url.href, id)),
+        ),
+      ],
+      ([[value, expected]]) =>
+        Effect.gen(function* () {
+          const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
+
+          expect(actual).toStrictEqual({ _tag: 'BeginFlowForADataset', dataset: expected })
+        }).pipe(
+          Effect.provide(Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new Preprints.NotAPreprint({}) })),
+        ),
+    )
+
     it.effect.prop(
       'when the form is valid',
       [
@@ -123,7 +142,10 @@ describe('makeDecision', () => {
       'when it is not a preprint',
       [
         fc.oneof(
-          fc.indeterminatePreprintIdWithDoi().map(id => id.value),
+          fc
+            .indeterminatePreprintIdWithDoi()
+            .map(id => id.value)
+            .filter(Predicate.not(Datasets.isDatasetDoi)),
           fc.supportedPreprintUrl().map(([url]) => url.href),
         ),
       ],
@@ -153,7 +175,7 @@ describe('makeDecision', () => {
         ),
     )
 
-    it.effect.prop('when it is not a supported DOI', [fc.nonPreprintDoi()], ([value]) =>
+    it.effect.prop('when it is not a supported DOI', [fc.nonPreprintOrDatasetDoi()], ([value]) =>
       Effect.gen(function* () {
         const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
 
@@ -161,12 +183,20 @@ describe('makeDecision', () => {
       }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, {}))),
     )
 
-    it.effect.prop('when it is not a supported URL', [fc.nonPreprintUrl().map(url => url.href)], ([value]) =>
-      Effect.gen(function* () {
-        const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
+    it.effect.prop(
+      'when it is not a supported URL',
+      [
+        fc
+          .nonPreprintUrl()
+          .filter(url => Option.isNone(Datasets.fromUrl(url)))
+          .map(url => url.href),
+      ],
+      ([value]) =>
+        Effect.gen(function* () {
+          const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
 
-        expect(actual).toStrictEqual({ _tag: 'ShowUnsupportedUrl' })
-      }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, {}))),
+          expect(actual).toStrictEqual({ _tag: 'ShowUnsupportedUrl' })
+        }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, {}))),
     )
 
     it.effect.prop(

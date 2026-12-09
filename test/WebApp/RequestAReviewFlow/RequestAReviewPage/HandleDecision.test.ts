@@ -19,6 +19,18 @@ describe('handleDecision', () => {
     }).pipe(Effect.provide(Layer.succeed(Locale, locale))),
   )
 
+  it.effect.prop('with a BeginFlowForADataset decision', [fc.datasetId(), fc.supportedLocale()], ([dataset, locale]) =>
+    Effect.gen(function* () {
+      const actual = yield* _.handleDecision({ _tag: 'BeginFlowForADataset', dataset })
+
+      expect(actual).toStrictEqual({
+        _tag: 'RedirectResponse',
+        status: StatusCodes.SeeOther,
+        location: Routes.RequestAReviewOfThisDataset.href({ datasetId: dataset }),
+      })
+    }).pipe(Effect.provide(Layer.succeed(Locale, locale))),
+  )
+
   it.effect.prop('with a ShowError decision', [fc.supportedLocale()], ([locale]) =>
     Effect.gen(function* () {
       const actual = yield* _.handleDecision({ _tag: 'ShowError' })
