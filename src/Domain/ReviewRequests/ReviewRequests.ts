@@ -4,6 +4,7 @@ import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
+import { GetPersonaChoice } from './GetPersonaChoice/index.ts'
 import { GetReviewRequestForAPrereviewer } from './GetReviewRequestForAPrereviewer/index.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
@@ -19,6 +20,7 @@ export class ReviewRequests extends Context.Service<
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
     getFiveMostRecent: GetFiveMostRecent
+    getPersonaChoice: GetPersonaChoice
     getReviewRequestForAPrereviewer: GetReviewRequestForAPrereviewer
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     getReviewRequestToCategorize: GetReviewRequestToCategorize
@@ -35,6 +37,9 @@ export class ReviewRequests extends Context.Service<
   static readonly findReviewRequestByAPrereviewer = (
     ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
   ) => ReviewRequests.use(service => service.findReviewRequestByAPrereviewer(...args))
+
+  static readonly getPersonaChoice = (...args: Parameters<(typeof ReviewRequests.Service)['getPersonaChoice']>) =>
+    ReviewRequests.use(service => service.getPersonaChoice(...args))
 
   static readonly getReviewRequestForAPrereviewer = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestForAPrereviewer']>
@@ -81,6 +86,7 @@ export const layer = pipe(
         getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
         getFiveMostRecent: yield* GetFiveMostRecent,
+        getPersonaChoice: yield* GetPersonaChoice,
         listForPrereviewer: yield* ListForPrereviewer,
         recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
         search: yield* Search,
