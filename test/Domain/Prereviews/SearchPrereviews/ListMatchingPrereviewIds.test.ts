@@ -35,6 +35,13 @@ const preprintReviewImported = ({
     topics,
   })
 
+const preprintReviewWithdrawalImported = (preprintReviewId: number) =>
+  new Events.PreprintReviewWithdrawalImported({
+    preprintReviewId,
+    withdrawnAt: 'not available from import source',
+    reason: { _tag: 'CodeOfConductViolation' },
+  })
+
 const preprintReviewWasWithdrawn = (preprintReviewId: number) =>
   new Events.PreprintReviewWasWithdrawn({
     preprintReviewId,
@@ -103,6 +110,22 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     }),
   ],
   ['a page after the last', { page: 3 }, sevenReviews, Result.fail(new _.PageNotFound())],
+  [
+    'without preprint reviews with imported withdrawals',
+    { page: 1 },
+    [...sevenReviews, preprintReviewWithdrawalImported(7), preprintReviewWithdrawalImported(6)],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      ids: [
+        _.MatchingPrereviewId.PreprintReview({ id: 5 }),
+        _.MatchingPrereviewId.PreprintReview({ id: 4 }),
+        _.MatchingPrereviewId.PreprintReview({ id: 3 }),
+        _.MatchingPrereviewId.PreprintReview({ id: 2 }),
+        _.MatchingPrereviewId.PreprintReview({ id: 1 }),
+      ],
+    }),
+  ],
   [
     'without withdrawn preprint reviews',
     { page: 1 },
