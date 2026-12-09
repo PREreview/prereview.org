@@ -23,7 +23,9 @@ export function CheckYourRequestPage({
   const t = translate(locale, 'request-review-flow')
   return StreamlinePageResponse({
     title: pipe(t('checkYourRequest')(), plainText),
-    nav: html`<a href="${Routes.RequestAReviewChooseYourPersona.href({ preprintId: preprint })}" class="back"
+    nav: html`<a
+      href="${Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId: reviewRequest.reviewRequestId })}"
+      class="back"
       >${translate(locale, 'forms', 'backLink')()}</a
     >`,
     main: html`
@@ -41,7 +43,8 @@ export function CheckYourRequestPage({
                 <dt>${t('publishedName')()}</dt>
                 <dd>${displayAuthor(reviewRequest.persona)}</dd>
                 <dd>
-                  <a href="${Routes.RequestAReviewChooseYourPersona.href({ preprintId: preprint })}"
+                  <a
+                    href="${Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId: reviewRequest.reviewRequestId })}"
                     >${t('changeName')({ visuallyHidden })}</a
                   >
                 </dd>

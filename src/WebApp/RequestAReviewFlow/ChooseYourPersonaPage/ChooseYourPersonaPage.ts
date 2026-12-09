@@ -1,27 +1,36 @@
-import { Match, pipe, Result } from 'effect'
+import { Match, pipe, Result, Schema } from 'effect'
 import { format } from 'fp-ts-routing'
-import type { PreprintId } from '../../../Domain/Preprints/index.ts'
+import * as Datasets from '../../../Domain/Datasets/index.ts'
+import * as Preprints from '../../../Domain/Preprints/index.ts'
 import type * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import { html, plainText, rawHtml, type Html } from '../../../html.ts'
+import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { preprintReviewsMatch } from '../../../routes.ts'
 import { errorPrefix, errorSummary, saveAndContinueButton } from '../../../shared-translation-elements.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
+import type { Uuid } from '../../../types/Uuid.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 import type { ChooseYourPersonaForm, InvalidForm } from './ChooseYourPersonaForm.ts'
 
 const definition = (text: Html) => html`<dfn>${text}</dfn>`
 
+const isDatasetId = Schema.is(Datasets.DatasetId)
+
+const isPreprintId = Schema.is(Preprints.IndeterminatePreprintId)
+
 export function ChooseYourPersonaPage({
   form,
-  preprint,
+  reviewRequestId,
+  subject,
   publicPersona,
   pseudonymPersona,
   locale,
 }: {
   form: ChooseYourPersonaForm
-  preprint: PreprintId
+  reviewRequestId: Uuid
+  subject: Preprints.IndeterminatePreprintId | Datasets.DatasetId
   publicPersona: Prereviewers.PublicPersona
   pseudonymPersona: Prereviewers.PseudonymPersona
   locale: SupportedLocale
@@ -32,11 +41,25 @@ export function ChooseYourPersonaPage({
   return StreamlinePageResponse({
     status: hasAnError ? StatusCodes.BadRequest : StatusCodes.OK,
     title: pipe(t('whatNameWouldYouLikeToUse')(), errorPrefix(locale, hasAnError), plainText),
-    nav: html`<a href="${format(preprintReviewsMatch.formatter, { id: preprint })}" class="back"
-      >${t('backToPreprint')()}</a
-    >`,
+    nav: Match.value(subject).pipe(
+      Match.when(
+        isDatasetId,
+        datasetId =>
+          html`<a href="${Routes.DatasetReviews.href({ datasetId })}" class="back"
+            ><span ${languageAttributesFor('en')}>Back to dataset</span></a
+          >`,
+      ),
+      Match.when(
+        isPreprintId,
+        preprintId =>
+          html`<a href="${format(preprintReviewsMatch.formatter, { id: preprintId })}" class="back"
+            >${t('backToPreprint')()}</a
+          >`,
+      ),
+      Match.exhaustive,
+    ),
     main: html`
-      <form method="post" action="${Routes.RequestAReviewChooseYourPersona.href({ preprintId: preprint })}" novalidate>
+      <form method="post" action="${Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId })}" novalidate>
         ${hasAnError ? pipe(form, toErrorItems(locale), errorSummary(locale)) : ''}
 
         <div ${rawHtml(hasAnError ? 'class="error"' : '')}>
@@ -130,7 +153,7 @@ export function ChooseYourPersonaPage({
         ${saveAndContinueButton(locale)}
       </form>
     `,
-    canonical: Routes.RequestAReviewChooseYourPersona.href({ preprintId: preprint }),
+    canonical: Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId }),
     skipToLabel: 'form',
     js: hasAnError ? ['error-summary.js'] : [],
   })

@@ -1,5 +1,5 @@
-import { Array, Effect, pipe, Schema, SchemaTransformation } from 'effect'
-import { HttpRouter, HttpServerError, HttpServerRequest } from 'effect/http'
+import { Array, Effect, flow, Option, pipe, Schema, SchemaTransformation } from 'effect'
+import { HttpRouter, HttpServerError, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { format } from 'fp-ts-routing'
 import { Locale } from '../../Context.ts'
 import * as Preprints from '../../Domain/Preprints/index.ts'
@@ -8,11 +8,16 @@ import {
   BiorxivOrMedrxivPreprintId,
   ZenodoOrAfricarxivPreprintId,
 } from '../../Domain/Preprints/index.ts'
+import * as ReviewRequests from '../../Domain/ReviewRequests/index.ts'
+import { ensureUserIsLoggedIn } from '../../HttpMiddleware/index.ts'
 import * as Routes from '../../routes.ts'
 import * as StatusCodes from '../../StatusCodes.ts'
 import { Doi } from '../../types/Doi.ts'
 import { Slug } from '../../types/Slug.ts'
 import { UuidSchema } from '../../types/Uuid.ts'
+import { LoggedInUser } from '../../user.ts'
+import { HavingProblemsPage } from '../HavingProblemsPage/index.ts'
+import { PageNotFound } from '../PageNotFound/index.ts'
 import * as Response from '../Response/index.ts'
 import { RedirectResponse } from '../Response/index.ts'
 import { removedForNowPage } from './RemovedForNowPage.ts'
@@ -36,6 +41,31 @@ const MakeQueryRoute = <A, I extends { readonly [K in keyof I]: string | Readonl
       ),
       Effect.andThen(response),
       Effect.andThen(Response.toHttpServerResponse),
+    ),
+  )
+
+const useMiddleware = <Routes extends ReadonlyArray<HttpRouter.Route<unknown, unknown>>, E, R>(
+  routes: Routes,
+  middleware: (
+    handler: Effect.Effect<
+      HttpServerResponse.HttpServerResponse,
+      HttpRouter.Route.Error<Routes[number]>,
+      HttpRouter.Route.Context<Routes[number]>
+    >,
+  ) => Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>,
+) =>
+  Array.map(routes, route =>
+    HttpRouter.route(
+      route.method,
+      route.path,
+      middleware(
+        route.handler as Effect.Effect<
+          HttpServerResponse.HttpServerResponse,
+          HttpRouter.Route.Error<Routes[number]>,
+          HttpRouter.Route.Context<Routes[number]>
+        >,
+      ),
+      { uninterruptible: route.uninterruptible },
     ),
   )
 
@@ -298,6 +328,38 @@ const BlogPostRoutes = Array.map(
   slug => MakeRoute(`/${slug}`, movedPermanently(Routes.BlogPost.href({ slug: Slug(slug) }))),
 )
 
+const LegacyRoutesRequiringAUser = [
+  MakeRoute(
+    '/preprints/:preprintId/request-a-prereview/choose-name',
+    pipe(
+      HttpRouter.schemaParams(Schema.Struct({ preprintId: PreprintIdSchema })),
+      Effect.andThen(({ preprintId }) =>
+        pipe(
+          LoggedInUser,
+          Effect.andThen(user =>
+            ReviewRequests.ReviewRequests.findReviewRequestByAPrereviewer({
+              requesterId: user.orcid,
+              subject: preprintId,
+            }),
+          ),
+          Effect.flatMap(
+            Option.match({
+              onNone: (): Effect.Effect<Response.Response, never, Locale> => PageNotFound,
+              onSome: ({ id }) =>
+                Effect.succeed(
+                  RedirectResponse({
+                    location: Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId: id }),
+                  }),
+                ),
+            }),
+          ),
+          Effect.catchTag('ReviewRequestsAreUnavailable', () => HavingProblemsPage),
+        ),
+      ),
+    ),
+  ),
+]
+
 export const LegacyRouter = [
   MakeRoute(
     '/10.1101/:suffix',
@@ -450,6 +512,13 @@ export const LegacyRouter = [
   MakeRoute('/)', movedPermanently(Routes.HomePage)),
   MakeRoute('/),', movedPermanently(Routes.HomePage)),
   ...BlogPostRoutes,
+  ...useMiddleware(
+    LegacyRoutesRequiringAUser,
+    flow(
+      ensureUserIsLoggedIn,
+      Effect.map(HttpServerResponse.setHeaders({ 'Cache-Control': 'no-cache, private', Vary: 'Cookie' })),
+    ),
+  ),
 ]
 
 function movedPermanently(location: string) {

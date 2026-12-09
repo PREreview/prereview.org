@@ -6,6 +6,7 @@ import { Doi } from '../../../src/types/Doi.ts'
 import { Name } from '../../../src/types/Name.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
 import { Pseudonym } from '../../../src/types/Pseudonym.ts'
+import { Uuid } from '../../../src/types/Uuid.ts'
 import * as ChooseYourPersonaForm from '../../../src/WebApp/RequestAReviewFlow/ChooseYourPersonaPage/ChooseYourPersonaForm.ts'
 import * as _ from '../../../src/WebApp/RequestAReviewFlow/ChooseYourPersonaPage/ChooseYourPersonaPage.ts'
 import { expect, test } from '../../base.ts'
@@ -17,14 +18,17 @@ const publicPersona = new Prereviewers.PublicPersona({
 
 const pseudonymPersona = new Prereviewers.PseudonymPersona({ pseudonym: Pseudonym('Orange Panda') })
 
-const preprint = new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') })
+const reviewRequestId = Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
+
+const subject = new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') })
 
 const locale = DefaultLocale
 
 test('content looks right', async ({ showPage }) => {
   const response = _.ChooseYourPersonaPage({
     form: new ChooseYourPersonaForm.EmptyForm(),
-    preprint,
+    reviewRequestId,
+    subject,
     publicPersona,
     pseudonymPersona,
     locale,
@@ -40,7 +44,8 @@ test('content looks right when fields are missing', async ({ showPage }) => {
     form: new ChooseYourPersonaForm.InvalidForm({
       chooseYourPersona: Result.fail(new ChooseYourPersonaForm.Missing()),
     }),
-    preprint,
+    reviewRequestId,
+    subject,
     publicPersona,
     pseudonymPersona,
     locale,

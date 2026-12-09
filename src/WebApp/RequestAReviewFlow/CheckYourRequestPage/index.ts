@@ -105,11 +105,17 @@ export const CheckYourRequestSubmission: ({
     }),
 )
 
+// Until this page uses the review request ID, go through the redirect in LegacyRouter.
+const ChooseYourPersonaByPreprintId = {
+  href: ({ preprintId }: { preprintId: Preprints.IndeterminatePreprintId }) =>
+    `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/choose-name` as const,
+}
+
 const routeForMissing = {
   ContactAddressVerified: Routes.RequestAReviewEnterEmailAddress,
   DecisionOnReviewNotifications: Routes.RequestAReviewReceiveNotifications,
-  PersonaForAReviewRequestWasChosen: Routes.RequestAReviewChooseYourPersona,
+  PersonaForAReviewRequestWasChosen: ChooseYourPersonaByPreprintId,
 } satisfies Record<
   ReviewRequests.ReviewRequestNotReadyToBePublished['missing'][number],
-  Routes.Route<{ preprintId: Preprints.IndeterminatePreprintId }>
+  Pick<Routes.Route<{ preprintId: Preprints.IndeterminatePreprintId }>, 'href'>
 >

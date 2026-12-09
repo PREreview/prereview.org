@@ -305,10 +305,9 @@ export const RequestAReviewStartNow = Route({
 })
 
 export const RequestAReviewChooseYourPersona = Route({
-  path: '/preprints/:preprintId/request-a-prereview/choose-name',
-  href: params =>
-    `/preprints/${encodeURIComponent(Schema.encodeSync(PreprintIdSchema)(params.preprintId))}/request-a-prereview/choose-name`,
-  schema: Schema.Struct({ preprintId: PreprintIdSchema }),
+  path: '/request-a-review/:reviewRequestId/choose-name',
+  href: params => `/request-a-review/${params.reviewRequestId}/choose-name`,
+  schema: Schema.Struct({ reviewRequestId: Uuid.UuidSchema }),
 })
 
 export const RequestAReviewEnterEmailAddress = Route({

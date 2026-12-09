@@ -104,10 +104,14 @@ describe('CheckYourRequestPage', () => {
           Array<
             [
               ReviewRequests.ReviewRequestNotReadyToBePublished['missing'],
-              Routes.Route<{ preprintId: Preprints.IndeterminatePreprintId }>,
+              Pick<Routes.Route<{ preprintId: Preprints.IndeterminatePreprintId }>, 'href'>,
             ]
           >
-        >(Tuple.make(['PersonaForAReviewRequestWasChosen'], Routes.RequestAReviewChooseYourPersona)),
+        >(
+          Tuple.make(['PersonaForAReviewRequestWasChosen'], {
+            href: ({ preprintId }) => `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/choose-name`,
+          }),
+        ),
       ],
       ([preprintId, user, preprintTitle, locale, [missing, expected]]) =>
         Effect.gen(function* () {
@@ -398,7 +402,7 @@ describe('CheckYourRequestSubmission', () => {
           expect(actual).toStrictEqual({
             _tag: 'RedirectResponse',
             status: StatusCodes.SeeOther,
-            location: Routes.RequestAReviewChooseYourPersona.href({ preprintId }),
+            location: `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/choose-name`,
           })
         }).pipe(
           Effect.provide([

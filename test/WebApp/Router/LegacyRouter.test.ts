@@ -1,6 +1,7 @@
 import { Effect, HashSet, Layer, Redacted } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { EnabledLocales, Locale } from '../../../src/Context.ts'
+import * as ReviewRequests from '../../../src/Domain/ReviewRequests/index.ts'
 import * as FeatureFlags from '../../../src/FeatureFlags.ts'
 import { rawHtml } from '../../../src/html.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
@@ -8,8 +9,10 @@ import * as OrcidOauth from '../../../src/OrcidOauth.ts'
 import { PublicUrl } from '../../../src/public-url.ts'
 import { SpotlightBanners } from '../../../src/SpotlightBanners/index.ts'
 import * as StatusCodes from '../../../src/StatusCodes.ts'
+import { LoggedInUser } from '../../../src/user.ts'
 import * as _ from '../../../src/WebApp/Router/LegacyRouter.ts'
 import { TemplatePage } from '../../../src/WebApp/TemplatePage.ts'
+import * as fc from '../../fc.ts'
 import { shouldNotBeCalled } from '../../should-not-be-called.ts'
 import { describe, expect, it } from '../../vitest.ts'
 
@@ -95,7 +98,11 @@ describe('LegacyRouter', () => {
         OrcidOauth.layer({ url: new URL('http://orcid.test'), clientId: 'id', clientSecret: Redacted.make('secret') }),
       ),
       Effect.provideService(PublicUrl, new URL('http://example.com')),
-      Effect.provide([FeatureFlags.layerDefaults, Layer.mock(SpotlightBanners, {})]),
+      Effect.provide([
+        FeatureFlags.layerDefaults,
+        Layer.mock(ReviewRequests.ReviewRequests, {}),
+        Layer.mock(SpotlightBanners, {}),
+      ]),
     ),
   )
 
@@ -141,7 +148,11 @@ describe('LegacyRouter', () => {
         }),
       ),
       Effect.provideService(PublicUrl, new URL('http://example.com')),
-      Effect.provide([FeatureFlags.layerDefaults, Layer.mock(SpotlightBanners, {})]),
+      Effect.provide([
+        FeatureFlags.layerDefaults,
+        Layer.mock(ReviewRequests.ReviewRequests, {}),
+        Layer.mock(SpotlightBanners, {}),
+      ]),
     ),
   )
 
@@ -176,7 +187,49 @@ describe('LegacyRouter', () => {
         }),
       ),
       Effect.provideService(PublicUrl, new URL('http://example.com')),
-      Effect.provide([FeatureFlags.layerDefaults, Layer.mock(SpotlightBanners, {})]),
+      Effect.provide([
+        FeatureFlags.layerDefaults,
+        Layer.mock(ReviewRequests.ReviewRequests, {}),
+        Layer.mock(SpotlightBanners, {}),
+      ]),
     ),
+  )
+
+  it.effect.prop(
+    'redirects choosing a name for a preprint to the review request',
+    [fc.user(), fc.uuid(), fc.constantFrom('PublishedReviewRequest', 'ReviewRequestPendingPublication')],
+    ([user, reviewRequestId, tag]) =>
+      Effect.gen(function* () {
+        const request = HttpServerRequest.fromWeb(
+          new Request('http://localhost/preprints/doi-10.1101-2020.08.27.270835/request-a-prereview/choose-name'),
+        )
+
+        const response = yield* handleRequest(request)
+
+        expect(response.status).toStrictEqual(StatusCodes.SeeOther)
+        expect(response.headers['location']).toStrictEqual(`/request-a-review/${reviewRequestId}/choose-name`)
+        expect(response.headers['cache-control']).toStrictEqual('no-cache, private')
+        expect(response.headers['vary']).toStrictEqual('Cookie')
+      }).pipe(
+        Effect.provideService(TemplatePage, shouldNotBeCalled),
+        Effect.provideService(Locale, DefaultLocale),
+        Effect.provideService(EnabledLocales, HashSet.empty()),
+        Effect.provideService(LoggedInUser, user),
+        Effect.provide(
+          OrcidOauth.layer({
+            url: new URL('http://orcid.test'),
+            clientId: 'id',
+            clientSecret: Redacted.make('secret'),
+          }),
+        ),
+        Effect.provideService(PublicUrl, new URL('http://example.com')),
+        Effect.provide([
+          FeatureFlags.layerDefaults,
+          Layer.mock(ReviewRequests.ReviewRequests, {
+            findReviewRequestByAPrereviewer: () => Effect.succeedSome({ _tag: tag, id: reviewRequestId }),
+          }),
+          Layer.mock(SpotlightBanners, {}),
+        ]),
+      ),
   )
 })
