@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Tuple } from 'effect'
 import * as Datasets from '../../../src/Domain/Datasets/index.ts'
 import * as _ from '../../../src/Domain/Events/Events.ts'

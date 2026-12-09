@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Data, Effect, flow, Match, Option, pipe, Result, Struct } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import * as Datasets from '../../../Domain/Datasets/index.ts'

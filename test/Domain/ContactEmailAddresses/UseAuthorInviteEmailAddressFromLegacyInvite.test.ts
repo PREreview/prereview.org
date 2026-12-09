@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option, Result } from 'effect'
 import { ContactEmailAddressHasAlreadyBeenVerified } from '../../../src/Domain/ContactEmailAddresses/Errors.ts'
 import * as _ from '../../../src/Domain/ContactEmailAddresses/UseAuthorInviteEmailAddressFromLegacyInvite.ts'

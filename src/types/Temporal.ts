@@ -1,5 +1,4 @@
-import { Temporal } from '@js-temporal/polyfill'
-import { Clock, Effect, type Order, Schema, SchemaGetter, SchemaIssue } from 'effect'
+import { Clock, Effect, Order, Schema, SchemaGetter, SchemaIssue } from 'effect'
 
 export type Instant = Temporal.Instant
 export type PlainDate = Temporal.PlainDate
@@ -111,6 +110,8 @@ export const InstantFromMillisecondsSchema = Schema.Number.pipe(
   }),
 )
 
-export const OrderPlainDate: Order.Order<Temporal.PlainDate> = (self, that) => Temporal.PlainDate.compare(self, that)
+export const OrderPlainDate: Order.Order<Temporal.PlainDate> = (self, that) =>
+  Order.Number(Temporal.PlainDate.compare(self, that), 0)
 
-export const OrderInstant: Order.Order<Temporal.Instant> = (self, that) => Temporal.Instant.compare(self, that)
+export const OrderInstant: Order.Order<Temporal.Instant> = (self, that) =>
+  Order.Number(Temporal.Instant.compare(self, that), 0)

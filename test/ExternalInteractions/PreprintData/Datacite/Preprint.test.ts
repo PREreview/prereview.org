@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Effect } from 'effect'
 import { Datacite } from '../../../../src/ExternalApis/index.ts'
 import { LanguageDetection } from '../../../../src/ExternalInteractions/index.ts'

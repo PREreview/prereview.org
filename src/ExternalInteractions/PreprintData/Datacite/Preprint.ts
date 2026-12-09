@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Effect, flow, Match, Option, pipe, Result, Struct } from 'effect'
 import { Url } from 'effect/http'
 import { encode } from 'html-entities'

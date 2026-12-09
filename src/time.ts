@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Match, pipe } from 'effect'
 import { html } from './html.ts'
 

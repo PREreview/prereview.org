@@ -1,6 +1,5 @@
 import type { OpenRouterClient } from '@effect/ai-openrouter'
 import type { Tokenizer } from '@huggingface/tokenizers'
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Effect, Order, pipe, Record, Schema } from 'effect'
 import type { SqlClient, SqlError } from 'effect/sql'
 import type { LanguageCode } from 'iso-639-1'

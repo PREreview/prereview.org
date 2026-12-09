@@ -1,7 +1,6 @@
 import { NodeFileSystem, NodeHttpServer } from '@effect/platform-node'
 import { LibsqlClient } from '@effect/sql-libsql'
 import { PgClient } from '@effect/sql-pg'
-import { Temporal } from '@js-temporal/polyfill'
 import {
   test as baseTest,
   expect,

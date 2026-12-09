@@ -1,4 +1,3 @@
-import type { Temporal } from '@js-temporal/polyfill'
 import { Array, Match, Option, pipe, Result, type Types } from 'effect'
 import type { EmailAddress } from '../../types/EmailAddress.ts'
 import type { OrcidId } from '../../types/OrcidId.ts'

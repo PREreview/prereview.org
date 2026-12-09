@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option, Result } from 'effect'
 import * as _ from '../../../../src/Domain/Comments/GetDataForZenodoRecord/Query.ts'
 import * as Comments from '../../../../src/Domain/Comments/index.ts'

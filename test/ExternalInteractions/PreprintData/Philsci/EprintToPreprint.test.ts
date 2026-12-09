@@ -1,5 +1,4 @@
 import { NodeFileSystem } from '@effect/platform-node'
-import { Temporal } from '@js-temporal/polyfill'
 import { Effect, FileSystem, flow, pipe, Schema } from 'effect'
 import { PhilsciPreprintId, Preprint } from '../../../../src/Domain/Preprints/index.ts'
 import { Philsci } from '../../../../src/ExternalApis/index.ts'

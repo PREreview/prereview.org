@@ -1,4 +1,3 @@
-import type { Temporal } from '@js-temporal/polyfill'
 import { Array, Option, Result } from 'effect'
 import * as Events from '../Events/index.ts'
 import { Commands } from '../Events/index.ts'

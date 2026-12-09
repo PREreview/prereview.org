@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option, Result } from 'effect'
 import * as _ from '../../../src/Domain/AuthorInvites/GetPersonaChoice.ts'
 import { DryadDatasetId } from '../../../src/Domain/Datasets/index.ts'

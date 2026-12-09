@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Equal, Option, Result, Tuple } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'

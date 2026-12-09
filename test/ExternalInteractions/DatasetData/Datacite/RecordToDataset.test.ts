@@ -1,5 +1,4 @@
 import { NodeFileSystem } from '@effect/platform-node'
-import { Temporal } from '@js-temporal/polyfill'
 import { Effect, FileSystem, Layer, pipe, Schema } from 'effect'
 import { URL } from 'node:url'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'

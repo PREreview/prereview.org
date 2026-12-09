@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option } from 'effect'
 import { v4 } from 'uuid'
 import * as Events from '../src/Domain/Events/index.ts'

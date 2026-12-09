@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option } from 'effect'
 import type { PreprintPrereview, RapidPrereview } from '../../src/Domain/PreprintReviews/index.ts'
 import { BiorxivPreprintId, Preprint } from '../../src/Domain/Preprints/index.ts'

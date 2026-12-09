@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { BiorxivPreprintId, Preprint } from '../../src/Domain/Preprints/index.ts'
 import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'

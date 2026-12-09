@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Result } from 'effect'
 import { JxivPreprintId, Preprint } from '../../../../src/Domain/Preprints/index.ts'
 import { JapanLinkCenter } from '../../../../src/ExternalApis/index.ts'

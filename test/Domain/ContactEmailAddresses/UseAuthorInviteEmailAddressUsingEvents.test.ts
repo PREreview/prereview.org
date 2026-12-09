@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option, Result } from 'effect'
 import {
   AcceptedInvitationIsNotFound,

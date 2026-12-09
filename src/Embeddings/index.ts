@@ -1,7 +1,6 @@
 import { OpenRouterClient } from '@effect/ai-openrouter'
 import { PgClient } from '@effect/sql-pg'
 import { Tokenizer } from '@huggingface/tokenizers'
-import type { Temporal } from '@js-temporal/polyfill'
 import { Array, Context, Effect, Layer, pipe, Struct } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { IndeterminatePreprintId } from '../Domain/Preprints/index.ts'

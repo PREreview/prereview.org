@@ -1,6 +1,5 @@
 import { NodeFileSystem } from '@effect/platform-node'
 import { assertEquals } from '@effect/vitest/utils'
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Effect, FileSystem, HashSet, Layer, pipe, Schema, Struct } from 'effect'
 import { Locale } from '../../../../src/Context.ts'
 import { BiorxivPreprintId } from '../../../../src/Domain/Preprints/index.ts'

@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Effect } from 'effect'
 import type { SqlClient } from 'effect/sql'
 import { TestClock } from 'effect/testing'

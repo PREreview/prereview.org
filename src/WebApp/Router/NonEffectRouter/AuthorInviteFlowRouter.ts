@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Effect, flow, pipe, Redacted } from 'effect'
 import * as P from 'fp-ts-routing'
 import { concatAll } from 'fp-ts/lib/Monoid.js'

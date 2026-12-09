@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option } from 'effect'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../../src/Domain/Prereviewers/index.ts'

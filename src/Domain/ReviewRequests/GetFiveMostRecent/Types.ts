@@ -1,4 +1,3 @@
-import type { Temporal } from '@js-temporal/polyfill'
 import { Data } from 'effect'
 import type { FieldId } from '../../../types/field.ts'
 import type { SubfieldId } from '../../../types/subfield.ts'

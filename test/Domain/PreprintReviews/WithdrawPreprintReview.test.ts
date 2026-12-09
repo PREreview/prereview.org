@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option, Result } from 'effect'
 import * as Events from '../../../src/Domain/Events/Events.ts'
 import * as PreprintReviews from '../../../src/Domain/PreprintReviews/index.ts'

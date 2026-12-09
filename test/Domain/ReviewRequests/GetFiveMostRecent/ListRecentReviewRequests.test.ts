@@ -1,10 +1,10 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Equal, Match, Option, Order, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/GetFiveMostRecent/ListRecentReviewRequests.ts'
 import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
+import { OrderInstant } from '../../../../src/types/Temporal.ts'
 import * as fc from '../../../fc.ts'
 import { expect, it, test } from '../../../vitest.ts'
 
@@ -581,12 +581,7 @@ it.prop(
     // The expected result: sort everything, keep the first request seen for each subject, then take five
     const mostRecentFirst = Array.sort(
       requests,
-      Order.flip(
-        Order.mapInput(
-          (a: Temporal.Instant, b: Temporal.Instant) => Temporal.Instant.compare(a, b),
-          (request: (typeof requests)[number]) => request.acceptedAt,
-        ),
-      ),
+      Order.flip(Order.mapInput(OrderInstant, (request: (typeof requests)[number]) => request.acceptedAt)),
     )
     const expected = Array.take(
       Array.reduce(mostRecentFirst, Array.empty<(typeof requests)[number]>(), (kept, request) =>

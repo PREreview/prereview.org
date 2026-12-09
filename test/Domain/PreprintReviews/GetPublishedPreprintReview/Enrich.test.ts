@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Effect, Layer } from 'effect'
 import { ClubNotFound, Clubs } from '../../../../src/Domain/Clubs/index.ts'
 import * as _ from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Enrich.ts'

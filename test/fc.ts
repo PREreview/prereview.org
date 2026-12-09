@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { mod11_2 } from 'cdigit'
 import {
   Array,

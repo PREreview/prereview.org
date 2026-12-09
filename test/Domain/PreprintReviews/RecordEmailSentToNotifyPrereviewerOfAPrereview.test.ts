@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import * as Events from '../../../src/Domain/Events/Events.ts'
 import * as _ from '../../../src/Domain/PreprintReviews/RecordEmailSentToNotifyPrereviewerOfAPrereview.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'

@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option } from 'effect'
 import * as Datasets from '../../src/Domain/Datasets/index.ts'
 import { ArxivPreprintId, EdarxivPreprintId, ScieloPreprintId } from '../../src/Domain/Preprints/index.ts'

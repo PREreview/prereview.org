@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Console, Effect, flow, pipe } from 'effect'
 import { Command } from 'effect/cli'
 import * as Prereviewers from '../Domain/Prereviewers/index.ts'

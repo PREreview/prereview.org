@@ -1,4 +1,3 @@
-import type { Temporal } from '@js-temporal/polyfill'
 import { type Array, Data } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { FieldId } from '../../../types/field.ts'

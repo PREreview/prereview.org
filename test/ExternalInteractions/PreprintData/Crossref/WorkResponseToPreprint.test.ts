@@ -1,5 +1,4 @@
 import { NodeFileSystem } from '@effect/platform-node'
-import { Temporal } from '@js-temporal/polyfill'
 import { Effect, FileSystem, pipe, Schema } from 'effect'
 import {
   AdvancePreprintId,

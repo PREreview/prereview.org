@@ -13,7 +13,6 @@
     "@effect/sql-pg": "^4.2.0",
     "@hapi/address": "^5.1.1",
     "@huggingface/tokenizers": "^0.2.0",
-    "@js-temporal/polyfill": "^0.5.1",
     "cdigit": "^5.0.1",
     "cld": "^2.10.1",
     "clock-ts": "^0.1.2",

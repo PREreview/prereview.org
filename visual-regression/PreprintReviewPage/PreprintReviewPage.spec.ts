@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Option } from 'effect'
 import type { PublishedCommentWithAuthor } from '../../src/Domain/Comments/index.ts'
 import { Prereview } from '../../src/Domain/PreprintReviews/index.ts'

@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Option, Result } from 'effect'
 import * as _ from '../../../../src/Domain/Comments/GetPublishedCommentsForAPrereview/ListPublishedComments.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'

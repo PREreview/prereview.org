@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import * as TE from 'fp-ts/lib/TaskEither.js'
 import { Prereview } from '../../src/Domain/PreprintReviews/index.ts'
 import { BiorxivPreprintId } from '../../src/Domain/Preprints/index.ts'

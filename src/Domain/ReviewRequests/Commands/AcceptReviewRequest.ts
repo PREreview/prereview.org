@@ -1,4 +1,3 @@
-import type { Temporal } from '@js-temporal/polyfill'
 import { Array, Data, Function, Match, Option, Result, type Types } from 'effect'
 import type { Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'

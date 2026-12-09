@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Layer, type Array } from 'effect'
 import { html } from '../../html.ts'
 import { EmailAddress } from '../../types/EmailAddress.ts'

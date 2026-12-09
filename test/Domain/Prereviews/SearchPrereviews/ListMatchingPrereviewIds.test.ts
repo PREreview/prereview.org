@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import { Array, Option, Result } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import * as Events from '../../../../src/Domain/Events/Events.ts'

@@ -1,4 +1,3 @@
-import { Temporal } from '@js-temporal/polyfill'
 import * as Datasets from '../../src/Domain/Datasets/index.ts'
 import { BiorxivPreprintId, ScieloPreprintId } from '../../src/Domain/Preprints/index.ts'
 import * as ReviewRequests from '../../src/Domain/ReviewRequests/index.ts'
