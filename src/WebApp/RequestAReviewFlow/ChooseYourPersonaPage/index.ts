@@ -98,7 +98,12 @@ export const ChooseYourPersonaSubmission: ({
           reviewRequestId: reviewRequest.reviewRequestId,
         })
 
-        return RedirectResponse({ location: RouteForCommand(nextExpectedCommand).href({ preprintId: preprint.id }) })
+        return RedirectResponse({
+          location: RouteForCommand(nextExpectedCommand).href({
+            preprintId: preprint.id,
+            reviewRequestId: reviewRequest.reviewRequestId,
+          }),
+        })
       }),
       InvalidForm: Effect.fnUntraced(function* (form) {
         const { publicPersona, pseudonymPersona } = yield* Effect.all(
