@@ -184,11 +184,11 @@ describe('ChooseYourPersonaPage', () => {
 
 describe('ChooseYourPersonaSubmission', () => {
   it.effect.prop(
-    'when the persona is set for a preprint',
+    'when the persona is set',
     [
       fc.uuid(),
       fc.user(),
-      preprintPersonaChoice(),
+      personaChoice(),
       fc.record({ chooseYourPersona: fc.constantFrom('public', 'pseudonym') }),
       fc.supportedLocale(),
       fc.reviewRequestNextExpectedCommand(),
@@ -207,10 +207,7 @@ describe('ChooseYourPersonaSubmission', () => {
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: RouteForCommand(nextExpectedCommand).href({
-            preprintId: reviewRequest.subject,
-            reviewRequestId,
-          }),
+          location: RouteForCommand(nextExpectedCommand).href({ reviewRequestId }),
         })
         expect(choosePersona).toHaveBeenCalledWith({ persona: body.chooseYourPersona, reviewRequestId })
       }).pipe(

@@ -54,9 +54,7 @@ export const StartNow: ({
             reviewRequestId,
           })
 
-          return RedirectResponse({
-            location: RouteForCommand(nextExpectedCommand).href({ preprintId: preprint.id, reviewRequestId }),
-          })
+          return RedirectResponse({ location: RouteForCommand(nextExpectedCommand).href({ reviewRequestId }) })
         },
         Effect.catchTag(['UnknownReviewRequest', 'ReviewRequestHasBeenPublished'], () => HavingProblemsPage),
       ),

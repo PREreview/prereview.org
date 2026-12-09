@@ -1,6 +1,6 @@
 import { pipe } from 'effect'
 import { format } from 'fp-ts-routing'
-import type { IndeterminatePreprintId, PreprintId } from '../../../Domain/Preprints/index.ts'
+import type { PreprintId } from '../../../Domain/Preprints/index.ts'
 import { html, plainText } from '../../../html.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
@@ -12,7 +12,7 @@ export const CarryOnPage = (
   locale: SupportedLocale,
   preprint: PreprintId,
   reviewRequestId: Uuid,
-  nextRoute: Pick<Routes.Route<{ preprintId: IndeterminatePreprintId; reviewRequestId: Uuid }>, 'href'>,
+  nextRoute: Routes.Route<{ reviewRequestId: Uuid }>,
 ) => {
   const t = translate(locale, 'request-review-flow')
 
@@ -26,7 +26,7 @@ export const CarryOnPage = (
 
       <p>${t('asYouHaveAlreadyStarted')()}</p>
 
-      <a href="${nextRoute.href({ preprintId: preprint, reviewRequestId })}" role="button" draggable="false"
+      <a href="${nextRoute.href({ reviewRequestId })}" role="button" draggable="false"
         >${translate(locale, 'forms', 'continueButton')()}</a
       >
     `,

@@ -1,7 +1,6 @@
 import { Effect, Match, Schema } from 'effect'
 import type { UrlParams } from 'effect/http'
 import { Locale } from '../../../Context.ts'
-import * as Datasets from '../../../Domain/Datasets/index.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
@@ -19,8 +18,6 @@ import {
 import { RouteForCommand } from '../RouteForCommand.ts'
 import * as ChooseYourPersonaForm from './ChooseYourPersonaForm.ts'
 import { ChooseYourPersonaPage as MakeResponse } from './ChooseYourPersonaPage.ts'
-
-const isDatasetId = Schema.is(Datasets.DatasetId)
 
 const isPreprintId = Schema.is(Preprints.IndeterminatePreprintId)
 
@@ -119,18 +116,7 @@ export const ChooseYourPersonaSubmission: ({
           reviewRequestId,
         })
 
-        // Until the other pages use the review request ID, they need the preprint ID.
-        return yield* Match.value(reviewRequest.subject).pipe(
-          Match.when(isPreprintId, preprintId =>
-            Effect.succeed(
-              RedirectResponse({
-                location: RouteForCommand(nextExpectedCommand).href({ preprintId, reviewRequestId }),
-              }),
-            ),
-          ),
-          Match.when(isDatasetId, () => HavingProblemsPage),
-          Match.exhaustive,
-        )
+        return RedirectResponse({ location: RouteForCommand(nextExpectedCommand).href({ reviewRequestId }) })
       }),
       InvalidForm: Effect.fnUntraced(function* (form) {
         const { publicPersona, pseudonymPersona } = yield* Effect.all(
