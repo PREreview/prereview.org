@@ -2,6 +2,7 @@ import { Context, Effect, Layer, pipe } from 'effect'
 import { Commands as EventCommands } from '../Events/index.ts'
 import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
+import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications/index.ts'
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
 import { GetContactAddressForAReviewRequest } from './GetContactAddressForAReviewRequest/index.ts'
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
@@ -21,6 +22,7 @@ export class ReviewRequests extends Context.Service<
   ReviewRequests,
   {
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
+    doesAReviewRequestNeedADecisionOnReviewNotifications: DoesAReviewRequestNeedADecisionOnReviewNotifications
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
     getContactAddressForAReviewRequest: GetContactAddressForAReviewRequest
     getFiveMostRecent: GetFiveMostRecent
@@ -39,6 +41,10 @@ export class ReviewRequests extends Context.Service<
   static readonly doesADatasetHaveAReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['doesADatasetHaveAReviewRequest']>
   ) => ReviewRequests.use(service => service.doesADatasetHaveAReviewRequest(...args))
+
+  static readonly doesAReviewRequestNeedADecisionOnReviewNotifications = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['doesAReviewRequestNeedADecisionOnReviewNotifications']>
+  ) => ReviewRequests.use(service => service.doesAReviewRequestNeedADecisionOnReviewNotifications(...args))
 
   static readonly findReviewRequestByAPrereviewer = (
     ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
@@ -98,6 +104,8 @@ export const layer = pipe(
     Effect.gen(function* () {
       return {
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
+        doesAReviewRequestNeedADecisionOnReviewNotifications:
+          yield* DoesAReviewRequestNeedADecisionOnReviewNotifications,
         findReviewRequestByAPrereviewer: yield* FindReviewRequestByAPrereviewer,
         getReviewRequestForAPrereviewer: yield* GetReviewRequestForAPrereviewer,
         getReviewRequestReadyToBePublished: yield* GetReviewRequestReadyToBePublished,
