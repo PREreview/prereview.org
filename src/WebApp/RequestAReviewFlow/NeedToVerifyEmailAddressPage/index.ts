@@ -44,10 +44,16 @@ export const NeedToVerifyEmailAddressPage: ({
       PreprintIsNotFound: () => PageNotFound,
       PreprintIsUnavailable: () => HavingProblemsPage,
       ReviewRequestHasBeenPublished: () =>
-        Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ preprintId }) })),
+        Effect.succeed(RedirectResponse({ location: PublishedByPreprintId.href({ preprintId }) })),
       UnableToQuery: () => HavingProblemsPage,
       UnknownReviewRequest: () => PageNotFound,
       UserIsNotLoggedIn: () =>
         Effect.succeed(LogInResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId }) })),
     }),
 )
+
+// Until this page uses the review request ID, go through the redirect in LegacyRouter.
+const PublishedByPreprintId = {
+  href: ({ preprintId }: { preprintId: IndeterminatePreprintId }) =>
+    `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/request-published` as const,
+}

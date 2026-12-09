@@ -128,7 +128,7 @@ describe('requestReviewStart', () => {
           expect(actual).toStrictEqual({
             _tag: 'RedirectResponse',
             status: StatusCodes.SeeOther,
-            location: Routes.RequestAReviewPublished.href({ preprintId: preprintTitle.id }),
+            location: Routes.RequestAReviewPublished.href({ reviewRequestId: reviewRequest.id }),
           })
         }).pipe(
           Effect.provide([

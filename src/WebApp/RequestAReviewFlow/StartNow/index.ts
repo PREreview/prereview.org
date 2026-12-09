@@ -59,10 +59,8 @@ export const StartNow: ({
         Effect.catchTag(['UnknownReviewRequest', 'ReviewRequestHasBeenPublished'], () => HavingProblemsPage),
       ),
       onSome: Match.valueTags({
-        PublishedReviewRequest: () =>
-          Effect.succeed(
-            RedirectResponse({ location: Routes.RequestAReviewPublished.href({ preprintId: preprint.id }) }),
-          ),
+        PublishedReviewRequest: ({ id }) =>
+          Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId: id }) })),
         ReviewRequestPendingPublication: Effect.fnUntraced(
           function* (reviewRequest) {
             const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({

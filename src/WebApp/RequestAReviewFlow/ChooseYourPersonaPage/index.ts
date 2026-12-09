@@ -1,7 +1,6 @@
-import { Effect, Match, Schema } from 'effect'
+import { Effect, Match } from 'effect'
 import type { UrlParams } from 'effect/http'
 import { Locale } from '../../../Context.ts'
-import * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
@@ -18,17 +17,6 @@ import {
 import { RouteForCommand } from '../RouteForCommand.ts'
 import * as ChooseYourPersonaForm from './ChooseYourPersonaForm.ts'
 import { ChooseYourPersonaPage as MakeResponse } from './ChooseYourPersonaPage.ts'
-
-const isPreprintId = Schema.is(Preprints.IndeterminatePreprintId)
-
-// Until the published page uses the review request ID, it needs the preprint ID.
-const showPublished = ({ subject }: ReviewRequests.ReviewRequestHasBeenPublished) =>
-  Match.value(subject).pipe(
-    Match.when(isPreprintId, preprintId =>
-      Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ preprintId }) })),
-    ),
-    Match.orElse(() => HavingProblemsPage),
-  )
 
 export const ChooseYourPersonaPage: ({
   reviewRequestId,
@@ -69,7 +57,8 @@ export const ChooseYourPersonaPage: ({
   },
   (error, { reviewRequestId }) =>
     Effect.catchTags(error, {
-      ReviewRequestHasBeenPublished: showPublished,
+      ReviewRequestHasBeenPublished: () =>
+        Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) })),
       ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnableToGetPersona: () => HavingProblemsPage,
       UnknownReviewRequest: () => PageNotFound,
@@ -106,11 +95,7 @@ export const ChooseYourPersonaSubmission: ({
 
     return yield* Match.valueTags(form, {
       CompletedForm: Effect.fnUntraced(function* (form: ChooseYourPersonaForm.CompletedForm) {
-        yield* Effect.catchTag(
-          ReviewRequests.choosePersona({ persona: form.chooseYourPersona, reviewRequestId }),
-          'ReviewRequestHasBeenPublished',
-          () => new ReviewRequests.ReviewRequestHasBeenPublished({ subject: reviewRequest.subject }),
-        )
+        yield* ReviewRequests.choosePersona({ persona: form.chooseYourPersona, reviewRequestId })
 
         const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({
           reviewRequestId,
@@ -140,7 +125,8 @@ export const ChooseYourPersonaSubmission: ({
   },
   (error, { reviewRequestId }) =>
     Effect.catchTags(error, {
-      ReviewRequestHasBeenPublished: showPublished,
+      ReviewRequestHasBeenPublished: () =>
+        Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) })),
       ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnableToGetPersona: () => HavingProblemsPage,
       UnableToHandleCommand: () => HavingProblemsPage,

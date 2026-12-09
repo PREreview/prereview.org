@@ -1,4 +1,4 @@
-import { Array, Effect, Match, Schema } from 'effect'
+import { Array, Effect, Schema } from 'effect'
 import { Locale } from '../../../Context.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
@@ -41,7 +41,7 @@ export const CheckYourRequestPage: ({
   },
   (error, { reviewRequestId }) =>
     Effect.catchTags(error, {
-      ReviewRequestHasBeenPublished: showPublished,
+      ReviewRequestHasBeenPublished: () => showPublished(reviewRequestId),
       ReviewRequestNotReadyToBePublished: error => showMissing(reviewRequestId, error),
       ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnableToGetPersona: () => HavingProblemsPage,
@@ -63,7 +63,7 @@ export const CheckYourRequestSubmission: ({
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
 
-    const { subject } = yield* ReviewRequests.ReviewRequests.getReviewRequestReadyToBePublished({
+    yield* ReviewRequests.ReviewRequests.getReviewRequestReadyToBePublished({
       reviewRequestId,
       requesterId: user.orcid,
     })
@@ -72,11 +72,11 @@ export const CheckYourRequestSubmission: ({
 
     yield* ReviewRequests.publishReviewRequest({ publishedAt, reviewRequestId })
 
-    return yield* showPublished({ subject })
+    return RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) })
   },
   (error, { reviewRequestId }) =>
     Effect.catchTags(error, {
-      ReviewRequestHasBeenPublished: showPublished,
+      ReviewRequestHasBeenPublished: () => showPublished(reviewRequestId),
       ReviewRequestNotReadyToBePublished: error => showMissing(reviewRequestId, error),
       ReviewRequestsAreUnavailable: () => Locale.useSync(FailureMessage),
       UnableToHandleCommand: () => Locale.useSync(FailureMessage),
@@ -88,14 +88,8 @@ export const CheckYourRequestSubmission: ({
 
 const isPreprintId = Schema.is(Preprints.IndeterminatePreprintId)
 
-// Until the published page uses the review request ID, it needs the preprint ID.
-const showPublished = ({ subject }: Pick<ReviewRequests.ReviewRequestHasBeenPublished, 'subject'>) =>
-  Match.value(subject).pipe(
-    Match.when(isPreprintId, preprintId =>
-      Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ preprintId }) })),
-    ),
-    Match.orElse(() => HavingProblemsPage),
-  )
+const showPublished = (reviewRequestId: Uuid.Uuid) =>
+  Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) }))
 
 const showMissing = Effect.fnUntraced(
   function* (reviewRequestId: Uuid.Uuid, { missing }: ReviewRequests.ReviewRequestNotReadyToBePublished) {
@@ -119,12 +113,13 @@ const showMissing = Effect.fnUntraced(
 
     return RedirectResponse({ location: routeForMissing[firstMissing].href({ preprintId: subject }) })
   },
-  Effect.catchTags({
-    ReviewRequestHasBeenPublished: showPublished,
-    ReviewRequestsAreUnavailable: () => HavingProblemsPage,
-    UnknownReviewRequest: () => PageNotFound,
-    UserIsNotLoggedIn: () => HavingProblemsPage,
-  }),
+  (effect, reviewRequestId) =>
+    Effect.catchTags(effect, {
+      ReviewRequestHasBeenPublished: () => showPublished(reviewRequestId),
+      ReviewRequestsAreUnavailable: () => HavingProblemsPage,
+      UnknownReviewRequest: () => PageNotFound,
+      UserIsNotLoggedIn: () => HavingProblemsPage,
+    }),
 )
 
 const routeForMissing = {

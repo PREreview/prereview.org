@@ -1,9 +1,8 @@
 import { Effect } from 'effect'
 import { Locale } from '../../../Context.ts'
-import type { IndeterminatePreprintId } from '../../../Domain/Preprints/index.ts'
-import * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
+import type { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
 import { HavingProblemsPage } from '../../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../../PageNotFound/index.ts'
@@ -11,34 +10,34 @@ import { LogInResponse, type PageResponse, type StreamlinePageResponse } from '.
 import { PublishedPage as MakeResponse } from './PublishedPage.ts'
 
 export const PublishedPage: ({
-  preprintId,
+  reviewRequestId,
 }: {
-  preprintId: IndeterminatePreprintId
+  reviewRequestId: Uuid.Uuid
 }) => Effect.Effect<
   LogInResponse | PageResponse | StreamlinePageResponse,
   never,
-  ReviewRequests.ReviewRequestQueries | Preprints.Preprints | Locale
+  ReviewRequests.ReviewRequests | Locale
 > = Effect.fn('RequestAReviewFlow.PublishedPage')(
-  function* ({ preprintId }) {
+  function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const preprint = yield* Preprints.getPreprintTitle(preprintId)
-
-    yield* ReviewRequests.getPublishedReviewRequestByAPrereviewer({
+    const hasBeenPublished = yield* ReviewRequests.ReviewRequests.hasReviewRequestBeenPublished({
+      reviewRequestId,
       requesterId: user.orcid,
-      preprintId: preprint.id,
     })
 
-    return MakeResponse(locale, preprint.id)
+    if (!hasBeenPublished) {
+      return yield* PageNotFound
+    }
+
+    return MakeResponse(locale, reviewRequestId)
   },
-  (error, { preprintId }) =>
+  (error, { reviewRequestId }) =>
     Effect.catchTags(error, {
-      PreprintIsNotFound: () => PageNotFound,
-      PreprintIsUnavailable: () => HavingProblemsPage,
-      UnableToQuery: () => HavingProblemsPage,
+      ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnknownReviewRequest: () => PageNotFound,
       UserIsNotLoggedIn: () =>
-        Effect.succeed(LogInResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId }) })),
+        Effect.succeed(LogInResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) })),
     }),
 )

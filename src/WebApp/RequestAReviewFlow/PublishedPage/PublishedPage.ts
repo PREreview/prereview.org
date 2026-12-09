@@ -1,14 +1,14 @@
 import { pipe } from 'effect'
-import type { PreprintId } from '../../../Domain/Preprints/index.ts'
 import { html, plainText, type Html } from '../../../html.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
+import type { Uuid } from '../../../types/index.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 
 const listOfRequestsLink = (text: Html) => html`<a href="${Routes.ReviewRequests.href({ page: 1 })}">${text}</a>`
 const communitySlackLink = (text: Html) => html`<a href="https://bit.ly/PREreview-Slack">${text}</a>`
 
-export const PublishedPage = (locale: SupportedLocale, preprint: PreprintId) => {
+export const PublishedPage = (locale: SupportedLocale, reviewRequestId: Uuid.Uuid) => {
   const t = translate(locale, 'request-review-flow')
 
   return StreamlinePageResponse({
@@ -27,6 +27,6 @@ export const PublishedPage = (locale: SupportedLocale, preprint: PreprintId) => 
         })}
       </p>
     `,
-    canonical: Routes.RequestAReviewPublished.href({ preprintId: preprint }),
+    canonical: Routes.RequestAReviewPublished.href({ reviewRequestId }),
   })
 }

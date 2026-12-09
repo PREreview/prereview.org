@@ -15,8 +15,6 @@ const persona = () => fc.constantFrom('public', 'pseudonym')
 
 const readyReviewRequest = () => fc.record({ subject: fc.oneof(fc.preprintId(), fc.datasetId()), persona: persona() })
 
-const preprintReadyReviewRequest = () => fc.record({ subject: fc.preprintId(), persona: persona() })
-
 describe('CheckYourRequestPage', () => {
   it.effect.prop(
     'when the request is ready to be published',
@@ -50,24 +48,23 @@ describe('CheckYourRequestPage', () => {
   )
 
   it.effect.prop(
-    'when the request for a preprint is already published',
-    [fc.uuid(), fc.user(), fc.preprintId(), fc.supportedLocale()],
-    ([reviewRequestId, user, preprintId, locale]) =>
+    'when the request is already published',
+    [fc.uuid(), fc.user(), fc.supportedLocale()],
+    ([reviewRequestId, user, locale]) =>
       Effect.gen(function* () {
         const actual = yield* _.CheckYourRequestPage({ reviewRequestId })
 
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewPublished.href({ preprintId }),
+          location: Routes.RequestAReviewPublished.href({ reviewRequestId }),
         })
       }).pipe(
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
-            getReviewRequestReadyToBePublished: () =>
-              new ReviewRequests.ReviewRequestHasBeenPublished({ subject: preprintId }),
+            getReviewRequestReadyToBePublished: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
           }),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
@@ -210,8 +207,8 @@ describe('CheckYourRequestPage', () => {
 
 describe('CheckYourRequestSubmission', () => {
   it.effect.prop(
-    'when the request for a preprint can be published',
-    [fc.uuid(), fc.user(), preprintReadyReviewRequest(), fc.supportedLocale()],
+    'when the request can be published',
+    [fc.uuid(), fc.user(), readyReviewRequest(), fc.supportedLocale()],
     ([reviewRequestId, user, reviewRequest, locale]) =>
       Effect.gen(function* () {
         const publishReviewRequest = vi.fn<
@@ -226,7 +223,7 @@ describe('CheckYourRequestSubmission', () => {
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewPublished.href({ preprintId: reviewRequest.subject }),
+          location: Routes.RequestAReviewPublished.href({ reviewRequestId }),
         })
         expect(publishReviewRequest).toHaveBeenCalledWith({
           publishedAt: yield* Temporal.currentInstant,
@@ -277,24 +274,23 @@ describe('CheckYourRequestSubmission', () => {
   )
 
   it.effect.prop(
-    'when the request for a preprint is already published',
-    [fc.uuid(), fc.user(), fc.preprintId(), fc.supportedLocale()],
-    ([reviewRequestId, user, preprintId, locale]) =>
+    'when the request is already published',
+    [fc.uuid(), fc.user(), fc.supportedLocale()],
+    ([reviewRequestId, user, locale]) =>
       Effect.gen(function* () {
         const actual = yield* _.CheckYourRequestSubmission({ reviewRequestId })
 
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewPublished.href({ preprintId }),
+          location: Routes.RequestAReviewPublished.href({ reviewRequestId }),
         })
       }).pipe(
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
-            getReviewRequestReadyToBePublished: () =>
-              new ReviewRequests.ReviewRequestHasBeenPublished({ subject: preprintId }),
+            getReviewRequestReadyToBePublished: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
           }),
           Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
         ]),

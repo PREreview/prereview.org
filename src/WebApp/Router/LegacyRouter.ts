@@ -357,6 +357,7 @@ const MakeReviewRequestRoute = (page: string, route: Routes.Route<{ reviewReques
 const LegacyRoutesRequiringAUser = [
   MakeReviewRequestRoute('choose-name', Routes.RequestAReviewChooseYourPersona),
   MakeReviewRequestRoute('check-your-request', Routes.RequestAReviewCheckYourRequest),
+  MakeReviewRequestRoute('request-published', Routes.RequestAReviewPublished),
 ]
 
 export const LegacyRouter = [

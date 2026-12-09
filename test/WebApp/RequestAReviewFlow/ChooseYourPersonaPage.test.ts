@@ -60,50 +60,23 @@ describe('ChooseYourPersonaPage', () => {
   )
 
   it.effect.prop(
-    'when the request for a preprint is published',
-    [fc.uuid(), fc.user(), fc.preprintId(), fc.supportedLocale()],
-    ([reviewRequestId, user, subject, locale]) =>
+    'when the request is published',
+    [fc.uuid(), fc.user(), fc.supportedLocale()],
+    ([reviewRequestId, user, locale]) =>
       Effect.gen(function* () {
         const actual = yield* _.ChooseYourPersonaPage({ reviewRequestId })
 
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewPublished.href({ preprintId: subject }),
+          location: Routes.RequestAReviewPublished.href({ reviewRequestId }),
         })
       }).pipe(
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
-            getPersonaChoice: () => new ReviewRequests.ReviewRequestHasBeenPublished({ subject }),
-          }),
-          Layer.mock(Prereviewers.Prereviewers, {}),
-        ]),
-      ),
-  )
-
-  it.effect.prop(
-    'when the request for a dataset is published',
-    [fc.uuid(), fc.user(), fc.datasetId(), fc.supportedLocale()],
-    ([reviewRequestId, user, subject, locale]) =>
-      Effect.gen(function* () {
-        const actual = yield* _.ChooseYourPersonaPage({ reviewRequestId })
-
-        expect(actual).toStrictEqual({
-          _tag: 'PageResponse',
-          status: StatusCodes.ServiceUnavailable,
-          title: expect.anything(),
-          main: expect.anything(),
-          skipToLabel: 'main',
-          js: [],
-        })
-      }).pipe(
-        Effect.provide([
-          Layer.succeed(Locale, locale),
-          Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getPersonaChoice: () => new ReviewRequests.ReviewRequestHasBeenPublished({ subject }),
+            getPersonaChoice: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
           }),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
@@ -263,29 +236,28 @@ describe('ChooseYourPersonaSubmission', () => {
   )
 
   it.effect.prop(
-    'when the request for a preprint has already been published',
+    'when the request has already been published',
     [
       fc.uuid(),
       fc.user(),
-      fc.preprintId(),
       fc.record({ chooseYourPersona: fc.constantFrom('public', 'pseudonym') }),
       fc.supportedLocale(),
     ],
-    ([reviewRequestId, user, subject, body, locale]) =>
+    ([reviewRequestId, user, body, locale]) =>
       Effect.gen(function* () {
         const actual = yield* _.ChooseYourPersonaSubmission({ body: UrlParams.fromInput(body), reviewRequestId })
 
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewPublished.href({ preprintId: subject }),
+          location: Routes.RequestAReviewPublished.href({ reviewRequestId }),
         })
       }).pipe(
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
-            getPersonaChoice: () => new ReviewRequests.ReviewRequestHasBeenPublished({ subject }),
+            getPersonaChoice: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
           }),
           Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
@@ -295,11 +267,11 @@ describe('ChooseYourPersonaSubmission', () => {
   )
 
   it.effect.prop(
-    'when the request for a preprint is published while choosing a name',
+    'when the request is published while choosing a name',
     [
       fc.uuid(),
       fc.user(),
-      preprintPersonaChoice(),
+      personaChoice(),
       fc.record({ chooseYourPersona: fc.constantFrom('public', 'pseudonym') }),
       fc.supportedLocale(),
     ],
@@ -310,7 +282,7 @@ describe('ChooseYourPersonaSubmission', () => {
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: Routes.RequestAReviewPublished.href({ preprintId: reviewRequest.subject }),
+          location: Routes.RequestAReviewPublished.href({ reviewRequestId }),
         })
       }).pipe(
         Effect.provide([
