@@ -18,6 +18,16 @@ export class ReviewRequestForAPreprintWasStarted extends Schema.TaggedClass<Revi
   },
 ) {}
 
+export class ReviewRequestForADatasetWasStarted extends Schema.TaggedClass<ReviewRequestForADatasetWasStarted>()(
+  'ReviewRequestForADatasetWasStarted',
+  {
+    startedAt: Temporal.InstantSchema,
+    datasetId: Datasets.DatasetIdFromString,
+    reviewRequestId: Uuid.UuidSchema,
+    requesterId: OrcidId.OrcidIdSchema,
+  },
+) {}
+
 export class PersonaForAReviewRequestWasChosen extends Schema.TaggedClass<PersonaForAReviewRequestWasChosen>()(
   'PersonaForAReviewRequestWasChosen',
   {
@@ -201,6 +211,7 @@ export class ReviewRequestWasSharedOnTheCommunitySlack extends Schema.TaggedClas
 
 export const ReviewRequestEvent = Schema.Union([
   ReviewRequestForAPreprintWasStarted,
+  ReviewRequestForADatasetWasStarted,
   PersonaForAReviewRequestWasChosen,
   ReviewRequestWasPublished,
   ReviewRequestForAPreprintWasReceived,

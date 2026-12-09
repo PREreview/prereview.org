@@ -2631,6 +2631,20 @@ export const reviewRequestForAPreprintWasStarted = ({
     })
     .map(data => new Events.ReviewRequestForAPreprintWasStarted(data))
 
+export const reviewRequestForADatasetWasStarted = ({
+  reviewRequestId,
+}: {
+  reviewRequestId?: fc.Arbitrary<Events.ReviewRequestForADatasetWasStarted['reviewRequestId']>
+} = {}): fc.Arbitrary<Events.ReviewRequestForADatasetWasStarted> =>
+  fc
+    .record({
+      startedAt: instant(),
+      datasetId: datasetId(),
+      reviewRequestId: reviewRequestId ?? uuid(),
+      requesterId: orcidId(),
+    })
+    .map(data => new Events.ReviewRequestForADatasetWasStarted(data))
+
 export const personaForAReviewRequestWasChosen = ({
   reviewRequestId,
 }: {
@@ -2879,6 +2893,7 @@ export const reviewRequestEvent = (
 ): fc.Arbitrary<Events.ReviewRequestEvent> =>
   fc.oneof(
     reviewRequestForAPreprintWasStarted(args),
+    reviewRequestForADatasetWasStarted(args),
     personaForAReviewRequestWasChosen(args),
     reviewRequestForAPreprintWasReceived(args),
     reviewRequestWasReceived(args),
