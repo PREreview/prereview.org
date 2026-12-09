@@ -54,7 +54,9 @@ export const StartNow: ({
             reviewRequestId,
           })
 
-          return RedirectResponse({ location: RouteForCommand(nextExpectedCommand).href({ preprintId: preprint.id }) })
+          return RedirectResponse({
+            location: RouteForCommand(nextExpectedCommand).href({ preprintId: preprint.id, reviewRequestId }),
+          })
         },
         Effect.catchTag(['UnknownReviewRequest', 'ReviewRequestHasBeenPublished'], () => HavingProblemsPage),
       ),
@@ -69,7 +71,7 @@ export const StartNow: ({
               reviewRequestId: reviewRequest.id,
             })
 
-            return CarryOnPage(locale, preprint.id, RouteForCommand(nextExpectedCommand))
+            return CarryOnPage(locale, preprint.id, reviewRequest.id, RouteForCommand(nextExpectedCommand))
           },
           Effect.catchTag(['UnknownReviewRequest', 'ReviewRequestHasBeenPublished'], () => HavingProblemsPage),
         ),

@@ -46,7 +46,10 @@ describe('requestReviewStart', () => {
             expect(actual).toStrictEqual({
               _tag: 'RedirectResponse',
               status: StatusCodes.SeeOther,
-              location: RouteForCommand(nextExpectedCommand).href({ preprintId: preprintTitle.id }),
+              location: RouteForCommand(nextExpectedCommand).href({
+                preprintId: preprintTitle.id,
+                reviewRequestId: uuid,
+              }),
             })
             expect(findReviewRequestByAPrereviewer).toHaveBeenCalledWith({
               requesterId: user.orcid,
