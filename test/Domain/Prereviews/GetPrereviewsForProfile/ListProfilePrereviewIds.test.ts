@@ -41,6 +41,13 @@ const pseudonymPersona = (orcidId: OrcidId.OrcidId) => ({ _tag: 'PseudonymPerson
 
 const unknownAuthor = { _tag: 'Unknown', name: Option.none() } as const
 
+const preprintReviewWithdrawalImported = (preprintReviewId: number) =>
+  new Events.PreprintReviewWithdrawalImported({
+    preprintReviewId,
+    withdrawnAt: 'not available from import source',
+    reason: { _tag: 'CodeOfConductViolation' },
+  })
+
 const preprintReviewWasWithdrawn = (preprintReviewId: number) =>
   new Events.PreprintReviewWasWithdrawn({
     preprintReviewId,
@@ -143,6 +150,12 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, _.Result]>([
   [
     'without withdrawn reviews',
     [...reviews, preprintReviewWasWithdrawn(4)],
+    { orcidId, persona: 'public' },
+    [_.ProfilePrereviewId.PreprintReview({ id: 1 })],
+  ],
+  [
+    'without reviews with imported withdrawals',
+    [...reviews, preprintReviewWithdrawalImported(4)],
     { orcidId, persona: 'public' },
     [_.ProfilePrereviewId.PreprintReview({ id: 1 })],
   ],
