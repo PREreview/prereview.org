@@ -1,72 +1,72 @@
-import { NodeFileSystem, NodeHttpServer } from '@effect/platform-node';
-import { LibsqlClient } from '@effect/sql-libsql';
-import { PgClient } from '@effect/sql-pg';
+import { NodeFileSystem, NodeHttpServer } from '@effect/platform-node'
+import { LibsqlClient } from '@effect/sql-libsql'
+import { PgClient } from '@effect/sql-pg'
 import {
-    test as baseTest,
-    expect,
-    type Fixtures,
-    type Locator,
-    type Page,
-    type PlaywrightTestArgs,
-    type PlaywrightTestOptions,
-} from '@playwright/test';
-import { Config, Effect, Fiber, Layer, Logger, Option, pipe, Redacted, References, Schedule } from 'effect';
-import { LanguageModel } from 'effect/ai';
-import { TestRunner } from 'effect/cluster';
-import { FetchHttpClient, HttpClient, HttpClientResponse, Url } from 'effect/http';
-import type { SqlClient } from 'effect/sql';
-import { WorkflowEngine } from 'effect/workflow';
-import fetchMock, { type FetchMock } from 'fetch-mock';
-import * as fs from 'node:fs/promises';
-import http from 'node:http';
-import { URL } from 'node:url';
-import { createTransport, type SendMailOptions } from 'nodemailer';
-import { OAuth2Server, type MutableRedirectUri } from 'oauth2-mock-server';
-import { v4 } from 'uuid';
+  test as baseTest,
+  expect,
+  type Fixtures,
+  type Locator,
+  type Page,
+  type PlaywrightTestArgs,
+  type PlaywrightTestOptions,
+} from '@playwright/test'
+import { Config, Effect, Fiber, Layer, Logger, Option, pipe, Redacted, References, Schedule } from 'effect'
+import { LanguageModel } from 'effect/ai'
+import { TestRunner } from 'effect/cluster'
+import { FetchHttpClient, HttpClient, HttpClientResponse, Url } from 'effect/http'
+import type { SqlClient } from 'effect/sql'
+import { WorkflowEngine } from 'effect/workflow'
+import fetchMock, { type FetchMock } from 'fetch-mock'
+import * as fs from 'node:fs/promises'
+import http from 'node:http'
+import { URL } from 'node:url'
+import { createTransport, type SendMailOptions } from 'nodemailer'
+import { OAuth2Server, type MutableRedirectUri } from 'oauth2-mock-server'
+import { v4 } from 'uuid'
 import {
-    EmptyDepositionC,
-    InProgressDepositionC,
-    SubmittedDepositionC,
-    UnsubmittedDepositionC,
-    type Record as ZenodoRecord,
-} from 'zenodo-ts';
-import * as AuthorInviteStore from '../src/AuthorInviteStore.ts';
-import * as CachingHttpClient from '../src/CachingHttpClient/index.ts';
-import { AllowSiteCrawlers, EnabledLocales, Locale, ScietyListToken, SessionSecret } from '../src/Context.ts';
-import * as Clubs from '../src/Domain/Clubs/index.ts';
-import { DryadDatasetId } from '../src/Domain/Datasets/index.ts';
-import * as Events from '../src/Domain/Events/index.ts';
-import { EventStore, SqlEventStore, StatefulQueries } from '../src/Domain/Events/index.ts';
-import * as PreprintReviews from '../src/Domain/PreprintReviews/index.ts';
-import { BiorxivPreprintId } from '../src/Domain/Preprints/index.ts';
-import * as Prereviewers from '../src/Domain/Prereviewers/index.ts';
-import { Embeddings } from '../src/Embeddings/index.ts';
-import { SqlSensitiveDataStore } from '../src/EventSourcing/index.ts';
-import { ContentfulConfig, ContentfulId, type Entries } from '../src/ExternalApis/Contentful/index.ts';
-import { Cloudinary, Ghost, Nodemailer, OpenAlex, Orcid, Slack, Zenodo } from '../src/ExternalApis/index.ts';
-import { CommunitySlack, Email, ZenodoRecords } from '../src/ExternalInteractions/index.ts';
-import * as FeatureFlags from '../src/FeatureFlags.ts';
-import { html, rawHtml } from '../src/html.ts';
-import { DefaultLocale, UserSelectableLocales } from '../src/locales/index.ts';
-import { OrcidOauth } from '../src/OrcidOauth.ts';
-import * as OrcidTokens from '../src/OrcidTokens.ts';
-import { Program } from '../src/Program.ts';
-import { PublicUrl } from '../src/public-url.ts';
-import * as SessionStore from '../src/SessionStore.ts';
-import { SlackOauth } from '../src/SlackOauth.ts';
-import * as SlackUserIds from '../src/SlackUserIds.ts';
-import * as StatusCodes from '../src/StatusCodes.ts';
-import { Doi } from '../src/types/Doi.ts';
-import { EmailAddress } from '../src/types/EmailAddress.ts';
-import { Uuid } from '../src/types/index.ts';
-import { Name } from '../src/types/Name.ts';
-import { NonEmptyString } from '../src/types/NonEmptyString.ts';
-import { OrcidId } from '../src/types/OrcidId.ts';
-import { Pseudonym } from '../src/types/Pseudonym.ts';
-import { Slug } from '../src/types/Slug.ts';
-import * as UserOnboardingStore from '../src/UserOnboardingStore.ts';
-import * as WebApp from '../src/WebApp/index.ts';
-import { IsUserBlocked } from '../src/WebApp/log-in/index.ts';
+  EmptyDepositionC,
+  InProgressDepositionC,
+  SubmittedDepositionC,
+  UnsubmittedDepositionC,
+  type Record as ZenodoRecord,
+} from 'zenodo-ts'
+import * as AuthorInviteStore from '../src/AuthorInviteStore.ts'
+import * as CachingHttpClient from '../src/CachingHttpClient/index.ts'
+import { AllowSiteCrawlers, EnabledLocales, Locale, ScietyListToken, SessionSecret } from '../src/Context.ts'
+import * as Clubs from '../src/Domain/Clubs/index.ts'
+import { DryadDatasetId } from '../src/Domain/Datasets/index.ts'
+import * as Events from '../src/Domain/Events/index.ts'
+import { EventStore, SqlEventStore, StatefulQueries } from '../src/Domain/Events/index.ts'
+import * as PreprintReviews from '../src/Domain/PreprintReviews/index.ts'
+import { BiorxivPreprintId } from '../src/Domain/Preprints/index.ts'
+import * as Prereviewers from '../src/Domain/Prereviewers/index.ts'
+import { Embeddings } from '../src/Embeddings/index.ts'
+import { SqlSensitiveDataStore } from '../src/EventSourcing/index.ts'
+import { ContentfulConfig, ContentfulId, type Entries } from '../src/ExternalApis/Contentful/index.ts'
+import { Cloudinary, Ghost, Nodemailer, OpenAlex, Orcid, Slack, Zenodo } from '../src/ExternalApis/index.ts'
+import { CommunitySlack, Email, ZenodoRecords } from '../src/ExternalInteractions/index.ts'
+import * as FeatureFlags from '../src/FeatureFlags.ts'
+import { html, rawHtml } from '../src/html.ts'
+import { DefaultLocale, UserSelectableLocales } from '../src/locales/index.ts'
+import { OrcidOauth } from '../src/OrcidOauth.ts'
+import * as OrcidTokens from '../src/OrcidTokens.ts'
+import { Program } from '../src/Program.ts'
+import { PublicUrl } from '../src/public-url.ts'
+import * as SessionStore from '../src/SessionStore.ts'
+import { SlackOauth } from '../src/SlackOauth.ts'
+import * as SlackUserIds from '../src/SlackUserIds.ts'
+import * as StatusCodes from '../src/StatusCodes.ts'
+import { Doi } from '../src/types/Doi.ts'
+import { EmailAddress } from '../src/types/EmailAddress.ts'
+import { Uuid } from '../src/types/index.ts'
+import { Name } from '../src/types/Name.ts'
+import { NonEmptyString } from '../src/types/NonEmptyString.ts'
+import { OrcidId } from '../src/types/OrcidId.ts'
+import { Pseudonym } from '../src/types/Pseudonym.ts'
+import { Slug } from '../src/types/Slug.ts'
+import * as UserOnboardingStore from '../src/UserOnboardingStore.ts'
+import * as WebApp from '../src/WebApp/index.ts'
+import { IsUserBlocked } from '../src/WebApp/log-in/index.ts'
 
 export { expect } from '@playwright/test'
 
