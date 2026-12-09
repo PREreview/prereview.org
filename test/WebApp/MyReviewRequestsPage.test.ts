@@ -11,7 +11,20 @@ import { describe, expect, it, vi } from '../vitest.ts'
 describe('MyReviewRequestsPage', () => {
   it.effect.prop(
     'when the requests can be loaded',
-    [fc.supportedLocale(), fc.user(), fc.constant([])],
+    [
+      fc.supportedLocale(),
+      fc.user(),
+      fc.array(
+        fc.oneof(
+          fc
+            .record({ published: fc.plainDate(), subfields: fc.array(fc.subfieldId()), preprint: fc.preprintTitle() })
+            .map(data => new ReviewRequests.PreprintReviewRequestForPrereviewer(data)),
+          fc
+            .record({ published: fc.plainDate(), subfields: fc.array(fc.subfieldId()), dataset: fc.datasetTitle() })
+            .map(data => new ReviewRequests.DatasetReviewRequestForPrereviewer(data)),
+        ),
+      ),
+    ],
     ([locale, user, reviewRequests]) =>
       Effect.gen(function* () {
         const listForPrereviewer = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['listForPrereviewer']>(() =>

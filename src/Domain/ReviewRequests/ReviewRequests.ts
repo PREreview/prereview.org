@@ -1,31 +1,15 @@
-import { Context, Effect, flow, Layer, pipe, Scope } from 'effect'
-import type { LanguageCode } from 'iso-639-1'
-import type { Html } from '../../html.ts'
-import type { OrcidId } from '../../types/index.ts'
-import type { SubfieldId } from '../../types/subfield.ts'
+import { Context, Effect, Layer, pipe } from 'effect'
 import { Commands as EventCommands } from '../Events/index.ts'
-import type { PreprintId } from '../Preprints/index.ts'
-import * as Preprints from '../Preprints/index.ts'
 import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
-import { ReviewRequestsAreUnavailable } from './Errors.ts'
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
+import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
 import * as Queries from './Queries/index.ts'
 import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
 import { Search } from './Search/index.ts'
-
-export interface ReviewRequestForPrereviewer {
-  readonly published: Temporal.PlainDate
-  readonly subfields: ReadonlyArray<SubfieldId>
-  readonly preprint: {
-    readonly id: PreprintId
-    readonly language: LanguageCode
-    readonly title: Html
-  }
-}
 
 export class ReviewRequests extends Context.Service<
   ReviewRequests,
@@ -35,9 +19,7 @@ export class ReviewRequests extends Context.Service<
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     getReviewRequestToCategorize: GetReviewRequestToCategorize
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
-    listForPrereviewer: (
-      requesterId: OrcidId.OrcidId,
-    ) => Effect.Effect<ReadonlyArray<ReviewRequestForPrereviewer>, ReviewRequestsAreUnavailable>
+    listForPrereviewer: ListForPrereviewer
     recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
     search: Search
   }
@@ -75,40 +57,13 @@ export const layer = pipe(
   Layer.effect(
     ReviewRequests,
     Effect.gen(function* () {
-      const context = yield* Effect.map(
-        Effect.context<Preprints.Preprints | Queries.ReviewRequestQueries>(),
-        Context.omit(Scope.Scope),
-      )
-
       return {
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
         getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
         getFiveMostRecent: yield* GetFiveMostRecent,
-        listForPrereviewer: flow(
-          requesterId => Queries.listAllPublishedReviewRequestsByAPrereviewer({ requesterId }),
-          Effect.andThen(
-            Effect.forEach(
-              Effect.fnUntraced(function* (reviewRequest) {
-                return {
-                  ...reviewRequest,
-                  published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
-                  preprint: yield* Preprints.getPreprintTitle(reviewRequest.preprintId),
-                  subfields: reviewRequest.subfields,
-                }
-              }),
-              { concurrency: 'unbounded' },
-            ),
-          ),
-          Effect.catchTags({
-            PreprintIsNotFound: error => new ReviewRequestsAreUnavailable({ cause: error }),
-            PreprintIsUnavailable: error => new ReviewRequestsAreUnavailable({ cause: error }),
-            UnableToQuery: error => new ReviewRequestsAreUnavailable({ cause: error }),
-          }),
-          Effect.provide(context),
-          Effect.withSpan('ReviewRequests.listForPrereviewer'),
-        ),
+        listForPrereviewer: yield* ListForPrereviewer,
         recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
         search: yield* Search,
       }

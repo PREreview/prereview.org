@@ -8,6 +8,11 @@ export {
 export { ReviewRequestIsUnavailable, type ReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 export type { ReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 export type { ReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
+export {
+  DatasetReviewRequestForPrereviewer,
+  PreprintReviewRequestForPrereviewer,
+  type ReviewRequestForPrereviewer,
+} from './ListForPrereviewer/index.ts'
 export * from './Queries/index.ts'
 export * from './Reactions.ts'
 export * from './ReviewRequests.ts'

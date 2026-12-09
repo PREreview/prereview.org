@@ -1,4 +1,5 @@
-import { Array } from 'effect'
+import { Array, Match } from 'effect'
+import * as Datasets from '../../Domain/Datasets/index.ts'
 import * as Preprints from '../../Domain/Preprints/index.ts'
 import type * as ReviewRequests from '../../Domain/ReviewRequests/index.ts'
 import { html, plainText } from '../../html.ts'
@@ -28,48 +29,89 @@ export const ListOfReviewRequestsPage = ({
       </div>
 
       <ol class="cards">
-        ${Array.map(
-          reviewRequests,
-          (request, index) => html`
-            <li>
-              <article aria-labelledby="request-${index}-title">
-                <h2 id="request-${index}-title" class="visually-hidden">
+        ${Array.map(reviewRequests, (request, index) =>
+          Match.valueTags(request, {
+            PreprintReviewRequestForPrereviewer: request => html`
+              <li>
+                <article aria-labelledby="request-${index}-title">
+                  <h2 id="request-${index}-title" class="visually-hidden">
+                    ${t(
+                      'requests-list',
+                      'requestTitle',
+                    )({
+                      preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
+                        >${request.preprint.title}</cite
+                      >`,
+                    })}
+                  </h2>
+
                   ${t(
                     'requests-list',
-                    'requestTitle',
+                    'requestText',
                   )({
                     preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
                       >${request.preprint.title}</cite
                     >`,
                   })}
-                </h2>
+                  ${Array.match(request.subfields, {
+                    onNonEmpty: subfields => html`
+                      <ul class="categories">
+                        ${Array.map(subfields, subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
+                      </ul>
+                    `,
+                    onEmpty: () => '',
+                  })}
 
-                ${t(
-                  'requests-list',
-                  'requestText',
-                )({
-                  preprint: html`<cite ${languageAttributesFor(request.preprint.language)}
-                    >${request.preprint.title}</cite
-                  >`,
-                })}
-                ${Array.match(request.subfields, {
-                  onNonEmpty: subfields => html`
-                    <ul class="categories">
-                      ${Array.map(subfields, subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
-                    </ul>
-                  `,
-                  onEmpty: () => '',
-                })}
+                  <dl>
+                    <dt>${t('requests-list', 'requestPublished')()}</dt>
+                    <dd>${renderDate(locale)(request.published)}</dd>
+                    <dt>${t('requests-list', 'requestServer')()}</dt>
+                    <dd>${Preprints.getServerName(request.preprint.id)}</dd>
+                  </dl>
+                </article>
+              </li>
+            `,
+            DatasetReviewRequestForPrereviewer: request => html`
+              <li>
+                <article aria-labelledby="request-${index}-title">
+                  <h2 id="request-${index}-title" class="visually-hidden">
+                    ${t(
+                      'requests-list',
+                      'requestTitle',
+                    )({
+                      preprint: html`<cite ${languageAttributesFor(request.dataset.language)}
+                        >${request.dataset.title}</cite
+                      >`,
+                    })}
+                  </h2>
 
-                <dl>
-                  <dt>${t('requests-list', 'requestPublished')()}</dt>
-                  <dd>${renderDate(locale)(request.published)}</dd>
-                  <dt>${t('requests-list', 'requestServer')()}</dt>
-                  <dd>${Preprints.getServerName(request.preprint.id)}</dd>
-                </dl>
-              </article>
-            </li>
-          `,
+                  ${t(
+                    'requests-list',
+                    'requestText',
+                  )({
+                    preprint: html`<cite ${languageAttributesFor(request.dataset.language)}
+                      >${request.dataset.title}</cite
+                    >`,
+                  })}
+                  ${Array.match(request.subfields, {
+                    onNonEmpty: subfields => html`
+                      <ul class="categories">
+                        ${Array.map(subfields, subfield => html`<li>${getSubfieldName(subfield, locale)}</li>`)}
+                      </ul>
+                    `,
+                    onEmpty: () => '',
+                  })}
+
+                  <dl>
+                    <dt>${t('requests-list', 'requestPublished')()}</dt>
+                    <dd>${renderDate(locale)(request.published)}</dd>
+                    <dt>${t('dataset-reviews-list', 'repository')()}</dt>
+                    <dd>${Datasets.getRepositoryName(request.dataset.id)}</dd>
+                  </dl>
+                </article>
+              </li>
+            `,
+          }),
         )}
       </ol>
     `,

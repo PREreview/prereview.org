@@ -1,5 +1,6 @@
+import * as Datasets from '../../src/Domain/Datasets/index.ts'
 import * as Preprints from '../../src/Domain/Preprints/index.ts'
-import type * as ReviewRequests from '../../src/Domain/ReviewRequests/index.ts'
+import * as ReviewRequests from '../../src/Domain/ReviewRequests/index.ts'
 import { rawHtml } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
 import { Doi, Temporal } from '../../src/types/index.ts'
@@ -27,7 +28,7 @@ test('content looks right with multiple requests', async ({ showPage }) => {
 
 const locale = DefaultLocale
 
-const reviewRequest1 = {
+const reviewRequest1 = new ReviewRequests.PreprintReviewRequestForPrereviewer({
   published: Temporal.PlainDate.from('2024-04-24'),
   subfields: ['3304'],
   preprint: {
@@ -35,9 +36,9 @@ const reviewRequest1 = {
     language: 'pt',
     title: rawHtml('TENDÊNCIAS TEMÁTICAS DE PESQUISAS SOBRE FORMAÇÃO DE PROFESSORES: REVISÃO BIBLIOMÉTRICA'),
   },
-} satisfies ReviewRequests.ReviewRequestForPrereviewer
+})
 
-const reviewRequest2 = {
+const reviewRequest2 = new ReviewRequests.PreprintReviewRequestForPrereviewer({
   published: Temporal.PlainDate.from('2024-04-24'),
   subfields: [],
   preprint: {
@@ -45,9 +46,9 @@ const reviewRequest2 = {
     language: 'pt',
     title: rawHtml('CORPOS, SOCIEDADE E ESPAÇOS ACADÊMICOS: IDENTIDADES SUBALTERNAS E O DESAFIO DA CIDADANIA'),
   },
-} satisfies ReviewRequests.ReviewRequestForPrereviewer
+})
 
-const reviewRequest3 = {
+const reviewRequest3 = new ReviewRequests.PreprintReviewRequestForPrereviewer({
   published: Temporal.PlainDate.from('2024-04-23'),
   subfields: ['2303', '1312'],
   preprint: {
@@ -55,9 +56,9 @@ const reviewRequest3 = {
     language: 'en',
     title: rawHtml('A Blueprint for Broadly Effective Bacteriophage Therapy Against Bacterial Infections'),
   },
-} satisfies ReviewRequests.ReviewRequestForPrereviewer
+})
 
-const reviewRequest4 = {
+const reviewRequest4 = new ReviewRequests.PreprintReviewRequestForPrereviewer({
   published: Temporal.PlainDate.from('2024-04-23'),
   subfields: ['2307', '3600', '3308'],
   preprint: {
@@ -65,14 +66,14 @@ const reviewRequest4 = {
     language: 'es',
     title: rawHtml('FACTORES ASOCIADOS A LA ERC-5 EN PACIENTES DE UNA EPS DEL VALLE DEL CAUCA 2018-2020'),
   },
-} satisfies ReviewRequests.ReviewRequestForPrereviewer
+})
 
-const reviewRequest5 = {
+const reviewRequest5 = new ReviewRequests.DatasetReviewRequestForPrereviewer({
   published: Temporal.PlainDate.from('2024-04-22'),
-  subfields: ['3204'],
-  preprint: {
-    id: new Preprints.ScieloPreprintId({ value: Doi.Doi('10.1590/scielopreprints.7792') }),
-    language: 'pt',
-    title: rawHtml('A VARIAÇÃO LEXICAL E FONOLÓGICA NA LIBRAS NA EXPRESSÃO DO CONCEITO ‘ELEVADOR’'),
-  },
-} satisfies ReviewRequests.ReviewRequestForPrereviewer
+  subfields: ['1105', '2309'],
+  dataset: new Datasets.DatasetTitle({
+    id: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
+    language: 'en',
+    title: rawHtml('Metadata collected from 500 articles in the field of ecology and evolution'),
+  }),
+})
