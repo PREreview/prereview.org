@@ -53,12 +53,31 @@ const addedDifferentClub = new Events.PreprintReviewWasAddedToAClub({
   clubId: otherClubId,
 })
 
+const withdrawn = new Events.PreprintReviewWasWithdrawn({
+  preprintReviewId: input.preprintReviewId,
+  withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
+  reason: 'requested-by-author',
+})
+
+const withdrawalImported = new Events.PreprintReviewWithdrawalImported({
+  preprintReviewId: input.preprintReviewId,
+  withdrawnAt: 'not available from import source',
+  reason: { _tag: 'CodeOfConductViolation' },
+})
+
 const clubs = [input.clubId, otherClubId]
 
 test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Option<Events.Event>, _.Error>]>([
   ['no events', [], input, Result.fail(new PreprintReviews.PreprintReviewNotFound({}))],
   ['a different review', [importedOtherReview], input, Result.fail(new PreprintReviews.PreprintReviewNotFound({}))],
   ['not in a club', [imported], input, Result.succeed(Option.some(added))],
+  ['withdrawn', [imported, withdrawn], input, Result.fail(new PreprintReviews.PreprintReviewNotFound({}))],
+  [
+    'withdrawal imported',
+    [imported, withdrawalImported],
+    input,
+    Result.fail(new PreprintReviews.PreprintReviewNotFound({})),
+  ],
   ['unknown club', [imported], inputUnknownClub, Result.fail(new PreprintReviews.UnknownClub())],
   ['imported in the club', [importedInTheClub], input, Result.succeed(Option.none())],
   [

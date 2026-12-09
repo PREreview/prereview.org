@@ -16,22 +16,32 @@ export type Error = Errors.PreprintReviewHasAlreadyBeenAddedToAClub | Errors.Pre
 interface State {
   readonly published: boolean
   readonly inClub: Option.Option<Uuid>
+  readonly withdrawn: boolean
 }
 
 const createFilter = (input: Input) =>
   Events.EventFilter([
     { types: ['PreprintReviewImported'], predicates: { id: input.preprintReviewId } },
-    { types: ['PreprintReviewWasAddedToAClub'], predicates: { preprintReviewId: input.preprintReviewId } },
+    {
+      types: ['PreprintReviewWasAddedToAClub', 'PreprintReviewWasWithdrawn', 'PreprintReviewWithdrawalImported'],
+      predicates: { preprintReviewId: input.preprintReviewId },
+    },
   ])
 
 const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State =>
   Array.reduce(
     Array.filter(events, Events.matches(createFilter(input))),
-    { published: false, inClub: Option.none() },
+    { published: false, inClub: Option.none(), withdrawn: false },
     (state: State, event): State =>
       Match.valueTags(event, {
-        PreprintReviewImported: imported => ({ published: true, inClub: Option.fromUndefinedOr(imported.club) }),
+        PreprintReviewImported: imported => ({
+          ...state,
+          published: true,
+          inClub: Option.fromUndefinedOr(imported.club),
+        }),
         PreprintReviewWasAddedToAClub: added => ({ ...state, inClub: Option.some(added.clubId) }),
+        PreprintReviewWasWithdrawn: () => ({ ...state, withdrawn: true }),
+        PreprintReviewWithdrawalImported: () => ({ ...state, withdrawn: true }),
       }),
   )
 
@@ -39,7 +49,7 @@ const decide =
   (clubs: ReadonlyArray<Uuid>) =>
   (state: State, input: Input): Result.Result<Option.Option<Events.Event>, Error> =>
     Result.gen(function* () {
-      if (!state.published) {
+      if (!state.published || state.withdrawn) {
         return yield* Result.fail(new Errors.PreprintReviewNotFound({}))
       }
 
