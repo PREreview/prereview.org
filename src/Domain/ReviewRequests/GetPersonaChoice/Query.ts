@@ -54,7 +54,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
     })
 
     if (Array.some(filteredEvents, hasTag('ReviewRequestWasPublished'))) {
-      return yield* Result.fail(new Errors.ReviewRequestHasBeenPublished({ subject }))
+      return yield* Result.fail(new Errors.ReviewRequestHasBeenPublished({}))
     }
 
     return {

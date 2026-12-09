@@ -1,6 +1,4 @@
 import { type Array, Data, Schema } from 'effect'
-import type * as Datasets from '../Datasets/index.ts'
-import type * as Preprints from '../Preprints/index.ts'
 
 export class FailedToProcessReceivedReviewRequest extends Schema.TaggedError<FailedToProcessReceivedReviewRequest>()(
   'FailedToProcessReceivedReviewRequest',
@@ -57,7 +55,6 @@ export class ReviewRequestNotReadyToBePublished extends Data.TaggedError('Review
 }> {}
 
 export class ReviewRequestHasBeenPublished extends Data.TaggedError('ReviewRequestHasBeenPublished')<{
-  subject?: Preprints.IndeterminatePreprintId | Datasets.DatasetId
   cause?: unknown
 }> {}
 

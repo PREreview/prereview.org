@@ -110,13 +110,13 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     'published for a preprint',
     input,
     [startedForAPreprint, publicChosen, contactAddressRecorded, contactAddressVerified, optedIn, published],
-    Result.fail(new ReviewRequests.ReviewRequestHasBeenPublished({ subject: preprintId })),
+    Result.fail(new ReviewRequests.ReviewRequestHasBeenPublished({})),
   ],
   [
     'published for a dataset',
     input,
     [startedForADataset, publicChosen, contactAddressRecorded, contactAddressVerified, optedIn, published],
-    Result.fail(new ReviewRequests.ReviewRequestHasBeenPublished({ subject: datasetId })),
+    Result.fail(new ReviewRequests.ReviewRequestHasBeenPublished({})),
   ],
   [
     'only started',
