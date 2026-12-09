@@ -99,7 +99,11 @@ const showMissing = Effect.fnUntraced(
       return RedirectResponse({ location: Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId }) })
     }
 
-    // Until these pages use the review request ID, they need the preprint ID.
+    if (firstMissing === 'ContactAddressVerified') {
+      return RedirectResponse({ location: Routes.RequestAReviewEnterEmailAddress.href({ reviewRequestId }) })
+    }
+
+    // Until this page uses the review request ID, it needs the preprint ID.
     const user = yield* EnsureUserIsLoggedIn
 
     const { subject } = yield* ReviewRequests.ReviewRequests.getPersonaChoice({
@@ -111,7 +115,7 @@ const showMissing = Effect.fnUntraced(
       return yield* HavingProblemsPage
     }
 
-    return RedirectResponse({ location: routeForMissing[firstMissing].href({ preprintId: subject }) })
+    return RedirectResponse({ location: Routes.RequestAReviewReceiveNotifications.href({ preprintId: subject }) })
   },
   (effect, reviewRequestId) =>
     Effect.catchTags(effect, {
@@ -121,11 +125,3 @@ const showMissing = Effect.fnUntraced(
       UserIsNotLoggedIn: () => HavingProblemsPage,
     }),
 )
-
-const routeForMissing = {
-  ContactAddressVerified: Routes.RequestAReviewEnterEmailAddress,
-  DecisionOnReviewNotifications: Routes.RequestAReviewReceiveNotifications,
-} satisfies Record<
-  Exclude<ReviewRequests.ReviewRequestNotReadyToBePublished['missing'][number], 'PersonaForAReviewRequestWasChosen'>,
-  Routes.Route<{ preprintId: Preprints.IndeterminatePreprintId }>
->

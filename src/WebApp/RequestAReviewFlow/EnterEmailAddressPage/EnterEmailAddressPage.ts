@@ -1,19 +1,19 @@
 import { Match, pipe, Result } from 'effect'
-import type { IndeterminatePreprintId } from '../../../Domain/Preprints/index.ts'
 import { html, plainText } from '../../../html.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { errorPrefix } from '../../../shared-translation-elements.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
+import type { Uuid } from '../../../types/index.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 import type { EnterEmailAddressForm } from './EnterEmailAddressForm.ts'
 
 export const renderEnterEmailAddressPage = ({
-  preprintId,
+  reviewRequestId,
   form,
   locale,
 }: {
-  preprintId: IndeterminatePreprintId
+  reviewRequestId: Uuid.Uuid
   form: EnterEmailAddressForm
   locale: SupportedLocale
 }) => {
@@ -23,7 +23,7 @@ export const renderEnterEmailAddressPage = ({
     status: form._tag === 'InvalidForm' ? StatusCodes.BadRequest : StatusCodes.OK,
     title: pipe(t('contactDetails')(), errorPrefix(locale, form._tag === 'InvalidForm'), plainText),
     main: html`
-      <form method="post" action="${Routes.RequestAReviewEnterEmailAddress.href({ preprintId })}" novalidate>
+      <form method="post" action="${Routes.RequestAReviewEnterEmailAddress.href({ reviewRequestId })}" novalidate>
         ${
           form._tag === 'InvalidForm'
             ? html`
@@ -110,7 +110,7 @@ export const renderEnterEmailAddressPage = ({
       </form>
     `,
     skipToLabel: 'form',
-    canonical: Routes.RequestAReviewEnterEmailAddress.href({ preprintId }),
+    canonical: Routes.RequestAReviewEnterEmailAddress.href({ reviewRequestId }),
     js: form._tag === 'InvalidForm' ? ['error-summary.js'] : [],
   })
 }

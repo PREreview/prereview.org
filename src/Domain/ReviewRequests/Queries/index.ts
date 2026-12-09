@@ -86,7 +86,6 @@ export const doesAReviewRequestNeedADecisionOnReviewNotifications = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['doesAReviewRequestNeedADecisionOnReviewNotifications']>
 ) => ReviewRequestQueries.use(service => service.doesAReviewRequestNeedADecisionOnReviewNotifications(...args))
 
-export type { ContactAddress } from './DoesAReviewRequestNeedAContactAddressToBeVerified.ts'
 export type { NextExpectedCommand } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 export type { ReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
 export { ReviewRequestForStats } from './ListAllPublishedReviewRequestsForStats.ts'

@@ -36,7 +36,7 @@ export const NeedToVerifyEmailAddressPage: ({
       UnverifiedContactAddress: contactAddress =>
         renderNeedToVerifyEmailAddressPage({ preprintId: preprint.id, emailAddress: contactAddress.value, locale }),
       NoContactAddress: () =>
-        RedirectResponse({ location: Routes.RequestAReviewEnterEmailAddress.href({ preprintId: preprint.id }) }),
+        RedirectResponse({ location: EnterEmailAddressByPreprintId.href({ preprintId: preprint.id }) }),
     })
   },
   (result, { preprintId }) =>
@@ -56,4 +56,10 @@ export const NeedToVerifyEmailAddressPage: ({
 const PublishedByPreprintId = {
   href: ({ preprintId }: { preprintId: IndeterminatePreprintId }) =>
     `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/request-published` as const,
+}
+
+// Until this page uses the review request ID, go through the redirect in LegacyRouter.
+const EnterEmailAddressByPreprintId = {
+  href: ({ preprintId }: { preprintId: IndeterminatePreprintId }) =>
+    `${Routes.RequestAReviewOfThisPreprint.href({ preprintId })}/enter-email-address` as const,
 }
