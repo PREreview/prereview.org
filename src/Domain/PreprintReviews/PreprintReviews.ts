@@ -31,6 +31,7 @@ import { GetRapidPrereviewsForAPreprint, type RapidPrereviewForAPreprint } from 
 import * as GetUseOfAiDetails from './GetUseOfAiDetails.ts'
 import { HasAPrereviewerBeenNotifiedOfAReview } from './HasAPrereviewerBeenNotifiedOfAReview.ts'
 import { ImportPreprintReview } from './ImportPreprintReview.ts'
+import { ImportPreprintReviewWithdrawal } from './ImportPreprintReviewWithdrawal.ts'
 import { MarkReviewAsNotInAClub } from './MarkReviewAsNotInAClub.ts'
 import type { PreprintPrereview, Prereview } from './Prereview.ts'
 import { RecordEmailSentToNotifyPrereviewerOfAPrereview } from './RecordEmailSentToNotifyPrereviewerOfAPrereview.ts'
@@ -90,6 +91,7 @@ export class PreprintReviews extends Context.Service<
     markReviewAsNotInAClub: ReturnType<typeof MarkReviewAsNotInAClub>
     declareUseOfAi: ReturnType<typeof DeclareUseOfAi>
     importPreprintReview: Commands.FromCommand<typeof ImportPreprintReview>
+    importPreprintReviewWithdrawal: Commands.FromCommand<typeof ImportPreprintReviewWithdrawal>
     withdrawPreprintReview: Commands.FromCommand<typeof WithdrawPreprintReview>
   }
 >()('PreprintReviews') {
@@ -100,6 +102,10 @@ export class PreprintReviews extends Context.Service<
   static readonly getAllPublishedPreprintReviewsForSciety = Effect.suspend(() =>
     PreprintReviews.use(service => service.getAllPublishedPreprintReviewsForSciety),
   )
+
+  static readonly importPreprintReviewWithdrawal = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['importPreprintReviewWithdrawal']>
+  ) => PreprintReviews.use(service => service.importPreprintReviewWithdrawal(...args))
 
   static readonly withdrawPreprintReview = (
     ...args: Parameters<(typeof PreprintReviews.Service)['withdrawPreprintReview']>
@@ -197,6 +203,7 @@ export const layer = Layer.effect(
       markReviewAsNotInAClub: MarkReviewAsNotInAClub(formStore),
       declareUseOfAi: DeclareUseOfAi(formStore),
       importPreprintReview: yield* Commands.makeCommand(ImportPreprintReview),
+      importPreprintReviewWithdrawal: yield* Commands.makeCommand(ImportPreprintReviewWithdrawal),
       withdrawPreprintReview: yield* Commands.makeCommand(WithdrawPreprintReview),
     }
   }),
