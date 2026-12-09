@@ -107,7 +107,16 @@ const receivedWithoutAKnownSubject = new Events.ReviewRequestWasReceived({
 
 const input = {
   startedAt: now,
-  preprintId: commandPreprintId,
+  subject: commandPreprintId,
+  reviewRequestId: commandRequestId,
+  requesterId: commandRequester,
+} satisfies _.Input
+
+const commandDatasetId = new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.9ghx3ffhb') })
+
+const inputForADataset = {
+  startedAt: now,
+  subject: commandDatasetId,
   reviewRequestId: commandRequestId,
   requesterId: commandRequester,
 } satisfies _.Input
@@ -132,6 +141,32 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
           new Events.ReviewRequestForAPreprintWasStarted({
             startedAt: now,
             preprintId: commandPreprintId,
+            reviewRequestId: commandRequestId,
+            requesterId: commandRequester,
+          }),
+        ),
+      ),
+    )
+  })
+})
+
+describe.each<[string, ReadonlyArray<Events.Event>]>([
+  ['no events', []],
+  ['same requester different preprint ID', [started1]],
+])('review request for a dataset has never been started (%s)', (_case, events) => {
+  it('starts the review request', () => {
+    const { foldState, decide } = _.StartReviewRequest
+
+    const state = foldState(events, inputForADataset)
+
+    const actual = decide(state, inputForADataset)
+
+    expect(actual).toStrictEqual(
+      Result.succeed(
+        Option.some(
+          new Events.ReviewRequestForADatasetWasStarted({
+            startedAt: now,
+            datasetId: commandDatasetId,
             reviewRequestId: commandRequestId,
             requesterId: commandRequester,
           }),

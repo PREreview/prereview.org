@@ -33,14 +33,17 @@ describe('requestReviewStart', () => {
             const getNextExpectedCommandForAUserOnAReviewRequest = vi.fn<
               (typeof ReviewRequests.ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']
             >(() => Effect.succeed(nextExpectedCommand))
+            const startReviewRequest = vi.fn<
+              (typeof ReviewRequests.ReviewRequestCommands.Service)['startReviewRequest']
+            >(() => Effect.void)
 
-            const actual = yield* Effect.provide(
-              _.StartNow({ preprintId }),
+            const actual = yield* Effect.provide(_.StartNow({ preprintId }), [
               Layer.mock(ReviewRequests.ReviewRequestQueries, {
                 findReviewRequestByAPrereviewer,
                 getNextExpectedCommandForAUserOnAReviewRequest,
               }),
-            )
+              Layer.mock(ReviewRequests.ReviewRequestCommands, { startReviewRequest }),
+            ])
 
             expect(actual).toStrictEqual({
               _tag: 'RedirectResponse',
@@ -51,13 +54,18 @@ describe('requestReviewStart', () => {
               requesterId: user.orcid,
               preprintId: preprintTitle.id,
             })
+            expect(startReviewRequest).toHaveBeenCalledWith({
+              startedAt: expect.anything(),
+              subject: preprintTitle.id,
+              reviewRequestId: uuid,
+              requesterId: user.orcid,
+            })
             expect(getNextExpectedCommandForAUserOnAReviewRequest).toHaveBeenCalledWith({ reviewRequestId: uuid })
           }).pipe(
             Effect.provide([
               Layer.succeed(Locale, locale),
               Layer.succeed(LoggedInUser, user),
               Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
-              Layer.mock(ReviewRequests.ReviewRequestCommands, { startReviewRequest: () => Effect.void }),
               Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
             ]),
           ),

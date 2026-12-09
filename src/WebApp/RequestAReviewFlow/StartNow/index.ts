@@ -44,7 +44,7 @@ export const StartNow: ({
 
           yield* ReviewRequests.startReviewRequest({
             startedAt,
-            preprintId: preprint.id,
+            subject: preprint.id,
             reviewRequestId,
             requesterId: user.orcid,
           })

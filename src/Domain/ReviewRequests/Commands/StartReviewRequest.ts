@@ -1,13 +1,14 @@
-import { Array, Data, flow, Match, Option, Result } from 'effect'
+import { Array, Data, flow, Match, Option, Result, Schema } from 'effect'
 import type { OrcidId, Uuid } from '../../../types/index.ts'
+import * as Datasets from '../../Datasets/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
-import type * as Preprints from '../../Preprints/index.ts'
+import * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 
 export interface Input {
   readonly startedAt: Temporal.Instant
-  readonly preprintId: Preprints.IndeterminatePreprintId
+  readonly subject: Preprints.IndeterminatePreprintId | Datasets.DatasetId
   readonly reviewRequestId: Uuid.Uuid
   readonly requesterId: OrcidId.OrcidId
 }
@@ -44,12 +45,29 @@ const decide = (state: State, input: Input): Result.Result<Events.ReviewRequestE
     HasBeenStarted: () => Result.fail(new Errors.ReviewRequestWasAlreadyStarted({})),
     NotStarted: () =>
       Result.succeed(
-        new Events.ReviewRequestForAPreprintWasStarted({
-          startedAt: input.startedAt,
-          preprintId: input.preprintId,
-          reviewRequestId: input.reviewRequestId,
-          requesterId: input.requesterId,
-        }),
+        Match.value(input.subject).pipe(
+          Match.when(
+            Schema.is(Datasets.DatasetId),
+            datasetId =>
+              new Events.ReviewRequestForADatasetWasStarted({
+                startedAt: input.startedAt,
+                datasetId,
+                reviewRequestId: input.reviewRequestId,
+                requesterId: input.requesterId,
+              }),
+          ),
+          Match.when(
+            Schema.is(Preprints.IndeterminatePreprintId),
+            preprintId =>
+              new Events.ReviewRequestForAPreprintWasStarted({
+                startedAt: input.startedAt,
+                preprintId,
+                reviewRequestId: input.reviewRequestId,
+                requesterId: input.requesterId,
+              }),
+          ),
+          Match.exhaustive,
+        ),
       ),
   })
 
