@@ -6,6 +6,7 @@ import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereview
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
 import { GetPersonaChoice } from './GetPersonaChoice/index.ts'
 import { GetReviewRequestForAPrereviewer } from './GetReviewRequestForAPrereviewer/index.ts'
+import { GetReviewRequestReadyToBePublished } from './GetReviewRequestReadyToBePublished/index.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
@@ -22,6 +23,7 @@ export class ReviewRequests extends Context.Service<
     getFiveMostRecent: GetFiveMostRecent
     getPersonaChoice: GetPersonaChoice
     getReviewRequestForAPrereviewer: GetReviewRequestForAPrereviewer
+    getReviewRequestReadyToBePublished: GetReviewRequestReadyToBePublished
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     getReviewRequestToCategorize: GetReviewRequestToCategorize
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
@@ -44,6 +46,10 @@ export class ReviewRequests extends Context.Service<
   static readonly getReviewRequestForAPrereviewer = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestForAPrereviewer']>
   ) => ReviewRequests.use(service => service.getReviewRequestForAPrereviewer(...args))
+
+  static readonly getReviewRequestReadyToBePublished = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestReadyToBePublished']>
+  ) => ReviewRequests.use(service => service.getReviewRequestReadyToBePublished(...args))
 
   static readonly getReviewRequestToAcknowledge = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToAcknowledge']>
@@ -82,6 +88,7 @@ export const layer = pipe(
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
         findReviewRequestByAPrereviewer: yield* FindReviewRequestByAPrereviewer,
         getReviewRequestForAPrereviewer: yield* GetReviewRequestForAPrereviewer,
+        getReviewRequestReadyToBePublished: yield* GetReviewRequestReadyToBePublished,
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
         getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
