@@ -10,6 +10,7 @@ import { GetReviewRequestReadyToBePublished } from './GetReviewRequestReadyToBeP
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
+import { HasReviewRequestBeenPublished } from './HasReviewRequestBeenPublished/index.ts'
 import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
 import * as Queries from './Queries/index.ts'
 import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
@@ -27,6 +28,7 @@ export class ReviewRequests extends Context.Service<
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     getReviewRequestToCategorize: GetReviewRequestToCategorize
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
+    hasReviewRequestBeenPublished: HasReviewRequestBeenPublished
     listForPrereviewer: ListForPrereviewer
     recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
     search: Search
@@ -63,6 +65,10 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToShareOnTheCommunitySlack']>
   ) => ReviewRequests.use(service => service.getReviewRequestToShareOnTheCommunitySlack(...args))
 
+  static readonly hasReviewRequestBeenPublished = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['hasReviewRequestBeenPublished']>
+  ) => ReviewRequests.use(service => service.hasReviewRequestBeenPublished(...args))
+
   static readonly recognizeReviewRequestSubject = (
     ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
@@ -94,6 +100,7 @@ export const layer = pipe(
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
         getFiveMostRecent: yield* GetFiveMostRecent,
         getPersonaChoice: yield* GetPersonaChoice,
+        hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
         listForPrereviewer: yield* ListForPrereviewer,
         recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
         search: yield* Search,
