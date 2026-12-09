@@ -19,7 +19,12 @@ export type Result = ReadonlyArray<RecentPrereviewId>
 type PertinentEvent = Events.EventsForFilter<typeof filter>
 
 const filter = Events.EventFilter({
-  types: ['PreprintReviewImported', 'PreprintReviewWasWithdrawn', 'DatasetReviewWasPublished'],
+  types: [
+    'PreprintReviewImported',
+    'PreprintReviewWasWithdrawn',
+    'PreprintReviewWithdrawalImported',
+    'DatasetReviewWasPublished',
+  ],
 })
 
 interface State {
@@ -37,6 +42,10 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
       preprintReviews: HashMap.set(state.preprintReviews, event.id, toInstant(event.published)),
     }),
     PreprintReviewWasWithdrawn: event => ({
+      ...state,
+      preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),
+    }),
+    PreprintReviewWithdrawalImported: event => ({
       ...state,
       preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),
     }),

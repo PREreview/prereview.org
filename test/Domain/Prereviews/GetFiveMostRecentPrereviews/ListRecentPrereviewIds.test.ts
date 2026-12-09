@@ -23,6 +23,13 @@ const preprintReviewImported = (id: number, published: Temporal.Instant | Tempor
     topics: [],
   })
 
+const preprintReviewWithdrawalImported = (id: number) =>
+  new Events.PreprintReviewWithdrawalImported({
+    preprintReviewId: id,
+    withdrawnAt: 'not available from import source',
+    reason: { _tag: 'CodeOfConductViolation' },
+  })
+
 const preprintReviewWasWithdrawn = (id: number) =>
   new Events.PreprintReviewWasWithdrawn({
     preprintReviewId: id,
@@ -61,6 +68,16 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
       preprintReviewImported(1, Temporal.Instant.from('2026-11-01T09:00:00Z')),
       preprintReviewImported(2, Temporal.Instant.from('2026-11-02T09:00:00Z')),
       preprintReviewWasWithdrawn(2),
+    ],
+    [_.RecentPrereviewId.PreprintReview({ id: 1 })],
+  ],
+  [
+    'without preprint reviews with imported withdrawals',
+    5,
+    [
+      preprintReviewImported(1, Temporal.Instant.from('2026-11-01T09:00:00Z')),
+      preprintReviewImported(2, Temporal.Instant.from('2026-11-02T09:00:00Z')),
+      preprintReviewWithdrawalImported(2),
     ],
     [_.RecentPrereviewId.PreprintReview({ id: 1 })],
   ],
