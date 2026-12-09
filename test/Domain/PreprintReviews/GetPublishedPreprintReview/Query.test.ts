@@ -143,6 +143,17 @@ const withdrawn = new Events.PreprintReviewWasWithdrawn({
 
 const otherReviewWithdrawn = new Events.PreprintReviewWasWithdrawn({ ...withdrawn, preprintReviewId: 67890 })
 
+const withdrawalImported = new Events.PreprintReviewWithdrawalImported({
+  preprintReviewId: input,
+  withdrawnAt: 'not available from import source',
+  reason: { _tag: 'CodeOfConductViolation' },
+})
+
+const otherReviewWithdrawalImported = new Events.PreprintReviewWithdrawalImported({
+  ...withdrawalImported,
+  preprintReviewId: 67890,
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.PublishedPreprintReviewDetails, _.Error>]>([
   ['no events', input, [], Result.fail(new PrereviewIsNotFound())],
   ['review imported', input, [reviewImported], Result.succeed(prereview)],
@@ -179,6 +190,14 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   ['another review added to a club', input, [reviewImported, otherReviewAddedToAClub], Result.succeed(prereview)],
   ['review withdrawn', input, [reviewImported, withdrawn], Result.fail(new PrereviewWasRemoved())],
   ['another review withdrawn', input, [reviewImported, otherReviewWithdrawn], Result.succeed(prereview)],
+  ['review withdrawal imported', input, [reviewImported, withdrawalImported], Result.fail(new PrereviewWasRemoved())],
+  ['withdrawal imported without the review', input, [withdrawalImported], Result.fail(new PrereviewWasRemoved())],
+  [
+    "another review's withdrawal imported",
+    input,
+    [reviewImported, otherReviewWithdrawalImported],
+    Result.succeed(prereview),
+  ],
   ['author list changed prior to import', input, [authorListChanged, reviewImported], Result.succeed(prereview)],
   [
     'author list changed after import',
