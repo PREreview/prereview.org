@@ -2,6 +2,7 @@ import { Context, Effect, Layer, pipe } from 'effect'
 import { Commands as EventCommands } from '../Events/index.ts'
 import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
+import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
@@ -15,6 +16,7 @@ export class ReviewRequests extends Context.Service<
   ReviewRequests,
   {
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
+    findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
     getFiveMostRecent: GetFiveMostRecent
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     getReviewRequestToCategorize: GetReviewRequestToCategorize
@@ -27,6 +29,10 @@ export class ReviewRequests extends Context.Service<
   static readonly doesADatasetHaveAReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['doesADatasetHaveAReviewRequest']>
   ) => ReviewRequests.use(service => service.doesADatasetHaveAReviewRequest(...args))
+
+  static readonly findReviewRequestByAPrereviewer = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
+  ) => ReviewRequests.use(service => service.findReviewRequestByAPrereviewer(...args))
 
   static readonly getReviewRequestToAcknowledge = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToAcknowledge']>
@@ -59,6 +65,7 @@ export const layer = pipe(
     Effect.gen(function* () {
       return {
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
+        findReviewRequestByAPrereviewer: yield* FindReviewRequestByAPrereviewer,
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
         getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
