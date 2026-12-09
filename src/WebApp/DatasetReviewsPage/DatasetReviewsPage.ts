@@ -116,6 +116,10 @@ export const createDatasetReviewsPage = ({
         <a href="${Routes.ReviewThisDataset.href({ datasetId: dataset.id })}" class="button"
           >${t('writeAPrereview')()}</a
         >
+
+        <a href="${Routes.RequestAReviewOfThisDataset.href({ datasetId: dataset.id })}"
+          ><span ${languageAttributesFor('en')}>Request a PREreview</span></a
+        >
       </div>
 
       ${Array.match(datasetReviews, {
