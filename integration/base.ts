@@ -2501,7 +2501,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
           Layer.succeed(Clubs.ClubsData, clubs),
           Layer.succeed(AllowSiteCrawlers, true),
           Layer.succeed(EnabledLocales, UserSelectableLocales),
-          Layer.succeed(PreprintReviews.WasPrereviewRemoved, () => false),
           CachingHttpClient.layerInMemory(),
           CommunitySlack.layerChannelIds({
             requestAReview: Slack.ChannelId.make('C05N0JHBC1Y'),

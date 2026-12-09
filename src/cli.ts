@@ -1,7 +1,7 @@
 import { OpenRouterClient } from '@effect/ai-openrouter'
 import { NodeClusterSocket, NodeHttpClient, NodeRuntime, NodeServices } from '@effect/platform-node'
 import { PgClient } from '@effect/sql-pg'
-import { Array, Config, Effect, Layer, Option, pipe, Queue, Redacted, Schema } from 'effect'
+import { Config, Effect, Layer, Option, pipe, Queue, Redacted } from 'effect'
 import { ClusterWorkflowEngine, RunnerAddress } from 'effect/cluster'
 import { RateLimiter } from 'effect/persistence'
 import * as AuthorInviteStore from './AuthorInviteStore.ts'
@@ -78,15 +78,6 @@ pipe(
         OrcidRecords.layer,
         Layer.mock(Email.Email, {}),
         Layer.effect(PublicUrl, Config.URL('PUBLIC_URL')),
-        Layer.effect(
-          PreprintReviews.WasPrereviewRemoved,
-          pipe(
-            Config.withDefault(Config.Array(Schema.Int, 'REMOVED_PREREVIEWS'), []),
-            Config.map(removedPrereviews =>
-              PreprintReviews.WasPrereviewRemoved.of(id => Array.contains(removedPrereviews, id)),
-            ),
-          ),
-        ),
         Layer.provide(
           Layer.mergeAll(AuthorInviteStore.layer, PreprintReviews.FormStore.layer),
           Redis.layerPersistenceFromDataStore,

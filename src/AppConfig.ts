@@ -1,7 +1,6 @@
 import { Array, Config, Effect, HashSet, Layer, pipe, Redacted, Schema } from 'effect'
 import { AllowSiteCrawlers, EnabledLocales, ScietyListToken, SessionSecret } from './Context.ts'
 import * as Clubs from './Domain/Clubs/index.ts'
-import * as PreprintReviews from './Domain/PreprintReviews/index.ts'
 import { ContentfulConfig, ContentfulId } from './ExternalApis/Contentful/index.ts'
 import { Cloudinary, Ghost, OpenAlex, Orcid, Slack, Zenodo } from './ExternalApis/index.ts'
 import { CommunitySlack, ZenodoRecords } from './ExternalInteractions/index.ts'
@@ -110,15 +109,6 @@ export const layer = Layer.mergeAll(
     pipe(
       Config.withDefault(Config.Array(OrcidId.OrcidIdSchema, 'BLOCKED_USERS'), []),
       Config.map(blockedUsers => IsUserBlocked.of(user => Array.contains(blockedUsers, user))),
-    ),
-  ),
-  Layer.effect(
-    PreprintReviews.WasPrereviewRemoved,
-    pipe(
-      Config.withDefault(Config.Array(Schema.Int, 'REMOVED_PREREVIEWS'), []),
-      Config.map(removedPrereviews =>
-        PreprintReviews.WasPrereviewRemoved.of(id => Array.contains(removedPrereviews, id)),
-      ),
     ),
   ),
   Layer.effect(PublicUrl, Config.URL('PUBLIC_URL')),
