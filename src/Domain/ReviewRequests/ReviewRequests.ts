@@ -4,6 +4,7 @@ import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
+import { GetReviewRequestForAPrereviewer } from './GetReviewRequestForAPrereviewer/index.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
@@ -18,6 +19,7 @@ export class ReviewRequests extends Context.Service<
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
     getFiveMostRecent: GetFiveMostRecent
+    getReviewRequestForAPrereviewer: GetReviewRequestForAPrereviewer
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     getReviewRequestToCategorize: GetReviewRequestToCategorize
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
@@ -33,6 +35,10 @@ export class ReviewRequests extends Context.Service<
   static readonly findReviewRequestByAPrereviewer = (
     ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
   ) => ReviewRequests.use(service => service.findReviewRequestByAPrereviewer(...args))
+
+  static readonly getReviewRequestForAPrereviewer = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestForAPrereviewer']>
+  ) => ReviewRequests.use(service => service.getReviewRequestForAPrereviewer(...args))
 
   static readonly getReviewRequestToAcknowledge = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestToAcknowledge']>
@@ -70,6 +76,7 @@ export const layer = pipe(
       return {
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
         findReviewRequestByAPrereviewer: yield* FindReviewRequestByAPrereviewer,
+        getReviewRequestForAPrereviewer: yield* GetReviewRequestForAPrereviewer,
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
         getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
