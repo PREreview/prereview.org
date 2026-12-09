@@ -304,6 +304,12 @@ export const RequestAReviewStartNow = Route({
   schema: Schema.Struct({ preprintId: PreprintIdSchema }),
 })
 
+export const RequestAReviewStartNowForADataset = Route({
+  path: '/datasets/:datasetId/request-a-prereview/start-now',
+  href: params => `/datasets/${Schema.encodeSync(DatasetIdSchema)(params.datasetId)}/request-a-prereview/start-now`,
+  schema: Schema.Struct({ datasetId: DatasetIdSchema }),
+})
+
 export const RequestAReviewChooseYourPersona = Route({
   path: '/request-a-review/:reviewRequestId/choose-name',
   href: params => `/request-a-review/${params.reviewRequestId}/choose-name`,

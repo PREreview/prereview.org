@@ -161,6 +161,7 @@ const RequestAReviewFlowRouter = [
   ),
   MakeRoute('GET', Routes.RequestAReviewOfThisPreprint, RequestAReviewFlow.RequestAReviewOfThisPreprintPage),
   MakeRoute('GET', Routes.RequestAReviewStartNow, RequestAReviewFlow.StartNow),
+  MakeRoute('GET', Routes.RequestAReviewStartNowForADataset, RequestAReviewFlow.StartNowForADataset),
   MakeRoute('GET', Routes.RequestAReviewChooseYourPersona, RequestAReviewFlow.ChooseYourPersonaPage),
   MakeRoute(
     'POST',
