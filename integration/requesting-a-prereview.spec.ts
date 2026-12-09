@@ -23,7 +23,7 @@ const reviewRequestId2 = Uuid(v4())
 const now = Temporal.Now.instant()
 
 test.extend(canLogIn).extend(hasAVerifiedEmailAddress).extend(optedInToRequestedReviewNotifications)(
-  'can request a PREreview',
+  'can request a PREreview of a preprint',
   async ({ page }) => {
     await page.goto('/', { waitUntil: 'commit' })
     await page.getByRole('link', { name: 'Request a review' }).click()
@@ -53,6 +53,63 @@ test.extend(canLogIn).extend(hasAVerifiedEmailAddress).extend(optedInToRequested
         'A review was requested for Toward a Unified Theory of High-Energy Metaphysics: Silly String Theory',
       )
     }).toPass()
+  },
+)
+
+test.extend(canLogIn).extend(hasAVerifiedEmailAddress).extend(optedInToRequestedReviewNotifications)(
+  'can request a PREreview of a dataset',
+  async ({ page }) => {
+    await page.goto('/', { waitUntil: 'commit' })
+    await page.getByRole('link', { name: 'Request a review' }).click()
+    await page.getByLabel('Which preprint would you like reviewed?').fill('10.5061/dryad.wstqjq2n3')
+    await page.getByRole('button', { name: 'Continue' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request a PREreview')
+    await expect(page.getByRole('main')).toContainText(
+      'You can request a PREreview of Metadata collected from 500 articles in the field of ecology and evolution',
+    )
+    await expect(page.getByRole('main')).toContainText('We will ask you to log in')
+
+    await page.getByRole('button', { name: 'Start now' }).click()
+    await page.getByLabel('Josiah Carberry').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check your request')
+    await expect(page.getByRole('main')).toContainText('Published name Josiah Carberry')
+
+    await page.getByRole('button', { name: 'Request PREreview' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request published')
+
+    await page.getByRole('link', { name: 'list of requests' }).click()
+
+    await expect(async () => {
+      await page.reload({ waitUntil: 'commit' })
+
+      await expect(page.getByRole('main')).toContainText(
+        'Metadata collected from 500 articles in the field of ecology and evolution',
+      )
+    }).toPass()
+  },
+)
+
+test.extend(canLogIn).extend(areLoggedIn)(
+  'can start requesting a PREreview from a dataset’s page',
+  async ({ page }) => {
+    await page.goto('/datasets/doi-10.5061-dryad.wstqjq2n3', { waitUntil: 'commit' })
+    await page.getByRole('link', { name: 'Request a PREreview' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request a PREreview')
+
+    await page.getByRole('button', { name: 'Start now' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What name would you like to use?')
+
+    await page.getByRole('link', { name: 'Back to dataset' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Metadata collected from 500 articles in the field of ecology and evolution',
+    )
   },
 )
 
@@ -87,7 +144,7 @@ test
   .extend(areLoggedIn)
   .extend(hasAVerifiedEmailAddress)
   .extend(optedInToRequestedReviewNotifications)(
-  'are returned to the next step if you have already started requesting a PREreview',
+  'are returned to the next step if you have already started requesting a PREreview of a preprint',
   async ({ page }) => {
     await page.goto('/preprints/doi-10.1101-12345678/request-a-prereview', { waitUntil: 'commit' })
     await page.getByRole('button', { name: 'Start now' }).click()
@@ -97,6 +154,29 @@ test
     await page.getByRole('link', { name: 'Request a review' }).click()
     await page.getByLabel('Which preprint would you like reviewed?').fill('10.1101/12345678')
     await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('button', { name: 'Start now' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request a PREreview')
+    await expect(page.getByRole('main')).toContainText('carry on')
+
+    await page.getByRole('button', { name: 'Continue' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check your request')
+  },
+)
+
+test
+  .extend(canLogIn)
+  .extend(areLoggedIn)
+  .extend(hasAVerifiedEmailAddress)
+  .extend(optedInToRequestedReviewNotifications)(
+  'are returned to the next step if you have already started requesting a PREreview of a dataset',
+  async ({ page }) => {
+    await page.goto('/datasets/doi-10.5061-dryad.wstqjq2n3/request-a-prereview', { waitUntil: 'commit' })
+    await page.getByRole('button', { name: 'Start now' }).click()
+    await page.getByLabel('Josiah Carberry').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.goto('/datasets/doi-10.5061-dryad.wstqjq2n3/request-a-prereview', { waitUntil: 'commit' })
     await page.getByRole('button', { name: 'Start now' }).click()
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request a PREreview')
