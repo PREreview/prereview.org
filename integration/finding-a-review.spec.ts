@@ -9,7 +9,7 @@ import { OrcidId } from '../src/types/OrcidId.ts'
 import { Pseudonym } from '../src/types/Pseudonym.ts'
 import type { TopicId } from '../src/types/Topic.ts'
 import { Uuid } from '../src/types/Uuid.ts'
-import { areLoggedIn, canLogIn, expect, prereviewWasRemoved, seedEvents, test } from './base.ts'
+import { areLoggedIn, canLogIn, expect, seedEvents, test } from './base.ts'
 
 const lhcbm1Preprint = new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') })
 
@@ -365,7 +365,15 @@ test.extend(
   ).toBeVisible()
 })
 
-test.extend(prereviewWasRemoved)('when the PREreview was removed', async ({ page }) => {
+test.extend(
+  seedEvents(
+    new Events.PreprintReviewWithdrawalImported({
+      preprintReviewId: 12345678,
+      withdrawnAt: 'not available from import source',
+      reason: { _tag: 'CodeOfConductViolation' },
+    }),
+  ),
+)('when the PREreview was removed', async ({ page }) => {
   await page.goto('/reviews/12345678', { waitUntil: 'commit' })
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('PREreview removed')
