@@ -19,7 +19,10 @@ interface State {
 const createFilter = (input: Input) =>
   Events.EventFilter([
     { types: ['PreprintReviewImported'], predicates: { id: input.preprintReviewId } },
-    { types: ['PreprintReviewWasWithdrawn'], predicates: { preprintReviewId: input.preprintReviewId } },
+    {
+      types: ['PreprintReviewWasWithdrawn', 'PreprintReviewWithdrawalImported'],
+      predicates: { preprintReviewId: input.preprintReviewId },
+    },
   ])
 
 const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
@@ -27,7 +30,10 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
 
   return {
     published: Array.some(filteredEvents, event => event._tag === 'PreprintReviewImported'),
-    withdrawn: Array.some(filteredEvents, event => event._tag === 'PreprintReviewWasWithdrawn'),
+    withdrawn: Array.some(
+      filteredEvents,
+      event => event._tag === 'PreprintReviewWasWithdrawn' || event._tag === 'PreprintReviewWithdrawalImported',
+    ),
   }
 }
 

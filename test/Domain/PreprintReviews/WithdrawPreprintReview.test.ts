@@ -41,6 +41,12 @@ const withdrawnAtADifferentTime = new Events.PreprintReviewWasWithdrawn({
 
 const withdrawnOtherReview = new Events.PreprintReviewWasWithdrawn({ ...input, preprintReviewId: 67890 })
 
+const withdrawalImported = new Events.PreprintReviewWithdrawalImported({
+  preprintReviewId: input.preprintReviewId,
+  withdrawnAt: Temporal.Instant.from('2026-11-20T11:57:05.19791Z'),
+  reason: { _tag: 'RequestedByAuthor' },
+})
+
 test.each<[string, ReadonlyArray<Events.Event>, Result.Result<Option.Option<Events.Event>, _.Error>]>([
   ['no events', [], Result.fail(new PreprintReviews.PreprintReviewNotFound({}))],
   ['a different review', [importedOtherReview], Result.fail(new PreprintReviews.PreprintReviewNotFound({}))],
@@ -52,6 +58,7 @@ test.each<[string, ReadonlyArray<Events.Event>, Result.Result<Option.Option<Even
   ],
   ['already withdrawn', [imported, withdrawn], Result.succeed(Option.none())],
   ['already withdrawn at a different time', [imported, withdrawnAtADifferentTime], Result.succeed(Option.none())],
+  ['withdrawal already imported', [imported, withdrawalImported], Result.succeed(Option.none())],
 ])('%s', (_name, events, expected) => {
   const { foldState, decide } = _.WithdrawPreprintReview
 
