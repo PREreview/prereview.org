@@ -2942,6 +2942,7 @@ export const event = (): fc.Arbitrary<Events.Event> =>
     reviewRequestEvent(),
     rapidPrereviewImported(),
     preprintReviewWasWithdrawn(),
+    preprintReviewWithdrawalImported(),
     emailToNotifyPrereviewerOfAPrereviewWasSent(),
     registeredPrereviewerImported(),
     prereviewerRegistered(),
@@ -2988,6 +2989,18 @@ export const preprintReviewWasWithdrawn = (): fc.Arbitrary<Events.PreprintReview
       reason: constant('requested-by-author'),
     })
     .map(args => new Events.PreprintReviewWasWithdrawn(args))
+
+export const preprintReviewWithdrawalImported = (): fc.Arbitrary<Events.PreprintReviewWithdrawalImported> =>
+  fc
+    .record({
+      preprintReviewId: fc.integer({ min: 1 }),
+      withdrawnAt: fc.oneof(instant(), constant('not available from import source')),
+      reason: fc.oneof(
+        fc.record({ _tag: constant('Duplicate'), of: fc.integer({ min: 1 }) }),
+        fc.record({ _tag: constantFrom('CodeOfConductViolation', 'RequestedByAuthor', 'TestRecord') }),
+      ),
+    })
+    .map(args => new Events.PreprintReviewWithdrawalImported(args))
 
 export const emailToNotifyPrereviewerOfAPrereviewWasSent =
   (): fc.Arbitrary<Events.EmailToNotifyPrereviewerOfAPrereviewWasSent> =>

@@ -32,6 +32,7 @@ export const Event = Schema.Union([
   PreprintReviews.PreprintReviewImported,
   PreprintReviews.PreprintReviewWasAddedToAClub,
   PreprintReviews.PreprintReviewWasWithdrawn,
+  PreprintReviews.PreprintReviewWithdrawalImported,
   PreprintReviews.EmailToNotifyPrereviewerOfAPrereviewWasSent,
   ...PrereviewerEvents.PrereviewerEvent.members,
 ])

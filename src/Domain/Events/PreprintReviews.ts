@@ -136,6 +136,20 @@ export class PreprintReviewWasWithdrawn extends Schema.TaggedClass<PreprintRevie
   },
 ) {}
 
+export class PreprintReviewWithdrawalImported extends Schema.TaggedClass<PreprintReviewWithdrawalImported>()(
+  'PreprintReviewWithdrawalImported',
+  {
+    preprintReviewId: Schema.Int,
+    withdrawnAt: Schema.Union([Temporal.InstantSchema, Schema.Literal('not available from import source')]),
+    reason: Schema.TaggedUnion({
+      Duplicate: { of: Schema.Int },
+      CodeOfConductViolation: {},
+      RequestedByAuthor: {},
+      TestRecord: {},
+    }),
+  },
+) {}
+
 export class EmailToNotifyPrereviewerOfAPrereviewWasSent extends Schema.TaggedClass<EmailToNotifyPrereviewerOfAPrereviewWasSent>()(
   'EmailToNotifyPrereviewerOfAPrereviewWasSent',
   {
