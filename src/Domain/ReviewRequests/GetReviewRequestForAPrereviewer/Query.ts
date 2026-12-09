@@ -1,4 +1,4 @@
-import { Array, Match, Option, Result, Schema, type Types } from 'effect'
+import { Array, Data, Match, Option, Result, Schema, type Types } from 'effect'
 import { OrcidId, Uuid } from '../../../types/index.ts'
 import type * as Datasets from '../../Datasets/index.ts'
 import * as Events from '../../Events/index.ts'
@@ -10,13 +10,22 @@ export type Input = typeof Input.Type
 
 const Input = Schema.Struct({ reviewRequestId: Uuid.UuidSchema, requesterId: OrcidId.OrcidIdSchema })
 
-export interface ReviewRequestForAPrereviewer {
-  readonly subject: Preprints.IndeterminatePreprintId | Datasets.DatasetId
-  readonly persona: Option.Option<'public' | 'pseudonym'>
-  readonly published: boolean
-}
+export type ReviewRequest = Data.TaggedEnum<{
+  PreprintReviewRequest: {
+    readonly preprintId: Preprints.IndeterminatePreprintId
+    readonly persona: Option.Option<'public' | 'pseudonym'>
+    readonly published: boolean
+  }
+  DatasetReviewRequest: {
+    readonly datasetId: Datasets.DatasetId
+    readonly persona: Option.Option<'public' | 'pseudonym'>
+    readonly published: boolean
+  }
+}>
 
-export type Result = Result.Result<ReviewRequestForAPrereviewer, Errors.UnknownReviewRequest>
+export const { PreprintReviewRequest, DatasetReviewRequest } = Data.taggedEnum<ReviewRequest>()
+
+export type Result = Result.Result<ReviewRequest, Errors.UnknownReviewRequest>
 
 const createFilter = (input: Input) =>
   Events.EventFilter({
@@ -49,17 +58,17 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       return yield* Result.fail(new Errors.UnknownReviewRequest({}))
     }
 
-    return {
-      subject: Match.valueTags(started, {
-        ReviewRequestForAPreprintWasStarted: started => started.preprintId,
-        ReviewRequestForADatasetWasStarted: started => started.datasetId,
-      }),
-      persona: Option.map(
-        Array.findLast(filteredEvents, hasTag('PersonaForAReviewRequestWasChosen')),
-        chosen => chosen.persona,
-      ),
-      published: Array.some(filteredEvents, hasTag('ReviewRequestWasPublished')),
-    }
+    const persona = Option.map(
+      Array.findLast(filteredEvents, hasTag('PersonaForAReviewRequestWasChosen')),
+      chosen => chosen.persona,
+    )
+    const published = Array.some(filteredEvents, hasTag('ReviewRequestWasPublished'))
+
+    return Match.valueTags(started, {
+      ReviewRequestForAPreprintWasStarted: ({ preprintId }) =>
+        PreprintReviewRequest({ preprintId, persona, published }),
+      ReviewRequestForADatasetWasStarted: ({ datasetId }) => DatasetReviewRequest({ datasetId, persona, published }),
+    })
   })
 
 export const Query = Queries.OnDemandQuery({
