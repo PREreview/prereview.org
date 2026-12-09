@@ -11,7 +11,6 @@ import { GetPersonaChoice } from './GetPersonaChoice.ts'
 import { GetPublishedReviewRequestByAPrereviewer } from './GetPublishedReviewRequestByAPrereviewer.ts'
 import { GetReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
 import { GetReviewRequestReadyToBePublished } from './GetReviewRequestReadyToBePublished.ts'
-import { ListAllPublishedReviewRequestsByAPrereviewer } from './ListAllPublishedReviewRequestsByAPrereviewer.ts'
 import { ListAllPublishedReviewRequestsForStats } from './ListAllPublishedReviewRequestsForStats.ts'
 import { ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications } from './ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications.ts'
 
@@ -28,9 +27,6 @@ export class ReviewRequestQueries extends Context.Service<
     getPublishedReviewRequestByAPrereviewer: Queries.FromStatefulQuery<typeof GetPublishedReviewRequestByAPrereviewer>
     getReceivedReviewRequest: Queries.FromOnDemandQuery<typeof GetReceivedReviewRequest>
     findReviewRequestsNeedingCategorization: Queries.FromOnDemandQuery<typeof FindReviewRequestsNeedingCategorization>
-    listAllPublishedReviewRequestsByAPrereviewer: Queries.FromStatefulQuery<
-      typeof ListAllPublishedReviewRequestsByAPrereviewer
-    >
     listAllPublishedReviewRequestsForStats: Queries.FromStatefulQuery<typeof ListAllPublishedReviewRequestsForStats>
     listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications: Queries.FromStatefulQuery<
       typeof ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications
@@ -74,10 +70,6 @@ export const getReceivedReviewRequest = (
 export const findReviewRequestsNeedingCategorization = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['findReviewRequestsNeedingCategorization']>
 ) => ReviewRequestQueries.use(service => service.findReviewRequestsNeedingCategorization(...args))
-
-export const listAllPublishedReviewRequestsByAPrereviewer = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['listAllPublishedReviewRequestsByAPrereviewer']>
-) => ReviewRequestQueries.use(service => service.listAllPublishedReviewRequestsByAPrereviewer(...args))
 
 export const listAllPublishedReviewRequestsForStats = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['listAllPublishedReviewRequestsForStats']>
@@ -154,9 +146,6 @@ const makeReviewRequestQueries: Effect.Effect<
     getPublishedReviewRequestByAPrereviewer: yield* Queries.makeStatefulQuery(GetPublishedReviewRequestByAPrereviewer),
     getReceivedReviewRequest: yield* Queries.makeOnDemandQuery(GetReceivedReviewRequest),
     findReviewRequestsNeedingCategorization: yield* Queries.makeOnDemandQuery(FindReviewRequestsNeedingCategorization),
-    listAllPublishedReviewRequestsByAPrereviewer: yield* Queries.makeStatefulQuery(
-      ListAllPublishedReviewRequestsByAPrereviewer,
-    ),
     listAllPublishedReviewRequestsForStats: yield* Queries.makeStatefulQuery(ListAllPublishedReviewRequestsForStats),
     listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications: yield* Queries.makeStatefulQuery(
       ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications,
