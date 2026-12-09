@@ -4,7 +4,6 @@ import { ReviewRequestNotReadyToBePublished } from '../Errors.ts'
 import { DoesAPreprintHaveAReviewRequest } from './DoesAPreprintHaveAReviewRequest.ts'
 import { DoesAReviewRequestNeedAContactAddressToBeVerified } from './DoesAReviewRequestNeedAContactAddressToBeVerified.ts'
 import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications.ts'
-import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer.ts'
 import { FindReviewRequestsNeedingCategorization } from './FindReviewRequestsNeedingCategorization.ts'
 import { GetNextExpectedCommandForAUserOnAReviewRequest } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 import { GetPersonaChoice } from './GetPersonaChoice.ts'
@@ -18,7 +17,6 @@ export class ReviewRequestQueries extends Context.Service<
   ReviewRequestQueries,
   {
     doesAPreprintHaveAReviewRequest: Queries.FromStatefulQuery<typeof DoesAPreprintHaveAReviewRequest>
-    findReviewRequestByAPrereviewer: Queries.FromStatefulQuery<typeof FindReviewRequestByAPrereviewer>
     getNextExpectedCommandForAUserOnAReviewRequest: Queries.FromOnDemandQuery<
       typeof GetNextExpectedCommandForAUserOnAReviewRequest
     >
@@ -110,7 +108,6 @@ const makeReviewRequestQueries: Effect.Effect<
 
   return {
     doesAPreprintHaveAReviewRequest: yield* Queries.makeStatefulQuery(DoesAPreprintHaveAReviewRequest),
-    findReviewRequestByAPrereviewer: yield* Queries.makeStatefulQuery(FindReviewRequestByAPrereviewer),
     getNextExpectedCommandForAUserOnAReviewRequest: yield* Queries.makeOnDemandQuery(
       GetNextExpectedCommandForAUserOnAReviewRequest,
     ),
