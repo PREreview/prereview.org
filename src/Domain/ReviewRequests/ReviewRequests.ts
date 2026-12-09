@@ -3,6 +3,7 @@ import { Commands as EventCommands } from '../Events/index.ts'
 import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
+import { GetContactAddressForAReviewRequest } from './GetContactAddressForAReviewRequest/index.ts'
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
 import { GetPersonaChoice } from './GetPersonaChoice/index.ts'
 import { GetReviewRequestForAPrereviewer } from './GetReviewRequestForAPrereviewer/index.ts'
@@ -21,6 +22,7 @@ export class ReviewRequests extends Context.Service<
   {
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
+    getContactAddressForAReviewRequest: GetContactAddressForAReviewRequest
     getFiveMostRecent: GetFiveMostRecent
     getPersonaChoice: GetPersonaChoice
     getReviewRequestForAPrereviewer: GetReviewRequestForAPrereviewer
@@ -41,6 +43,10 @@ export class ReviewRequests extends Context.Service<
   static readonly findReviewRequestByAPrereviewer = (
     ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
   ) => ReviewRequests.use(service => service.findReviewRequestByAPrereviewer(...args))
+
+  static readonly getContactAddressForAReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['getContactAddressForAReviewRequest']>
+  ) => ReviewRequests.use(service => service.getContactAddressForAReviewRequest(...args))
 
   static readonly getPersonaChoice = (...args: Parameters<(typeof ReviewRequests.Service)['getPersonaChoice']>) =>
     ReviewRequests.use(service => service.getPersonaChoice(...args))
@@ -98,6 +104,7 @@ export const layer = pipe(
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
         getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
+        getContactAddressForAReviewRequest: yield* GetContactAddressForAReviewRequest,
         getFiveMostRecent: yield* GetFiveMostRecent,
         getPersonaChoice: yield* GetPersonaChoice,
         hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
