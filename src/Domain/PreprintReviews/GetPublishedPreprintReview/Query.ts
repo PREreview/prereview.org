@@ -39,86 +39,83 @@ const createFilter = (id: Input) =>
     },
   ])
 
-const query =
-  (wasPrereviewRemoved: (id: number) => boolean) =>
-  (events: ReadonlyArray<Events.Event>, input: Input): Result.Result<PublishedPreprintReviewDetails, Error> =>
-    Result.gen(function* () {
-      if (wasPrereviewRemoved(input)) {
-        return yield* Result.fail(new PrereviewWasRemoved())
-      }
+const query = (
+  events: ReadonlyArray<Events.Event>,
+  input: Input,
+): Result.Result<PublishedPreprintReviewDetails, Error> =>
+  Result.gen(function* () {
+    const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
-      const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
-
-      if (
-        Array.some(
-          filteredEvents,
-          event => event._tag === 'PreprintReviewWasWithdrawn' || event._tag === 'PreprintReviewWithdrawalImported',
-        )
-      ) {
-        return yield* Result.fail(new PrereviewWasRemoved())
-      }
-
-      const { imported, authorChoices, clubId } = yield* Result.fromOption(
-        Array.reduce(
-          filteredEvents,
-          Option.none<{
-            imported: Events.PreprintReviewImported
-            authorChoices: ReadonlyArray<Events.AuthorChoicesForAReviewImported>
-            clubId: Uuid | undefined
-          }>(),
-          (state, event) =>
-            Match.valueTags(event, {
-              PreprintReviewImported: imported => Option.some({ imported, authorChoices: [], clubId: imported.club }),
-              AuthorChoicesForAReviewImported: authorChoice =>
-                Option.map(state, state => ({
-                  ...state,
-                  authorChoices: Array.append(state.authorChoices, authorChoice),
-                })),
-              PreprintReviewWasAddedToAClub: added => Option.map(state, state => ({ ...state, clubId: added.clubId })),
-              PreprintReviewWasWithdrawn: () => state,
-              PreprintReviewWithdrawalImported: () => state,
-            }),
-        ),
-        () => new PrereviewIsNotFound(),
+    if (
+      Array.some(
+        filteredEvents,
+        event => event._tag === 'PreprintReviewWasWithdrawn' || event._tag === 'PreprintReviewWithdrawalImported',
       )
+    ) {
+      return yield* Result.fail(new PrereviewWasRemoved())
+    }
 
-      const content = Match.valueTags(imported.content, {
-        Full: ({ text }) => ({ _tag: 'Full' as const, text }),
-        Structured: content => ({ _tag: 'Structured' as const, questions: Struct.omit(content, ['_tag']) }),
-      })
+    const { imported, authorChoices, clubId } = yield* Result.fromOption(
+      Array.reduce(
+        filteredEvents,
+        Option.none<{
+          imported: Events.PreprintReviewImported
+          authorChoices: ReadonlyArray<Events.AuthorChoicesForAReviewImported>
+          clubId: Uuid | undefined
+        }>(),
+        (state, event) =>
+          Match.valueTags(event, {
+            PreprintReviewImported: imported => Option.some({ imported, authorChoices: [], clubId: imported.club }),
+            AuthorChoicesForAReviewImported: authorChoice =>
+              Option.map(state, state => ({
+                ...state,
+                authorChoices: Array.append(state.authorChoices, authorChoice),
+              })),
+            PreprintReviewWasAddedToAClub: added => Option.map(state, state => ({ ...state, clubId: added.clubId })),
+            PreprintReviewWasWithdrawn: () => state,
+            PreprintReviewWithdrawalImported: () => state,
+          }),
+      ),
+      () => new PrereviewIsNotFound(),
+    )
 
-      const namedAuthors = Array.appendAll(
-        Array.filterMap(imported.authors, Filter.fromPredicateOption(toNamedAuthor)),
-        Array.map(authorChoices, Struct.pick(['orcidId', 'persona'])),
-      )
-
-      if (!Array.isReadonlyArrayNonEmpty(namedAuthors)) {
-        return yield* Result.fail(new PrereviewIsUnavailable({ cause: 'no named authors' }))
-      }
-
-      return {
-        ...(imported.addendum !== undefined ? { addendum: imported.addendum } : {}),
-        authors: {
-          named: namedAuthors,
-          anonymous:
-            imported.otherAuthors +
-            Array.length(Array.filter(imported.authors, author => author._tag === 'Unknown')) -
-            Array.length(authorChoices),
-        },
-        clubId,
-        competingInterests: imported.competingInterests,
-        doi: imported.doi,
-        id: imported.id,
-        language: imported.language,
-        license: imported.license,
-        live: imported.live,
-        preprintId: imported.preprint,
-        published: imported.published,
-        content,
-        topics: imported.topics,
-        useOfAi: imported.useOfAi,
-      }
+    const content = Match.valueTags(imported.content, {
+      Full: ({ text }) => ({ _tag: 'Full' as const, text }),
+      Structured: content => ({ _tag: 'Structured' as const, questions: Struct.omit(content, ['_tag']) }),
     })
+
+    const namedAuthors = Array.appendAll(
+      Array.filterMap(imported.authors, Filter.fromPredicateOption(toNamedAuthor)),
+      Array.map(authorChoices, Struct.pick(['orcidId', 'persona'])),
+    )
+
+    if (!Array.isReadonlyArrayNonEmpty(namedAuthors)) {
+      return yield* Result.fail(new PrereviewIsUnavailable({ cause: 'no named authors' }))
+    }
+
+    return {
+      ...(imported.addendum !== undefined ? { addendum: imported.addendum } : {}),
+      authors: {
+        named: namedAuthors,
+        anonymous:
+          imported.otherAuthors +
+          Array.length(Array.filter(imported.authors, author => author._tag === 'Unknown')) -
+          Array.length(authorChoices),
+      },
+      clubId,
+      competingInterests: imported.competingInterests,
+      doi: imported.doi,
+      id: imported.id,
+      language: imported.language,
+      license: imported.license,
+      live: imported.live,
+      preprintId: imported.preprint,
+      published: imported.published,
+      content,
+      topics: imported.topics,
+      useOfAi: imported.useOfAi,
+    }
+  })
 
 const toNamedAuthor = Match.typeTags<
   Events.PreprintReviewImported['authors'][number],
@@ -129,10 +126,9 @@ const toNamedAuthor = Match.typeTags<
   Unknown: () => Option.none(),
 })
 
-export const Query = (wasPrereviewRemoved: (id: number) => boolean) =>
-  Queries.OnDemandQuery({
-    name: 'PreprintReviews.getPublishedPreprintReview.Query',
-    inputSchema: Input,
-    createFilter,
-    query: query(wasPrereviewRemoved),
-  })
+export const Query = Queries.OnDemandQuery({
+  name: 'PreprintReviews.getPublishedPreprintReview.Query',
+  inputSchema: Input,
+  createFilter,
+  query,
+})

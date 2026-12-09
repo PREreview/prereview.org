@@ -129,11 +129,10 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
 }
 
 const matches =
-  (wasPrereviewRemoved: (id: number) => boolean, input: Input) =>
+  (input: Input) =>
   (review: Review): boolean =>
     Match.valueTags(review, {
       PreprintReview: review =>
-        !wasPrereviewRemoved(review.id) &&
         (input.field === undefined || Array.contains(review.fields, input.field)) &&
         (input.language === undefined || review.language === input.language),
       DatasetReview: () => input.field === undefined && input.language === undefined,
@@ -145,33 +144,30 @@ const toMatchingPrereviewId = (review: Review): MatchingPrereviewId =>
     DatasetReview: ({ id }) => MatchingPrereviewId.DatasetReview({ id }),
   })
 
-const query =
-  (wasPrereviewRemoved: (id: number) => boolean) =>
-  (state: State, input: Input): Result => {
-    const matching = Array.filter(state.newestFirst, matches(wasPrereviewRemoved, input))
+const query = (state: State, input: Input): Result => {
+  const matching = Array.filter(state.newestFirst, matches(input))
 
-    const totalPages = Math.ceil(matching.length / pageSize)
+  const totalPages = Math.ceil(matching.length / pageSize)
 
-    return pipe(
-      Array.take(Array.drop(matching, (input.page - 1) * pageSize), pageSize),
-      Array.map(toMatchingPrereviewId),
-      Result.liftPredicate(
-        (ids): ids is Array.NonEmptyArray<MatchingPrereviewId> => input.page > 0 && Array.isArrayNonEmpty(ids),
-        () => new PageNotFound(),
-      ),
-      Result.map(ids => ({ currentPage: input.page, totalPages, ids })),
-    )
-  }
+  return pipe(
+    Array.take(Array.drop(matching, (input.page - 1) * pageSize), pageSize),
+    Array.map(toMatchingPrereviewId),
+    Result.liftPredicate(
+      (ids): ids is Array.NonEmptyArray<MatchingPrereviewId> => input.page > 0 && Array.isArrayNonEmpty(ids),
+      () => new PageNotFound(),
+    ),
+    Result.map(ids => ({ currentPage: input.page, totalPages, ids })),
+  )
+}
 
-export const ListMatchingPrereviewIds = (wasPrereviewRemoved: (id: number) => boolean) =>
-  Queries.StatefulQuery({
-    name: 'Prereviews.searchPrereviews.ListMatchingPrereviewIds',
-    inputSchema: Input,
-    initialState: {
-      preprintReviews: HashMap.empty(),
-      datasetReviews: HashMap.empty(),
-      newestFirst: [],
-    } satisfies State,
-    updateStateWithEvents,
-    query: query(wasPrereviewRemoved),
-  })
+export const ListMatchingPrereviewIds = Queries.StatefulQuery({
+  name: 'Prereviews.searchPrereviews.ListMatchingPrereviewIds',
+  inputSchema: Input,
+  initialState: {
+    preprintReviews: HashMap.empty(),
+    datasetReviews: HashMap.empty(),
+    newestFirst: [],
+  } satisfies State,
+  updateStateWithEvents,
+  query,
+})

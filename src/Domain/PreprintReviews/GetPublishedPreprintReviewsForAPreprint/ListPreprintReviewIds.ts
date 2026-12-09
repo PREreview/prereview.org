@@ -53,26 +53,23 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
   ),
 })
 
-const query =
-  (wasPrereviewRemoved: (id: number) => boolean) =>
-  (state: State, input: Input): Result =>
-    Option.match(HashMap.get(state.reviews, toKey(input)), {
-      onNone: Array.empty,
-      onSome: reviews =>
-        Array.filter(
-          Array.map(
-            Array.sortWith(Array.fromIterable(reviews), Tuple.get(1), Order.flip(Temporal.OrderInstant)),
-            Tuple.get(0),
-          ),
-          id => !wasPrereviewRemoved(id) && !HashSet.has(state.withdrawn, id),
+const query = (state: State, input: Input): Result =>
+  Option.match(HashMap.get(state.reviews, toKey(input)), {
+    onNone: Array.empty,
+    onSome: reviews =>
+      Array.filter(
+        Array.map(
+          Array.sortWith(Array.fromIterable(reviews), Tuple.get(1), Order.flip(Temporal.OrderInstant)),
+          Tuple.get(0),
         ),
-    })
-
-export const ListPreprintReviewIds = (wasPrereviewRemoved: (id: number) => boolean) =>
-  Queries.StatefulQuery({
-    name: 'PreprintReviews.getPublishedPreprintReviewsForAPreprint.ListPreprintReviewIds',
-    inputSchema: Input,
-    initialState,
-    updateStateWithEvents,
-    query: flow(query(wasPrereviewRemoved), Result.succeed),
+        id => !HashSet.has(state.withdrawn, id),
+      ),
   })
+
+export const ListPreprintReviewIds = Queries.StatefulQuery({
+  name: 'PreprintReviews.getPublishedPreprintReviewsForAPreprint.ListPreprintReviewIds',
+  inputSchema: Input,
+  initialState,
+  updateStateWithEvents,
+  query: flow(query, Result.succeed),
+})

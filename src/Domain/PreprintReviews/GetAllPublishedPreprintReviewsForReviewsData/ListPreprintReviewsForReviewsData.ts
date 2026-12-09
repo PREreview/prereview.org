@@ -108,26 +108,22 @@ const byPublished: Order.Order<PreprintReviewForReviewsData> = Order.mapInput(
   review => toInstant(review.published),
 )
 
-const query =
-  (wasPrereviewRemoved: (id: number) => boolean) =>
-  (state: State): Result =>
-    pipe(
-      Array.fromIterable(HashMap.values(state.reviews)),
-      Array.filter(review => !wasPrereviewRemoved(review.id)),
-      Array.map(review => ({
-        ...review,
-        authors: Array.appendAll(
-          review.authors,
-          Option.getOrElse(HashMap.get(state.authorChoices, review.id), Array.empty),
-        ),
-      })),
-      Array.sort(byPublished),
-    )
+const query = (state: State): Result =>
+  pipe(
+    Array.fromIterable(HashMap.values(state.reviews)),
+    Array.map(review => ({
+      ...review,
+      authors: Array.appendAll(
+        review.authors,
+        Option.getOrElse(HashMap.get(state.authorChoices, review.id), Array.empty),
+      ),
+    })),
+    Array.sort(byPublished),
+  )
 
-export const ListPreprintReviewsForReviewsData = (wasPrereviewRemoved: (id: number) => boolean) =>
-  Queries.StatefulQuery({
-    name: 'PreprintReviews.getAllPublishedPreprintReviewsForReviewsData.ListPreprintReviewsForReviewsData',
-    initialState,
-    updateStateWithEvents,
-    query: flow(query(wasPrereviewRemoved), Result.succeed),
-  })
+export const ListPreprintReviewsForReviewsData = Queries.StatefulQuery({
+  name: 'PreprintReviews.getAllPublishedPreprintReviewsForReviewsData.ListPreprintReviewsForReviewsData',
+  initialState,
+  updateStateWithEvents,
+  query: flow(query, Result.succeed),
+})

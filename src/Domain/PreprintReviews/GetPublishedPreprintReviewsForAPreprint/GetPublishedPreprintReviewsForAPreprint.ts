@@ -2,7 +2,6 @@ import { Effect, pipe, Schema } from 'effect'
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
 import { type IndeterminatePreprintId, IndeterminatePreprintIdFromStringSchema } from '../../Preprints/index.ts'
 import type { GetPublishedPreprintReview, PublishedPreprintReview } from '../GetPublishedPreprintReview/index.ts'
-import { WasPrereviewRemoved } from '../WasPrereviewRemoved.ts'
 import { ListPreprintReviewIds } from './ListPreprintReviewIds.ts'
 import { PrereviewsAreUnavailable } from './Types.ts'
 
@@ -12,14 +11,9 @@ export type GetPublishedPreprintReviewsForAPreprint = (
 
 export const GetPublishedPreprintReviewsForAPreprint = (
   getPublishedPreprintReview: GetPublishedPreprintReview,
-): Effect.Effect<
-  GetPublishedPreprintReviewsForAPreprint,
-  never,
-  StatefulQueries.StatefulQueries | WasPrereviewRemoved
-> =>
+): Effect.Effect<GetPublishedPreprintReviewsForAPreprint, never, StatefulQueries.StatefulQueries> =>
   Effect.gen(function* () {
-    const wasPrereviewRemoved = yield* WasPrereviewRemoved
-    const listPreprintReviewIds = yield* Queries.makeStatefulQuery(ListPreprintReviewIds(wasPrereviewRemoved))
+    const listPreprintReviewIds = yield* Queries.makeStatefulQuery(ListPreprintReviewIds)
 
     return (preprintId: IndeterminatePreprintId) =>
       pipe(

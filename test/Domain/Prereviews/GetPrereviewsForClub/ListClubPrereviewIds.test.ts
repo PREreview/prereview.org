@@ -163,7 +163,7 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
     [],
   ],
 ])('%s', (_name, events, expected) => {
-  const { initialState, updateStateWithEvents, query } = _.ListClubPrereviewIds(() => false)
+  const { initialState, updateStateWithEvents, query } = _.ListClubPrereviewIds
 
   const state = Array.match(events, {
     onNonEmpty: events => updateStateWithEvents(initialState, events),
@@ -173,17 +173,4 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   const actual = query(state, clubId)
 
   expect(actual).toStrictEqual(Result.succeed(expected))
-})
-
-test('leaves out removed preprint reviews', () => {
-  const { initialState, updateStateWithEvents, query } = _.ListClubPrereviewIds(id => id === 2)
-
-  const state = updateStateWithEvents(initialState, [
-    preprintReviewImported({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z'), club: clubId }),
-    preprintReviewImported({ id: 2, published: Temporal.Instant.from('2026-11-02T09:00:00Z'), club: clubId }),
-  ])
-
-  const actual = query(state, clubId)
-
-  expect(actual).toStrictEqual(Result.succeed([_.ClubPrereviewId.PreprintReview({ id: 1 })]))
 })

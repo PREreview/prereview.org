@@ -239,17 +239,9 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
     Result.fail(new PrereviewIsUnavailable({ cause: 'no named authors' })),
   ],
 ])('%s', (_name, input, events, expected) => {
-  const { query } = _.Query(() => false)
+  const { query } = _.Query
 
   const actual = query(events, input)
 
   expect(actual).toStrictEqual(expected)
-})
-
-test('when the review was removed', () => {
-  const { query } = _.Query(id => id === input)
-
-  const actual = query([reviewImported], input)
-
-  expect(actual).toStrictEqual(Result.fail(new PrereviewWasRemoved()))
 })

@@ -69,33 +69,29 @@ interface Entry {
   readonly published: Temporal.Instant
 }
 
-const query =
-  (wasPrereviewRemoved: (id: number) => boolean) =>
-  (state: State, limit: Input): Result => {
-    const preprintReviews = pipe(
-      Array.fromIterable(state.preprintReviews),
-      Array.filter(([id]) => !wasPrereviewRemoved(id)),
-      Array.map(([id, published]): Entry => ({ prereview: RecentPrereviewId.PreprintReview({ id }), published })),
-    )
+const query = (state: State, limit: Input): Result => {
+  const preprintReviews = pipe(
+    Array.fromIterable(state.preprintReviews),
+    Array.map(([id, published]): Entry => ({ prereview: RecentPrereviewId.PreprintReview({ id }), published })),
+  )
 
-    const datasetReviews = Array.map(Array.fromIterable(state.datasetReviews), ([id, published]): Entry => ({
-      prereview: RecentPrereviewId.DatasetReview({ id }),
-      published,
-    }))
+  const datasetReviews = Array.map(Array.fromIterable(state.datasetReviews), ([id, published]): Entry => ({
+    prereview: RecentPrereviewId.DatasetReview({ id }),
+    published,
+  }))
 
-    return pipe(
-      Array.appendAll(preprintReviews, datasetReviews),
-      Array.sortWith(Struct.get('published'), Order.flip(Temporal.OrderInstant)),
-      Array.take(limit),
-      Array.map(Struct.get('prereview')),
-    )
-  }
+  return pipe(
+    Array.appendAll(preprintReviews, datasetReviews),
+    Array.sortWith(Struct.get('published'), Order.flip(Temporal.OrderInstant)),
+    Array.take(limit),
+    Array.map(Struct.get('prereview')),
+  )
+}
 
-export const ListRecentPrereviewIds = (wasPrereviewRemoved: (id: number) => boolean) =>
-  Queries.StatefulQuery({
-    name: 'Prereviews.getFiveMostRecentPrereviews.ListRecentPrereviewIds',
-    inputSchema: Input,
-    initialState: { preprintReviews: HashMap.empty(), datasetReviews: HashMap.empty() } satisfies State,
-    updateStateWithEvents,
-    query: flow(query(wasPrereviewRemoved), Result.succeed),
-  })
+export const ListRecentPrereviewIds = Queries.StatefulQuery({
+  name: 'Prereviews.getFiveMostRecentPrereviews.ListRecentPrereviewIds',
+  inputSchema: Input,
+  initialState: { preprintReviews: HashMap.empty(), datasetReviews: HashMap.empty() } satisfies State,
+  updateStateWithEvents,
+  query: flow(query, Result.succeed),
+})

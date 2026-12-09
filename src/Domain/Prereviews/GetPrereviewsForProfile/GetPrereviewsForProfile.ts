@@ -4,12 +4,7 @@ import { getTopicField, getTopicSubfield } from '../../../types/Topic.ts'
 import { DatasetReviewQueries } from '../../DatasetReviews/index.ts'
 import * as Datasets from '../../Datasets/index.ts'
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
-import {
-  getPreprintReview,
-  type PreprintReviews,
-  type Prereview,
-  WasPrereviewRemoved,
-} from '../../PreprintReviews/index.ts'
+import { getPreprintReview, type PreprintReviews, type Prereview } from '../../PreprintReviews/index.ts'
 import { Prereviewers } from '../../Prereviewers/index.ts'
 import { RecentDatasetPrereview, RecentPreprintPrereview } from '../Prereview.ts'
 import { type Input, ListProfilePrereviewIds, ProfilePrereviewId } from './ListProfilePrereviewIds.ts'
@@ -22,14 +17,13 @@ export type GetPrereviewsForProfile = (
 export const GetPrereviewsForProfile: Effect.Effect<
   GetPrereviewsForProfile,
   never,
-  DatasetReviewQueries | StatefulQueries.StatefulQueries | PreprintReviews | Prereviewers | WasPrereviewRemoved
+  DatasetReviewQueries | StatefulQueries.StatefulQueries | PreprintReviews | Prereviewers
 > = Effect.gen(function* () {
   const context = yield* Effect.map(
     Effect.context<DatasetReviewQueries | PreprintReviews | Prereviewers>(),
     Context.omit(Scope.Scope),
   )
-  const wasPrereviewRemoved = yield* WasPrereviewRemoved
-  const listProfilePrereviewIds = yield* Queries.makeStatefulQuery(ListProfilePrereviewIds(wasPrereviewRemoved))
+  const listProfilePrereviewIds = yield* Queries.makeStatefulQuery(ListProfilePrereviewIds)
 
   return (profile: ProfileId.ProfileId) =>
     pipe(

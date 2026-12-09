@@ -204,7 +204,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     Result.fail(new _.PageNotFound()),
   ],
 ])('%s', (_name, input, events, expected) => {
-  const { initialState, updateStateWithEvents, query } = _.ListMatchingPrereviewIds(() => false)
+  const { initialState, updateStateWithEvents, query } = _.ListMatchingPrereviewIds
 
   const state = Array.match(events, {
     onNonEmpty: events => updateStateWithEvents(initialState, events),
@@ -214,26 +214,4 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   const actual = query(state, input)
 
   expect(actual).toStrictEqual(expected)
-})
-
-test('leaves out removed preprint reviews', () => {
-  const { initialState, updateStateWithEvents, query } = _.ListMatchingPrereviewIds(id => id === 7)
-
-  const state = updateStateWithEvents(initialState, sevenReviews)
-
-  const actual = query(state, { page: 1 })
-
-  expect(actual).toStrictEqual(
-    Result.succeed({
-      currentPage: 1,
-      totalPages: 2,
-      ids: [
-        _.MatchingPrereviewId.PreprintReview({ id: 6 }),
-        _.MatchingPrereviewId.PreprintReview({ id: 5 }),
-        _.MatchingPrereviewId.PreprintReview({ id: 4 }),
-        _.MatchingPrereviewId.PreprintReview({ id: 3 }),
-        _.MatchingPrereviewId.PreprintReview({ id: 2 }),
-      ],
-    }),
-  )
 })

@@ -3,7 +3,6 @@ import type { Clubs } from '../../Clubs/index.ts'
 import { type EventStore, Queries, type StatefulQueries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
 import type { Prereviewers } from '../../Prereviewers/index.ts'
-import { WasPrereviewRemoved } from '../WasPrereviewRemoved.ts'
 import { Enrich } from './Enrich.ts'
 import { Query } from './Query.ts'
 import {
@@ -21,12 +20,11 @@ export type GetPublishedPreprintReview = (
 export const GetPublishedPreprintReview: Effect.Effect<
   GetPublishedPreprintReview,
   never,
-  Clubs | StatefulQueries.StatefulQueries | EventStore.EventStore | Preprints | Prereviewers | WasPrereviewRemoved
+  Clubs | StatefulQueries.StatefulQueries | EventStore.EventStore | Preprints | Prereviewers
 > = Effect.gen(function* () {
   const context = yield* Effect.map(Effect.context<Clubs | Preprints | Prereviewers>(), Context.omit(Scope.Scope))
 
-  const wasPrereviewRemoved = yield* WasPrereviewRemoved
-  const query = yield* Queries.makeOnDemandQuery(Query(wasPrereviewRemoved))
+  const query = yield* Queries.makeOnDemandQuery(Query)
   const wasAReviewRequested = yield* Queries.makeStatefulQuery(WasAReviewRequested)
 
   return (id: number) =>

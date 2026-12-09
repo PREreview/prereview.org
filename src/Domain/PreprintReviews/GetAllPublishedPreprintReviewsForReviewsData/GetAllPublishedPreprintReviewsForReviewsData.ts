@@ -2,7 +2,6 @@ import { Array, Context, Effect, Option, pipe, Predicate, Schedule, Scope } from
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import { Prereviewers } from '../../Prereviewers/index.ts'
-import { WasPrereviewRemoved } from '../WasPrereviewRemoved.ts'
 import {
   ListPreprintReviewsForReviewsData,
   type PreprintReviewForReviewsData,
@@ -18,14 +17,11 @@ export type GetAllPublishedPreprintReviewsForReviewsData = Effect.Effect<
 export const GetAllPublishedPreprintReviewsForReviewsData: Effect.Effect<
   GetAllPublishedPreprintReviewsForReviewsData,
   never,
-  StatefulQueries.StatefulQueries | Preprints.Preprints | Prereviewers | WasPrereviewRemoved
+  StatefulQueries.StatefulQueries | Preprints.Preprints | Prereviewers
 > = Effect.gen(function* () {
   const context = yield* Effect.map(Effect.context<Preprints.Preprints | Prereviewers>(), Context.omit(Scope.Scope))
 
-  const wasPrereviewRemoved = yield* WasPrereviewRemoved
-  const listPreprintReviewsForReviewsData = yield* Queries.makeStatefulQuery(
-    ListPreprintReviewsForReviewsData(wasPrereviewRemoved),
-  )
+  const listPreprintReviewsForReviewsData = yield* Queries.makeStatefulQuery(ListPreprintReviewsForReviewsData)
   const wasAReviewRequested = yield* Queries.makeStatefulQuery(WasAReviewRequested)
 
   const addDetails = (review: PreprintReviewForReviewsData) =>

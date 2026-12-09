@@ -198,48 +198,43 @@ interface Entry {
   readonly published: Temporal.Instant
 }
 
-const query =
-  (wasPrereviewRemoved: (id: number) => boolean) =>
-  (state: State, orcidId: Input): Result => {
-    const preprintReviews = pipe(
-      Array.fromIterable(state.preprintReviews),
-      Array.filter(
-        ([id, review]) =>
-          !wasPrereviewRemoved(id) &&
-          Array.some(
-            Array.appendAll(review.authors, Option.getOrElse(HashMap.get(state.authorChoices, id), Array.empty)),
-            isThePrereviewer(orcidId),
-          ),
+const query = (state: State, orcidId: Input): Result => {
+  const preprintReviews = pipe(
+    Array.fromIterable(state.preprintReviews),
+    Array.filter(([id, review]) =>
+      Array.some(
+        Array.appendAll(review.authors, Option.getOrElse(HashMap.get(state.authorChoices, id), Array.empty)),
+        isThePrereviewer(orcidId),
       ),
-      Array.map(([id, { published }]): Entry => ({
-        prereview: PrereviewerPrereviewId.PreprintReview({ id }),
-        published,
-      })),
-    )
+    ),
+    Array.map(([id, { published }]): Entry => ({
+      prereview: PrereviewerPrereviewId.PreprintReview({ id }),
+      published,
+    })),
+  )
 
-    const datasetReviews = pipe(
-      Array.fromIterable(state.datasetReviews),
-      Array.filter(
-        ([, datasetReview]) =>
-          isThePrereviewer(orcidId)(datasetReview.author) || isAnInvitedAuthor(orcidId, datasetReview),
-      ),
-      Array.flatMap(([id, { published }]) =>
-        published === undefined ? [] : [{ prereview: PrereviewerPrereviewId.DatasetReview({ id }), published }],
-      ),
-    )
+  const datasetReviews = pipe(
+    Array.fromIterable(state.datasetReviews),
+    Array.filter(
+      ([, datasetReview]) =>
+        isThePrereviewer(orcidId)(datasetReview.author) || isAnInvitedAuthor(orcidId, datasetReview),
+    ),
+    Array.flatMap(([id, { published }]) =>
+      published === undefined ? [] : [{ prereview: PrereviewerPrereviewId.DatasetReview({ id }), published }],
+    ),
+  )
 
-    return pipe(
-      Array.appendAll(preprintReviews, datasetReviews),
-      Array.sortWith(Struct.get('published'), Order.flip(Temporal.OrderInstant)),
-      Array.map(Struct.get('prereview')),
-    )
-  }
+  return pipe(
+    Array.appendAll(preprintReviews, datasetReviews),
+    Array.sortWith(Struct.get('published'), Order.flip(Temporal.OrderInstant)),
+    Array.map(Struct.get('prereview')),
+  )
+}
 
-export const ListPrereviewerPrereviewIds = (wasPrereviewRemoved: (id: number) => boolean) =>
-  Queries.StatefulQuery({
-    name: 'Prereviews.getPrereviewsForPrereviewer.ListPrereviewerPrereviewIds',
-    inputSchema: Input,
-    initialState,
-    updateStateWithEvents,
-    query: flow(query(wasPrereviewRemoved), Result.succeed),
-  })
+export const ListPrereviewerPrereviewIds = Queries.StatefulQuery({
+  name: 'Prereviews.getPrereviewsForPrereviewer.ListPrereviewerPrereviewIds',
+  inputSchema: Input,
+  initialState,
+  updateStateWithEvents,
+  query: flow(query, Result.succeed),
+})
