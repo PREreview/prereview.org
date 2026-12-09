@@ -11,30 +11,40 @@ const Input = Schema.Struct({ datasetId: Datasets.DatasetIdFromString })
 export type Result = boolean
 
 const filter = Events.EventFilter({
-  types: ['ReviewRequestSubjectWasRecognized', 'ReviewRequestWasAccepted', 'ReviewRequestWasWithdrawn'],
+  types: [
+    'ReviewRequestForADatasetWasStarted',
+    'ReviewRequestSubjectWasRecognized',
+    'ReviewRequestWasPublished',
+    'ReviewRequestWasAccepted',
+    'ReviewRequestWasWithdrawn',
+  ],
 })
 
 type PertinentEvent = Events.EventsForFilter<typeof filter>
 
 interface DatasetReviewRequest {
   readonly datasetId: Datasets.DatasetId
-  readonly accepted: boolean
+  readonly published: boolean
 }
 
 type State = HashMap.HashMap<Uuid.Uuid, DatasetReviewRequest>
 
 const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): State =>
   Match.valueTags(event, {
+    ReviewRequestForADatasetWasStarted: started =>
+      HashMap.set(state, started.reviewRequestId, { datasetId: started.datasetId, published: false }),
     ReviewRequestSubjectWasRecognized: recognized =>
       Match.value(recognized.subject).pipe(
         Match.discriminatorsExhaustive('type')({
           dataset: subject =>
-            HashMap.set(state, recognized.reviewRequestId, { datasetId: subject.id, accepted: false }),
+            HashMap.set(state, recognized.reviewRequestId, { datasetId: subject.id, published: false }),
           preprint: () => state,
         }),
       ),
+    ReviewRequestWasPublished: published =>
+      HashMap.modify(state, published.reviewRequestId, reviewRequest => ({ ...reviewRequest, published: true })),
     ReviewRequestWasAccepted: accepted =>
-      HashMap.modify(state, accepted.reviewRequestId, reviewRequest => ({ ...reviewRequest, accepted: true })),
+      HashMap.modify(state, accepted.reviewRequestId, reviewRequest => ({ ...reviewRequest, published: true })),
     ReviewRequestWasWithdrawn: withdrawn => HashMap.remove(state, withdrawn.reviewRequestId),
   })
 
@@ -44,7 +54,10 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
   )
 
 const query = (state: State, input: Input): Result =>
-  HashMap.some(state, reviewRequest => reviewRequest.accepted && Equal.equals(reviewRequest.datasetId, input.datasetId))
+  HashMap.some(
+    state,
+    reviewRequest => reviewRequest.published && Equal.equals(reviewRequest.datasetId, input.datasetId),
+  )
 
 export const Query = Queries.StatefulQuery({
   name: 'ReviewRequests.doesADatasetHaveAReviewRequest.Query',

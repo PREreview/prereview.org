@@ -10,6 +10,7 @@ const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasStarted',
+      'ReviewRequestForADatasetWasStarted',
       'PersonaForAReviewRequestWasChosen',
       'ReviewRequestWasPublished',
       'ReviewRequestByAPrereviewerWasImported',
@@ -38,10 +39,8 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       )
     }
 
-    if (!hasEvent(filteredEvents, 'ReviewRequestForAPreprintWasStarted')) {
-      return yield* Result.fail(
-        new Errors.UnknownReviewRequest({ cause: 'no ReviewRequestForAPreprintWasStarted event found' }),
-      )
+    if (!hasEvent(filteredEvents, 'ReviewRequestForAPreprintWasStarted', 'ReviewRequestForADatasetWasStarted')) {
+      return yield* Result.fail(new Errors.UnknownReviewRequest({ cause: 'no started event found' }))
     }
 
     if (hasEvent(filteredEvents, 'ReviewRequestWasPublished')) {

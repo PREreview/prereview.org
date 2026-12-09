@@ -50,6 +50,7 @@ export type Result = Result.Result<PageOfListedReviewRequests, Errors.NoReviewRe
 
 const eventTypes = [
   'ReviewRequestForAPreprintWasStarted',
+  'ReviewRequestForADatasetWasStarted',
   'ReviewRequestWasPublished',
   'ReviewRequestForAPreprintWasReceived',
   'ReviewRequestSubjectWasRecognized',
@@ -199,6 +200,14 @@ const updateReviewRequestStateWithPertinentEvent = (
         fields: [],
         language: undefined,
         subject: { _tag: 'Preprint', preprintId: event.preprintId },
+      }),
+    ReviewRequestForADatasetWasStarted: event =>
+      HashMap.set(map, event.reviewRequestId, {
+        published: undefined,
+        topics: [],
+        fields: [],
+        language: undefined,
+        subject: { _tag: 'Dataset', datasetId: event.datasetId },
       }),
     ReviewRequestWasPublished: event =>
       HashMap.modify(map, event.reviewRequestId, review => ({

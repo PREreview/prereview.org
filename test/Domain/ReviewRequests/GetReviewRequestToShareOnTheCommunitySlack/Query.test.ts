@@ -288,6 +288,36 @@ describe('Query', () => {
   )
 
   it.prop(
+    'has been published (dataset)',
+    [
+      fc
+        .tuple(
+          fc.reviewRequestForADatasetWasStarted({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.personaForAReviewRequestWasChosen({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasPublished({ reviewRequestId: fc.constant(reviewRequestId) }),
+        )
+        .map(([started, persona, published]) =>
+          Tuple.make(
+            Array.make<Array.NonEmptyArray<Events.ReviewRequestEvent>>(started, persona, published),
+            started,
+            persona,
+          ),
+        ),
+    ],
+    ([[events, started, persona]]) => {
+      const actual = _.Query.query(events, reviewRequestId)
+
+      expect(actual).toStrictEqual(
+        Result.succeed({
+          _tag: 'ReviewRequestForADatasetToShare',
+          author: { _tag: 'Prereviewer', orcidId: started.requesterId, persona: persona.persona },
+          datasetId: started.datasetId,
+        }),
+      )
+    },
+  )
+
+  it.prop(
     'has been accepted',
     [
       fc

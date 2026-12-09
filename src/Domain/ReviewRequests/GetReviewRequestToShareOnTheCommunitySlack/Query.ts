@@ -19,7 +19,9 @@ export interface ReviewRequestForAPreprintToShareOnTheCommunitySlackDetails {
 
 export interface ReviewRequestForADatasetToShareOnTheCommunitySlackDetails {
   readonly _tag: 'ReviewRequestForADatasetToShare'
-  readonly author: { readonly _tag: 'Requester'; readonly name: Option.Option<Name.Name> }
+  readonly author:
+    | { readonly _tag: 'Prereviewer'; readonly orcidId: OrcidId.OrcidId; readonly persona: 'public' | 'pseudonym' }
+    | { readonly _tag: 'Requester'; readonly name: Option.Option<Name.Name> }
   readonly datasetId: Datasets.DatasetId
 }
 
@@ -38,6 +40,7 @@ const createFilter = (reviewRequestId: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasStarted',
+      'ReviewRequestForADatasetWasStarted',
       'PersonaForAReviewRequestWasChosen',
       'ReviewRequestWasPublished',
       'ReviewRequestForAPreprintWasReceived',
@@ -59,18 +62,30 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
     const persona = Array.findLast(filteredEvents, hasTag('PersonaForAReviewRequestWasChosen'))
 
     if (Option.isSome(persona)) {
-      const started = Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasStarted'))
+      const started = Array.findLast(
+        filteredEvents,
+        hasTag('ReviewRequestForAPreprintWasStarted', 'ReviewRequestForADatasetWasStarted'),
+      )
 
       const published = Array.findLast(filteredEvents, hasTag('ReviewRequestWasPublished'))
 
       return yield* Option.match(Option.all([started, published]), {
         onNone: () => Result.fail(new Errors.UnknownReviewRequest({})),
         onSome: ([started]) =>
-          Result.succeed({
-            _tag: 'ReviewRequestForAPreprintToShare',
-            author: { _tag: 'Prereviewer', orcidId: started.requesterId, persona: persona.value.persona },
-            preprintId: started.preprintId,
-          } satisfies ReviewRequestToShareOnTheCommunitySlackDetails),
+          Result.succeed(
+            Match.valueTags(started, {
+              ReviewRequestForAPreprintWasStarted: (started): ReviewRequestToShareOnTheCommunitySlackDetails => ({
+                _tag: 'ReviewRequestForAPreprintToShare',
+                author: { _tag: 'Prereviewer', orcidId: started.requesterId, persona: persona.value.persona },
+                preprintId: started.preprintId,
+              }),
+              ReviewRequestForADatasetWasStarted: (started): ReviewRequestToShareOnTheCommunitySlackDetails => ({
+                _tag: 'ReviewRequestForADatasetToShare',
+                author: { _tag: 'Prereviewer', orcidId: started.requesterId, persona: persona.value.persona },
+                datasetId: started.datasetId,
+              }),
+            }),
+          ),
       })
     }
 

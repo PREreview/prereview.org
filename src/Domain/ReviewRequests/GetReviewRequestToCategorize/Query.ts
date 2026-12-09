@@ -34,6 +34,7 @@ const createFilter = (reviewRequestId: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasStarted',
+      'ReviewRequestForADatasetWasStarted',
       'PersonaForAReviewRequestWasChosen',
       'ReviewRequestWasPublished',
       'ReviewRequestForAPreprintWasReceived',
@@ -55,14 +56,28 @@ const query = (events: ReadonlyArray<Events.Event>, reviewRequestId: Input): Res
     const persona = Array.findLast(filteredEvents, hasTag('PersonaForAReviewRequestWasChosen'))
 
     if (Option.isSome(persona)) {
-      const started = Array.findLast(filteredEvents, hasTag('ReviewRequestForAPreprintWasStarted'))
+      const started = Array.findLast(
+        filteredEvents,
+        hasTag('ReviewRequestForAPreprintWasStarted', 'ReviewRequestForADatasetWasStarted'),
+      )
 
       const published = Array.findLast(filteredEvents, hasTag('ReviewRequestWasPublished'))
 
       return yield* Option.match(Option.all([started, published]), {
         onNone: () => Result.fail(new Errors.UnknownReviewRequest({})),
         onSome: ([started]) =>
-          Result.succeed({ _tag: 'ReviewRequestForAPreprintToCategorize' as const, preprintId: started.preprintId }),
+          Result.succeed(
+            Match.valueTags(started, {
+              ReviewRequestForAPreprintWasStarted: (started): ReviewRequestToCategorizeDetails => ({
+                _tag: 'ReviewRequestForAPreprintToCategorize',
+                preprintId: started.preprintId,
+              }),
+              ReviewRequestForADatasetWasStarted: (started): ReviewRequestToCategorizeDetails => ({
+                _tag: 'ReviewRequestForADatasetToCategorize',
+                datasetId: started.datasetId,
+              }),
+            }),
+          ),
       })
     }
 

@@ -1,4 +1,5 @@
 import { Option, Result } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/PublishReviewRequest.ts'
@@ -25,6 +26,13 @@ const now = Temporal.Now.instant()
 const started = new Events.ReviewRequestForAPreprintWasStarted({
   startedAt: now,
   preprintId: commandPreprintId,
+  reviewRequestId: commandRequestId,
+  requesterId: requester1,
+})
+
+const startedForADataset = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: now,
+  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
   reviewRequestId: commandRequestId,
   requesterId: requester1,
 })
@@ -104,6 +112,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 
 describe.each<[string, ReadonlyArray<Events.Event>, ReviewRequests.ReviewRequestNotReadyToBePublished['missing']]>([
   ['missing a persona', [started], ['PersonaForAReviewRequestWasChosen']],
+  ['missing a persona for a dataset', [startedForADataset], ['PersonaForAReviewRequestWasChosen']],
   ["another request's persona", [started, persona3], ['PersonaForAReviewRequestWasChosen']],
 ])('not ready to be published (%s)', (_case, events, expectedMissing) => {
   it('rejects the command with an error', () => {
@@ -121,6 +130,7 @@ describe.each<[string, ReadonlyArray<Events.Event>, ReviewRequests.ReviewRequest
 
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['one choice', [started, persona1]],
+  ['for a dataset', [startedForADataset, persona1]],
   ['multiple choices', [started, persona1, persona2]],
   ['another request already published', [started, persona1, published2]],
 ])('is ready to be published (%s)', (_case, events) => {
@@ -146,6 +156,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['already published', [started, persona1, published1]],
+  ['already published for a dataset', [startedForADataset, persona1, published1]],
   ['missing a persona', [started, published1]],
 ])('has been published (%s)', (_case, events) => {
   it('rejects the command with an error', () => {

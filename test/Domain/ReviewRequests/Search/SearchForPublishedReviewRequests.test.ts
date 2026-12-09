@@ -29,6 +29,8 @@ const request13Id = Uuid.Uuid('c7d8e9f0-a1b2-4c3d-8e4f-5a6b7c8d9e0f')
 const request14Id = Uuid.Uuid('c2e1f0a3-8b7d-4c6e-9f5a-1b2c3d4e5f60')
 const request15Id = Uuid.Uuid('d3f2a1b4-9c8e-4d7f-a06b-2c3d4e5f6a71')
 const request16Id = Uuid.Uuid('e4a3b2c5-ad9f-4e80-b17c-3d4e5f6a7b82')
+const request17Id = Uuid.Uuid('f5b4c3d6-be0a-4f91-82c8-4e5f6a7b8c93')
+const request18Id = Uuid.Uuid('06c5d4e7-cf1b-4a02-93d9-5f6a7b8c9da4')
 
 const preprintId1 = new Preprints.BiorxivPreprintId({ value: Doi.Doi('10.1101/12345') })
 const preprintId2 = new Preprints.MedrxivPreprintId({ value: Doi.Doi('10.1101/67890') })
@@ -308,6 +310,22 @@ const request16Received = new Events.ReviewRequestWasReceived({
   requester: Option.some(requester3),
   reviewRequestId: request16Id,
 })
+const request17Started = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: now.subtract({ hours: 3 }),
+  datasetId: datasetId1,
+  requesterId: OrcidId.OrcidId('0000-0002-1825-0097'),
+  reviewRequestId: request17Id,
+})
+const request17Published = new Events.ReviewRequestWasPublished({
+  publishedAt: now.subtract({ hours: 2 }),
+  reviewRequestId: request17Id,
+})
+const request18Started = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: now.subtract({ hours: 1 }),
+  datasetId: datasetId2,
+  requesterId: OrcidId.OrcidId('0000-0002-1825-0097'),
+  reviewRequestId: request18Id,
+})
 
 test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', { page: 1 }, [], Result.fail(new ReviewRequests.NoReviewRequestsFound({}))],
@@ -400,6 +418,26 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
           id: request10Id,
           published: request10Accepted.acceptedAt,
           topics: request10Categorized.topics,
+          datasetId: datasetId1,
+        }),
+      ],
+    }),
+  ],
+  [
+    'started for a dataset',
+    { page: 1 },
+    [request17Started, request17Published, request18Started],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      language: undefined,
+      field: undefined,
+      doiRegistrants: undefined,
+      reviewRequests: [
+        _.ListedReviewRequest.DatasetReviewRequest({
+          id: request17Id,
+          published: request17Published.publishedAt,
+          topics: [],
           datasetId: datasetId1,
         }),
       ],

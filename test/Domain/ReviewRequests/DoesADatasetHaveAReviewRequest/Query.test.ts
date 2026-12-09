@@ -3,7 +3,7 @@ import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/DoesADatasetHaveAReviewRequest/Query.ts'
-import { Doi, Name, Uuid } from '../../../../src/types/index.ts'
+import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
 const request1Id = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
@@ -55,6 +55,7 @@ const request2Accepted = new Events.ReviewRequestWasAccepted({
   reviewRequestId: request2Id,
 })
 const request3Id = Uuid.Uuid('0bd0b8f2-6d2f-4f3b-9e6d-5e1f0f9f1c2a')
+const request4Id = Uuid.Uuid('1ce1c9a3-7e3a-4c5b-8f7e-6f2a1b0c2d3e')
 
 const request3Received = new Events.ReviewRequestWasReceived({
   receivedAt: now.subtract({ hours: 2 }),
@@ -83,9 +84,33 @@ const request3Withdrawn = new Events.ReviewRequestWasWithdrawn({
   reviewRequestId: request3Id,
   reason: 'mistakenly-requested',
 })
+const request4Started = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: now.subtract({ hours: 2 }),
+  datasetId: datasetId1,
+  requesterId: OrcidId.OrcidId('0000-0002-1825-0097'),
+  reviewRequestId: request4Id,
+})
+const request4Published = new Events.ReviewRequestWasPublished({
+  publishedAt: now.subtract({ hours: 1 }),
+  reviewRequestId: request4Id,
+})
+const request4Withdrawn = new Events.ReviewRequestWasWithdrawn({
+  withdrawnAt: now.subtract({ minutes: 10 }),
+  reviewRequestId: request4Id,
+  reason: 'requester-changed-their-mind',
+})
 
 test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', { datasetId: datasetId1 }, [], false],
+  ['started but not published', { datasetId: datasetId1 }, [request4Started], false],
+  ['started and published', { datasetId: datasetId1 }, [request4Started, request4Published], true],
+  [
+    'started, published then withdrawn',
+    { datasetId: datasetId1 },
+    [request4Started, request4Published, request4Withdrawn],
+    false,
+  ],
+  ['started and published for another dataset', { datasetId: datasetId2 }, [request4Started, request4Published], false],
   ['received but not accepted', { datasetId: datasetId1 }, [request1Received, request1Recognized], false],
   ['received and accepted', { datasetId: datasetId1 }, [request1Received, request1Recognized, request1Accepted], true],
   ['received and rejected', { datasetId: datasetId1 }, [request1Received, request1Recognized, request1Rejected], false],

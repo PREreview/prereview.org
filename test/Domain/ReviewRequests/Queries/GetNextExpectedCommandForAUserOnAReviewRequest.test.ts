@@ -1,4 +1,5 @@
 import { Result } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
@@ -19,6 +20,13 @@ const started = new Events.ReviewRequestForAPreprintWasStarted({
   reviewRequestId: reviewRequestId1,
   requesterId: requesterId1,
   preprintId: preprintId1,
+  startedAt: now,
+})
+
+const startedForADataset = new Events.ReviewRequestForADatasetWasStarted({
+  reviewRequestId: reviewRequestId1,
+  requesterId: requesterId1,
+  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
   startedAt: now,
 })
 
@@ -76,6 +84,24 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
     { reviewRequestId: reviewRequestId1 },
     [started, publicChosen, pseudonymChosen],
     Result.succeed('PublishReviewRequest'),
+  ],
+  [
+    'incomplete without choice for a dataset',
+    { reviewRequestId: reviewRequestId1 },
+    [startedForADataset],
+    Result.succeed('ChoosePersona'),
+  ],
+  [
+    'incomplete with choice for a dataset',
+    { reviewRequestId: reviewRequestId1 },
+    [startedForADataset, publicChosen],
+    Result.succeed('PublishReviewRequest'),
+  ],
+  [
+    'has been published for a dataset',
+    { reviewRequestId: reviewRequestId1 },
+    [startedForADataset, publicChosen, published],
+    Result.fail(new ReviewRequests.ReviewRequestHasBeenPublished({})),
   ],
 ])('%s', (_name, input, events, expected) => {
   const { query } = _.GetNextExpectedCommandForAUserOnAReviewRequest

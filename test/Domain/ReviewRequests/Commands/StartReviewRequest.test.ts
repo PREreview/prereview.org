@@ -1,4 +1,5 @@
 import { Option, Result } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/StartReviewRequest.ts'
@@ -39,6 +40,13 @@ const started2 = new Events.ReviewRequestForAPreprintWasStarted({
 const started3 = new Events.ReviewRequestForAPreprintWasStarted({
   startedAt: now,
   preprintId: commandPreprintId,
+  reviewRequestId: commandRequestId,
+  requesterId: requester1,
+})
+
+const startedForADataset = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: now,
+  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
   reviewRequestId: commandRequestId,
   requesterId: requester1,
 })
@@ -135,6 +143,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['started event with matching id', [started3]],
+  ['started for a dataset event with matching id', [startedForADataset]],
   ['received event with matching id', [received]],
   ['received without a known subject event with matching id', [receivedWithoutAKnownSubject]],
   ['imported by prereviewer event with matching id', [importedByPrereviewer3]],

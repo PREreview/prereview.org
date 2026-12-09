@@ -1,4 +1,5 @@
 import { Option, Result } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/ChoosePersona.ts'
@@ -30,6 +31,13 @@ const started1 = new Events.ReviewRequestForAPreprintWasStarted({
 const started2 = new Events.ReviewRequestForAPreprintWasStarted({
   startedAt: now,
   preprintId: preprintId1,
+  reviewRequestId: commandRequestId,
+  requesterId: requesterId1,
+})
+
+const startedForADataset = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: now,
+  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
   reviewRequestId: commandRequestId,
   requesterId: requesterId1,
 })
@@ -110,6 +118,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['not chosen', [started2]],
+  ['not chosen for a dataset', [startedForADataset]],
   ['other chosen', [started2, chosen4]],
 ])('persona has not been chosen (%s)', (_case, events) => {
   it('chooses the persona', () => {
@@ -176,6 +185,7 @@ describe('persona has been chosen', () => {
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['with persona', [started2, chosen1, published]],
   ['without persona', [started2, published]],
+  ['for a dataset', [startedForADataset, published]],
 ])('review request has been published (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
     const { foldState, decide } = _.ChoosePersona

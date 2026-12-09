@@ -28,6 +28,7 @@ export type Result = ReadonlyArray<ListedReviewRequest>
 const filter = Events.EventFilter({
   types: [
     'ReviewRequestForAPreprintWasStarted',
+    'ReviewRequestForADatasetWasStarted',
     'ReviewRequestWasPublished',
     'ReviewRequestForAPreprintWasReceived',
     'ReviewRequestSubjectWasRecognized',
@@ -64,6 +65,12 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
       HashMap.set(state, event.reviewRequestId, {
         _tag: 'PreprintReviewRequest',
         preprintId: event.preprintId,
+        topics: [],
+      }),
+    ReviewRequestForADatasetWasStarted: event =>
+      HashMap.set(state, event.reviewRequestId, {
+        _tag: 'DatasetReviewRequest',
+        datasetId: event.datasetId,
         topics: [],
       }),
     ReviewRequestWasPublished: event =>

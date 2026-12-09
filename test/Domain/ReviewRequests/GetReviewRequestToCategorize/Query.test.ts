@@ -284,6 +284,28 @@ describe('Query', () => {
   )
 
   it.prop(
+    'has been published (dataset)',
+    [
+      fc
+        .tuple(
+          fc.reviewRequestForADatasetWasStarted({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.personaForAReviewRequestWasChosen({ reviewRequestId: fc.constant(reviewRequestId) }),
+          fc.reviewRequestWasPublished({ reviewRequestId: fc.constant(reviewRequestId) }),
+        )
+        .map(([started, persona, published]) =>
+          Tuple.make(Array.make<Array.NonEmptyArray<Events.ReviewRequestEvent>>(started, persona, published), started),
+        ),
+    ],
+    ([[events, started]]) => {
+      const actual = _.Query.query(events, reviewRequestId)
+
+      expect(actual).toStrictEqual(
+        Result.succeed({ _tag: 'ReviewRequestForADatasetToCategorize', datasetId: started.datasetId }),
+      )
+    },
+  )
+
+  it.prop(
     'has been accepted',
     [
       fc

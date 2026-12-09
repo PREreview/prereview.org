@@ -1,4 +1,5 @@
 import { Array, Equal, Option, Tuple } from 'effect'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/ReceiveReviewRequest.ts'
@@ -34,6 +35,12 @@ const otherReviewRequestForAPreprintWasReceived = new Events.ReviewRequestForAPr
 const reviewRequestForAPreprintWasStarted = new Events.ReviewRequestForAPreprintWasStarted({
   startedAt: Temporal.Now.instant().subtract({ hours: 1 }),
   preprintId,
+  reviewRequestId,
+  requesterId: OrcidId.OrcidId('0000-0002-1825-0097'),
+})
+const reviewRequestForADatasetWasStarted = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: Temporal.Now.instant().subtract({ hours: 1 }),
+  datasetId: new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') }),
   reviewRequestId,
   requesterId: OrcidId.OrcidId('0000-0002-1825-0097'),
 })
@@ -136,6 +143,7 @@ describe('foldState', () => {
           [[[reviewRequestForAPreprintWasReceived], reviewRequestId]], // was received
           [[[reviewRequestWasReceived], reviewRequestId]], // was received without a known subject
           [[[reviewRequestForAPreprintWasStarted], reviewRequestId]], // was started
+          [[[reviewRequestForADatasetWasStarted], reviewRequestId]], // was started for a dataset
           [[[reviewRequestByAPrereviewerWasImported], reviewRequestId]], // was imported from request by PREreviewer
           [[[reviewRequestForAPreprintWasImported], reviewRequestId]], // was imported
           [

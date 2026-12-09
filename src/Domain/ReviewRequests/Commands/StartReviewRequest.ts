@@ -24,6 +24,7 @@ const createFilter = (input: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasStarted',
+      'ReviewRequestForADatasetWasStarted',
       'ReviewRequestForAPreprintWasReceived',
       'ReviewRequestWasReceived',
       'ReviewRequestByAPrereviewerWasImported',

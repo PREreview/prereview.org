@@ -26,14 +26,21 @@ class HasBeenPublished extends Data.TaggedClass('HasBeenPublished') {}
 
 const createFilter = (input: Input) =>
   Events.EventFilter({
-    types: ['ReviewRequestForAPreprintWasStarted', 'PersonaForAReviewRequestWasChosen', 'ReviewRequestWasPublished'],
+    types: [
+      'ReviewRequestForAPreprintWasStarted',
+      'ReviewRequestForADatasetWasStarted',
+      'PersonaForAReviewRequestWasChosen',
+      'ReviewRequestWasPublished',
+    ],
     predicates: { reviewRequestId: input.reviewRequestId },
   })
 
 const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
   const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
-  if (!Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasStarted'))) {
+  if (
+    !Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasStarted', 'ReviewRequestForADatasetWasStarted'))
+  ) {
     return new NotStarted()
   }
 

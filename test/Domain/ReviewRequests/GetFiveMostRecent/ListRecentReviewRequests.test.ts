@@ -28,6 +28,8 @@ const request12Id = Uuid.Uuid('5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9')
 const request13Id = Uuid.Uuid('c2e1f0a3-8b7d-4c6e-9f5a-1b2c3d4e5f60')
 const request14Id = Uuid.Uuid('d3f2a1b4-9c8e-4d7f-a06b-2c3d4e5f6a71')
 const request15Id = Uuid.Uuid('e4a3b2c5-ad9f-4e80-b17c-3d4e5f6a7b82')
+const request16Id = Uuid.Uuid('f5b4c3d6-be0a-4f91-82c8-4e5f6a7b8c93')
+const request17Id = Uuid.Uuid('06c5d4e7-cf1b-4a02-93d9-5f6a7b8c9da4')
 
 const preprintId1 = new Preprints.BiorxivPreprintId({ value: Doi.Doi('10.1101/12345') })
 const preprintId2 = new Preprints.MedrxivPreprintId({ value: Doi.Doi('10.1101/67890') })
@@ -293,6 +295,22 @@ const request15Received = new Events.ReviewRequestWasReceived({
   requester: Option.some(requester3),
   reviewRequestId: request15Id,
 })
+const request16Started = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: now.subtract({ hours: 3 }),
+  datasetId: datasetId1,
+  requesterId: OrcidId.OrcidId('0000-0002-1825-0097'),
+  reviewRequestId: request16Id,
+})
+const request16Published = new Events.ReviewRequestWasPublished({
+  publishedAt: now.subtract({ hours: 2 }),
+  reviewRequestId: request16Id,
+})
+const request17Started = new Events.ReviewRequestForADatasetWasStarted({
+  startedAt: now.subtract({ hours: 1 }),
+  datasetId: datasetId2,
+  requesterId: OrcidId.OrcidId('0000-0002-1825-0097'),
+  reviewRequestId: request17Id,
+})
 
 test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ['no events', [], []],
@@ -364,6 +382,18 @@ test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
         id: request10Id,
         published: request10Accepted.acceptedAt,
         topics: request10Categorized.topics,
+        datasetId: datasetId1,
+      }),
+    ],
+  ],
+  [
+    'started for a dataset',
+    [request16Started, request16Published, request17Started],
+    [
+      _.ListedReviewRequest.DatasetReviewRequest({
+        id: request16Id,
+        published: request16Published.publishedAt,
+        topics: [],
         datasetId: datasetId1,
       }),
     ],
