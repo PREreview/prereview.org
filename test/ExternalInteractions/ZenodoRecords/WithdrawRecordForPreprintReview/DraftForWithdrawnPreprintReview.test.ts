@@ -12,6 +12,17 @@ test.each([
   ['public', draft],
   ['already restricted', { ...draft, access: { ...draft.access, files: 'restricted' as const } }],
   ['in a community', draftInACommunity],
+  [
+    'with subjects',
+    {
+      ...draft,
+      custom_fields: {
+        'legacy:subjects': [
+          { term: 'Science Education and Pedagogy', identifier: 'https://openalex.org/T10072', scheme: 'url' },
+        ],
+      },
+    },
+  ],
 ])('%s', (_name, draft) => {
   const actual = _.DraftForWithdrawnPreprintReview(draft)
 
@@ -26,5 +37,6 @@ test.each([
       publisher: 'Zenodo',
       publication_date: draft.metadata.publication_date,
     },
+    custom_fields: {},
   })
 })

@@ -11,4 +11,5 @@ export const DraftForWithdrawnPreprintReview = (draft: Zenodo.Draft): Zenodo.Dra
     publisher: 'Zenodo',
     publication_date: draft.metadata.publication_date,
   },
+  custom_fields: {},
 })
