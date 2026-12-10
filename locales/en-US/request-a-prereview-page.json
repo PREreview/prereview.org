@@ -1,39 +1,39 @@
 {
   "requestTitle": {
-    "message": "Which preprint would you like reviewed?",
-    "description": "Heading of the page where a user can request a PREreview for a preprint."
+    "message": "Which preprint or dataset would you like reviewed?",
+    "description": "Heading of the page where a user can request a PREreview for a preprint or dataset."
   },
   "useDoiUrl": {
-    "message": "Use the preprint DOI or URL.",
-    "description": "Text shown alongside the heading “Which preprint would you like reviewed?”."
+    "message": "Use the preprint or dataset DOI or URL.",
+    "description": "Text shown alongside the heading “Which preprint or dataset would you like reviewed?”."
   },
   "whatIsDoi": {
     "message": "What is a DOI?",
     "description": "Heading for an explanation of what a DOI is."
   },
   "whatIsDoiText": {
-    "message": "A <doi>DOI</doi> is a unique identifier that you can find on many preprints. For example, {example} or {exampleUrl}.",
+    "message": "A <doi>DOI</doi> is a unique identifier that you can find on many preprints and datasets. For example, {example} or {exampleUrl}.",
     "description": "Text following the heading “What is a DOI?” that explains what a DOI is and gives examples of what a DOI looks like."
   },
   "errorEnterPreprint": {
-    "message": "Enter the preprint DOI or URL",
-    "description": "Error message shown when the user tries to complete the form “Which preprint would you like reviewed?” without entering a value."
+    "message": "Enter the preprint or dataset DOI or URL",
+    "description": "Error message shown when the user tries to complete the form “Which preprint or dataset would you like reviewed?” without entering a value."
   },
   "doNotKnowPreprint": {
     "message": "Sorry, we don’t know this preprint",
-    "description": "Title of the page following the form “Which preprint would you like reviewed?” when we don’t recognize the preprint DOI or URL."
+    "description": "Title of the page following the form “Which preprint or dataset would you like reviewed?” when we don’t recognize the preprint DOI or URL."
   },
   "notAPreprint": {
     "message": "Sorry, we only support preprints",
-    "description": "Title of the page following the form “Which preprint would you like reviewed?” when the DOI or URL entered is not a preprint."
+    "description": "Title of the page following the form “Which preprint or dataset would you like reviewed?” when the DOI or URL entered is not a preprint."
   },
   "unsupportedDoiTitle": {
     "message": "Sorry, we don’t support this DOI",
-    "description": "Title of the page following the form “Which preprint would you like reviewed?” when we recognize the DOI format but don’t support the server it’s from."
+    "description": "Title of the page following the form “Which preprint or dataset would you like reviewed?” when we recognize the DOI format but don’t support the server it’s from."
   },
   "unsupportedUrlTitle": {
     "message": "Sorry, we don’t support this URL",
-    "description": "Title of the page following the form “Which preprint would you like reviewed?” when we can’t work out the preprint DOI from the URL."
+    "description": "Title of the page following the form “Which preprint or dataset would you like reviewed?” when we can’t work out the preprint DOI from the URL."
   },
   "doiCouldBeAdvance": {
     "message": "We think the DOI {doi} could be an Advance preprint, but we can’t find any details.",
