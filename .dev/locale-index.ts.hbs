@@ -14,11 +14,11 @@ export const DefaultLocale: UserSelectableLocale = '{{defaultLocale}}'
 
 export const CrowdinInContextLocale: SupportedLocale = '{{crowdinInContextLocale}}'
 
-export const SupportedLocales = HashSet.fromIterable<SupportedLocale>([{{#each locales}}'{{this}}', {{/each}}])
+export const SupportedLocales = /* @__PURE__ */ HashSet.fromIterable<SupportedLocale>([{{#each locales}}'{{this}}', {{/each}}])
 
-export const UserSelectableLocales = HashSet.fromIterable<SupportedLocale>([{{#each locales}}'{{this}}', {{/each}}]).pipe(HashSet.remove<SupportedLocale>('{{crowdinInContextLocale}}')) as HashSet.HashSet<UserSelectableLocale>
+export const UserSelectableLocales = /* @__PURE__ */ HashSet.remove<SupportedLocale>(/* @__PURE__ */ HashSet.fromIterable<SupportedLocale>([{{#each locales}}'{{this}}', {{/each}}]), '{{crowdinInContextLocale}}') as HashSet.HashSet<UserSelectableLocale>
 
-export const UserSelectableLanguages = HashSet.fromIterable<UserSelectableLanguage>([{{#each languages}}'{{@key}}', {{/each}}])
+export const UserSelectableLanguages = /* @__PURE__ */ HashSet.fromIterable<UserSelectableLanguage>([{{#each languages}}'{{@key}}', {{/each}}])
 
 export const isSupportedLocale = (locale: string): locale is SupportedLocale =>
   [{{#each locales}}'{{this}}', {{/each}}].includes(locale)

@@ -9,8 +9,7 @@ import bulletedListIcon from 'remixicon/icons/Editor/list-unordered.svg'
 import subscriptIcon from 'remixicon/icons/Editor/subscript.svg'
 import superscriptIcon from 'remixicon/icons/Editor/superscript.svg'
 import { disableButton, enableButton, getLocale, preventDefault } from './dom.ts'
-
-const translateDep = import('./locales/index.ts')
+import { translate } from './locales/index.ts'
 
 const deps = Promise.all([
   import('@tiptap/core'),
@@ -46,8 +45,6 @@ export class HtmlEditor extends HTMLElement {
     this.append(container)
 
     textArea.readOnly = true
-
-    const { translate } = await translateDep
 
     const locale = getLocale(this)
 

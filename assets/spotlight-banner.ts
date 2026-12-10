@@ -1,20 +1,17 @@
 import { getLocale } from './dom.ts'
-
-const translateDep = import('./locales/index.ts')
+import { translate } from './locales/index.ts'
 
 const eightWeeksInSeconds = 8 * 7 * 24 * 60 * 60
 
 export class SpotlightBanner extends HTMLElement {
   static element = 'spotlight-banner' as const
 
-  async connectedCallback() {
+  connectedCallback() {
     const id = this.dataset['spotlightBannerId']
 
     if (typeof id !== 'string') {
       return
     }
-
-    const { translate } = await translateDep
 
     const locale = getLocale(this)
 
