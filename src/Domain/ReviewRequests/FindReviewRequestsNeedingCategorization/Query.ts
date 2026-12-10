@@ -48,8 +48,8 @@ const query = (events: ReadonlyArray<Events.Event>): Result => {
   )
 }
 
-export const FindReviewRequestsNeedingCategorization = Queries.OnDemandQuery({
-  name: 'ReviewRequestQueries.findReviewRequestsNeedingCategorization',
+export const Query = Queries.OnDemandQuery({
+  name: 'ReviewRequests.findReviewRequestsNeedingCategorization.Query',
   createFilter: () => filter,
   query: flow(query, Result.succeed),
 })

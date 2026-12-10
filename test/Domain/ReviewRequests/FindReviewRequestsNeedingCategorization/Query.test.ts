@@ -1,7 +1,7 @@
 import { Option, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Queries/FindReviewRequestsNeedingCategorization.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/FindReviewRequestsNeedingCategorization/Query.ts'
 import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
@@ -55,7 +55,7 @@ const request4Accepted = new Events.ReviewRequestWasAccepted({
 })
 
 test('FindReviewRequestsNeedingCategorization', () => {
-  const actual = _.FindReviewRequestsNeedingCategorization.query([request1Imported, request1Categorized])
+  const actual = _.Query.query([request1Imported, request1Categorized])
 
   expect(actual).toStrictEqual(Result.succeed([]))
 })
@@ -79,7 +79,7 @@ test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>([
   ],
   ['withdrawn', [request1Imported, request2Published, request1Categorized, request1Withdrawn, request2Withdrawn], []],
 ])('FindReviewRequestsNeedingCategorization (%s)', (_name, events, expected) => {
-  const actual = _.FindReviewRequestsNeedingCategorization.query(events)
+  const actual = _.Query.query(events)
 
   expect(actual).toStrictEqual(Result.succeed(expected))
 })

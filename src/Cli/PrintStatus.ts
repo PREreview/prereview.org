@@ -1,7 +1,7 @@
 import { Array, Console, Effect, flow, pipe } from 'effect'
 import { Command } from 'effect/cli'
 import * as Prereviewers from '../Domain/Prereviewers/index.ts'
-import * as ReviewRequests from '../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../Domain/ReviewRequests/index.ts'
 
 const program = pipe(
   Effect.void,

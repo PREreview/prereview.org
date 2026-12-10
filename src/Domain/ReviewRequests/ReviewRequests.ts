@@ -6,6 +6,7 @@ import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest
 import { DoesAPreprintHaveAReviewRequest } from './DoesAPreprintHaveAReviewRequest/index.ts'
 import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications/index.ts'
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
+import { FindReviewRequestsNeedingCategorization } from './FindReviewRequestsNeedingCategorization/index.ts'
 import { GetContactAddressForAReviewRequest } from './GetContactAddressForAReviewRequest/index.ts'
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
 import { GetNextExpectedCommandForAUserOnAReviewRequest } from './GetNextExpectedCommandForAUserOnAReviewRequest/index.ts'
@@ -39,6 +40,7 @@ export class ReviewRequests extends Context.Service<
     doesAPreprintHaveAReviewRequest: DoesAPreprintHaveAReviewRequest
     doesAReviewRequestNeedADecisionOnReviewNotifications: DoesAReviewRequestNeedADecisionOnReviewNotifications
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
+    findReviewRequestsNeedingCategorization: FindReviewRequestsNeedingCategorization
     getContactAddressForAReviewRequest: GetContactAddressForAReviewRequest
     getFiveMostRecent: GetFiveMostRecent
     getNextExpectedCommandForAUserOnAReviewRequest: GetNextExpectedCommandForAUserOnAReviewRequest
@@ -87,6 +89,10 @@ export class ReviewRequests extends Context.Service<
   static readonly findReviewRequestByAPrereviewer = (
     ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
   ) => ReviewRequests.use(service => service.findReviewRequestByAPrereviewer(...args))
+
+  static readonly findReviewRequestsNeedingCategorization = ReviewRequests.use(
+    service => service.findReviewRequestsNeedingCategorization,
+  )
 
   static readonly getFiveMostRecent = ReviewRequests.use(service => service.getFiveMostRecent)
 
@@ -179,6 +185,7 @@ export const layer = pipe(
         doesAReviewRequestNeedADecisionOnReviewNotifications:
           yield* DoesAReviewRequestNeedADecisionOnReviewNotifications,
         findReviewRequestByAPrereviewer: yield* FindReviewRequestByAPrereviewer,
+        findReviewRequestsNeedingCategorization: yield* FindReviewRequestsNeedingCategorization,
         getReviewRequestReadyToBePublished: yield* GetReviewRequestReadyToBePublished,
         getReviewRequestToAcknowledge: yield* GetReviewRequestToAcknowledge,
         getReviewRequestToCategorize: yield* GetReviewRequestToCategorize,
