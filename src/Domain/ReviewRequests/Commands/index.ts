@@ -1,9 +1,8 @@
-import { Context, Effect, flow, Layer, Scope } from 'effect'
-import type { Uuid } from '../../../types/index.ts'
-import { Commands, EventStore } from '../../Events/index.ts'
+import { Context, Effect, Layer } from 'effect'
+import { Commands, type EventStore } from '../../Events/index.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
-import * as RecordEmailSentToAcknowledgeReviewRequest from './RecordEmailSentToAcknowledgeReviewRequest.ts'
+import { RecordEmailSentToAcknowledgeReviewRequest } from './RecordEmailSentToAcknowledgeReviewRequest.ts'
 import { StartReviewRequest } from './StartReviewRequest.ts'
 import { WithdrawReviewRequest } from './WithdrawReviewRequest.ts'
 
@@ -14,13 +13,11 @@ export class ReviewRequestCommands extends Context.Service<
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
-    recordEmailSentToAcknowledgeReviewRequest: CommandHandler<RecordEmailSentToAcknowledgeReviewRequest.Command>
+    recordEmailSentToAcknowledgeReviewRequest: Commands.FromStatelessCommand<
+      typeof RecordEmailSentToAcknowledgeReviewRequest
+    >
   }
 >()('ReviewRequestCommands') {}
-
-type CommandHandler<Command extends { reviewRequestId: Uuid.Uuid }, Error = never> = (
-  command: Command,
-) => Effect.Effect<void, Commands.UnableToHandleCommand | Error>
 
 export const startReviewRequest = (...args: Parameters<(typeof ReviewRequestCommands.Service)['startReviewRequest']>) =>
   ReviewRequestCommands.use(service => service.startReviewRequest(...args))
@@ -42,18 +39,13 @@ export const recordEmailSentToAcknowledgeReviewRequest = (
 
 const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Service, never, EventStore.EventStore> =
   Effect.gen(function* () {
-    const context = yield* Effect.map(Effect.context<EventStore.EventStore>(), Context.omit(Scope.Scope))
-
     return {
       startReviewRequest: yield* Commands.makeCommand(StartReviewRequest),
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       publishReviewRequest: yield* Commands.makeCommand(PublishReviewRequest),
       withdrawReviewRequest: yield* Commands.makeCommand(WithdrawReviewRequest),
-      recordEmailSentToAcknowledgeReviewRequest: flow(
-        RecordEmailSentToAcknowledgeReviewRequest.decide,
-        EventStore.append,
-        Effect.catchTag('FailedToCommitEvent', cause => new Commands.UnableToHandleCommand({ cause })),
-        Effect.provide(context),
+      recordEmailSentToAcknowledgeReviewRequest: yield* Commands.makeStatelessCommand(
+        RecordEmailSentToAcknowledgeReviewRequest,
       ),
     }
   })
