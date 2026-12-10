@@ -1,13 +1,15 @@
-import { Array, Boolean, Data, Equal, Match, Option, Result, type Types } from 'effect'
-import type { Uuid } from '../../../types/index.ts'
+import { Array, Boolean, Data, Equal, Match, Option, Result, Schema, type Types } from 'effect'
+import { Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface Input {
-  readonly persona: 'public' | 'pseudonym'
-  readonly reviewRequestId: Uuid.Uuid
-}
+export type Input = typeof Input.Type
+
+const Input = Schema.Struct({
+  persona: Schema.Literals(['public', 'pseudonym']),
+  reviewRequestId: Uuid.UuidSchema,
+})
 
 export type Error = Errors.UnknownReviewRequest | Errors.ReviewRequestHasBeenPublished
 
@@ -90,6 +92,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
 
 export const Command = Commands.Command({
   name: 'ReviewRequests.choosePersona',
+  inputSchema: Input,
   createFilter,
   foldState,
   decide,

@@ -1,13 +1,15 @@
-import { Array, Data, flow, Match, Option, Result, type Types } from 'effect'
-import type { Temporal, Uuid } from '../../../types/index.ts'
+import { Array, Data, flow, Match, Option, Result, Schema, type Types } from 'effect'
+import { Temporal, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface Input {
-  readonly publishedAt: Temporal.Instant
-  readonly reviewRequestId: Uuid.Uuid
-}
+export type Input = typeof Input.Type
+
+const Input = Schema.Struct({
+  publishedAt: Temporal.InstantSchema,
+  reviewRequestId: Uuid.UuidSchema,
+})
 
 export type Error =
   Errors.UnknownReviewRequest | Errors.ReviewRequestNotReadyToBePublished | Errors.ReviewRequestHasBeenPublished
@@ -71,6 +73,7 @@ const decide = (state: State, input: Input): Result.Result<Events.ReviewRequestE
 
 export const Command = Commands.Command({
   name: 'ReviewRequests.publishReviewRequest',
+  inputSchema: Input,
   createFilter,
   foldState,
   decide: flow(decide, Result.map(Option.some)),

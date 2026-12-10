@@ -1,14 +1,20 @@
-import { Array, Data, Match, Option, Result, type Types } from 'effect'
-import type { Uuid } from '../../../types/index.ts'
+import { Array, Data, Match, Option, Result, Schema, type Types } from 'effect'
+import { Temporal, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface Input {
-  readonly withdrawnAt: Temporal.Instant
-  readonly reviewRequestId: Uuid.Uuid
-  readonly reason: 'preprint-withdrawn-from-preprint-server' | 'mistakenly-requested' | 'requester-changed-their-mind'
-}
+export type Input = typeof Input.Type
+
+const Input = Schema.Struct({
+  withdrawnAt: Temporal.InstantSchema,
+  reviewRequestId: Uuid.UuidSchema,
+  reason: Schema.Literals([
+    'preprint-withdrawn-from-preprint-server',
+    'mistakenly-requested',
+    'requester-changed-their-mind',
+  ]),
+})
 
 export type Error = Errors.UnknownReviewRequest | Errors.ReviewRequestHasBeenRejected
 
@@ -127,6 +133,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
 
 export const Command = Commands.Command({
   name: 'ReviewRequests.withdrawReviewRequest',
+  inputSchema: Input,
   createFilter,
   foldState,
   decide,
