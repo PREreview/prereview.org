@@ -1,5 +1,5 @@
 import * as Events from '../../../../src/Domain/Events/Events.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/RecordEmailSentToAcknowledgeReviewRequest.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/RecordEmailSentToAcknowledgeReviewRequest/Command.ts'
 import { Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
@@ -9,7 +9,7 @@ const input = {
 } satisfies _.Input
 
 test('RecordEmailSentToAcknowledgeReviewRequest', () => {
-  const { decide } = _.RecordEmailSentToAcknowledgeReviewRequest
+  const { decide } = _.Command
 
   const actual = decide(input)
 

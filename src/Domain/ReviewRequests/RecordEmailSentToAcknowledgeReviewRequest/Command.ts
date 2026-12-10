@@ -14,8 +14,8 @@ const decide = (input: Input): Events.ReviewRequestEvent => {
   return new Events.EmailToAcknowledgeAReviewRequestWasSent(input)
 }
 
-export const RecordEmailSentToAcknowledgeReviewRequest = Commands.StatelessCommand({
-  name: 'ReviewRequestCommands.recordEmailSentToAcknowledgeReviewRequest',
+export const Command = Commands.StatelessCommand({
+  name: 'ReviewRequests.recordEmailSentToAcknowledgeReviewRequest',
   inputSchema: Input,
   decide,
 })

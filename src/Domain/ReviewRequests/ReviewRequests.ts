@@ -18,6 +18,7 @@ import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
 import * as Queries from './Queries/index.ts'
 import { ReceiveReviewRequest } from './ReceiveReviewRequest/index.ts'
 import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
+import { RecordEmailSentToAcknowledgeReviewRequest } from './RecordEmailSentToAcknowledgeReviewRequest/index.ts'
 import { RecordFailureToCategorizeReviewRequest } from './RecordFailureToCategorizeReviewRequest/index.ts'
 import { RecordReviewRequestSharedOnTheCommunitySlack } from './RecordReviewRequestSharedOnTheCommunitySlack/index.ts'
 import { RejectReviewRequest } from './RejectReviewRequest/index.ts'
@@ -42,6 +43,7 @@ export class ReviewRequests extends Context.Service<
     listForPrereviewer: ListForPrereviewer
     receiveReviewRequest: ReceiveReviewRequest
     recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
+    recordEmailSentToAcknowledgeReviewRequest: RecordEmailSentToAcknowledgeReviewRequest
     recordFailureToCategorizeReviewRequest: RecordFailureToCategorizeReviewRequest
     recordReviewRequestSharedOnTheCommunitySlack: RecordReviewRequestSharedOnTheCommunitySlack
     rejectReviewRequest: RejectReviewRequest
@@ -102,6 +104,10 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
 
+  static readonly recordEmailSentToAcknowledgeReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['recordEmailSentToAcknowledgeReviewRequest']>
+  ) => ReviewRequests.use(service => service.recordEmailSentToAcknowledgeReviewRequest(...args))
+
   static readonly recordFailureToCategorizeReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['recordFailureToCategorizeReviewRequest']>
   ) => ReviewRequests.use(service => service.recordFailureToCategorizeReviewRequest(...args))
@@ -148,6 +154,7 @@ export const layer = pipe(
         listForPrereviewer: yield* ListForPrereviewer,
         receiveReviewRequest: yield* ReceiveReviewRequest,
         recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
+        recordEmailSentToAcknowledgeReviewRequest: yield* RecordEmailSentToAcknowledgeReviewRequest,
         recordFailureToCategorizeReviewRequest: yield* RecordFailureToCategorizeReviewRequest,
         recordReviewRequestSharedOnTheCommunitySlack: yield* RecordReviewRequestSharedOnTheCommunitySlack,
         rejectReviewRequest: yield* RejectReviewRequest,

@@ -1,7 +1,6 @@
 import { Effect } from 'effect'
 import { Email } from '../../../ExternalInteractions/index.ts'
 import { Temporal, type Uuid } from '../../../types/index.ts'
-import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
 import { ReviewRequests } from '../ReviewRequests.ts'
 
@@ -13,7 +12,7 @@ export const AcknowledgeReviewRequest = Effect.fn('ReviewRequests.acknowledgeRev
 
     const sentAt = yield* Temporal.currentInstant
 
-    yield* Commands.recordEmailSentToAcknowledgeReviewRequest({ sentAt, reviewRequestId })
+    yield* ReviewRequests.recordEmailSentToAcknowledgeReviewRequest({ sentAt, reviewRequestId })
   },
   Effect.catchTag(['ReviewRequestCannotBeAcknowledged', 'ReviewRequestWasAlreadyAcknowledged'], () => Effect.void),
   Effect.catch(error => new Errors.FailedToAcknowledgeReviewRequest({ cause: error })),

@@ -2,7 +2,6 @@ import { Effect, Layer, pipe, Result } from 'effect'
 import {
   FailedToAcknowledgeReviewRequest,
   ReviewRequestCannotBeAcknowledged,
-  ReviewRequestCommands,
   ReviewRequestHasBeenRejected,
   ReviewRequestHasNotBeenAccepted,
   ReviewRequests,
@@ -38,8 +37,10 @@ describe('AcknowledgeReviewRequest', () => {
           expect(acknowledgeReviewRequest).toHaveBeenCalledWith(reviewRequest)
         }).pipe(
           Effect.provide([
-            Layer.mock(ReviewRequestCommands, { recordEmailSentToAcknowledgeReviewRequest: () => Effect.void }),
-            Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest) }),
+            Layer.mock(ReviewRequests, {
+              getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest),
+              recordEmailSentToAcknowledgeReviewRequest: () => Effect.void,
+            }),
           ]),
         ),
     )
@@ -55,8 +56,10 @@ describe('AcknowledgeReviewRequest', () => {
         }).pipe(
           Effect.provide([
             Layer.mock(Email.Email, { acknowledgeReviewRequest: () => Effect.void }),
-            Layer.mock(ReviewRequestCommands, { recordEmailSentToAcknowledgeReviewRequest: () => error }),
-            Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest) }),
+            Layer.mock(ReviewRequests, {
+              getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest),
+              recordEmailSentToAcknowledgeReviewRequest: () => error,
+            }),
           ]),
         ),
     )
@@ -77,7 +80,6 @@ describe('AcknowledgeReviewRequest', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(Email.Email, { acknowledgeReviewRequest: () => error }),
-          Layer.mock(ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => Effect.succeed(reviewRequest) }),
         ]),
       ),
@@ -104,7 +106,6 @@ describe('AcknowledgeReviewRequest', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(Email.Email, {}),
-          Layer.mock(ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => error }),
         ]),
       ),
@@ -133,7 +134,6 @@ describe('AcknowledgeReviewRequest', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(Email.Email, {}),
-          Layer.mock(ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests, { getReviewRequestToAcknowledge: () => error }),
         ]),
       ),
