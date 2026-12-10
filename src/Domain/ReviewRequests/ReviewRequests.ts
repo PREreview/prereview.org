@@ -1,5 +1,6 @@
 import { Context, Effect, Layer, pipe } from 'effect'
 import { Commands as EventCommands } from '../Events/index.ts'
+import { AcceptReviewRequest } from './AcceptReviewRequest/index.ts'
 import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications/index.ts'
@@ -20,6 +21,7 @@ import { Search } from './Search/index.ts'
 export class ReviewRequests extends Context.Service<
   ReviewRequests,
   {
+    acceptReviewRequest: AcceptReviewRequest
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     doesAReviewRequestNeedADecisionOnReviewNotifications: DoesAReviewRequestNeedADecisionOnReviewNotifications
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
@@ -36,6 +38,9 @@ export class ReviewRequests extends Context.Service<
     search: Search
   }
 >()('ReviewRequests') {
+  static readonly acceptReviewRequest = (...args: Parameters<(typeof ReviewRequests.Service)['acceptReviewRequest']>) =>
+    ReviewRequests.use(service => service.acceptReviewRequest(...args))
+
   static readonly doesADatasetHaveAReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['doesADatasetHaveAReviewRequest']>
   ) => ReviewRequests.use(service => service.doesADatasetHaveAReviewRequest(...args))
@@ -97,6 +102,7 @@ export const layer = pipe(
     ReviewRequests,
     Effect.gen(function* () {
       return {
+        acceptReviewRequest: yield* AcceptReviewRequest,
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
         doesAReviewRequestNeedADecisionOnReviewNotifications:
           yield* DoesAReviewRequestNeedADecisionOnReviewNotifications,

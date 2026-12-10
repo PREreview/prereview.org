@@ -2,7 +2,7 @@ import { Option, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/AcceptReviewRequest.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/AcceptReviewRequest/Command.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Slack } from '../../../../src/ExternalApis/index.ts'
 import { Doi, Name, Uuid } from '../../../../src/types/index.ts'
@@ -83,7 +83,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['another review request', [otherReviewRequestForAPreprintWasReceived, otherReviewRequestForAPreprintWasAccepted]],
 ])('review request has not been received (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.AcceptReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -100,7 +100,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ],
 ])('review request has not been accepted (%s)', (_case, events) => {
   it('accepts the review request', () => {
-    const { foldState, decide } = _.AcceptReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -121,7 +121,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['received without a known subject', [reviewRequestWasReceived]],
 ])('review request subject has not been recognized (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.AcceptReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -134,7 +134,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['received without a known subject', [reviewRequestWasReceived, reviewRequestWasRejected]],
 ])('review request has been rejected (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.AcceptReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -148,7 +148,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['rejected', [reviewRequestForAPreprintWasReceived, reviewRequestWasRejected, reviewRequestWasWithdrawn]],
 ])('review request has been withdrawn (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.AcceptReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -168,7 +168,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ],
 ])('review request has already been accepted (%s)', (_case, events) => {
   it('does nothing', () => {
-    const { foldState, decide } = _.AcceptReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 

@@ -20,7 +20,7 @@ export const ProcessReceivedReviewRequest = Effect.fn('ReviewRequests.processRec
 
         const acceptedAt = yield* Temporal.currentInstant
 
-        yield* Commands.acceptReviewRequest({
+        yield* ReviewRequests.acceptReviewRequest({
           acceptedAt,
           reviewRequestId: reviewRequest.id,
         })

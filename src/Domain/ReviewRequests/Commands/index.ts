@@ -2,7 +2,6 @@ import { Context, Effect, flow, Layer, Option, pipe, Result, Scope } from 'effec
 import type { Uuid } from '../../../types/index.ts'
 import type * as Events from '../../Events/index.ts'
 import { Commands, EventStore } from '../../Events/index.ts'
-import { AcceptReviewRequest } from './AcceptReviewRequest.ts'
 import * as CategorizeReviewRequest from './CategorizeReviewRequest.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
@@ -21,7 +20,6 @@ export class ReviewRequestCommands extends Context.Service<
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
     receiveReviewRequest: CommandHandler<ReceiveReviewRequest.Command>
-    acceptReviewRequest: Commands.FromCommand<typeof AcceptReviewRequest>
     rejectReviewRequest: CommandHandler<RejectReviewRequest.Command, RejectReviewRequest.Error>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
     categorizeReviewRequest: CommandHandler<CategorizeReviewRequest.Command, CategorizeReviewRequest.Error>
@@ -51,10 +49,6 @@ export const publishReviewRequest = (
 export const receiveReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['receiveReviewRequest']>
 ) => ReviewRequestCommands.use(service => service.receiveReviewRequest(...args))
-
-export const acceptReviewRequest = (
-  ...args: Parameters<(typeof ReviewRequestCommands.Service)['acceptReviewRequest']>
-) => ReviewRequestCommands.use(service => service.acceptReviewRequest(...args))
 
 export const rejectReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['rejectReviewRequest']>
@@ -140,7 +134,6 @@ const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Serv
         ReceiveReviewRequest.foldState,
         ReceiveReviewRequest.decide,
       ),
-      acceptReviewRequest: yield* Commands.makeCommand(AcceptReviewRequest),
       rejectReviewRequest: handleCommand(
         'ReviewRequestCommands.rejectReviewRequest',
         RejectReviewRequest.createFilter,

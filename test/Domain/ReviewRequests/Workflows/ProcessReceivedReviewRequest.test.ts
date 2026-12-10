@@ -18,7 +18,7 @@ describe('ProcessReceivedReviewRequest', () => {
         const recognizeReviewRequestSubject = vi.fn<
           (typeof ReviewRequests.ReviewRequests.Service)['recognizeReviewRequestSubject']
         >(() => Effect.void)
-        const acceptReviewRequest = vi.fn<(typeof ReviewRequests.ReviewRequestCommands.Service)['acceptReviewRequest']>(
+        const acceptReviewRequest = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['acceptReviewRequest']>(
           () => Effect.void,
         )
 
@@ -27,8 +27,8 @@ describe('ProcessReceivedReviewRequest', () => {
         const actual = yield* pipe(
           _.ProcessReceivedReviewRequest(reviewRequestId),
           Effect.provide([
-            Layer.mock(ReviewRequests.ReviewRequests, { recognizeReviewRequestSubject }),
-            Layer.mock(ReviewRequests.ReviewRequestCommands, { acceptReviewRequest }),
+            Layer.mock(ReviewRequests.ReviewRequests, { recognizeReviewRequestSubject, acceptReviewRequest }),
+            Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
           ]),
           Effect.result,
         )
@@ -68,7 +68,7 @@ describe('ProcessReceivedReviewRequest', () => {
         const recognizeReviewRequestSubject = vi.fn<
           (typeof ReviewRequests.ReviewRequests.Service)['recognizeReviewRequestSubject']
         >(() => Effect.void)
-        const acceptReviewRequest = vi.fn<(typeof ReviewRequests.ReviewRequestCommands.Service)['acceptReviewRequest']>(
+        const acceptReviewRequest = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['acceptReviewRequest']>(
           () => Effect.void,
         )
 
@@ -77,8 +77,8 @@ describe('ProcessReceivedReviewRequest', () => {
         const actual = yield* pipe(
           _.ProcessReceivedReviewRequest(reviewRequestId),
           Effect.provide([
-            Layer.mock(ReviewRequests.ReviewRequests, { recognizeReviewRequestSubject }),
-            Layer.mock(ReviewRequests.ReviewRequestCommands, { acceptReviewRequest }),
+            Layer.mock(ReviewRequests.ReviewRequests, { recognizeReviewRequestSubject, acceptReviewRequest }),
+            Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
           ]),
           Effect.result,
         )
@@ -346,8 +346,11 @@ describe('ProcessReceivedReviewRequest', () => {
         Effect.provide([
           Layer.mock(Datasets.Datasets, {}),
           Layer.mock(Preprints.Preprints, { resolvePreprintId: () => Effect.succeed(preprint) }),
-          Layer.mock(ReviewRequests.ReviewRequests, { recognizeReviewRequestSubject: () => Effect.void }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, { acceptReviewRequest: () => error }),
+          Layer.mock(ReviewRequests.ReviewRequests, {
+            recognizeReviewRequestSubject: () => Effect.void,
+            acceptReviewRequest: () => error,
+          }),
+          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests.ReviewRequestQueries, {
             getReceivedReviewRequest: () => Effect.succeed(reviewRequest),
           }),
