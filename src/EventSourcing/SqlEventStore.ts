@@ -625,7 +625,11 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
     provideSchemaServices,
   )
 
-  const lastSeenCursor = yield* Ref.make(Option.none<EventStore.Cursor>())
+  const lastSeenCursor = yield* pipe(
+    Effect.option(latestCursor),
+    Effect.withTracerEnabled(false),
+    Effect.flatMap(Ref.make<Option.Option<EventStore.Cursor>>),
+  )
 
   yield* pipe(
     Effect.gen(function* () {
