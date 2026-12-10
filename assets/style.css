@@ -91,6 +91,9 @@
   font-weight: 400;
   line-height: 1.5;
   overflow-wrap: break-word;
+  hyphenate-limit-chars: 10 4 4;
+  -webkit-hyphenate-limit-before: 4;
+  -webkit-hyphenate-limit-after: 4;
 }
 
 [translate='no'] {
