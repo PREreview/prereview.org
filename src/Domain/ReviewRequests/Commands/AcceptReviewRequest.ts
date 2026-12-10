@@ -1,9 +1,10 @@
-import { Array, Data, Function, Match, Option, Result, type Types } from 'effect'
+import { Array, Data, Match, Option, Result, type Types } from 'effect'
 import type { Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
+import { Commands } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface Command {
+export interface Input {
   readonly acceptedAt: Temporal.Instant
   readonly reviewRequestId: Uuid.Uuid
 }
@@ -14,22 +15,21 @@ export type Error =
   | Errors.ReviewRequestHasBeenWithdrawn
   | Errors.ReviewRequestSubjectHasNotBeenRecognized
 
-export type State =
-  NotReceived | SubjectNotRecognized | NotAccepted | HasBeenAccepted | HasBeenRejected | HasBeenWithdrawn
+type State = NotReceived | SubjectNotRecognized | NotAccepted | HasBeenAccepted | HasBeenRejected | HasBeenWithdrawn
 
-export class NotReceived extends Data.TaggedClass('NotReceived') {}
+class NotReceived extends Data.TaggedClass('NotReceived') {}
 
-export class SubjectNotRecognized extends Data.TaggedClass('SubjectNotRecognized') {}
+class SubjectNotRecognized extends Data.TaggedClass('SubjectNotRecognized') {}
 
-export class NotAccepted extends Data.TaggedClass('NotAccepted') {}
+class NotAccepted extends Data.TaggedClass('NotAccepted') {}
 
-export class HasBeenAccepted extends Data.TaggedClass('HasBeenAccepted') {}
+class HasBeenAccepted extends Data.TaggedClass('HasBeenAccepted') {}
 
-export class HasBeenRejected extends Data.TaggedClass('HasBeenRejected') {}
+class HasBeenRejected extends Data.TaggedClass('HasBeenRejected') {}
 
-export class HasBeenWithdrawn extends Data.TaggedClass('HasBeenWithdrawn') {}
+class HasBeenWithdrawn extends Data.TaggedClass('HasBeenWithdrawn') {}
 
-export const createFilter = (reviewRequestId: Uuid.Uuid) =>
+const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
@@ -42,8 +42,8 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
     predicates: { reviewRequestId },
   })
 
-export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, reviewRequestId: Uuid.Uuid): State => {
-  const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
+const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
+  const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
   if (!Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestWasReceived'))) {
     return new NotReceived()
@@ -71,10 +71,7 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
   return new NotAccepted()
 }
 
-export const decide: {
-  (state: State, command: Command): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>
-  (command: Command): (state: State) => Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>
-} = Function.dual(2, (state: State, command: Command): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error> =>
+const decide = (state: State, input: Input): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error> =>
   Match.valueTags(state, {
     NotReceived: () => Result.fail(new Errors.UnknownReviewRequest({})),
     HasBeenRejected: () => Result.fail(new Errors.ReviewRequestHasBeenRejected({})),
@@ -85,13 +82,19 @@ export const decide: {
       Result.succeed(
         Option.some(
           new Events.ReviewRequestWasAccepted({
-            acceptedAt: command.acceptedAt,
-            reviewRequestId: command.reviewRequestId,
+            acceptedAt: input.acceptedAt,
+            reviewRequestId: input.reviewRequestId,
           }),
         ),
       ),
-  }),
-)
+  })
+
+export const AcceptReviewRequest = Commands.Command({
+  name: 'ReviewRequestCommands.acceptReviewRequest',
+  createFilter,
+  foldState,
+  decide,
+})
 
 function hasTag<Tag extends Types.Tags<T>, T extends { _tag: string }>(...tags: ReadonlyArray<Tag>) {
   return (tagged: T): tagged is Types.ExtractTag<T, Tag> => Array.contains(tags, tagged._tag)
