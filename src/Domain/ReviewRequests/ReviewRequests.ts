@@ -10,6 +10,7 @@ import { GetContactAddressForAReviewRequest } from './GetContactAddressForARevie
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
 import { GetNextExpectedCommandForAUserOnAReviewRequest } from './GetNextExpectedCommandForAUserOnAReviewRequest/index.ts'
 import { GetPersonaChoice } from './GetPersonaChoice/index.ts'
+import { GetReceivedReviewRequest } from './GetReceivedReviewRequest/index.ts'
 import { GetReviewRequestReadyToBePublished } from './GetReviewRequestReadyToBePublished/index.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
@@ -42,6 +43,7 @@ export class ReviewRequests extends Context.Service<
     getFiveMostRecent: GetFiveMostRecent
     getNextExpectedCommandForAUserOnAReviewRequest: GetNextExpectedCommandForAUserOnAReviewRequest
     getPersonaChoice: GetPersonaChoice
+    getReceivedReviewRequest: GetReceivedReviewRequest
     getReviewRequestReadyToBePublished: GetReviewRequestReadyToBePublished
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
     getReviewRequestToCategorize: GetReviewRequestToCategorize
@@ -98,6 +100,10 @@ export class ReviewRequests extends Context.Service<
 
   static readonly getPersonaChoice = (...args: Parameters<(typeof ReviewRequests.Service)['getPersonaChoice']>) =>
     ReviewRequests.use(service => service.getPersonaChoice(...args))
+
+  static readonly getReceivedReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['getReceivedReviewRequest']>
+  ) => ReviewRequests.use(service => service.getReceivedReviewRequest(...args))
 
   static readonly getReviewRequestReadyToBePublished = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getReviewRequestReadyToBePublished']>
@@ -181,6 +187,7 @@ export const layer = pipe(
         getFiveMostRecent: yield* GetFiveMostRecent,
         getNextExpectedCommandForAUserOnAReviewRequest: yield* GetNextExpectedCommandForAUserOnAReviewRequest,
         getPersonaChoice: yield* GetPersonaChoice,
+        getReceivedReviewRequest: yield* GetReceivedReviewRequest,
         hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
         listForPrereviewer: yield* ListForPrereviewer,
         receiveReviewRequest: yield* ReceiveReviewRequest,

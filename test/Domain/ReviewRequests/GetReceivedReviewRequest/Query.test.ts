@@ -1,8 +1,8 @@
 import { Array, Option, Predicate, Result, Tuple } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/GetReceivedReviewRequest/Query.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Queries/GetReceivedReviewRequest.ts'
 import { Slack } from '../../../../src/ExternalApis/index.ts'
 import { Doi, Name, Uuid } from '../../../../src/types/index.ts'
 import * as fc from '../../../fc.ts'
@@ -84,7 +84,7 @@ describe('GetReceivedReviewRequest', () => {
       fc.uuid(),
     ],
     ([events, reviewRequestId]) => {
-      const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId })
+      const actual = _.Query.query(events, { reviewRequestId })
 
       expect(actual).toStrictEqual(Result.fail(new ReviewRequests.UnknownReviewRequest({})))
     },
@@ -115,7 +115,7 @@ describe('GetReceivedReviewRequest', () => {
         ),
     ],
     ([[events, reviewRequestId]]) => {
-      const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId })
+      const actual = _.Query.query(events, { reviewRequestId })
 
       expect(actual).toStrictEqual(Result.fail(new ReviewRequests.ReviewRequestHasBeenAccepted({})))
     },
@@ -166,7 +166,7 @@ describe('GetReceivedReviewRequest', () => {
         ),
     ],
     ([[events, reviewRequestId]]) => {
-      const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId })
+      const actual = _.Query.query(events, { reviewRequestId })
 
       expect(actual).toStrictEqual(Result.fail(new ReviewRequests.ReviewRequestHasBeenRejected({})))
     },
@@ -220,7 +220,7 @@ describe('GetReceivedReviewRequest', () => {
         ),
     ],
     ([[events, expected]]) => {
-      const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId: expected.id })
+      const actual = _.Query.query(events, { reviewRequestId: expected.id })
 
       expect(actual).toStrictEqual(Result.succeed(expected))
     },
@@ -267,7 +267,7 @@ describe('GetReceivedReviewRequest', () => {
       ),
     ],
     ([[events, expected]]) => {
-      const actual = _.GetReceivedReviewRequest.query(events, { reviewRequestId: expected.id })
+      const actual = _.Query.query(events, { reviewRequestId: expected.id })
 
       expect(actual).toStrictEqual(Result.succeed(expected))
     },

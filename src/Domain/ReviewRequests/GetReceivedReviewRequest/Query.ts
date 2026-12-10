@@ -1,5 +1,5 @@
-import { Array, Match, Result, type Types } from 'effect'
-import type { Doi, Uuid } from '../../../types/index.ts'
+import { Array, Match, Result, Schema, type Types } from 'effect'
+import { type Doi, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
@@ -9,9 +9,9 @@ export interface ReceivedReviewRequest {
   readonly subject: Doi.Doi
 }
 
-export interface Input {
-  reviewRequestId: Uuid.Uuid
-}
+export type Input = typeof Input.Type
+
+const Input = Schema.Struct({ reviewRequestId: Uuid.UuidSchema })
 
 export type Result = Result.Result<
   ReceivedReviewRequest,
@@ -60,8 +60,9 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
     })
   })
 
-export const GetReceivedReviewRequest = Queries.OnDemandQuery({
-  name: 'ReviewRequestQueries.getReceivedReviewRequest',
+export const Query = Queries.OnDemandQuery({
+  name: 'ReviewRequests.getReceivedReviewRequest.Query',
+  inputSchema: Input,
   createFilter,
   query,
 })

@@ -4,12 +4,11 @@ import * as Datasets from '../../../Datasets/index.ts'
 import type * as Events from '../../../Events/index.ts'
 import * as Preprints from '../../../Preprints/index.ts'
 import * as Errors from '../../Errors.ts'
-import * as Queries from '../../Queries/index.ts'
 import { ReviewRequests } from '../../ReviewRequests.ts'
 
 export const ProcessReceivedReviewRequest = Effect.fn('Workflows.ProcessReceivedReviewRequest')(
   function* (reviewRequestId: Uuid.Uuid) {
-    const reviewRequest = yield* Queries.getReceivedReviewRequest({ reviewRequestId })
+    const reviewRequest = yield* ReviewRequests.getReceivedReviewRequest({ reviewRequestId })
 
     yield* pipe(
       Effect.gen(function* () {
