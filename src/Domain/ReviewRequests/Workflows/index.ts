@@ -2,7 +2,6 @@ import { Effect, Inspectable, Layer, Match, pipe, Schedule, Schema, Struct } fro
 import { Activity, Workflow } from 'effect/workflow'
 import { Temporal, Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
-import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
 import { ReviewRequests } from '../ReviewRequests.ts'
 import { AcknowledgeReviewRequest as executeAcknowledgeReviewRequest } from './AcknowledgeReviewRequest.ts'
@@ -64,7 +63,7 @@ export const workflowsLayer = Layer.mergeAll(
           const failureMessage = Inspectable.toStringUnknown(error.cause)
 
           yield* pipe(
-            Commands.recordFailureToCategorizeReviewRequest({ failedAt, failureMessage, reviewRequestId }),
+            ReviewRequests.recordFailureToCategorizeReviewRequest({ failedAt, failureMessage, reviewRequestId }),
             Effect.ignore({ log: true }),
           )
         }),

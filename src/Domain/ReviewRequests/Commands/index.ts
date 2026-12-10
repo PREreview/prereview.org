@@ -4,7 +4,6 @@ import { Commands, EventStore } from '../../Events/index.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
 import * as RecordEmailSentToAcknowledgeReviewRequest from './RecordEmailSentToAcknowledgeReviewRequest.ts'
-import { RecordFailureToCategorizeReviewRequest } from './RecordFailureToCategorizeReviewRequest.ts'
 import { StartReviewRequest } from './StartReviewRequest.ts'
 import { WithdrawReviewRequest } from './WithdrawReviewRequest.ts'
 
@@ -15,7 +14,6 @@ export class ReviewRequestCommands extends Context.Service<
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
-    recordFailureToCategorizeReviewRequest: Commands.FromStatelessCommand<typeof RecordFailureToCategorizeReviewRequest>
     recordEmailSentToAcknowledgeReviewRequest: CommandHandler<RecordEmailSentToAcknowledgeReviewRequest.Command>
   }
 >()('ReviewRequestCommands') {}
@@ -38,10 +36,6 @@ export const withdrawReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['withdrawReviewRequest']>
 ) => ReviewRequestCommands.use(service => service.withdrawReviewRequest(...args))
 
-export const recordFailureToCategorizeReviewRequest = (
-  ...args: Parameters<(typeof ReviewRequestCommands.Service)['recordFailureToCategorizeReviewRequest']>
-) => ReviewRequestCommands.use(service => service.recordFailureToCategorizeReviewRequest(...args))
-
 export const recordEmailSentToAcknowledgeReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['recordEmailSentToAcknowledgeReviewRequest']>
 ) => ReviewRequestCommands.use(service => service.recordEmailSentToAcknowledgeReviewRequest(...args))
@@ -55,9 +49,6 @@ const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Serv
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       publishReviewRequest: yield* Commands.makeCommand(PublishReviewRequest),
       withdrawReviewRequest: yield* Commands.makeCommand(WithdrawReviewRequest),
-      recordFailureToCategorizeReviewRequest: yield* Commands.makeStatelessCommand(
-        RecordFailureToCategorizeReviewRequest,
-      ),
       recordEmailSentToAcknowledgeReviewRequest: flow(
         RecordEmailSentToAcknowledgeReviewRequest.decide,
         EventStore.append,

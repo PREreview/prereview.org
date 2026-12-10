@@ -1,5 +1,5 @@
 import * as Events from '../../../../src/Domain/Events/Events.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/RecordFailureToCategorizeReviewRequest.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/RecordFailureToCategorizeReviewRequest/Command.ts'
 import { Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
@@ -10,7 +10,7 @@ const input = {
 } satisfies _.Input
 
 test('RecordFailureToCategorizeReviewRequest', () => {
-  const { decide } = _.RecordFailureToCategorizeReviewRequest
+  const { decide } = _.Command
 
   const actual = decide(input)
 

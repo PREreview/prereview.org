@@ -15,8 +15,8 @@ const decide = (input: Input): Events.ReviewRequestEvent => {
   return new Events.FailedToCategorizeAReviewRequest(input)
 }
 
-export const RecordFailureToCategorizeReviewRequest = Commands.StatelessCommand({
-  name: 'ReviewRequestCommands.recordFailureToCategorizeReviewRequest',
+export const Command = Commands.StatelessCommand({
+  name: 'ReviewRequests.recordFailureToCategorizeReviewRequest',
   inputSchema: Input,
   decide,
 })
