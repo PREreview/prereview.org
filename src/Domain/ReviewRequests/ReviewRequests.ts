@@ -18,6 +18,7 @@ import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
 import * as Queries from './Queries/index.ts'
 import { ReceiveReviewRequest } from './ReceiveReviewRequest/index.ts'
 import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
+import { RecordReviewRequestSharedOnTheCommunitySlack } from './RecordReviewRequestSharedOnTheCommunitySlack/index.ts'
 import { RejectReviewRequest } from './RejectReviewRequest/index.ts'
 import { Search } from './Search/index.ts'
 
@@ -40,6 +41,7 @@ export class ReviewRequests extends Context.Service<
     listForPrereviewer: ListForPrereviewer
     receiveReviewRequest: ReceiveReviewRequest
     recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
+    recordReviewRequestSharedOnTheCommunitySlack: RecordReviewRequestSharedOnTheCommunitySlack
     rejectReviewRequest: RejectReviewRequest
     search: Search
   }
@@ -98,6 +100,10 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
 
+  static readonly recordReviewRequestSharedOnTheCommunitySlack = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['recordReviewRequestSharedOnTheCommunitySlack']>
+  ) => ReviewRequests.use(service => service.recordReviewRequestSharedOnTheCommunitySlack(...args))
+
   static readonly rejectReviewRequest = (...args: Parameters<(typeof ReviewRequests.Service)['rejectReviewRequest']>) =>
     ReviewRequests.use(service => service.rejectReviewRequest(...args))
 }
@@ -136,6 +142,7 @@ export const layer = pipe(
         listForPrereviewer: yield* ListForPrereviewer,
         receiveReviewRequest: yield* ReceiveReviewRequest,
         recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
+        recordReviewRequestSharedOnTheCommunitySlack: yield* RecordReviewRequestSharedOnTheCommunitySlack,
         rejectReviewRequest: yield* RejectReviewRequest,
         search: yield* Search,
       }

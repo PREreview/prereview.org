@@ -5,7 +5,6 @@ import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
 import * as RecordEmailSentToAcknowledgeReviewRequest from './RecordEmailSentToAcknowledgeReviewRequest.ts'
 import * as RecordFailureToCategorizeReviewRequest from './RecordFailureToCategorizeReviewRequest.ts'
-import { RecordReviewRequestSharedOnTheCommunitySlack } from './RecordReviewRequestSharedOnTheCommunitySlack.ts'
 import { StartReviewRequest } from './StartReviewRequest.ts'
 import { WithdrawReviewRequest } from './WithdrawReviewRequest.ts'
 
@@ -16,9 +15,6 @@ export class ReviewRequestCommands extends Context.Service<
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
-    recordReviewRequestSharedOnTheCommunitySlack: Commands.FromCommand<
-      typeof RecordReviewRequestSharedOnTheCommunitySlack
-    >
     recordFailureToCategorizeReviewRequest: CommandHandler<RecordFailureToCategorizeReviewRequest.Command>
     recordEmailSentToAcknowledgeReviewRequest: CommandHandler<RecordEmailSentToAcknowledgeReviewRequest.Command>
   }
@@ -42,10 +38,6 @@ export const withdrawReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['withdrawReviewRequest']>
 ) => ReviewRequestCommands.use(service => service.withdrawReviewRequest(...args))
 
-export const recordReviewRequestSharedOnTheCommunitySlack = (
-  ...args: Parameters<(typeof ReviewRequestCommands.Service)['recordReviewRequestSharedOnTheCommunitySlack']>
-) => ReviewRequestCommands.use(service => service.recordReviewRequestSharedOnTheCommunitySlack(...args))
-
 export const recordFailureToCategorizeReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['recordFailureToCategorizeReviewRequest']>
 ) => ReviewRequestCommands.use(service => service.recordFailureToCategorizeReviewRequest(...args))
@@ -63,9 +55,6 @@ const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Serv
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       publishReviewRequest: yield* Commands.makeCommand(PublishReviewRequest),
       withdrawReviewRequest: yield* Commands.makeCommand(WithdrawReviewRequest),
-      recordReviewRequestSharedOnTheCommunitySlack: yield* Commands.makeCommand(
-        RecordReviewRequestSharedOnTheCommunitySlack,
-      ),
       recordFailureToCategorizeReviewRequest: command =>
         pipe(
           command,

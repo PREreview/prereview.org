@@ -1,7 +1,6 @@
 import { Effect, Layer, pipe, Result } from 'effect'
 import {
   FailedToNotifyCommunitySlack,
-  ReviewRequestCommands,
   ReviewRequests,
   ReviewRequestsAreUnavailable,
   UnknownReviewRequest,
@@ -27,14 +26,17 @@ describe('NotifyCommunitySlack', () => {
             (typeof CommunitySlack.CommunitySlack.Service)['sharePreprintReviewRequest']
           >(() => Effect.succeed(response))
           const recordReviewRequestSharedOnTheCommunitySlack = vi.fn<
-            (typeof ReviewRequestCommands.Service)['recordReviewRequestSharedOnTheCommunitySlack']
+            (typeof ReviewRequests.Service)['recordReviewRequestSharedOnTheCommunitySlack']
           >(() => Effect.void)
 
           const actual = yield* pipe(
             _.NotifyCommunitySlack(reviewRequestId),
             Effect.provide([
               Layer.mock(CommunitySlack.CommunitySlack, { sharePreprintReviewRequest }),
-              Layer.mock(ReviewRequestCommands, { recordReviewRequestSharedOnTheCommunitySlack }),
+              Layer.mock(ReviewRequests, {
+                getReviewRequestToShareOnTheCommunitySlack: () => Effect.succeed(reviewRequest),
+                recordReviewRequestSharedOnTheCommunitySlack,
+              }),
             ]),
             Effect.result,
           )
@@ -42,13 +44,7 @@ describe('NotifyCommunitySlack', () => {
           expect(actual).toStrictEqual(Result.void)
           expect(sharePreprintReviewRequest).toHaveBeenCalledWith(reviewRequest)
           expect(recordReviewRequestSharedOnTheCommunitySlack).toHaveBeenCalledWith({ ...response, reviewRequestId })
-        }).pipe(
-          Effect.provide(
-            Layer.mock(ReviewRequests, {
-              getReviewRequestToShareOnTheCommunitySlack: () => Effect.succeed(reviewRequest),
-            }),
-          ),
-        ),
+        }),
     )
 
     it.effect.prop(
@@ -64,14 +60,17 @@ describe('NotifyCommunitySlack', () => {
             (typeof CommunitySlack.CommunitySlack.Service)['shareDatasetReviewRequest']
           >(() => Effect.succeed(response))
           const recordReviewRequestSharedOnTheCommunitySlack = vi.fn<
-            (typeof ReviewRequestCommands.Service)['recordReviewRequestSharedOnTheCommunitySlack']
+            (typeof ReviewRequests.Service)['recordReviewRequestSharedOnTheCommunitySlack']
           >(() => Effect.void)
 
           const actual = yield* pipe(
             _.NotifyCommunitySlack(reviewRequestId),
             Effect.provide([
               Layer.mock(CommunitySlack.CommunitySlack, { shareDatasetReviewRequest }),
-              Layer.mock(ReviewRequestCommands, { recordReviewRequestSharedOnTheCommunitySlack }),
+              Layer.mock(ReviewRequests, {
+                getReviewRequestToShareOnTheCommunitySlack: () => Effect.succeed(reviewRequest),
+                recordReviewRequestSharedOnTheCommunitySlack,
+              }),
             ]),
             Effect.result,
           )
@@ -79,13 +78,7 @@ describe('NotifyCommunitySlack', () => {
           expect(actual).toStrictEqual(Result.void)
           expect(shareDatasetReviewRequest).toHaveBeenCalledWith(reviewRequest)
           expect(recordReviewRequestSharedOnTheCommunitySlack).toHaveBeenCalledWith({ ...response, reviewRequestId })
-        }).pipe(
-          Effect.provide(
-            Layer.mock(ReviewRequests, {
-              getReviewRequestToShareOnTheCommunitySlack: () => Effect.succeed(reviewRequest),
-            }),
-          ),
-        ),
+        }),
     )
 
     it.effect.prop(
@@ -104,9 +97,9 @@ describe('NotifyCommunitySlack', () => {
         }).pipe(
           Effect.provide([
             Layer.mock(CommunitySlack.CommunitySlack, { sharePreprintReviewRequest: () => Effect.succeed(response) }),
-            Layer.mock(ReviewRequestCommands, { recordReviewRequestSharedOnTheCommunitySlack: () => error }),
             Layer.mock(ReviewRequests, {
               getReviewRequestToShareOnTheCommunitySlack: () => Effect.succeed(reviewRequest),
+              recordReviewRequestSharedOnTheCommunitySlack: () => error,
             }),
           ]),
         ),
@@ -128,7 +121,6 @@ describe('NotifyCommunitySlack', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(CommunitySlack.CommunitySlack, { sharePreprintReviewRequest: () => error }),
-          Layer.mock(ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests, {
             getReviewRequestToShareOnTheCommunitySlack: () => Effect.succeed(reviewRequest),
           }),
@@ -154,7 +146,6 @@ describe('NotifyCommunitySlack', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(CommunitySlack.CommunitySlack, {}),
-          Layer.mock(ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests, { getReviewRequestToShareOnTheCommunitySlack: () => error }),
         ]),
       ),

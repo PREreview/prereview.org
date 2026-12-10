@@ -1,6 +1,6 @@
 import { Option, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/RecordReviewRequestSharedOnTheCommunitySlack.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/RecordReviewRequestSharedOnTheCommunitySlack/Command.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Slack } from '../../../../src/ExternalApis/index.ts'
 import { Uuid } from '../../../../src/types/index.ts'
@@ -72,7 +72,7 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Op
     Result.fail(new ReviewRequests.ReviewRequestWasAlreadySharedOnTheCommunitySlack()),
   ],
 ])('%s', (_name, events, input, expected) => {
-  const { foldState, decide } = _.RecordReviewRequestSharedOnTheCommunitySlack
+  const { foldState, decide } = _.Command
 
   const actual = decide(foldState(events, input), input)
 

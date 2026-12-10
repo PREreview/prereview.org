@@ -1,7 +1,6 @@
 import { Effect, Match } from 'effect'
 import { CommunitySlack } from '../../../ExternalInteractions/index.ts'
 import type { Uuid } from '../../../types/index.ts'
-import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
 import { ReviewRequests } from '../ReviewRequests.ts'
 
@@ -14,7 +13,7 @@ export const NotifyCommunitySlack = Effect.fn('ReviewRequests.notifyCommunitySla
       ReviewRequestForADatasetToShare: CommunitySlack.shareDatasetReviewRequest,
     })
 
-    yield* Commands.recordReviewRequestSharedOnTheCommunitySlack({
+    yield* ReviewRequests.recordReviewRequestSharedOnTheCommunitySlack({
       channelId: message.channelId,
       messageTimestamp: message.messageTimestamp,
       reviewRequestId,

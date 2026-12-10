@@ -61,8 +61,8 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
       ),
   })
 
-export const RecordReviewRequestSharedOnTheCommunitySlack = Commands.Command({
-  name: 'ReviewRequestCommands.recordReviewRequestSharedOnTheCommunitySlack',
+export const Command = Commands.Command({
+  name: 'ReviewRequests.recordReviewRequestSharedOnTheCommunitySlack',
   inputSchema: Input,
   createFilter,
   foldState,
