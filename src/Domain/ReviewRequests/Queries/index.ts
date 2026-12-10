@@ -1,15 +1,9 @@
-import { Context, Effect, Fiber, Layer, Match } from 'effect'
+import { Context, Effect, Layer } from 'effect'
 import { type EventStore, Queries, type StatefulQueries } from '../../Events/index.ts'
-import { ReviewRequestNotReadyToBePublished } from '../Errors.ts'
 import { DoesAPreprintHaveAReviewRequest } from './DoesAPreprintHaveAReviewRequest.ts'
-import { DoesAReviewRequestNeedAContactAddressToBeVerified } from './DoesAReviewRequestNeedAContactAddressToBeVerified.ts'
-import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications.ts'
 import { FindReviewRequestsNeedingCategorization } from './FindReviewRequestsNeedingCategorization.ts'
 import { GetNextExpectedCommandForAUserOnAReviewRequest } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
-import { GetPersonaChoice } from './GetPersonaChoice.ts'
-import { GetPublishedReviewRequestByAPrereviewer } from './GetPublishedReviewRequestByAPrereviewer.ts'
 import { GetReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
-import { GetReviewRequestReadyToBePublished } from './GetReviewRequestReadyToBePublished.ts'
 import { ListAllPublishedReviewRequestsForStats } from './ListAllPublishedReviewRequestsForStats.ts'
 import { ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications } from './ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications.ts'
 
@@ -20,20 +14,11 @@ export class ReviewRequestQueries extends Context.Service<
     getNextExpectedCommandForAUserOnAReviewRequest: Queries.FromOnDemandQuery<
       typeof GetNextExpectedCommandForAUserOnAReviewRequest
     >
-    getPersonaChoice: Queries.FromStatefulQuery<typeof GetPersonaChoice>
-    getReviewRequestReadyToBePublished: Queries.FromStatefulQuery<typeof GetReviewRequestReadyToBePublished>
-    getPublishedReviewRequestByAPrereviewer: Queries.FromStatefulQuery<typeof GetPublishedReviewRequestByAPrereviewer>
     getReceivedReviewRequest: Queries.FromOnDemandQuery<typeof GetReceivedReviewRequest>
     findReviewRequestsNeedingCategorization: Queries.FromOnDemandQuery<typeof FindReviewRequestsNeedingCategorization>
     listAllPublishedReviewRequestsForStats: Queries.FromStatefulQuery<typeof ListAllPublishedReviewRequestsForStats>
     listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications: Queries.FromStatefulQuery<
       typeof ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications
-    >
-    doesAReviewRequestNeedAContactAddressToBeVerified: Queries.FromStatefulQuery<
-      typeof DoesAReviewRequestNeedAContactAddressToBeVerified
-    >
-    doesAReviewRequestNeedADecisionOnReviewNotifications: Queries.FromStatefulQuery<
-      typeof DoesAReviewRequestNeedADecisionOnReviewNotifications
     >
   }
 >()('ReviewRequestQueries') {}
@@ -45,17 +30,6 @@ export const doesAPreprintHaveAReviewRequest = (
 export const getNextExpectedCommandForAUserOnAReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']>
 ) => ReviewRequestQueries.use(service => service.getNextExpectedCommandForAUserOnAReviewRequest(...args))
-
-export const getPersonaChoice = (...args: Parameters<(typeof ReviewRequestQueries.Service)['getPersonaChoice']>) =>
-  ReviewRequestQueries.use(service => service.getPersonaChoice(...args))
-
-export const getReviewRequestReadyToBePublished = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['getReviewRequestReadyToBePublished']>
-) => ReviewRequestQueries.use(service => service.getReviewRequestReadyToBePublished(...args))
-
-export const getPublishedReviewRequestByAPrereviewer = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['getPublishedReviewRequestByAPrereviewer']>
-) => ReviewRequestQueries.use(service => service.getPublishedReviewRequestByAPrereviewer(...args))
 
 export const getReceivedReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['getReceivedReviewRequest']>
@@ -78,14 +52,6 @@ export const listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotif
     service.listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications(...args),
   )
 
-export const doesAReviewRequestNeedAContactAddressToBeVerified = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['doesAReviewRequestNeedAContactAddressToBeVerified']>
-) => ReviewRequestQueries.use(service => service.doesAReviewRequestNeedAContactAddressToBeVerified(...args))
-
-export const doesAReviewRequestNeedADecisionOnReviewNotifications = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['doesAReviewRequestNeedADecisionOnReviewNotifications']>
-) => ReviewRequestQueries.use(service => service.doesAReviewRequestNeedADecisionOnReviewNotifications(...args))
-
 export type { NextExpectedCommand } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 export type { ReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
 export { ReviewRequestForStats } from './ListAllPublishedReviewRequestsForStats.ts'
@@ -95,55 +61,17 @@ const makeReviewRequestQueries: Effect.Effect<
   never,
   EventStore.EventStore | StatefulQueries.StatefulQueries
 > = Effect.gen(function* () {
-  const getReviewRequestReadyToBePublished = yield* Queries.makeStatefulQuery(GetReviewRequestReadyToBePublished)
-
-  const doesAReviewRequestNeedAContactAddressToBeVerified = yield* Queries.makeStatefulQuery(
-    DoesAReviewRequestNeedAContactAddressToBeVerified,
-  )
-
-  const doesAReviewRequestNeedADecisionOnReviewNotifications = yield* Queries.makeStatefulQuery(
-    DoesAReviewRequestNeedADecisionOnReviewNotifications,
-  )
-
   return {
     doesAPreprintHaveAReviewRequest: yield* Queries.makeStatefulQuery(DoesAPreprintHaveAReviewRequest),
     getNextExpectedCommandForAUserOnAReviewRequest: yield* Queries.makeOnDemandQuery(
       GetNextExpectedCommandForAUserOnAReviewRequest,
     ),
-    getReviewRequestReadyToBePublished: Effect.fnUntraced(function* (input) {
-      const contactAddressFiber = yield* Effect.forkChild(doesAReviewRequestNeedAContactAddressToBeVerified(input))
-      const needsNotificationsDecisionFiber = yield* Effect.forkChild(
-        doesAReviewRequestNeedADecisionOnReviewNotifications(input),
-      )
-
-      const reviewRequest = yield* getReviewRequestReadyToBePublished(input)
-
-      const { contactAddress } = yield* Fiber.join(contactAddressFiber)
-
-      return yield* Match.valueTags(contactAddress, {
-        NoContactAddress: () => new ReviewRequestNotReadyToBePublished({ missing: ['ContactAddressVerified'] }),
-        UnverifiedContactAddress: () => new ReviewRequestNotReadyToBePublished({ missing: ['ContactAddressVerified'] }),
-        VerifiedContactAddress: Effect.fnUntraced(function* () {
-          const needsNotificationsDecision = yield* Fiber.join(needsNotificationsDecisionFiber)
-
-          if (needsNotificationsDecision) {
-            return yield* new ReviewRequestNotReadyToBePublished({ missing: ['DecisionOnReviewNotifications'] })
-          }
-
-          return reviewRequest
-        }),
-      })
-    }),
-    getPersonaChoice: yield* Queries.makeStatefulQuery(GetPersonaChoice),
-    getPublishedReviewRequestByAPrereviewer: yield* Queries.makeStatefulQuery(GetPublishedReviewRequestByAPrereviewer),
     getReceivedReviewRequest: yield* Queries.makeOnDemandQuery(GetReceivedReviewRequest),
     findReviewRequestsNeedingCategorization: yield* Queries.makeOnDemandQuery(FindReviewRequestsNeedingCategorization),
     listAllPublishedReviewRequestsForStats: yield* Queries.makeStatefulQuery(ListAllPublishedReviewRequestsForStats),
     listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications: yield* Queries.makeStatefulQuery(
       ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications,
     ),
-    doesAReviewRequestNeedAContactAddressToBeVerified,
-    doesAReviewRequestNeedADecisionOnReviewNotifications,
   }
 })
 
