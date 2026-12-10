@@ -262,10 +262,99 @@ export function plainText(
   const isTemplateStringsArray: Predicate.Refinement<unknown, TemplateStringsArray> = Array.isArray
 
   const value = decode(
-    stripTags(mathmlToTex((isTemplateStringsArray(input) ? html(input, ...placeholders) : input).toString())),
+    htmlToText(mathmlToTex((isTemplateStringsArray(input) ? html(input, ...placeholders) : input).toString())),
   )
 
   return new PlainText({ value })
+}
+
+const elementsSeparatedByABlankLine = HashSet.make(
+  'blockquote',
+  'div',
+  'dl',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'ol',
+  'p',
+  'table',
+  'ul',
+)
+
+const elementsSeparatedByALineBreak = HashSet.make('dd', 'dt', 'li', 'tr')
+
+// Separates blocks like Markdown does: a blank line between paragraphs, headings and lists, and a line break between
+// list items and for each <br>. Text inside a block is kept as it is.
+const htmlToText = (input: string): string => {
+  let text = ''
+  let pendingBreaks = 0
+  let listItemDepth = 0
+
+  const breaksAround = (tag: string): number => {
+    if (HashSet.has(elementsSeparatedByABlankLine, tag)) {
+      return (tag === 'ul' || tag === 'ol') && listItemDepth > 0 ? 1 : 2
+    }
+
+    return HashSet.has(elementsSeparatedByALineBreak, tag) ? 1 : 0
+  }
+
+  const parser = new Parser(
+    {
+      onopentag(name) {
+        const tag = name.toLowerCase()
+
+        if (tag === 'br') {
+          pendingBreaks += 1
+          return
+        }
+
+        pendingBreaks = Math.max(pendingBreaks, breaksAround(tag))
+
+        if (tag === 'li') {
+          listItemDepth += 1
+        }
+      },
+      onclosetag(name) {
+        const tag = name.toLowerCase()
+
+        if (tag === 'li') {
+          listItemDepth -= 1
+        }
+
+        pendingBreaks = Math.max(pendingBreaks, breaksAround(tag))
+      },
+      ontext(chunk) {
+        if (pendingBreaks === 0) {
+          text += chunk
+          return
+        }
+
+        const trimmed = chunk.trimStart()
+
+        if (trimmed === '') {
+          return
+        }
+
+        text = text.trimEnd()
+
+        if (text !== '') {
+          text += '\n'.repeat(pendingBreaks)
+        }
+
+        text += trimmed
+        pendingBreaks = 0
+      },
+    },
+    { decodeEntities: false },
+  )
+
+  parser.write(input)
+  parser.end()
+
+  return pendingBreaks > 0 ? text.trimEnd() : text
 }
 
 export const hasText = (html: Html): boolean => String.hasNonWhitespace(plainText(html).toString())
