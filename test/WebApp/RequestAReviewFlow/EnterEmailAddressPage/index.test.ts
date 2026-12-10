@@ -7,7 +7,12 @@ import {
   UnverifiedContactAddress,
   VerifiedContactAddress,
 } from '../../../../src/Domain/ReviewRequests/GetContactAddressForAReviewRequest/Query.ts'
-import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
+import {
+  ReviewRequestHasBeenPublished,
+  ReviewRequests,
+  ReviewRequestsAreUnavailable,
+  UnknownReviewRequest,
+} from '../../../../src/Domain/ReviewRequests/index.ts'
 import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import * as _ from '../../../../src/WebApp/RequestAReviewFlow/EnterEmailAddressPage/index.ts'
 import * as Routes from '../../../../src/routes.ts'
@@ -28,12 +33,12 @@ describe('EnterEmailAddressPage', () => {
     ([reviewRequestId, user, contactAddress, locale]) =>
       Effect.gen(function* () {
         const getContactAddressForAReviewRequest = vi.fn<
-          (typeof ReviewRequests.ReviewRequests.Service)['getContactAddressForAReviewRequest']
+          (typeof ReviewRequests.Service)['getContactAddressForAReviewRequest']
         >(() => Effect.succeed(contactAddress))
 
         const actual = yield* Effect.provide(
           _.EnterEmailAddressPage({ reviewRequestId }),
-          Layer.mock(ReviewRequests.ReviewRequests, { getContactAddressForAReviewRequest }),
+          Layer.mock(ReviewRequests, { getContactAddressForAReviewRequest }),
         )
 
         expect(actual).toStrictEqual({
@@ -65,7 +70,7 @@ describe('EnterEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getContactAddressForAReviewRequest: () =>
               Effect.succeed(new VerifiedContactAddress({ value: emailAddress })),
           }),
@@ -89,8 +94,8 @@ describe('EnterEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getContactAddressForAReviewRequest: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
+          Layer.mock(ReviewRequests, {
+            getContactAddressForAReviewRequest: () => new ReviewRequestHasBeenPublished({}),
           }),
         ]),
       ),
@@ -108,8 +113,8 @@ describe('EnterEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getContactAddressForAReviewRequest: () => new ReviewRequests.UnknownReviewRequest({}),
+          Layer.mock(ReviewRequests, {
+            getContactAddressForAReviewRequest: () => new UnknownReviewRequest({}),
           }),
         ]),
       ),
@@ -127,8 +132,8 @@ describe('EnterEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getContactAddressForAReviewRequest: () => new ReviewRequests.ReviewRequestsAreUnavailable({}),
+          Layer.mock(ReviewRequests, {
+            getContactAddressForAReviewRequest: () => new ReviewRequestsAreUnavailable({}),
           }),
         ]),
       ),
@@ -142,7 +147,7 @@ describe('EnterEmailAddressPage', () => {
         _tag: 'LogInResponse',
         location: Routes.RequestAReviewEnterEmailAddress.href({ reviewRequestId }),
       })
-    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests.ReviewRequests, {})])),
+    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests, {})])),
   )
 })
 
@@ -175,7 +180,7 @@ describe('EnterEmailAddressSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getContactAddressForAReviewRequest: () => Effect.succeed(contactAddress),
           }),
         ]),
@@ -202,7 +207,7 @@ describe('EnterEmailAddressSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getContactAddressForAReviewRequest: () => Effect.succeed(contactAddress),
           }),
           Layer.mock(ContactEmailAddresses, {}),
@@ -226,7 +231,7 @@ describe('EnterEmailAddressSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getContactAddressForAReviewRequest: () =>
               Effect.succeed(new VerifiedContactAddress({ value: emailAddress })),
           }),
@@ -251,8 +256,8 @@ describe('EnterEmailAddressSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getContactAddressForAReviewRequest: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
+          Layer.mock(ReviewRequests, {
+            getContactAddressForAReviewRequest: () => new ReviewRequestHasBeenPublished({}),
           }),
           Layer.mock(ContactEmailAddresses, {}),
         ]),
@@ -270,7 +275,7 @@ describe('EnterEmailAddressSubmission', () => {
     }).pipe(
       Effect.provide([
         Layer.succeed(Locale, locale),
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
+        Layer.mock(ReviewRequests, {}),
         Layer.mock(ContactEmailAddresses, {}),
       ]),
     ),

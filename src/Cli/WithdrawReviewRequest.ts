@@ -1,6 +1,6 @@
 import { Effect, pipe } from 'effect'
 import { Argument, Command } from 'effect/cli'
-import * as ReviewRequests from '../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../Domain/ReviewRequests/index.ts'
 import { Temporal, Uuid } from '../types/index.ts'
 
 const reviewRequestId = pipe(Argument.String('reviewRequestId'), Argument.withSchema(Uuid.UuidSchema))
@@ -20,7 +20,7 @@ const program = Effect.fnUntraced(function* ({
 }) {
   const withdrawnAt = yield* Temporal.currentInstant
 
-  yield* ReviewRequests.ReviewRequests.withdrawReviewRequest({
+  yield* ReviewRequests.withdrawReviewRequest({
     reviewRequestId,
     withdrawnAt,
     reason,

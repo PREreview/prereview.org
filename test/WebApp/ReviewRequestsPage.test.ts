@@ -1,6 +1,12 @@
 import { Effect, Layer } from 'effect'
 import { Locale } from '../../src/Context.ts'
-import * as ReviewRequests from '../../src/Domain/ReviewRequests/index.ts'
+import {
+  PublishedDatasetReviewRequest,
+  PublishedPreprintReviewRequest,
+  ReviewRequests,
+  ReviewRequestsAreUnavailable,
+  ReviewRequestsNotFound,
+} from '../../src/Domain/ReviewRequests/index.ts'
 import * as StatusCodes from '../../src/StatusCodes.ts'
 import * as _ from '../../src/WebApp/ReviewRequestsPage/index.ts'
 import * as Routes from '../../src/routes.ts'
@@ -29,7 +35,7 @@ describe('ReviewRequestsPage', () => {
                 published: fc.plainDate(),
                 preprint: fc.preprintTitle(),
               })
-              .map(args => new ReviewRequests.PublishedPreprintReviewRequest(args)),
+              .map(args => new PublishedPreprintReviewRequest(args)),
             fc
               .record({
                 fields: fc.array(fc.fieldId()),
@@ -37,7 +43,7 @@ describe('ReviewRequestsPage', () => {
                 published: fc.plainDate(),
                 dataset: fc.datasetTitle(),
               })
-              .map(args => new ReviewRequests.PublishedDatasetReviewRequest(args)),
+              .map(args => new PublishedDatasetReviewRequest(args)),
           ),
         ),
       }),
@@ -64,7 +70,7 @@ describe('ReviewRequestsPage', () => {
       }).pipe(
         Effect.provide([
           Layer.succeed(Locale, locale),
-          Layer.mock(ReviewRequests.ReviewRequests, { search: () => Effect.succeed(reviewRequests) }),
+          Layer.mock(ReviewRequests, { search: () => Effect.succeed(reviewRequests) }),
         ]),
       ),
   )
@@ -79,13 +85,11 @@ describe('ReviewRequestsPage', () => {
     ],
     ([locale, page, field, language]) =>
       Effect.gen(function* () {
-        const search = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['search']>(
-          () => new ReviewRequests.ReviewRequestsAreUnavailable({}),
-        )
+        const search = vi.fn<(typeof ReviewRequests.Service)['search']>(() => new ReviewRequestsAreUnavailable({}))
 
         const actual = yield* Effect.provide(
           _.ReviewRequestsPage({ field, language, page }),
-          Layer.mock(ReviewRequests.ReviewRequests, { search }),
+          Layer.mock(ReviewRequests, { search }),
         )
 
         expect(actual).toStrictEqual({
@@ -109,13 +113,11 @@ describe('ReviewRequestsPage', () => {
     ],
     ([locale, field, language]) =>
       Effect.gen(function* () {
-        const search = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['search']>(
-          () => new ReviewRequests.ReviewRequestsNotFound({}),
-        )
+        const search = vi.fn<(typeof ReviewRequests.Service)['search']>(() => new ReviewRequestsNotFound({}))
 
         const actual = yield* Effect.provide(
           _.ReviewRequestsPage({ field, language, page: 1 }),
-          Layer.mock(ReviewRequests.ReviewRequests, { search }),
+          Layer.mock(ReviewRequests, { search }),
         )
 
         expect(actual).toStrictEqual({
@@ -143,13 +145,11 @@ describe('ReviewRequestsPage', () => {
     ],
     ([locale, page, field, language]) =>
       Effect.gen(function* () {
-        const search = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['search']>(
-          () => new ReviewRequests.ReviewRequestsNotFound({}),
-        )
+        const search = vi.fn<(typeof ReviewRequests.Service)['search']>(() => new ReviewRequestsNotFound({}))
 
         const actual = yield* Effect.provide(
           _.ReviewRequestsPage({ field, language, page }),
-          Layer.mock(ReviewRequests.ReviewRequests, { search }),
+          Layer.mock(ReviewRequests, { search }),
         )
 
         expect(actual).toStrictEqual({

@@ -1,6 +1,6 @@
 import { Effect, Match } from 'effect'
 import { Locale } from '../../../Context.ts'
-import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -13,14 +13,14 @@ export const NeedToVerifyEmailAddressPage: ({
   reviewRequestId,
 }: {
   reviewRequestId: Uuid.Uuid
-}) => Effect.Effect<Response, never, Locale | ReviewRequests.ReviewRequests> = Effect.fn(
+}) => Effect.Effect<Response, never, Locale | ReviewRequests> = Effect.fn(
   'RequestAReviewFlow.NeedToVerifyEmailAddressPage',
 )(
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const contactAddress = yield* ReviewRequests.ReviewRequests.getContactAddressForAReviewRequest({
+    const contactAddress = yield* ReviewRequests.getContactAddressForAReviewRequest({
       reviewRequestId,
       requesterId: user.orcid,
     })

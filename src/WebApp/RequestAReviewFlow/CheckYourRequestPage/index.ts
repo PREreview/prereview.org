@@ -1,7 +1,7 @@
 import { Array, Effect } from 'effect'
 import { Locale } from '../../../Context.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
-import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
+import { type ReviewRequestNotReadyToBePublished, ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import { Temporal, type Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -23,13 +23,13 @@ export const CheckYourRequestPage: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  ReviewRequests.ReviewRequests | Prereviewers.Prereviewers | Locale
+  ReviewRequests | Prereviewers.Prereviewers | Locale
 > = Effect.fn('RequestAReviewFlow.CheckYourRequestPage')(
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const reviewRequest = yield* ReviewRequests.ReviewRequests.getReviewRequestReadyToBePublished({
+    const reviewRequest = yield* ReviewRequests.getReviewRequestReadyToBePublished({
       reviewRequestId,
       requesterId: user.orcid,
     })
@@ -57,19 +57,19 @@ export const CheckYourRequestSubmission: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  ReviewRequests.ReviewRequests | Locale
+  ReviewRequests | Locale
 > = Effect.fn('RequestAReviewFlow.CheckYourRequestSubmission')(
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
 
-    yield* ReviewRequests.ReviewRequests.getReviewRequestReadyToBePublished({
+    yield* ReviewRequests.getReviewRequestReadyToBePublished({
       reviewRequestId,
       requesterId: user.orcid,
     })
 
     const publishedAt = yield* Temporal.currentInstant
 
-    yield* ReviewRequests.ReviewRequests.publishReviewRequest({ publishedAt, reviewRequestId })
+    yield* ReviewRequests.publishReviewRequest({ publishedAt, reviewRequestId })
 
     return RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) })
   },
@@ -88,14 +88,11 @@ export const CheckYourRequestSubmission: ({
 const showPublished = (reviewRequestId: Uuid.Uuid) =>
   Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) }))
 
-const showMissing = (reviewRequestId: Uuid.Uuid, { missing }: ReviewRequests.ReviewRequestNotReadyToBePublished) =>
+const showMissing = (reviewRequestId: Uuid.Uuid, { missing }: ReviewRequestNotReadyToBePublished) =>
   Effect.succeed(RedirectResponse({ location: routeForMissing[Array.headNonEmpty(missing)].href({ reviewRequestId }) }))
 
 const routeForMissing = {
   PersonaForAReviewRequestWasChosen: Routes.RequestAReviewChooseYourPersona,
   ContactAddressVerified: Routes.RequestAReviewEnterEmailAddress,
   DecisionOnReviewNotifications: Routes.RequestAReviewReceiveNotifications,
-} satisfies Record<
-  ReviewRequests.ReviewRequestNotReadyToBePublished['missing'][number],
-  Routes.Route<{ reviewRequestId: Uuid.Uuid }>
->
+} satisfies Record<ReviewRequestNotReadyToBePublished['missing'][number], Routes.Route<{ reviewRequestId: Uuid.Uuid }>>

@@ -1,7 +1,7 @@
 import { Effect, HashSet, Layer, Redacted } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { EnabledLocales, Locale } from '../../../src/Context.ts'
-import * as ReviewRequests from '../../../src/Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../src/Domain/ReviewRequests/index.ts'
 import * as FeatureFlags from '../../../src/FeatureFlags.ts'
 import { rawHtml } from '../../../src/html.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
@@ -98,11 +98,7 @@ describe('LegacyRouter', () => {
         OrcidOauth.layer({ url: new URL('http://orcid.test'), clientId: 'id', clientSecret: Redacted.make('secret') }),
       ),
       Effect.provideService(PublicUrl, new URL('http://example.com')),
-      Effect.provide([
-        FeatureFlags.layerDefaults,
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
-        Layer.mock(SpotlightBanners, {}),
-      ]),
+      Effect.provide([FeatureFlags.layerDefaults, Layer.mock(ReviewRequests, {}), Layer.mock(SpotlightBanners, {})]),
     ),
   )
 
@@ -148,11 +144,7 @@ describe('LegacyRouter', () => {
         }),
       ),
       Effect.provideService(PublicUrl, new URL('http://example.com')),
-      Effect.provide([
-        FeatureFlags.layerDefaults,
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
-        Layer.mock(SpotlightBanners, {}),
-      ]),
+      Effect.provide([FeatureFlags.layerDefaults, Layer.mock(ReviewRequests, {}), Layer.mock(SpotlightBanners, {})]),
     ),
   )
 
@@ -187,11 +179,7 @@ describe('LegacyRouter', () => {
         }),
       ),
       Effect.provideService(PublicUrl, new URL('http://example.com')),
-      Effect.provide([
-        FeatureFlags.layerDefaults,
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
-        Layer.mock(SpotlightBanners, {}),
-      ]),
+      Effect.provide([FeatureFlags.layerDefaults, Layer.mock(ReviewRequests, {}), Layer.mock(SpotlightBanners, {})]),
     ),
   )
 
@@ -237,7 +225,7 @@ describe('LegacyRouter', () => {
         Effect.provideService(PublicUrl, new URL('http://example.com')),
         Effect.provide([
           FeatureFlags.layerDefaults,
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             findReviewRequestByAPrereviewer: () => Effect.succeedSome({ _tag: tag, id: reviewRequestId }),
           }),
           Layer.mock(SpotlightBanners, {}),

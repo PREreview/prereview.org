@@ -1,7 +1,11 @@
 import { Effect, Layer } from 'effect'
 import { Locale } from '../../../../src/Context.ts'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
-import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
+import {
+  ReviewRequestQueries,
+  ReviewRequests,
+  ReviewRequestWasAlreadyStarted,
+} from '../../../../src/Domain/ReviewRequests/index.ts'
 import * as Commands from '../../../../src/EventSourcing/Commands.ts'
 import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import { RouteForCommand } from '../../../../src/WebApp/RequestAReviewFlow/RouteForCommand.ts'
@@ -28,18 +32,16 @@ describe('StartNow', () => {
         ([datasetId, user, datasetTitle, locale, uuid, nextExpectedCommand]) =>
           Effect.gen(function* () {
             const findReviewRequestByAPrereviewer = vi.fn<
-              (typeof ReviewRequests.ReviewRequests.Service)['findReviewRequestByAPrereviewer']
+              (typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']
             >(() => Effect.succeedNone)
             const getNextExpectedCommandForAUserOnAReviewRequest = vi.fn<
-              (typeof ReviewRequests.ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']
+              (typeof ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']
             >(() => Effect.succeed(nextExpectedCommand))
-            const startReviewRequest = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['startReviewRequest']>(
-              () => Effect.void,
-            )
+            const startReviewRequest = vi.fn<(typeof ReviewRequests.Service)['startReviewRequest']>(() => Effect.void)
 
             const actual = yield* Effect.provide(_.StartNowForADataset({ datasetId }), [
-              Layer.mock(ReviewRequests.ReviewRequests, { findReviewRequestByAPrereviewer, startReviewRequest }),
-              Layer.mock(ReviewRequests.ReviewRequestQueries, { getNextExpectedCommandForAUserOnAReviewRequest }),
+              Layer.mock(ReviewRequests, { findReviewRequestByAPrereviewer, startReviewRequest }),
+              Layer.mock(ReviewRequestQueries, { getNextExpectedCommandForAUserOnAReviewRequest }),
             ])
 
             expect(actual).toStrictEqual({
@@ -81,7 +83,7 @@ describe('StartNow', () => {
             .chain(cause =>
               fc.constantFrom(
                 new Commands.UnableToHandleCommand({ cause }),
-                new ReviewRequests.ReviewRequestWasAlreadyStarted({ cause }),
+                new ReviewRequestWasAlreadyStarted({ cause }),
               ),
             ),
         ],
@@ -102,11 +104,11 @@ describe('StartNow', () => {
               Layer.succeed(Locale, locale),
               Layer.succeed(LoggedInUser, user),
               Layer.mock(Datasets.Datasets, { getDatasetTitle: () => Effect.succeed(datasetTitle) }),
-              Layer.mock(ReviewRequests.ReviewRequests, {
+              Layer.mock(ReviewRequests, {
                 findReviewRequestByAPrereviewer: () => Effect.succeedNone,
                 startReviewRequest: () => error,
               }),
-              Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+              Layer.mock(ReviewRequestQueries, {}),
               Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
             ]),
           ),
@@ -136,10 +138,10 @@ describe('StartNow', () => {
             Layer.succeed(Locale, locale),
             Layer.succeed(LoggedInUser, user),
             Layer.mock(Datasets.Datasets, { getDatasetTitle: () => Effect.succeed(datasetTitle) }),
-            Layer.mock(ReviewRequests.ReviewRequests, {
+            Layer.mock(ReviewRequests, {
               findReviewRequestByAPrereviewer: () => Effect.succeedSome(reviewRequest),
             }),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+            Layer.mock(ReviewRequestQueries, {}),
             Layer.mock(Uuid.GenerateUuid, {}),
           ]),
         ),
@@ -174,10 +176,10 @@ describe('StartNow', () => {
             Layer.succeed(Locale, locale),
             Layer.succeed(LoggedInUser, user),
             Layer.mock(Datasets.Datasets, { getDatasetTitle: () => Effect.succeed(datasetTitle) }),
-            Layer.mock(ReviewRequests.ReviewRequests, {
+            Layer.mock(ReviewRequests, {
               findReviewRequestByAPrereviewer: () => Effect.succeedSome(reviewRequest),
             }),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {
+            Layer.mock(ReviewRequestQueries, {
               getNextExpectedCommandForAUserOnAReviewRequest: () => Effect.succeed(nextExpectedCommand),
             }),
             Layer.mock(Uuid.GenerateUuid, {}),
@@ -198,8 +200,8 @@ describe('StartNow', () => {
       Effect.provide([
         Layer.succeed(Locale, locale),
         Layer.mock(Datasets.Datasets, {}),
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
-        Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+        Layer.mock(ReviewRequests, {}),
+        Layer.mock(ReviewRequestQueries, {}),
         Layer.mock(Uuid.GenerateUuid, {}),
       ]),
     ),

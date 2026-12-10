@@ -1,6 +1,6 @@
 import { Effect } from 'effect'
 import { Locale } from '../../../Context.ts'
-import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -13,16 +13,14 @@ export const PublishedPage: ({
   reviewRequestId,
 }: {
   reviewRequestId: Uuid.Uuid
-}) => Effect.Effect<
-  LogInResponse | PageResponse | StreamlinePageResponse,
-  never,
-  ReviewRequests.ReviewRequests | Locale
-> = Effect.fn('RequestAReviewFlow.PublishedPage')(
+}) => Effect.Effect<LogInResponse | PageResponse | StreamlinePageResponse, never, ReviewRequests | Locale> = Effect.fn(
+  'RequestAReviewFlow.PublishedPage',
+)(
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const hasBeenPublished = yield* ReviewRequests.ReviewRequests.hasReviewRequestBeenPublished({
+    const hasBeenPublished = yield* ReviewRequests.hasReviewRequestBeenPublished({
       reviewRequestId,
       requesterId: user.orcid,
     })

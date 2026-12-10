@@ -2,7 +2,7 @@ import { Effect, Match } from 'effect'
 import type { UrlParams } from 'effect/http'
 import { Locale } from '../../../Context.ts'
 import { ContactEmailAddresses } from '../../../Domain/ContactEmailAddresses/index.ts'
-import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -16,14 +16,12 @@ export const EnterEmailAddressPage: ({
   reviewRequestId,
 }: {
   reviewRequestId: Uuid.Uuid
-}) => Effect.Effect<Response, never, Locale | ReviewRequests.ReviewRequests> = Effect.fn(
-  'RequestAReviewFlow.EnterEmailAddressPage',
-)(
+}) => Effect.Effect<Response, never, Locale | ReviewRequests> = Effect.fn('RequestAReviewFlow.EnterEmailAddressPage')(
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const contactAddress = yield* ReviewRequests.ReviewRequests.getContactAddressForAReviewRequest({
+    const contactAddress = yield* ReviewRequests.getContactAddressForAReviewRequest({
       reviewRequestId,
       requesterId: user.orcid,
     })
@@ -53,7 +51,7 @@ export const EnterEmailAddressSubmission: ({
 }: {
   body: UrlParams.UrlParams
   reviewRequestId: Uuid.Uuid
-}) => Effect.Effect<Response, never, ContactEmailAddresses | Locale | ReviewRequests.ReviewRequests> = Effect.fn(
+}) => Effect.Effect<Response, never, ContactEmailAddresses | Locale | ReviewRequests> = Effect.fn(
   'RequestAReviewFlow.EnterEmailAddressSubmission',
 )(
   function* ({ body, reviewRequestId }) {
@@ -61,7 +59,7 @@ export const EnterEmailAddressSubmission: ({
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const contactAddress = yield* ReviewRequests.ReviewRequests.getContactAddressForAReviewRequest({
+    const contactAddress = yield* ReviewRequests.getContactAddressForAReviewRequest({
       reviewRequestId,
       requesterId: user.orcid,
     })

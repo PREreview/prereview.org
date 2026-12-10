@@ -8,7 +8,7 @@ import {
   BiorxivOrMedrxivPreprintId,
   ZenodoOrAfricarxivPreprintId,
 } from '../../Domain/Preprints/index.ts'
-import * as ReviewRequests from '../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../Domain/ReviewRequests/index.ts'
 import { ensureUserIsLoggedIn } from '../../HttpMiddleware/index.ts'
 import * as Routes from '../../routes.ts'
 import * as StatusCodes from '../../StatusCodes.ts'
@@ -337,7 +337,7 @@ const MakeReviewRequestRoute = (page: string, route: Routes.Route<{ reviewReques
         pipe(
           LoggedInUser,
           Effect.andThen(user =>
-            ReviewRequests.ReviewRequests.findReviewRequestByAPrereviewer({
+            ReviewRequests.findReviewRequestByAPrereviewer({
               requesterId: user.orcid,
               subject: preprintId,
             }),

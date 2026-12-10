@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { Locale } from '../../src/Context.ts'
 import * as Prereviews from '../../src/Domain/Prereviews/index.ts'
-import * as ReviewRequests from '../../src/Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../src/Domain/ReviewRequests/index.ts'
 import { PublicUrl } from '../../src/public-url.ts'
 import * as Routes from '../../src/routes.ts'
 import * as StatusCodes from '../../src/StatusCodes.ts'
@@ -31,7 +31,7 @@ it.effect.prop('HomePage', [fc.supportedLocale(), fc.origin()], ([locale, public
       }),
     ),
     Effect.provide(
-      Layer.mock(ReviewRequests.ReviewRequests, {
+      Layer.mock(ReviewRequests, {
         getFiveMostRecent: Effect.succeed([]),
       }),
     ),

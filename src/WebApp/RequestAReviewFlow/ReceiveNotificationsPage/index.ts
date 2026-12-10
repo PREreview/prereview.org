@@ -2,7 +2,7 @@ import { Effect, Match } from 'effect'
 import type { UrlParams } from 'effect/http'
 import { Locale } from '../../../Context.ts'
 import { Prereviewers } from '../../../Domain/Prereviewers/index.ts'
-import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -14,18 +14,17 @@ import { renderReceiveNotificationsPage } from './ReceiveNotificationsPage.ts'
 
 export const ReceiveNotificationsPage: (input: {
   reviewRequestId: Uuid.Uuid
-}) => Effect.Effect<Response, never, Locale | ReviewRequests.ReviewRequests> = Effect.fn(
+}) => Effect.Effect<Response, never, Locale | ReviewRequests> = Effect.fn(
   'RequestAReviewFlow.ReceiveNotificationsPage',
 )(
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const { needsADecision, subjectType } =
-      yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
-        reviewRequestId,
-        requesterId: user.orcid,
-      })
+    const { needsADecision, subjectType } = yield* ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
+      reviewRequestId,
+      requesterId: user.orcid,
+    })
 
     if (!needsADecision) {
       return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })
@@ -54,7 +53,7 @@ export const ReceiveNotificationsPage: (input: {
 export const ReceiveNotificationsSubmission: (input: {
   body: UrlParams.UrlParams
   reviewRequestId: Uuid.Uuid
-}) => Effect.Effect<Response, never, Locale | Prereviewers | ReviewRequests.ReviewRequests> = Effect.fn(
+}) => Effect.Effect<Response, never, Locale | Prereviewers | ReviewRequests> = Effect.fn(
   'RequestAReviewFlow.ReceiveNotificationsSubmission',
 )(
   function* ({ body, reviewRequestId }) {
@@ -62,11 +61,10 @@ export const ReceiveNotificationsSubmission: (input: {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const { needsADecision, subjectType } =
-      yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
-        reviewRequestId,
-        requesterId: user.orcid,
-      })
+    const { needsADecision, subjectType } = yield* ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
+      reviewRequestId,
+      requesterId: user.orcid,
+    })
 
     if (!needsADecision) {
       return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })

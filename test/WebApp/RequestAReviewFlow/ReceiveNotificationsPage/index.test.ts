@@ -2,7 +2,12 @@ import { Effect, Layer } from 'effect'
 import { UrlParams } from 'effect/http'
 import { Locale } from '../../../../src/Context.ts'
 import { Prereviewers } from '../../../../src/Domain/Prereviewers/index.ts'
-import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
+import {
+  ReviewRequestHasBeenPublished,
+  ReviewRequests,
+  ReviewRequestsAreUnavailable,
+  UnknownReviewRequest,
+} from '../../../../src/Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../../src/routes.ts'
 import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import { LoggedInUser } from '../../../../src/user.ts'
@@ -17,12 +22,12 @@ describe('ReceiveNotificationsPage', () => {
     ([reviewRequestId, user, locale]) =>
       Effect.gen(function* () {
         const doesAReviewRequestNeedADecisionOnReviewNotifications = vi.fn<
-          (typeof ReviewRequests.ReviewRequests.Service)['doesAReviewRequestNeedADecisionOnReviewNotifications']
+          (typeof ReviewRequests.Service)['doesAReviewRequestNeedADecisionOnReviewNotifications']
         >(() => Effect.succeed({ subjectType: 'preprint', needsADecision: true }))
 
         const actual = yield* Effect.provide(
           _.ReceiveNotificationsPage({ reviewRequestId }),
-          Layer.mock(ReviewRequests.ReviewRequests, { doesAReviewRequestNeedADecisionOnReviewNotifications }),
+          Layer.mock(ReviewRequests, { doesAReviewRequestNeedADecisionOnReviewNotifications }),
         )
 
         expect(actual).toMatchObject({
@@ -53,7 +58,7 @@ describe('ReceiveNotificationsPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
               Effect.succeed({ subjectType: 'preprint', needsADecision: false }),
           }),
@@ -77,9 +82,8 @@ describe('ReceiveNotificationsPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
-              new ReviewRequests.ReviewRequestHasBeenPublished({}),
+          Layer.mock(ReviewRequests, {
+            doesAReviewRequestNeedADecisionOnReviewNotifications: () => new ReviewRequestHasBeenPublished({}),
           }),
         ]),
       ),
@@ -97,8 +101,8 @@ describe('ReceiveNotificationsPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            doesAReviewRequestNeedADecisionOnReviewNotifications: () => new ReviewRequests.UnknownReviewRequest({}),
+          Layer.mock(ReviewRequests, {
+            doesAReviewRequestNeedADecisionOnReviewNotifications: () => new UnknownReviewRequest({}),
           }),
         ]),
       ),
@@ -116,9 +120,8 @@ describe('ReceiveNotificationsPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
-              new ReviewRequests.ReviewRequestsAreUnavailable({}),
+          Layer.mock(ReviewRequests, {
+            doesAReviewRequestNeedADecisionOnReviewNotifications: () => new ReviewRequestsAreUnavailable({}),
           }),
         ]),
       ),
@@ -132,7 +135,7 @@ describe('ReceiveNotificationsPage', () => {
         _tag: 'LogInResponse',
         location: Routes.RequestAReviewReceiveNotifications.href({ reviewRequestId }),
       })
-    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests.ReviewRequests, {})])),
+    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests, {})])),
   )
 })
 
@@ -164,7 +167,7 @@ describe('ReceiveNotificationsSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
               Effect.succeed({ subjectType: 'preprint', needsADecision: true }),
           }),
@@ -199,7 +202,7 @@ describe('ReceiveNotificationsSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
               Effect.succeed({ subjectType: 'preprint', needsADecision: true }),
           }),
@@ -223,7 +226,7 @@ describe('ReceiveNotificationsSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
               Effect.succeed({ subjectType: 'preprint', needsADecision: true }),
           }),
@@ -248,9 +251,8 @@ describe('ReceiveNotificationsSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
-              new ReviewRequests.ReviewRequestHasBeenPublished({}),
+          Layer.mock(ReviewRequests, {
+            doesAReviewRequestNeedADecisionOnReviewNotifications: () => new ReviewRequestHasBeenPublished({}),
           }),
           Layer.mock(Prereviewers, {}),
         ]),
@@ -266,11 +268,7 @@ describe('ReceiveNotificationsSubmission', () => {
         location: Routes.RequestAReviewReceiveNotifications.href({ reviewRequestId }),
       })
     }).pipe(
-      Effect.provide([
-        Layer.succeed(Locale, locale),
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
-        Layer.mock(Prereviewers, {}),
-      ]),
+      Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests, {}), Layer.mock(Prereviewers, {})]),
     ),
   )
 })

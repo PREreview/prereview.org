@@ -2,7 +2,11 @@ import { Effect, Match, Option } from 'effect'
 import { Locale } from '../../../Context.ts'
 import type { IndeterminatePreprintId } from '../../../Domain/Preprints/index.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
-import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
+import {
+  getNextExpectedCommandForAUserOnAReviewRequest,
+  type ReviewRequestQueries,
+  ReviewRequests,
+} from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import { Temporal, Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -19,7 +23,7 @@ export const StartNow: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse,
   never,
-  ReviewRequests.ReviewRequests | ReviewRequests.ReviewRequestQueries | Preprints.Preprints | Locale | Uuid.GenerateUuid
+  ReviewRequests | ReviewRequestQueries | Preprints.Preprints | Locale | Uuid.GenerateUuid
 > = Effect.fn('RequestAReviewFlow.StartNow')(
   function* ({ preprintId }) {
     const user = yield* EnsureUserIsLoggedIn
@@ -38,14 +42,14 @@ export const StartNow: ({
           const startedAt = yield* Temporal.currentInstant
           const reviewRequestId = yield* Uuid.v4()
 
-          yield* ReviewRequests.ReviewRequests.startReviewRequest({
+          yield* ReviewRequests.startReviewRequest({
             startedAt,
             subject: preprint.id,
             reviewRequestId,
             requesterId: user.orcid,
           })
 
-          const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({
+          const nextExpectedCommand = yield* getNextExpectedCommandForAUserOnAReviewRequest({
             reviewRequestId,
           })
 
@@ -58,7 +62,7 @@ export const StartNow: ({
           Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId: id }) })),
         ReviewRequestPendingPublication: Effect.fnUntraced(
           function* (reviewRequest) {
-            const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({
+            const nextExpectedCommand = yield* getNextExpectedCommandForAUserOnAReviewRequest({
               reviewRequestId: reviewRequest.id,
             })
 

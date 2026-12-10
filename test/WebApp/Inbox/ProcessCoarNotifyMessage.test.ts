@@ -1,5 +1,5 @@
 import { Effect, Layer, pipe, Result } from 'effect'
-import * as ReviewRequests from '../../../src/Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../src/Domain/ReviewRequests/index.ts'
 import { UnableToHandleCommand } from '../../../src/EventSourcing/Commands.ts'
 import { ActorToRequester } from '../../../src/WebApp/Inbox/ActorToRequester.ts'
 import * as Inbox from '../../../src/WebApp/Inbox/index.ts'
@@ -17,13 +17,11 @@ describe('ProcessCoarNotifyMessage', () => {
     ],
     ([message, messageId, receivedAt]) =>
       Effect.gen(function* () {
-        const receiveReviewRequest = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['receiveReviewRequest']>(
-          () => Effect.void,
-        )
+        const receiveReviewRequest = vi.fn<(typeof ReviewRequests.Service)['receiveReviewRequest']>(() => Effect.void)
 
         const actual = yield* pipe(
           _.ProcessCoarNotifyMessage({ message, messageId, receivedAt }),
-          Effect.provide(Layer.mock(ReviewRequests.ReviewRequests, { receiveReviewRequest })),
+          Effect.provide(Layer.mock(ReviewRequests, { receiveReviewRequest })),
           Effect.result,
         )
 
@@ -51,7 +49,7 @@ describe('ProcessCoarNotifyMessage', () => {
         const actual = yield* pipe(_.ProcessCoarNotifyMessage({ message, messageId, receivedAt }), Effect.result)
 
         expect(actual).toStrictEqual(Result.fail(new Inbox.FailedToProcessRequestReview({ cause: error })))
-      }).pipe(Effect.provide(Layer.mock(ReviewRequests.ReviewRequests, { receiveReviewRequest: () => error }))),
+      }).pipe(Effect.provide(Layer.mock(ReviewRequests, { receiveReviewRequest: () => error }))),
   )
 
   it.effect.prop(
@@ -62,6 +60,6 @@ describe('ProcessCoarNotifyMessage', () => {
         const actual = yield* pipe(_.ProcessCoarNotifyMessage({ message, messageId, receivedAt }), Effect.result)
 
         expect(actual).toStrictEqual(Result.fail(new Inbox.RejectedRequestReview()))
-      }).pipe(Effect.provide(Layer.mock(ReviewRequests.ReviewRequests, {}))),
+      }).pipe(Effect.provide(Layer.mock(ReviewRequests, {}))),
   )
 })

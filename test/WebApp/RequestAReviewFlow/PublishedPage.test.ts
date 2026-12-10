@@ -1,6 +1,10 @@
 import { Effect, Layer } from 'effect'
 import { Locale } from '../../../src/Context.ts'
-import * as ReviewRequests from '../../../src/Domain/ReviewRequests/index.ts'
+import {
+  ReviewRequests,
+  ReviewRequestsAreUnavailable,
+  UnknownReviewRequest,
+} from '../../../src/Domain/ReviewRequests/index.ts'
 import * as StatusCodes from '../../../src/StatusCodes.ts'
 import * as _ from '../../../src/WebApp/RequestAReviewFlow/PublishedPage/index.ts'
 import * as Routes from '../../../src/routes.ts'
@@ -14,13 +18,13 @@ describe('PublishedPage', () => {
     [fc.uuid(), fc.user(), fc.supportedLocale()],
     ([reviewRequestId, user, locale]) =>
       Effect.gen(function* () {
-        const hasReviewRequestBeenPublished = vi.fn<
-          (typeof ReviewRequests.ReviewRequests.Service)['hasReviewRequestBeenPublished']
-        >(() => Effect.succeed(true))
+        const hasReviewRequestBeenPublished = vi.fn<(typeof ReviewRequests.Service)['hasReviewRequestBeenPublished']>(
+          () => Effect.succeed(true),
+        )
 
         const actual = yield* Effect.provide(
           _.PublishedPage({ reviewRequestId }),
-          Layer.mock(ReviewRequests.ReviewRequests, { hasReviewRequestBeenPublished }),
+          Layer.mock(ReviewRequests, { hasReviewRequestBeenPublished }),
         )
 
         expect(actual).toStrictEqual({
@@ -55,7 +59,7 @@ describe('PublishedPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, { hasReviewRequestBeenPublished: () => Effect.succeed(false) }),
+          Layer.mock(ReviewRequests, { hasReviewRequestBeenPublished: () => Effect.succeed(false) }),
         ]),
       ),
   )
@@ -79,8 +83,8 @@ describe('PublishedPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            hasReviewRequestBeenPublished: () => new ReviewRequests.UnknownReviewRequest({}),
+          Layer.mock(ReviewRequests, {
+            hasReviewRequestBeenPublished: () => new UnknownReviewRequest({}),
           }),
         ]),
       ),
@@ -105,8 +109,8 @@ describe('PublishedPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            hasReviewRequestBeenPublished: () => new ReviewRequests.ReviewRequestsAreUnavailable({}),
+          Layer.mock(ReviewRequests, {
+            hasReviewRequestBeenPublished: () => new ReviewRequestsAreUnavailable({}),
           }),
         ]),
       ),
@@ -120,6 +124,6 @@ describe('PublishedPage', () => {
         _tag: 'LogInResponse',
         location: Routes.RequestAReviewPublished.href({ reviewRequestId }),
       })
-    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests.ReviewRequests, {})])),
+    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests, {})])),
   )
 })

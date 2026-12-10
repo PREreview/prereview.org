@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import { Locale } from '../../Context.ts'
-import * as ReviewRequests from '../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../Domain/ReviewRequests/index.ts'
 import type { FieldId } from '../../types/field.ts'
 import { HavingProblemsPage } from '../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../PageNotFound/index.ts'
@@ -15,7 +15,7 @@ export const ReviewRequestsPage: (query: {
   language?: LanguageCode
   page: number
   server?: string
-}) => Effect.Effect<PageResponse, never, ReviewRequests.ReviewRequests | Locale> = Effect.fn('ReviewRequestsPage')(
+}) => Effect.Effect<PageResponse, never, ReviewRequests | Locale> = Effect.fn('ReviewRequestsPage')(
   function* ({ field, language, page, server }) {
     const locale = yield* Locale
 

@@ -2,7 +2,13 @@ import { Effect, Layer } from 'effect'
 import { UrlParams } from 'effect/http'
 import { Locale } from '../../../src/Context.ts'
 import * as Prereviewers from '../../../src/Domain/Prereviewers/index.ts'
-import * as ReviewRequests from '../../../src/Domain/ReviewRequests/index.ts'
+import {
+  ReviewRequestHasBeenPublished,
+  ReviewRequestQueries,
+  ReviewRequests,
+  ReviewRequestsAreUnavailable,
+  UnknownReviewRequest,
+} from '../../../src/Domain/ReviewRequests/index.ts'
 import * as Commands from '../../../src/EventSourcing/Commands.ts'
 import * as StatusCodes from '../../../src/StatusCodes.ts'
 import * as _ from '../../../src/WebApp/RequestAReviewFlow/ChooseYourPersonaPage/index.ts'
@@ -27,13 +33,13 @@ describe('ChooseYourPersonaPage', () => {
     [fc.uuid(), fc.user(), personaChoice(), fc.publicPersona(), fc.pseudonymPersona(), fc.supportedLocale()],
     ([reviewRequestId, user, reviewRequest, publicPersona, pseudonymPersona, locale]) =>
       Effect.gen(function* () {
-        const getPersonaChoice = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['getPersonaChoice']>(() =>
+        const getPersonaChoice = vi.fn<(typeof ReviewRequests.Service)['getPersonaChoice']>(() =>
           Effect.succeed(reviewRequest),
         )
 
         const actual = yield* Effect.provide(
           _.ChooseYourPersonaPage({ reviewRequestId }),
-          Layer.mock(ReviewRequests.ReviewRequests, { getPersonaChoice }),
+          Layer.mock(ReviewRequests, { getPersonaChoice }),
         )
 
         expect(actual).toStrictEqual({
@@ -75,8 +81,8 @@ describe('ChooseYourPersonaPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getPersonaChoice: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
+          Layer.mock(ReviewRequests, {
+            getPersonaChoice: () => new ReviewRequestHasBeenPublished({}),
           }),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
@@ -102,8 +108,8 @@ describe('ChooseYourPersonaPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getPersonaChoice: () => new ReviewRequests.UnknownReviewRequest({}),
+          Layer.mock(ReviewRequests, {
+            getPersonaChoice: () => new UnknownReviewRequest({}),
           }),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
@@ -129,8 +135,8 @@ describe('ChooseYourPersonaPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getPersonaChoice: () => new ReviewRequests.ReviewRequestsAreUnavailable({}),
+          Layer.mock(ReviewRequests, {
+            getPersonaChoice: () => new ReviewRequestsAreUnavailable({}),
           }),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
@@ -148,7 +154,7 @@ describe('ChooseYourPersonaPage', () => {
     }).pipe(
       Effect.provide([
         Layer.succeed(Locale, locale),
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
+        Layer.mock(ReviewRequests, {}),
         Layer.mock(Prereviewers.Prereviewers, {}),
       ]),
     ),
@@ -168,11 +174,11 @@ describe('ChooseYourPersonaSubmission', () => {
     ],
     ([reviewRequestId, user, reviewRequest, body, locale, nextExpectedCommand]) =>
       Effect.gen(function* () {
-        const choosePersona = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['choosePersona']>(() => Effect.void)
+        const choosePersona = vi.fn<(typeof ReviewRequests.Service)['choosePersona']>(() => Effect.void)
 
         const actual = yield* Effect.provide(
           _.ChooseYourPersonaSubmission({ body: UrlParams.fromInput(body), reviewRequestId }),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getPersonaChoice: () => Effect.succeed(reviewRequest),
             choosePersona,
           }),
@@ -188,7 +194,7 @@ describe('ChooseYourPersonaSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
+          Layer.mock(ReviewRequestQueries, {
             getNextExpectedCommandForAUserOnAReviewRequest: () => Effect.succeed(nextExpectedCommand),
           }),
           Layer.mock(Prereviewers.Prereviewers, {}),
@@ -221,11 +227,11 @@ describe('ChooseYourPersonaSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getPersonaChoice: () => Effect.succeed(reviewRequest),
             choosePersona: () => new Commands.UnableToHandleCommand({}),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+          Layer.mock(ReviewRequestQueries, {}),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
       ),
@@ -252,10 +258,10 @@ describe('ChooseYourPersonaSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getPersonaChoice: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
+          Layer.mock(ReviewRequests, {
+            getPersonaChoice: () => new ReviewRequestHasBeenPublished({}),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+          Layer.mock(ReviewRequestQueries, {}),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
       ),
@@ -283,11 +289,11 @@ describe('ChooseYourPersonaSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getPersonaChoice: () => Effect.succeed(reviewRequest),
-            choosePersona: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
+            choosePersona: () => new ReviewRequestHasBeenPublished({}),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+          Layer.mock(ReviewRequestQueries, {}),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
       ),
@@ -314,10 +320,10 @@ describe('ChooseYourPersonaSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getPersonaChoice: () => Effect.succeed(reviewRequest),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+          Layer.mock(ReviewRequestQueries, {}),
           Layer.mock(Prereviewers.Prereviewers, {
             getPublicPersona: () => Effect.succeed(publicPersona),
             getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
@@ -345,10 +351,10 @@ describe('ChooseYourPersonaSubmission', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getPersonaChoice: () => new ReviewRequests.UnknownReviewRequest({}),
+          Layer.mock(ReviewRequests, {
+            getPersonaChoice: () => new UnknownReviewRequest({}),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+          Layer.mock(ReviewRequestQueries, {}),
           Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
       ),
@@ -365,8 +371,8 @@ describe('ChooseYourPersonaSubmission', () => {
     }).pipe(
       Effect.provide([
         Layer.succeed(Locale, locale),
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
-        Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+        Layer.mock(ReviewRequests, {}),
+        Layer.mock(ReviewRequestQueries, {}),
         Layer.mock(Prereviewers.Prereviewers, {}),
       ]),
     ),

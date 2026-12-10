@@ -5,7 +5,12 @@ import {
   UnverifiedContactAddress,
   VerifiedContactAddress,
 } from '../../../../src/Domain/ReviewRequests/GetContactAddressForAReviewRequest/Query.ts'
-import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
+import {
+  ReviewRequestHasBeenPublished,
+  ReviewRequests,
+  ReviewRequestsAreUnavailable,
+  UnknownReviewRequest,
+} from '../../../../src/Domain/ReviewRequests/index.ts'
 import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import * as _ from '../../../../src/WebApp/RequestAReviewFlow/NeedToVerifyEmailAddressPage/index.ts'
 import * as Routes from '../../../../src/routes.ts'
@@ -20,12 +25,12 @@ describe('NeedToVerifyEmailAddressPage', () => {
     ([reviewRequestId, user, emailAddress, locale]) =>
       Effect.gen(function* () {
         const getContactAddressForAReviewRequest = vi.fn<
-          (typeof ReviewRequests.ReviewRequests.Service)['getContactAddressForAReviewRequest']
+          (typeof ReviewRequests.Service)['getContactAddressForAReviewRequest']
         >(() => Effect.succeed(new UnverifiedContactAddress({ value: emailAddress })))
 
         const actual = yield* Effect.provide(
           _.NeedToVerifyEmailAddressPage({ reviewRequestId }),
-          Layer.mock(ReviewRequests.ReviewRequests, { getContactAddressForAReviewRequest }),
+          Layer.mock(ReviewRequests, { getContactAddressForAReviewRequest }),
         )
 
         expect(actual).toMatchObject({
@@ -53,7 +58,7 @@ describe('NeedToVerifyEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getContactAddressForAReviewRequest: () =>
               Effect.succeed(new VerifiedContactAddress({ value: emailAddress })),
           }),
@@ -77,7 +82,7 @@ describe('NeedToVerifyEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
+          Layer.mock(ReviewRequests, {
             getContactAddressForAReviewRequest: () => Effect.succeed(new NoContactAddress()),
           }),
         ]),
@@ -100,8 +105,8 @@ describe('NeedToVerifyEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getContactAddressForAReviewRequest: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
+          Layer.mock(ReviewRequests, {
+            getContactAddressForAReviewRequest: () => new ReviewRequestHasBeenPublished({}),
           }),
         ]),
       ),
@@ -119,8 +124,8 @@ describe('NeedToVerifyEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getContactAddressForAReviewRequest: () => new ReviewRequests.UnknownReviewRequest({}),
+          Layer.mock(ReviewRequests, {
+            getContactAddressForAReviewRequest: () => new UnknownReviewRequest({}),
           }),
         ]),
       ),
@@ -138,8 +143,8 @@ describe('NeedToVerifyEmailAddressPage', () => {
         Effect.provide([
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getContactAddressForAReviewRequest: () => new ReviewRequests.ReviewRequestsAreUnavailable({}),
+          Layer.mock(ReviewRequests, {
+            getContactAddressForAReviewRequest: () => new ReviewRequestsAreUnavailable({}),
           }),
         ]),
       ),
@@ -153,6 +158,6 @@ describe('NeedToVerifyEmailAddressPage', () => {
         _tag: 'LogInResponse',
         location: Routes.RequestAReviewNeedToVerifyEmailAddress.href({ reviewRequestId }),
       })
-    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests.ReviewRequests, {})])),
+    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests, {})])),
   )
 })

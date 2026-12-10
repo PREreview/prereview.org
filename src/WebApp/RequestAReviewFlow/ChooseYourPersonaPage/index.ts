@@ -2,7 +2,11 @@ import { Effect, Match } from 'effect'
 import type { UrlParams } from 'effect/http'
 import { Locale } from '../../../Context.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
-import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
+import {
+  getNextExpectedCommandForAUserOnAReviewRequest,
+  type ReviewRequestQueries,
+  ReviewRequests,
+} from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -25,13 +29,13 @@ export const ChooseYourPersonaPage: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  ReviewRequests.ReviewRequests | Prereviewers.Prereviewers | Locale
+  ReviewRequests | Prereviewers.Prereviewers | Locale
 > = Effect.fn('RequestAReviewFlow.ChooseYourPersonaPage')(
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const reviewRequest = yield* ReviewRequests.ReviewRequests.getPersonaChoice({
+    const reviewRequest = yield* ReviewRequests.getPersonaChoice({
       reviewRequestId,
       requesterId: user.orcid,
     })
@@ -76,13 +80,13 @@ export const ChooseYourPersonaSubmission: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  ReviewRequests.ReviewRequests | ReviewRequests.ReviewRequestQueries | Prereviewers.Prereviewers | Locale
+  ReviewRequests | ReviewRequestQueries | Prereviewers.Prereviewers | Locale
 > = Effect.fn('RequestAReviewFlow.ChooseYourPersonaSubmission')(
   function* ({ body, reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const reviewRequest = yield* ReviewRequests.ReviewRequests.getPersonaChoice({
+    const reviewRequest = yield* ReviewRequests.getPersonaChoice({
       reviewRequestId,
       requesterId: user.orcid,
     })
@@ -91,9 +95,9 @@ export const ChooseYourPersonaSubmission: ({
 
     return yield* Match.valueTags(form, {
       CompletedForm: Effect.fnUntraced(function* (form: ChooseYourPersonaForm.CompletedForm) {
-        yield* ReviewRequests.ReviewRequests.choosePersona({ persona: form.chooseYourPersona, reviewRequestId })
+        yield* ReviewRequests.choosePersona({ persona: form.chooseYourPersona, reviewRequestId })
 
-        const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({
+        const nextExpectedCommand = yield* getNextExpectedCommandForAUserOnAReviewRequest({
           reviewRequestId,
         })
 

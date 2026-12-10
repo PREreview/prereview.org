@@ -1,6 +1,11 @@
 import { Effect, Layer } from 'effect'
 import { Locale } from '../../src/Context.ts'
-import * as ReviewRequests from '../../src/Domain/ReviewRequests/index.ts'
+import {
+  DatasetReviewRequestForPrereviewer,
+  PreprintReviewRequestForPrereviewer,
+  ReviewRequests,
+  ReviewRequestsAreUnavailable,
+} from '../../src/Domain/ReviewRequests/index.ts'
 import * as Routes from '../../src/routes.ts'
 import * as StatusCodes from '../../src/StatusCodes.ts'
 import { LoggedInUser } from '../../src/user.ts'
@@ -18,23 +23,20 @@ describe('MyReviewRequestsPage', () => {
         fc.oneof(
           fc
             .record({ published: fc.plainDate(), subfields: fc.array(fc.subfieldId()), preprint: fc.preprintTitle() })
-            .map(data => new ReviewRequests.PreprintReviewRequestForPrereviewer(data)),
+            .map(data => new PreprintReviewRequestForPrereviewer(data)),
           fc
             .record({ published: fc.plainDate(), subfields: fc.array(fc.subfieldId()), dataset: fc.datasetTitle() })
-            .map(data => new ReviewRequests.DatasetReviewRequestForPrereviewer(data)),
+            .map(data => new DatasetReviewRequestForPrereviewer(data)),
         ),
       ),
     ],
     ([locale, user, reviewRequests]) =>
       Effect.gen(function* () {
-        const listForPrereviewer = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['listForPrereviewer']>(() =>
+        const listForPrereviewer = vi.fn<(typeof ReviewRequests.Service)['listForPrereviewer']>(() =>
           Effect.succeed(reviewRequests),
         )
 
-        const actual = yield* Effect.provide(
-          _.MyReviewRequestsPage,
-          Layer.mock(ReviewRequests.ReviewRequests, { listForPrereviewer }),
-        )
+        const actual = yield* Effect.provide(_.MyReviewRequestsPage, Layer.mock(ReviewRequests, { listForPrereviewer }))
 
         expect(actual).toStrictEqual({
           _tag: 'PageResponse',
@@ -66,8 +68,8 @@ describe('MyReviewRequestsPage', () => {
       Effect.provide([
         Layer.succeed(Locale, locale),
         Layer.succeed(LoggedInUser, user),
-        Layer.mock(ReviewRequests.ReviewRequests, {
-          listForPrereviewer: () => new ReviewRequests.ReviewRequestsAreUnavailable({}),
+        Layer.mock(ReviewRequests, {
+          listForPrereviewer: () => new ReviewRequestsAreUnavailable({}),
         }),
       ]),
     ),

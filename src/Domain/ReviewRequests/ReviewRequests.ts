@@ -79,6 +79,8 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
   ) => ReviewRequests.use(service => service.findReviewRequestByAPrereviewer(...args))
 
+  static readonly getFiveMostRecent = ReviewRequests.use(service => service.getFiveMostRecent)
+
   static readonly getContactAddressForAReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getContactAddressForAReviewRequest']>
   ) => ReviewRequests.use(service => service.getContactAddressForAReviewRequest(...args))
@@ -114,6 +116,9 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
 
+  static readonly listForPrereviewer = (...args: Parameters<(typeof ReviewRequests.Service)['listForPrereviewer']>) =>
+    ReviewRequests.use(service => service.listForPrereviewer(...args))
+
   static readonly publishReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['publishReviewRequest']>
   ) => ReviewRequests.use(service => service.publishReviewRequest(...args))
@@ -133,6 +138,9 @@ export class ReviewRequests extends Context.Service<
   static readonly rejectReviewRequest = (...args: Parameters<(typeof ReviewRequests.Service)['rejectReviewRequest']>) =>
     ReviewRequests.use(service => service.rejectReviewRequest(...args))
 
+  static readonly search = (...args: Parameters<(typeof ReviewRequests.Service)['search']>) =>
+    ReviewRequests.use(service => service.search(...args))
+
   static readonly startReviewRequest = (...args: Parameters<(typeof ReviewRequests.Service)['startReviewRequest']>) =>
     ReviewRequests.use(service => service.startReviewRequest(...args))
 
@@ -140,18 +148,6 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['withdrawReviewRequest']>
   ) => ReviewRequests.use(service => service.withdrawReviewRequest(...args))
 }
-
-export const findReviewRequestByAPrereviewer = (
-  ...args: Parameters<(typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']>
-) => ReviewRequests.use(service => service.findReviewRequestByAPrereviewer(...args))
-
-export const getFiveMostRecent = ReviewRequests.use(service => service.getFiveMostRecent)
-
-export const search = (...args: Parameters<(typeof ReviewRequests.Service)['search']>) =>
-  ReviewRequests.use(service => service.search(...args))
-
-export const listForPrereviewer = (...args: Parameters<(typeof ReviewRequests.Service)['listForPrereviewer']>) =>
-  ReviewRequests.use(service => service.listForPrereviewer(...args))
 
 export const layer = pipe(
   Layer.effect(

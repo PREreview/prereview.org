@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import * as Datasets from '../../Domain/Datasets/index.ts'
 import * as Preprints from '../../Domain/Preprints/index.ts'
-import * as ReviewRequests from '../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../Domain/ReviewRequests/index.ts'
 import type { CoarNotify } from '../../ExternalApis/index.ts'
 import type { Temporal, Uuid } from '../../types/index.ts'
 import { ActorToRequester } from './ActorToRequester.ts'
@@ -23,7 +23,7 @@ export const ProcessCoarNotifyMessage = Effect.fn('Inbox.ProcessCoarNotifyMessag
       return yield* new Errors.RejectedRequestReview({ cause: `not a preprint or dataset DOI: ${subject}` })
     }
 
-    yield* ReviewRequests.ReviewRequests.receiveReviewRequest({
+    yield* ReviewRequests.receiveReviewRequest({
       receivedAt,
       receivedFrom: message.origin.id,
       subject,
