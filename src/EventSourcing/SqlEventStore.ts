@@ -653,6 +653,11 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
           Effect.map(Ref.get(lastCursor), cursor =>
             Stream.tap(streamAfter(cursor, filter), page => Ref.set(lastCursor, Array.lastNonEmpty(page).cursor)),
           ),
+        ).pipe(
+          Stream.withSpan('SqlEventStore.readNewPages', {
+            attributes:
+              filter === undefined ? {} : { types: Array.flatMap(Array.ensure(filter), ({ types }) => types) },
+          }),
         )
 
         return pipe(
