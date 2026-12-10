@@ -23,7 +23,7 @@ export const ProcessCoarNotifyMessage = Effect.fn('Inbox.ProcessCoarNotifyMessag
       return yield* new Errors.RejectedRequestReview({ cause: `not a preprint or dataset DOI: ${subject}` })
     }
 
-    yield* ReviewRequests.receiveReviewRequest({
+    yield* ReviewRequests.ReviewRequests.receiveReviewRequest({
       receivedAt,
       receivedFrom: message.origin.id,
       subject,

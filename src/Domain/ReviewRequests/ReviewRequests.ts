@@ -15,6 +15,7 @@ import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestTo
 import { HasReviewRequestBeenPublished } from './HasReviewRequestBeenPublished/index.ts'
 import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
 import * as Queries from './Queries/index.ts'
+import { ReceiveReviewRequest } from './ReceiveReviewRequest/index.ts'
 import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
 import { RejectReviewRequest } from './RejectReviewRequest/index.ts'
 import { Search } from './Search/index.ts'
@@ -35,6 +36,7 @@ export class ReviewRequests extends Context.Service<
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
     hasReviewRequestBeenPublished: HasReviewRequestBeenPublished
     listForPrereviewer: ListForPrereviewer
+    receiveReviewRequest: ReceiveReviewRequest
     recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
     rejectReviewRequest: RejectReviewRequest
     search: Search
@@ -82,6 +84,10 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['hasReviewRequestBeenPublished']>
   ) => ReviewRequests.use(service => service.hasReviewRequestBeenPublished(...args))
 
+  static readonly receiveReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['receiveReviewRequest']>
+  ) => ReviewRequests.use(service => service.receiveReviewRequest(...args))
+
   static readonly recognizeReviewRequestSubject = (
     ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
@@ -121,6 +127,7 @@ export const layer = pipe(
         getPersonaChoice: yield* GetPersonaChoice,
         hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
         listForPrereviewer: yield* ListForPrereviewer,
+        receiveReviewRequest: yield* ReceiveReviewRequest,
         recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
         rejectReviewRequest: yield* RejectReviewRequest,
         search: yield* Search,

@@ -5,7 +5,6 @@ import { Commands, EventStore } from '../../Events/index.ts'
 import * as CategorizeReviewRequest from './CategorizeReviewRequest.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
-import { ReceiveReviewRequest } from './ReceiveReviewRequest.ts'
 import * as RecordEmailSentToAcknowledgeReviewRequest from './RecordEmailSentToAcknowledgeReviewRequest.ts'
 import * as RecordFailureToCategorizeReviewRequest from './RecordFailureToCategorizeReviewRequest.ts'
 import * as RecordReviewRequestSharedOnTheCommunitySlack from './RecordReviewRequestSharedOnTheCommunitySlack.ts'
@@ -18,7 +17,6 @@ export class ReviewRequestCommands extends Context.Service<
     startReviewRequest: Commands.FromCommand<typeof StartReviewRequest>
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
-    receiveReviewRequest: Commands.FromCommand<typeof ReceiveReviewRequest>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
     categorizeReviewRequest: CommandHandler<CategorizeReviewRequest.Command, CategorizeReviewRequest.Error>
     recordReviewRequestSharedOnTheCommunitySlack: CommandHandler<
@@ -43,10 +41,6 @@ export const choosePersona = (...args: Parameters<(typeof ReviewRequestCommands.
 export const publishReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['publishReviewRequest']>
 ) => ReviewRequestCommands.use(service => service.publishReviewRequest(...args))
-
-export const receiveReviewRequest = (
-  ...args: Parameters<(typeof ReviewRequestCommands.Service)['receiveReviewRequest']>
-) => ReviewRequestCommands.use(service => service.receiveReviewRequest(...args))
 
 export const withdrawReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['withdrawReviewRequest']>
@@ -122,7 +116,6 @@ const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Serv
       startReviewRequest: yield* Commands.makeCommand(StartReviewRequest),
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       publishReviewRequest: yield* Commands.makeCommand(PublishReviewRequest),
-      receiveReviewRequest: yield* Commands.makeCommand(ReceiveReviewRequest),
       withdrawReviewRequest: yield* Commands.makeCommand(WithdrawReviewRequest),
       categorizeReviewRequest: handleCommand(
         'ReviewRequestCommands.categorizeReviewRequest',

@@ -61,8 +61,8 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
       ),
   })
 
-export const ReceiveReviewRequest = Commands.Command({
-  name: 'ReviewRequestCommands.receiveReviewRequest',
+export const Command = Commands.Command({
+  name: 'ReviewRequests.receiveReviewRequest',
   createFilter,
   foldState,
   decide,

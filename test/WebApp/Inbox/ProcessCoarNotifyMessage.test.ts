@@ -17,13 +17,13 @@ describe('ProcessCoarNotifyMessage', () => {
     ],
     ([message, messageId, receivedAt]) =>
       Effect.gen(function* () {
-        const receiveReviewRequest = vi.fn<
-          (typeof ReviewRequests.ReviewRequestCommands.Service)['receiveReviewRequest']
-        >(() => Effect.void)
+        const receiveReviewRequest = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['receiveReviewRequest']>(
+          () => Effect.void,
+        )
 
         const actual = yield* pipe(
           _.ProcessCoarNotifyMessage({ message, messageId, receivedAt }),
-          Effect.provide(Layer.mock(ReviewRequests.ReviewRequestCommands, { receiveReviewRequest })),
+          Effect.provide(Layer.mock(ReviewRequests.ReviewRequests, { receiveReviewRequest })),
           Effect.result,
         )
 
@@ -51,7 +51,7 @@ describe('ProcessCoarNotifyMessage', () => {
         const actual = yield* pipe(_.ProcessCoarNotifyMessage({ message, messageId, receivedAt }), Effect.result)
 
         expect(actual).toStrictEqual(Result.fail(new Inbox.FailedToProcessRequestReview({ cause: error })))
-      }).pipe(Effect.provide(Layer.mock(ReviewRequests.ReviewRequestCommands, { receiveReviewRequest: () => error }))),
+      }).pipe(Effect.provide(Layer.mock(ReviewRequests.ReviewRequests, { receiveReviewRequest: () => error }))),
   )
 
   it.effect.prop(
@@ -62,6 +62,6 @@ describe('ProcessCoarNotifyMessage', () => {
         const actual = yield* pipe(_.ProcessCoarNotifyMessage({ message, messageId, receivedAt }), Effect.result)
 
         expect(actual).toStrictEqual(Result.fail(new Inbox.RejectedRequestReview()))
-      }).pipe(Effect.provide(Layer.mock(ReviewRequests.ReviewRequestCommands, {}))),
+      }).pipe(Effect.provide(Layer.mock(ReviewRequests.ReviewRequests, {}))),
   )
 })

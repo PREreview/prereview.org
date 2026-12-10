@@ -2,7 +2,7 @@ import { Option, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/ReceiveReviewRequest.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/ReceiveReviewRequest/Command.ts'
 import { Slack } from '../../../../src/ExternalApis/index.ts'
 import { Doi, EmailAddress, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { describe, expect, it } from '../../../vitest.ts'
@@ -95,7 +95,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['another review request was imported', [otherReviewRequestForAPreprintWasImported]],
 ])('review request has not been received (%s)', (_case, events) => {
   it('receives the review request', () => {
-    const { foldState, decide } = _.ReceiveReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -132,7 +132,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ],
 ])('review request already exists (%s)', (_case, events) => {
   it('does nothing', () => {
-    const { foldState, decide } = _.ReceiveReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
