@@ -7,9 +7,8 @@ import { match } from 'ts-pattern'
 import type { OpenAuthorInvite } from '../../../author-invite.ts'
 import * as AuthorInviteStore from '../../../AuthorInviteStore.ts'
 import { publishPrereview } from '../../../Domain/PreprintReviews/index.ts'
-import type * as Preprints from '../../../Domain/Preprints/index.ts'
 import type { PreprintId } from '../../../Domain/Preprints/index.ts'
-import * as ReviewRequests from '../../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import { OpenAlexWorks } from '../../../ExternalInteractions/index.ts'
 import { withEnv } from '../../../Fpts.ts'
 import * as LegacySessionStore from '../../../legacy-session-store.ts'
@@ -430,8 +429,7 @@ export const WriteReviewRouter = pipe(
           ),
           isReviewRequested: EffectToFpts.toTaskEitherK(
             flow(
-              (preprintId: Preprints.IndeterminatePreprintId) =>
-                ReviewRequests.doesAPreprintHaveAReviewRequest({ preprintId }),
+              ReviewRequests.doesAPreprintHaveAReviewRequest,
               Effect.mapError(() => 'unavailable' as const),
             ),
             env.runtime,
