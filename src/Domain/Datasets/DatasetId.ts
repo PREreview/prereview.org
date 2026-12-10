@@ -71,6 +71,10 @@ export const fromUrl = (url: URL): Option.Option<DatasetId> =>
       url => url.hostname === 'data.scielo.org',
       url => extractFromScieloParams(UrlParams.fromInput(url.searchParams)),
     ),
+    Match.when(
+      url => url.hostname === 'zenodo.org',
+      url => extractFromZenodoPath(url.pathname.slice(1)),
+    ),
     Match.orElse(Option.none<DatasetId>),
   )
 
@@ -102,3 +106,8 @@ const extractFromScieloParams = (searchParams: UrlParams.UrlParams) =>
     Option.filter(Schema.is(ScieloDatasetId.fields.value)),
     Option.andThen(doi => new ScieloDatasetId({ value: doi })),
   )
+
+const extractFromZenodoPath = flow(
+  Option.liftNullishOr((s: string) => /^records?\/([1-9][0-9]*)(?:$|\/)/.exec(s)?.[1]),
+  Option.andThen(id => parseDatasetDoi(`10.5281/zenodo.${id}`)),
+)

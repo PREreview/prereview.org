@@ -219,6 +219,50 @@ describe('fromUrl', () => {
   )
 
   it.prop(
+    'with a Zenodo URL',
+    [fc.zenodoDatasetUrl()],
+    ([[url, id]]) => {
+      expect(_.fromUrl(url)).toStrictEqual(Option.some(id))
+    },
+    {
+      fastCheck: {
+        examples: [
+          [
+            [
+              new URL('https://zenodo.org/records/17469651'),
+              new _.ZenodoDatasetId({ value: Doi.Doi('10.5281/zenodo.17469651') }),
+            ],
+          ],
+          [
+            [
+              new URL('https://www.zenodo.org/records/17469651'),
+              new _.ZenodoDatasetId({ value: Doi.Doi('10.5281/zenodo.17469651') }),
+            ],
+          ], // www.
+          [
+            [
+              new URL('http://zenodo.org/records/17469651'),
+              new _.ZenodoDatasetId({ value: Doi.Doi('10.5281/zenodo.17469651') }),
+            ],
+          ], // http
+          [
+            [
+              new URL('https://zenodo.org/record/17469651'),
+              new _.ZenodoDatasetId({ value: Doi.Doi('10.5281/zenodo.17469651') }),
+            ],
+          ], // record
+          [
+            [
+              new URL('https://zenodo.org/records/17469651/files/data.csv'),
+              new _.ZenodoDatasetId({ value: Doi.Doi('10.5281/zenodo.17469651') }),
+            ],
+          ], // file
+        ],
+      },
+    },
+  )
+
+  it.prop(
     'with a non-dataset URL',
     [fc.nonDatasetUrl()],
     ([url]) => {

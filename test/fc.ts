@@ -737,7 +737,13 @@ export const nonPreprintOrDatasetDoi = (): fc.Arbitrary<Doi> =>
 export const datasetDoi = (): fc.Arbitrary<Datasets.DatasetId['value']> => datasetId().map(id => id.value)
 
 export const nonPreprintUrl = (): fc.Arbitrary<URL> =>
-  fc.oneof(url(), supportedDatasetUrl().map(Tuple.get(0)), unsupportedPreprintUrl())
+  fc.oneof(
+    url(),
+    supportedDatasetUrl()
+      .filter(([, id]) => !isPreprintDoi(id.value))
+      .map(Tuple.get(0)),
+    unsupportedPreprintUrl(),
+  )
 
 export const supportedPreprintUrl = (): fc.Arbitrary<[URL, Array.NonEmptyReadonlyArray<IndeterminatePreprintId>]> =>
   fc.oneof(
@@ -1301,7 +1307,7 @@ export const nonDatasetUrl = (): fc.Arbitrary<URL> =>
   fc.oneof(url(), supportedPreprintUrl().map(Tuple.get(0)), unsupportedPreprintUrl())
 
 export const supportedDatasetUrl = (): fc.Arbitrary<[URL, Datasets.DatasetId]> =>
-  fc.oneof(dryadDatasetUrl(), scieloDatasetUrl())
+  fc.oneof(dryadDatasetUrl(), scieloDatasetUrl(), zenodoDatasetUrl())
 
 export const dryadDatasetId = (): fc.Arbitrary<Datasets.DryadDatasetId> =>
   doi(constantFrom('5061', '5068', '6071', '6078', '6086', '7272', '7280', '7291', '15146', '25338', '25349')).map(
@@ -1324,6 +1330,14 @@ export const scieloDatasetUrl = (): fc.Arbitrary<[URL, Datasets.ScieloDatasetId]
 
 export const zenodoDatasetId = (): fc.Arbitrary<Datasets.ZenodoDatasetId> =>
   doi(constantFrom('5281')).map(doi => new Datasets.ZenodoDatasetId({ value: doi }))
+
+export const zenodoDatasetUrl = (): fc.Arbitrary<[URL, Datasets.ZenodoDatasetId]> =>
+  fc
+    .integer({ min: 1 })
+    .map(id => [
+      new URL(`https://zenodo.org/records/${id}`),
+      new Datasets.ZenodoDatasetId({ value: Doi(`10.5281/zenodo.${id}`) }),
+    ])
 
 export const fieldId = (): fc.Arbitrary<FieldId> => fc.constantFrom(...fieldIds)
 
