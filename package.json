@@ -78,7 +78,7 @@
     "html-validate": "^11.27.0",
     "iso-639-3": "^2.2.0",
     "oauth2-mock-server": "^9.3.0",
-    "oxc-parser": "^0.161.0",
+    "oxc-parser": "^0.162.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "postcss": "^8.5.34",
