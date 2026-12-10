@@ -1,8 +1,8 @@
 import { Effect, Match } from 'effect'
-import { CommunitySlack } from '../../../ExternalInteractions/index.ts'
-import type { Uuid } from '../../../types/index.ts'
-import * as Errors from '../Errors.ts'
-import { ReviewRequests } from '../ReviewRequests.ts'
+import { CommunitySlack } from '../../../../ExternalInteractions/index.ts'
+import type { Uuid } from '../../../../types/index.ts'
+import * as Errors from '../../Errors.ts'
+import { ReviewRequests } from '../../ReviewRequests.ts'
 
 export const NotifyCommunitySlack = Effect.fn('ReviewRequests.notifyCommunitySlack')(
   function* (reviewRequestId: Uuid.Uuid) {

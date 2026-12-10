@@ -4,12 +4,12 @@ import {
   ReviewRequests,
   ReviewRequestsAreUnavailable,
   UnknownReviewRequest,
-} from '../../../../src/Domain/ReviewRequests/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Workflows/NotifyCommunitySlack.ts'
-import { UnableToHandleCommand } from '../../../../src/EventSourcing/Commands.ts'
-import { CommunitySlack } from '../../../../src/ExternalInteractions/index.ts'
-import * as fc from '../../../fc.ts'
-import { describe, expect, it, vi } from '../../../vitest.ts'
+} from '../../../../../src/Domain/ReviewRequests/index.ts'
+import * as _ from '../../../../../src/Domain/ReviewRequests/Workflows/NotifyCommunitySlackOfReviewRequest/NotifyCommunitySlack.ts'
+import { UnableToHandleCommand } from '../../../../../src/EventSourcing/Commands.ts'
+import { CommunitySlack } from '../../../../../src/ExternalInteractions/index.ts'
+import * as fc from '../../../../fc.ts'
+import { describe, expect, it, vi } from '../../../../vitest.ts'
 
 describe('NotifyCommunitySlack', () => {
   describe('when the request can be shared', () => {
