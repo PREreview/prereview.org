@@ -1,6 +1,7 @@
 import { Array, Boolean, Data, Equal, Match, Option, Result, Schema } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
-import type { TopicId } from '../../../types/Topic.ts'
+import { Iso639, Uuid } from '../../../types/index.ts'
+import { type TopicId, TopicIdSchema } from '../../../types/Topic.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
 import type * as Errors from '../Errors.ts'
@@ -8,9 +9,9 @@ import type * as Errors from '../Errors.ts'
 export type Input = typeof Input.Type
 
 const Input = Schema.Struct({
-  language: Events.ReviewRequestWasCategorized.fields.language,
-  topics: Events.ReviewRequestWasCategorized.fields.topics,
-  reviewRequestId: Events.ReviewRequestWasCategorized.fields.reviewRequestId,
+  language: Iso639.Iso6391Schema,
+  topics: Schema.Array(TopicIdSchema),
+  reviewRequestId: Uuid.UuidSchema,
 })
 
 export type Error = Errors.ReviewRequestWasAlreadyCategorized

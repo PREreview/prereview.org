@@ -9,7 +9,7 @@ export type Input = typeof Input.Type
 const Input = Schema.Struct({
   rejectedAt: Temporal.InstantSchema,
   reviewRequestId: Uuid.UuidSchema,
-  reason: Events.ReviewRequestWasRejected.fields.reason,
+  reason: Schema.Literals(['unknown-work', 'unsupported-work']),
 })
 
 export type Error =

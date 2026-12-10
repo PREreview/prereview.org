@@ -1,14 +1,19 @@
 import { Array, Equal, Match, Option, Result, Schema } from 'effect'
 import { UuidSchema } from '../../types/Uuid.ts'
+import * as Datasets from '../Datasets/index.ts'
 import * as Events from '../Events/index.ts'
 import { Commands } from '../Events/index.ts'
+import * as Preprints from '../Preprints/index.ts'
 import * as Errors from './Errors.ts'
 
 export type Input = typeof Input.Type
 
 const Input = Schema.Struct({
   reviewRequestId: UuidSchema,
-  subject: Events.ReviewRequestSubjectWasRecognized.fields.subject,
+  subject: Schema.Union([
+    Schema.Struct({ type: Schema.Literal('preprint'), id: Preprints.IndeterminatePreprintIdFromStringSchema }),
+    Schema.Struct({ type: Schema.Literal('dataset'), id: Datasets.DatasetIdFromString }),
+  ]),
 })
 
 export type Error =
