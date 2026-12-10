@@ -69,8 +69,8 @@ const decide = (state: State, input: Input): Result.Result<Events.ReviewRequestE
     HasBeenPublished: () => Result.fail(new Errors.ReviewRequestHasBeenPublished({})),
   })
 
-export const PublishReviewRequest = Commands.Command({
-  name: 'ReviewRequestCommands.publishReviewRequest',
+export const Command = Commands.Command({
+  name: 'ReviewRequests.publishReviewRequest',
   createFilter,
   foldState,
   decide: flow(decide, Result.map(Option.some)),

@@ -2,7 +2,7 @@ import { Option, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/PublishReviewRequest.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/PublishReviewRequest/Command.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { describe, expect, it } from '../../../vitest.ts'
@@ -100,7 +100,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['imported from a preprint server', [importedFromPreprintServer]],
 ])('review request has never been started (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.PublishReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -116,7 +116,7 @@ describe.each<[string, ReadonlyArray<Events.Event>, ReviewRequests.ReviewRequest
   ["another request's persona", [started, persona3], ['PersonaForAReviewRequestWasChosen']],
 ])('not ready to be published (%s)', (_case, events, expectedMissing) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.PublishReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -135,7 +135,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['another request already published', [started, persona1, published2]],
 ])('is ready to be published (%s)', (_case, events) => {
   it('published the request', () => {
-    const { foldState, decide } = _.PublishReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -160,7 +160,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['missing a persona', [started, published1]],
 ])('has been published (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.PublishReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 

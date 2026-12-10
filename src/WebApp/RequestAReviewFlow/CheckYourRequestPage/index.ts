@@ -57,7 +57,7 @@ export const CheckYourRequestSubmission: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  ReviewRequests.ReviewRequests | ReviewRequests.ReviewRequestCommands | Locale
+  ReviewRequests.ReviewRequests | Locale
 > = Effect.fn('RequestAReviewFlow.CheckYourRequestSubmission')(
   function* ({ reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
@@ -69,7 +69,7 @@ export const CheckYourRequestSubmission: ({
 
     const publishedAt = yield* Temporal.currentInstant
 
-    yield* ReviewRequests.publishReviewRequest({ publishedAt, reviewRequestId })
+    yield* ReviewRequests.ReviewRequests.publishReviewRequest({ publishedAt, reviewRequestId })
 
     return RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId }) })
   },

@@ -16,6 +16,7 @@ import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/ind
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
 import { HasReviewRequestBeenPublished } from './HasReviewRequestBeenPublished/index.ts'
 import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
+import { PublishReviewRequest } from './PublishReviewRequest/index.ts'
 import * as Queries from './Queries/index.ts'
 import { ReceiveReviewRequest } from './ReceiveReviewRequest/index.ts'
 import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
@@ -46,6 +47,7 @@ export class ReviewRequests extends Context.Service<
     listForPrereviewer: ListForPrereviewer
     receiveReviewRequest: ReceiveReviewRequest
     recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
+    publishReviewRequest: PublishReviewRequest
     recordEmailSentToAcknowledgeReviewRequest: RecordEmailSentToAcknowledgeReviewRequest
     recordFailureToCategorizeReviewRequest: RecordFailureToCategorizeReviewRequest
     recordReviewRequestSharedOnTheCommunitySlack: RecordReviewRequestSharedOnTheCommunitySlack
@@ -111,6 +113,10 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
 
+  static readonly publishReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['publishReviewRequest']>
+  ) => ReviewRequests.use(service => service.publishReviewRequest(...args))
+
   static readonly recordEmailSentToAcknowledgeReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['recordEmailSentToAcknowledgeReviewRequest']>
   ) => ReviewRequests.use(service => service.recordEmailSentToAcknowledgeReviewRequest(...args))
@@ -165,6 +171,7 @@ export const layer = pipe(
         listForPrereviewer: yield* ListForPrereviewer,
         receiveReviewRequest: yield* ReceiveReviewRequest,
         recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
+        publishReviewRequest: yield* PublishReviewRequest,
         recordEmailSentToAcknowledgeReviewRequest: yield* RecordEmailSentToAcknowledgeReviewRequest,
         recordFailureToCategorizeReviewRequest: yield* RecordFailureToCategorizeReviewRequest,
         recordReviewRequestSharedOnTheCommunitySlack: yield* RecordReviewRequestSharedOnTheCommunitySlack,

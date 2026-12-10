@@ -186,13 +186,16 @@ describe('CheckYourRequestSubmission', () => {
     [fc.uuid(), fc.user(), readyReviewRequest(), fc.supportedLocale()],
     ([reviewRequestId, user, reviewRequest, locale]) =>
       Effect.gen(function* () {
-        const publishReviewRequest = vi.fn<
-          (typeof ReviewRequests.ReviewRequestCommands.Service)['publishReviewRequest']
-        >(() => Effect.void)
+        const publishReviewRequest = vi.fn<(typeof ReviewRequests.ReviewRequests.Service)['publishReviewRequest']>(
+          () => Effect.void,
+        )
 
         const actual = yield* Effect.provide(
           _.CheckYourRequestSubmission({ reviewRequestId }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, { publishReviewRequest }),
+          Layer.mock(ReviewRequests.ReviewRequests, {
+            getReviewRequestReadyToBePublished: () => Effect.succeed(reviewRequest),
+            publishReviewRequest,
+          }),
         )
 
         expect(actual).toStrictEqual({
@@ -204,15 +207,7 @@ describe('CheckYourRequestSubmission', () => {
           publishedAt: yield* Temporal.currentInstant,
           reviewRequestId,
         })
-      }).pipe(
-        Effect.provide([
-          Layer.succeed(Locale, locale),
-          Layer.succeed(LoggedInUser, user),
-          Layer.mock(ReviewRequests.ReviewRequests, {
-            getReviewRequestReadyToBePublished: () => Effect.succeed(reviewRequest),
-          }),
-        ]),
-      ),
+      }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.succeed(LoggedInUser, user)])),
   )
 
   it.effect.prop(
@@ -242,8 +237,8 @@ describe('CheckYourRequestSubmission', () => {
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
             getReviewRequestReadyToBePublished: () => Effect.succeed(reviewRequest),
+            publishReviewRequest: () => error,
           }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, { publishReviewRequest: () => error }),
         ]),
       ),
   )
@@ -267,7 +262,6 @@ describe('CheckYourRequestSubmission', () => {
           Layer.mock(ReviewRequests.ReviewRequests, {
             getReviewRequestReadyToBePublished: () => new ReviewRequests.ReviewRequestHasBeenPublished({}),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
         ]),
       ),
   )
@@ -292,7 +286,6 @@ describe('CheckYourRequestSubmission', () => {
             getReviewRequestReadyToBePublished: () =>
               new ReviewRequests.ReviewRequestNotReadyToBePublished({ missing: ['PersonaForAReviewRequestWasChosen'] }),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
         ]),
       ),
   )
@@ -319,7 +312,6 @@ describe('CheckYourRequestSubmission', () => {
           Layer.mock(ReviewRequests.ReviewRequests, {
             getReviewRequestReadyToBePublished: () => new ReviewRequests.UnknownReviewRequest({}),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
         ]),
       ),
   )
@@ -346,7 +338,6 @@ describe('CheckYourRequestSubmission', () => {
           Layer.mock(ReviewRequests.ReviewRequests, {
             getReviewRequestReadyToBePublished: () => new ReviewRequests.ReviewRequestsAreUnavailable({}),
           }),
-          Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
         ]),
       ),
   )
@@ -359,12 +350,6 @@ describe('CheckYourRequestSubmission', () => {
         _tag: 'LogInResponse',
         location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }),
       })
-    }).pipe(
-      Effect.provide([
-        Layer.succeed(Locale, locale),
-        Layer.mock(ReviewRequests.ReviewRequests, {}),
-        Layer.mock(ReviewRequests.ReviewRequestCommands, {}),
-      ]),
-    ),
+    }).pipe(Effect.provide([Layer.succeed(Locale, locale), Layer.mock(ReviewRequests.ReviewRequests, {})])),
   )
 })
