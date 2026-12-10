@@ -1,7 +1,7 @@
 import { Effect, Layer, Option, pipe, Result, Tuple } from 'effect'
 import { TestClock } from 'effect/testing'
-import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
-import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
+import * as Datasets from '../../../../../src/Domain/Datasets/index.ts'
+import * as Preprints from '../../../../../src/Domain/Preprints/index.ts'
 import {
   FailedToProcessReceivedReviewRequest,
   ReviewRequestHasBeenAccepted,
@@ -13,12 +13,12 @@ import {
   ReviewRequestSubjectHasNotBeenRecognized,
   UnknownReviewRequest,
   WorkIsNotFound,
-} from '../../../../src/Domain/ReviewRequests/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Workflows/ProcessReceivedReviewRequest.ts'
-import { UnableToHandleCommand } from '../../../../src/EventSourcing/Commands.ts'
-import * as Queries from '../../../../src/EventSourcing/Queries.ts'
-import * as fc from '../../../fc.ts'
-import { describe, expect, it, vi } from '../../../vitest.ts'
+} from '../../../../../src/Domain/ReviewRequests/index.ts'
+import * as _ from '../../../../../src/Domain/ReviewRequests/Workflows/ProcessReceivedReviewRequest/ProcessReceivedReviewRequest.ts'
+import { UnableToHandleCommand } from '../../../../../src/EventSourcing/Commands.ts'
+import * as Queries from '../../../../../src/EventSourcing/Queries.ts'
+import * as fc from '../../../../fc.ts'
+import { describe, expect, it, vi } from '../../../../vitest.ts'
 
 describe('ProcessReceivedReviewRequest', () => {
   it.effect.prop(
