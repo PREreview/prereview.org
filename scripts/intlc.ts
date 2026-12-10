@@ -231,6 +231,7 @@ const BuildAssets = Effect.fnUntraced(function* (target: string) {
     languages,
     locales,
     moduleNames: Record.fromEntries(Array.map(assetsModules, module => Tuple.make(kebabToPascal(module), module))),
+    translate: false,
   })
 
   yield* fileSystem.writeFileString(target, rendered)
@@ -254,6 +255,7 @@ const BuildSrc = Effect.fnUntraced(function* (target: string) {
     languages,
     locales,
     moduleNames: Record.fromEntries(Array.map(modules, module => Tuple.make(kebabToPascal(module), module))),
+    translate: true,
   })
 
   yield* fileSystem.writeFileString(target, rendered)

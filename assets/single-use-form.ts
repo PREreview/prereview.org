@@ -1,5 +1,5 @@
 import { disableButton, getLocale } from './dom.ts'
-import { translate } from './locales/index.ts'
+import { translateSingleUseForm } from './locales/index.ts'
 
 export class SingleUseForm extends HTMLElement {
   static element = 'single-use-form' as const
@@ -19,11 +19,11 @@ export class SingleUseForm extends HTMLElement {
     if (form.dataset['submitted'] === 'true') {
       event.preventDefault()
     } else {
-      const locale = getLocale(this)
+      const t = translateSingleUseForm(getLocale(this))
 
       const status = document.createElement('div')
       status.classList.add('submitting', 'visually-hidden')
-      status.append(translate(locale, 'single-use-form', 'working')())
+      status.append(t('working')())
       this.append(status)
 
       setTimeout(() => {

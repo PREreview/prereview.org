@@ -1,8 +1,10 @@
 import { HashSet, type Option, Record } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
+{{#if translate}}
 {{#each moduleNames}}
 import * as {{@key}} from './{{this}}/index.ts'
 {{/each}}
+{{/if}}
 
 export type SupportedLocale = {{#each locales}}| '{{this}}'{{/each}}
 
@@ -41,6 +43,7 @@ export const getLanguageForLocale = (locale: UserSelectableLocale): Option.Optio
 {{/each}}
 }, locale as never)
 
+{{#if translate}}
 type Module = keyof Translations
 type Key<M extends Module> = keyof Translations[M]
 
@@ -85,4 +88,9 @@ export const translate: {
     // @ts-ignore
     return modules[module](locale)(key)
   }
+{{else}}
+{{#each moduleNames}}
+export { translate{{@key}} } from './{{this}}/index.ts'
+{{/each}}
+{{/if}}
  

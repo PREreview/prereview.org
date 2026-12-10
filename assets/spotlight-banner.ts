@@ -1,5 +1,5 @@
 import { getLocale } from './dom.ts'
-import { translate } from './locales/index.ts'
+import { translateSpotlightBanner } from './locales/index.ts'
 
 const eightWeeksInSeconds = 8 * 7 * 24 * 60 * 60
 
@@ -13,12 +13,12 @@ export class SpotlightBanner extends HTMLElement {
       return
     }
 
-    const locale = getLocale(this)
+    const t = translateSpotlightBanner(getLocale(this))
 
     const button = document.createElement('button')
     button.type = 'button'
     button.classList.add('dismiss')
-    button.append(translate(locale, 'spotlight-banner', 'dismiss')())
+    button.append(t('dismiss')())
 
     button.addEventListener('click', () => {
       this.remove()

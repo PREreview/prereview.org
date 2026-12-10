@@ -9,7 +9,7 @@ import bulletedListIcon from 'remixicon/icons/Editor/list-unordered.svg'
 import subscriptIcon from 'remixicon/icons/Editor/subscript.svg'
 import superscriptIcon from 'remixicon/icons/Editor/superscript.svg'
 import { disableButton, enableButton, getLocale, preventDefault } from './dom.ts'
-import { translate } from './locales/index.ts'
+import { translateHtmlEditor } from './locales/index.ts'
 
 const deps = Promise.all([
   import('@tiptap/core'),
@@ -46,31 +46,31 @@ export class HtmlEditor extends HTMLElement {
 
     textArea.readOnly = true
 
-    const locale = getLocale(this)
+    const t = translateHtmlEditor(getLocale(this))
 
     const status = document.createElement('div')
     status.classList.add('loading', 'visually-hidden')
-    status.append(translate(locale, 'html-editor', 'loading')())
+    status.append(t('loading')())
     this.append(status)
 
     setTimeout(() => status.classList.remove('visually-hidden'), 100)
 
     const toolbarButtons = Promise.all([
-      createButton(translate(locale, 'html-editor', 'bold')(), 'bold', boldIcon),
-      createButton(translate(locale, 'html-editor', 'italic')(), 'italic', italicIcon),
-      createButton(translate(locale, 'html-editor', 'subscript')(), 'subscript', subscriptIcon),
-      createButton(translate(locale, 'html-editor', 'superscript')(), 'superscript', superscriptIcon),
-      createButton(translate(locale, 'html-editor', 'link')(), 'link', linkIcon),
-      createButton(translate(locale, 'html-editor', 'headingLevel1')(), 'headingLevel1', heading1Icon),
-      createButton(translate(locale, 'html-editor', 'headingLevel2')(), 'headingLevel2', heading2Icon),
-      createButton(translate(locale, 'html-editor', 'headingLevel3')(), 'headingLevel3', heading3Icon),
-      createButton(translate(locale, 'html-editor', 'bulletedList')(), 'bulletedList', bulletedListIcon),
-      createButton(translate(locale, 'html-editor', 'numberedList')(), 'numberedList', numberedListIcon),
+      createButton(t('bold')(), 'bold', boldIcon),
+      createButton(t('italic')(), 'italic', italicIcon),
+      createButton(t('subscript')(), 'subscript', subscriptIcon),
+      createButton(t('superscript')(), 'superscript', superscriptIcon),
+      createButton(t('link')(), 'link', linkIcon),
+      createButton(t('headingLevel1')(), 'headingLevel1', heading1Icon),
+      createButton(t('headingLevel2')(), 'headingLevel2', heading2Icon),
+      createButton(t('headingLevel3')(), 'headingLevel3', heading3Icon),
+      createButton(t('bulletedList')(), 'bulletedList', bulletedListIcon),
+      createButton(t('numberedList')(), 'numberedList', numberedListIcon),
     ])
 
     const toolbar = document.createElement('editor-toolbar')
     toolbar.setAttribute('aria-controls', textArea.id)
-    toolbar.setAttribute('aria-label', translate(locale, 'html-editor', 'formatting')().innerText)
+    toolbar.setAttribute('aria-label', t('formatting')().innerText)
 
     const formatting = document.createElement('div')
     formatting.setAttribute('role', 'group')
@@ -238,7 +238,7 @@ export class HtmlEditor extends HTMLElement {
         return
       }
 
-      const href = window.prompt(translate(locale, 'html-editor', 'enterAUrl')().innerText)
+      const href = window.prompt(t('enterAUrl')().innerText)
 
       if (typeof href !== 'string' || href === '') {
         return
