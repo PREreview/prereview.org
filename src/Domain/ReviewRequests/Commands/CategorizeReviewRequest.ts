@@ -1,35 +1,37 @@
-import { Array, Boolean, Data, Equal, Function, Match, Option, Result } from 'effect'
+import { Array, Boolean, Data, Equal, Match, Option, Result, Schema } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
-import type { Uuid } from '../../../types/index.ts'
 import type { TopicId } from '../../../types/Topic.ts'
 import * as Events from '../../Events/index.ts'
+import { Commands } from '../../Events/index.ts'
 import type * as Errors from '../Errors.ts'
 
-export interface Command {
-  readonly language: LanguageCode
-  readonly topics: ReadonlyArray<TopicId>
-  readonly reviewRequestId: Uuid.Uuid
-}
+export type Input = typeof Input.Type
+
+const Input = Schema.Struct({
+  language: Events.ReviewRequestWasCategorized.fields.language,
+  topics: Events.ReviewRequestWasCategorized.fields.topics,
+  reviewRequestId: Events.ReviewRequestWasCategorized.fields.reviewRequestId,
+})
 
 export type Error = Errors.ReviewRequestWasAlreadyCategorized
 
-export type State = NotCategorized | HasBeenCategorized
+type State = NotCategorized | HasBeenCategorized
 
-export class NotCategorized extends Data.TaggedClass('NotCategorized') {}
+class NotCategorized extends Data.TaggedClass('NotCategorized') {}
 
-export class HasBeenCategorized extends Data.TaggedClass('HasBeenCategorized')<{
+class HasBeenCategorized extends Data.TaggedClass('HasBeenCategorized')<{
   language: LanguageCode
   topics: ReadonlyArray<TopicId>
 }> {}
 
-export const createFilter = (reviewRequestId: Uuid.Uuid) =>
+const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: ['ReviewRequestWasCategorized', 'ReviewRequestWasRecategorized'],
     predicates: { reviewRequestId },
   })
 
-export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, reviewRequestId: Uuid.Uuid): State => {
-  const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
+const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
+  const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
   return Array.reduce(filteredEvents, new NotCategorized(), foldStateWithPertinentEvent)
 }
@@ -59,42 +61,46 @@ const foldStateWithPertinentEvent = (
       }),
   })
 
-export const decide: {
-  (state: State, command: Command): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>
-  (command: Command): (state: State) => Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>
-} = Function.dual(2, (state: State, command: Command): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error> =>
+const decide = (state: State, input: Input): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error> =>
   Match.valueTags(state, {
     NotCategorized: () =>
       Result.succeed(
         Option.some(
           new Events.ReviewRequestWasCategorized({
-            language: command.language,
-            topics: command.topics,
-            reviewRequestId: command.reviewRequestId,
+            language: input.language,
+            topics: input.topics,
+            reviewRequestId: input.reviewRequestId,
           }),
         ),
       ),
     HasBeenCategorized: state =>
       Boolean.match(
-        Boolean.every([Equal.equals(command.language, state.language), Equal.equals(command.topics, state.topics)]),
+        Boolean.every([Equal.equals(input.language, state.language), Equal.equals(input.topics, state.topics)]),
         {
           onTrue: () => Result.succeed(Option.none()),
-          onFalse: () => Result.succeed(Option.some(constructRecategorizationEvent(state, command))),
+          onFalse: () => Result.succeed(Option.some(constructRecategorizationEvent(state, input))),
         },
       ),
-  }),
-)
+  })
 
 const constructRecategorizationEvent = (
   state: HasBeenCategorized,
-  command: Command,
+  input: Input,
 ): Events.ReviewRequestWasRecategorized => {
-  const language = Equal.equals(command.language, state.language) ? undefined : command.language
-  const topics = Equal.equals(command.topics, state.topics) ? undefined : command.topics
+  const language = Equal.equals(input.language, state.language) ? undefined : input.language
+  const topics = Equal.equals(input.topics, state.topics) ? undefined : input.topics
 
   return new Events.ReviewRequestWasRecategorized({
-    reviewRequestId: command.reviewRequestId,
+    reviewRequestId: input.reviewRequestId,
     language,
     topics,
   })
 }
+
+export const CategorizeReviewRequest = Commands.Command({
+  name: 'ReviewRequestCommands.categorizeReviewRequest',
+  inputSchema: Input,
+  createFilter,
+  foldState,
+  decide,
+})

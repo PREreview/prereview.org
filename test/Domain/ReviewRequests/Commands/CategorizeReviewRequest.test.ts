@@ -1,9 +1,8 @@
-import { Array, Equal, Option, Result, Tuple } from 'effect'
+import { Option, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/CategorizeReviewRequest.ts'
 import { Uuid } from '../../../../src/types/index.ts'
-import * as fc from '../../../fc.ts'
-import { describe, expect, it, test } from '../../../vitest.ts'
+import { expect, test } from '../../../vitest.ts'
 
 const reviewRequestId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
 const otherReviewRequestId = Uuid.Uuid('7bb629bd-9616-4e0f-bab7-f2ab07b95340')
@@ -16,235 +15,84 @@ const reviewRequestWasCategorized = new Events.ReviewRequestWasCategorized({
   topics: ['12520', '13393'],
   reviewRequestId,
 })
+const reviewRequestWasRecategorizedWithLanguage = new Events.ReviewRequestWasRecategorized({
+  language: 'pt',
+  reviewRequestId,
+})
+const reviewRequestWasRecategorizedWithTopics = new Events.ReviewRequestWasRecategorized({
+  topics: ['10010'],
+  reviewRequestId,
+})
 const otherReviewRequestWasCategorized = new Events.ReviewRequestWasCategorized({
   language: 'pt',
   topics: ['14113'],
   reviewRequestId: otherReviewRequestId,
 })
 
-const command = (): fc.Arbitrary<_.Command> =>
-  fc.record({
-    language: fc.languageCode(),
-    topics: fc.array(fc.topicId()),
-    reviewRequestId: fc.uuid(),
-  })
+const categorizedInput = { language: 'es', topics: ['12520', '13393'], reviewRequestId } satisfies _.Input
 
-describe('foldState', () => {
-  it.prop(
-    'not yet categorized',
-    [
-      fc
-        .uuid()
-        .chain(reviewRequestId =>
-          fc.tuple(
-            fc.array(fc.reviewRequestEvent().filter(event => !Equal.equals(event.reviewRequestId, reviewRequestId))),
-            fc.constant(reviewRequestId),
-          ),
-        ),
-    ],
-    ([[events, reviewRequestId]]) => {
-      const state = _.foldState(events, reviewRequestId)
+test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Option<Events.Event>, _.Error>]>([
+  [
+    'not categorized (no events)',
+    [],
+    categorizedInput,
+    Result.succeed(Option.some(new Events.ReviewRequestWasCategorized(categorizedInput))),
+  ],
+  [
+    'not categorized (other events)',
+    [reviewRequestWasAccepted],
+    categorizedInput,
+    Result.succeed(Option.some(new Events.ReviewRequestWasCategorized(categorizedInput))),
+  ],
+  [
+    'not categorized (another review request was)',
+    [otherReviewRequestWasCategorized],
+    categorizedInput,
+    Result.succeed(Option.some(new Events.ReviewRequestWasCategorized(categorizedInput))),
+  ],
+  ['categorized with the same details', [reviewRequestWasCategorized], categorizedInput, Result.succeed(Option.none())],
+  [
+    'categorized with the same details (other events)',
+    [reviewRequestWasAccepted, reviewRequestWasCategorized, otherReviewRequestWasCategorized],
+    categorizedInput,
+    Result.succeed(Option.none()),
+  ],
+  [
+    'recategorized with a language, then the same details',
+    [reviewRequestWasCategorized, reviewRequestWasRecategorizedWithLanguage],
+    { ...categorizedInput, language: 'pt' },
+    Result.succeed(Option.none()),
+  ],
+  [
+    'recategorized with topics, then the same details',
+    [reviewRequestWasCategorized, reviewRequestWasRecategorizedWithTopics],
+    { ...categorizedInput, topics: ['10010'] },
+    Result.succeed(Option.none()),
+  ],
+  [
+    'categorized with a different language',
+    [reviewRequestWasCategorized],
+    { ...categorizedInput, language: 'de' },
+    Result.succeed(Option.some(new Events.ReviewRequestWasRecategorized({ reviewRequestId, language: 'de' }))),
+  ],
+  [
+    'categorized with different topics',
+    [reviewRequestWasCategorized],
+    { ...categorizedInput, topics: ['10202'] },
+    Result.succeed(Option.some(new Events.ReviewRequestWasRecategorized({ reviewRequestId, topics: ['10202'] }))),
+  ],
+  [
+    'categorized with all different details',
+    [reviewRequestWasCategorized],
+    { ...categorizedInput, language: 'de', topics: ['13152'] },
+    Result.succeed(
+      Option.some(new Events.ReviewRequestWasRecategorized({ reviewRequestId, language: 'de', topics: ['13152'] })),
+    ),
+  ],
+])('%s', (_name, events, input, expected) => {
+  const { foldState, decide } = _.CategorizeReviewRequest
 
-      expect(state).toStrictEqual(new _.NotCategorized())
-    },
-    {
-      fastCheck: {
-        examples: [
-          [[[], reviewRequestId]], // no events
-          [[[reviewRequestWasAccepted], reviewRequestId]], // with events
-          [[[otherReviewRequestWasCategorized], reviewRequestId]], // for other review request
-        ],
-      },
-    },
-  )
+  const actual = decide(foldState(events, input), input)
 
-  it.prop(
-    'already categorized',
-    [
-      fc
-        .reviewRequestWasCategorized()
-        .map(event => Tuple.make(Array.make(event as Events.ReviewRequestEvent), event.reviewRequestId, event)),
-    ],
-    ([[events, reviewRequestId, categorized]]) => {
-      const state = _.foldState(events, reviewRequestId)
-
-      expect(state).toStrictEqual(
-        new _.HasBeenCategorized({
-          language: categorized.language,
-          topics: categorized.topics,
-        }),
-      )
-    },
-    {
-      fastCheck: {
-        examples: [
-          [[[reviewRequestWasCategorized], reviewRequestId, reviewRequestWasCategorized]], // was categorized
-          [[[reviewRequestWasAccepted, reviewRequestWasCategorized], reviewRequestId, reviewRequestWasCategorized]], // other events
-          [
-            [
-              [reviewRequestWasCategorized, otherReviewRequestWasCategorized],
-              reviewRequestId,
-              reviewRequestWasCategorized,
-            ],
-          ], // other review request too
-        ],
-      },
-    },
-  )
-
-  describe('recategorized', () => {
-    const categorized = new Events.ReviewRequestWasCategorized({
-      language: 'es',
-      topics: ['12520', '13393'],
-      reviewRequestId,
-    })
-    const recategorizedWithLanguage = new Events.ReviewRequestWasRecategorized({
-      language: 'pt',
-      reviewRequestId,
-    })
-    const recategorizedWithTopics = new Events.ReviewRequestWasRecategorized({
-      topics: ['10010'],
-      reviewRequestId,
-    })
-
-    test('with language', () => {
-      const events = [categorized, recategorizedWithLanguage]
-
-      const state = _.foldState(events, reviewRequestId)
-
-      expect(state).toStrictEqual(
-        new _.HasBeenCategorized({
-          language: recategorizedWithLanguage.language!,
-          topics: categorized.topics,
-        }),
-      )
-    })
-
-    test('with topics', () => {
-      const events = [categorized, recategorizedWithTopics]
-
-      const state = _.foldState(events, reviewRequestId)
-
-      expect(state).toStrictEqual(
-        new _.HasBeenCategorized({
-          language: categorized.language,
-          topics: recategorizedWithTopics.topics!,
-        }),
-      )
-    })
-  })
-})
-
-describe('decide', () => {
-  it.prop('has not been categorized', [command()], ([command]) => {
-    const result = _.decide(new _.NotCategorized(), command)
-
-    expect(result).toStrictEqual(
-      Result.succeed(
-        Option.some(
-          new Events.ReviewRequestWasCategorized({
-            language: command.language,
-            topics: command.topics,
-            reviewRequestId: command.reviewRequestId,
-          }),
-        ),
-      ),
-    )
-  })
-
-  describe('has already been categorized', () => {
-    it.prop('with the details', [command()], ([command]) => {
-      const result = _.decide(new _.HasBeenCategorized({ language: command.language, topics: command.topics }), command)
-
-      expect(result).toStrictEqual(Result.succeed(Option.none()))
-    })
-
-    it.prop(
-      'with a different language',
-      [
-        fc
-          .tuple(command(), fc.languageCode())
-          .filter(([command, language]) => !Equal.equals(command.language, language)),
-      ],
-      ([[command, language]]) => {
-        const result = _.decide(new _.HasBeenCategorized({ language, topics: command.topics }), command)
-
-        expect(result).toStrictEqual(
-          Result.succeed(
-            Option.some(
-              new Events.ReviewRequestWasRecategorized({
-                reviewRequestId: command.reviewRequestId,
-                language: command.language,
-              }),
-            ),
-          ),
-        )
-      },
-      {
-        fastCheck: {
-          examples: [[[{ language: 'en', topics: [], reviewRequestId }, 'de']]],
-        },
-      },
-    )
-
-    it.prop(
-      'with different topics',
-      [
-        fc
-          .tuple(command(), fc.array(fc.topicId()))
-          .filter(([command, topics]) => !Equal.equals(command.topics, topics)),
-      ],
-      ([[command, topics]]) => {
-        const result = _.decide(new _.HasBeenCategorized({ language: command.language, topics }), command)
-
-        expect(result).toStrictEqual(
-          Result.succeed(
-            Option.some(
-              new Events.ReviewRequestWasRecategorized({
-                reviewRequestId: command.reviewRequestId,
-                topics: command.topics,
-              }),
-            ),
-          ),
-        )
-      },
-      {
-        fastCheck: {
-          examples: [[[{ language: 'en', topics: ['10001'], reviewRequestId }, ['10202']]]],
-        },
-      },
-    )
-
-    it.prop(
-      'with all different',
-      [
-        fc
-          .tuple(command(), fc.languageCode(), fc.array(fc.topicId()))
-          .filter(
-            ([command, language, topics]) =>
-              !Equal.equals(command.language, language) && !Equal.equals(command.topics, topics),
-          ),
-      ],
-      ([[command, language, topics]]) => {
-        const result = _.decide(new _.HasBeenCategorized({ language, topics }), command)
-
-        expect(result).toStrictEqual(
-          Result.succeed(
-            Option.some(
-              new Events.ReviewRequestWasRecategorized({
-                reviewRequestId: command.reviewRequestId,
-                language: command.language,
-                topics: command.topics,
-              }),
-            ),
-          ),
-        )
-      },
-      {
-        fastCheck: {
-          examples: [[[{ language: 'en', topics: ['10264'], reviewRequestId }, 'de', ['13152']]]],
-        },
-      },
-    )
-  })
+  expect(actual).toStrictEqual(expected)
 })

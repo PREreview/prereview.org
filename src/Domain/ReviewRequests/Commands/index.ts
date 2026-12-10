@@ -2,7 +2,7 @@ import { Context, Effect, flow, Layer, Option, pipe, Result, Scope } from 'effec
 import type { Uuid } from '../../../types/index.ts'
 import type * as Events from '../../Events/index.ts'
 import { Commands, EventStore } from '../../Events/index.ts'
-import * as CategorizeReviewRequest from './CategorizeReviewRequest.ts'
+import { CategorizeReviewRequest } from './CategorizeReviewRequest.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
 import * as RecordEmailSentToAcknowledgeReviewRequest from './RecordEmailSentToAcknowledgeReviewRequest.ts'
@@ -18,7 +18,7 @@ export class ReviewRequestCommands extends Context.Service<
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
-    categorizeReviewRequest: CommandHandler<CategorizeReviewRequest.Command, CategorizeReviewRequest.Error>
+    categorizeReviewRequest: Commands.FromCommand<typeof CategorizeReviewRequest>
     recordReviewRequestSharedOnTheCommunitySlack: CommandHandler<
       RecordReviewRequestSharedOnTheCommunitySlack.Command,
       RecordReviewRequestSharedOnTheCommunitySlack.Error
@@ -117,12 +117,7 @@ const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Serv
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       publishReviewRequest: yield* Commands.makeCommand(PublishReviewRequest),
       withdrawReviewRequest: yield* Commands.makeCommand(WithdrawReviewRequest),
-      categorizeReviewRequest: handleCommand(
-        'ReviewRequestCommands.categorizeReviewRequest',
-        CategorizeReviewRequest.createFilter,
-        CategorizeReviewRequest.foldState,
-        CategorizeReviewRequest.decide,
-      ),
+      categorizeReviewRequest: yield* Commands.makeCommand(CategorizeReviewRequest),
       recordReviewRequestSharedOnTheCommunitySlack: handleCommand(
         'ReviewRequestCommands.recordReviewRequestSharedOnTheCommunitySlack',
         RecordReviewRequestSharedOnTheCommunitySlack.createFilter,
