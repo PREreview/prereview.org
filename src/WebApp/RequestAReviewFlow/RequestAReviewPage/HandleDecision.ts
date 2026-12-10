@@ -7,6 +7,8 @@ import type * as Decision from './Decision.ts'
 import { NotAPreprintPage } from './NotAPreprintPage.ts'
 import { RequestAPrereviewPage } from './RequestAPrereviewPage.ts'
 import * as RequestAReviewForm from './RequestAReviewForm.ts'
+import { UnknownDatasetPage } from './UnknownDatasetPage.ts'
+import { UnknownPreprintOrDatasetPage } from './UnknownPreprintOrDatasetPage.ts'
 import { UnknownPreprintPage } from './UnknownPreprintPage.ts'
 import { UnsupportedDoiPage } from './UnsupportedDoiPage.ts'
 import { UnsupportedUrlPage } from './UnsupportedUrlPage.ts'
@@ -24,6 +26,9 @@ export const handleDecision = Match.typeTags<Decision.Decision, Effect.Effect<Re
   ShowFormWithErrors: ({ form }) => Locale.useSync(locale => RequestAPrereviewPage(form, locale)),
   ShowNotAPreprint: () => Locale.useSync(locale => NotAPreprintPage(locale)),
   ShowUnknownPreprint: ({ preprint }) => Locale.useSync(locale => UnknownPreprintPage(preprint, locale)),
+  ShowUnknownDataset: ({ dataset }) => Locale.useSync(locale => UnknownDatasetPage(dataset, locale)),
+  ShowUnknownPreprintOrDataset: ({ dataset }) =>
+    Locale.useSync(locale => UnknownPreprintOrDatasetPage(dataset, locale)),
   ShowUnsupportedDoi: () => Locale.useSync(UnsupportedDoiPage),
   ShowUnsupportedUrl: () => Locale.useSync(UnsupportedUrlPage),
   ShowEmptyForm: () => Locale.useSync(locale => RequestAPrereviewPage(new RequestAReviewForm.EmptyForm(), locale)),

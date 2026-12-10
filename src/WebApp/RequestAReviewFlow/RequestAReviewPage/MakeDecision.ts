@@ -11,7 +11,7 @@ export const makeDecision = ({
 }: {
   body: UrlParams.UrlParams
   method: string
-}): Effect.Effect<Decision.Decision, never, Preprints.Preprints> =>
+}): Effect.Effect<Decision.Decision, never, Preprints.Preprints | Datasets.Datasets> =>
   pipe(
     Effect.Do,
     Effect.filterOrFail(
@@ -27,11 +27,31 @@ export const makeDecision = ({
         extractPreprintId(whichPreprint),
         Effect.andThen(resolvePreprintId),
         Effect.map(Decision.BeginFlow),
-        Effect.catchTag(['ShowNotAPreprint', 'ShowUnsupportedDoi', 'ShowUnsupportedUrl'], decision =>
-          Option.match(findDatasetId(whichPreprint), {
-            onNone: () => Effect.fail(decision),
-            onSome: dataset => Effect.succeed(Decision.BeginFlowForADataset(dataset)),
-          }),
+        Effect.catchTag(
+          ['ShowNotAPreprint', 'ShowUnsupportedDoi', 'ShowUnsupportedUrl'],
+          (
+            decision,
+          ): Effect.Effect<
+            Decision.BeginFlowForADataset,
+            | Decision.ShowNotAPreprint
+            | Decision.ShowUnsupportedDoi
+            | Decision.ShowUnsupportedUrl
+            | Decision.ShowUnknownDataset
+            | Decision.ShowError,
+            Datasets.Datasets
+          > =>
+            Option.match(findDatasetId(whichPreprint), {
+              onNone: () => Effect.fail(decision),
+              onSome: resolveDatasetId,
+            }),
+        ),
+        Effect.catchTag('ShowUnknownPreprint', decision =>
+          Effect.fail(
+            Option.match(findDatasetId(whichPreprint), {
+              onNone: () => decision,
+              onSome: Decision.ShowUnknownPreprintOrDataset,
+            }),
+          ),
         ),
       ),
     ),
@@ -51,6 +71,23 @@ const resolvePreprintId = (
       NotAPreprint: () => Effect.fail(Decision.ShowNotAPreprint),
       PreprintIsNotFound: () => Effect.fail(Decision.ShowUnknownPreprint(Array.headNonEmpty(preprintIds))),
       PreprintIsUnavailable: () => Effect.fail(Decision.ShowError),
+    }),
+  )
+
+const resolveDatasetId = (
+  datasetId: Datasets.DatasetId,
+): Effect.Effect<
+  Decision.BeginFlowForADataset,
+  Decision.ShowNotAPreprint | Decision.ShowUnknownDataset | Decision.ShowError,
+  Datasets.Datasets
+> =>
+  pipe(
+    Datasets.resolveDatasetId(datasetId),
+    Effect.map(Decision.BeginFlowForADataset),
+    Effect.catchTags({
+      DatasetIsNotFound: () => Effect.fail(Decision.ShowUnknownDataset(datasetId)),
+      DatasetIsUnavailable: () => Effect.fail(Decision.ShowError),
+      NotADataset: () => Effect.fail(Decision.ShowNotAPreprint),
     }),
   )
 

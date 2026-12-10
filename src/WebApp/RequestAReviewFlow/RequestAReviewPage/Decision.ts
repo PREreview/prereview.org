@@ -8,6 +8,8 @@ export type Decision =
   | ShowError
   | ShowNotAPreprint
   | ShowUnknownPreprint
+  | ShowUnknownDataset
+  | ShowUnknownPreprintOrDataset
   | ShowUnsupportedDoi
   | ShowUnsupportedUrl
   | ShowFormWithErrors
@@ -34,6 +36,16 @@ export interface ShowNotAPreprint {
 export interface ShowUnknownPreprint {
   _tag: 'ShowUnknownPreprint'
   preprint: IndeterminatePreprintId
+}
+
+export interface ShowUnknownDataset {
+  _tag: 'ShowUnknownDataset'
+  dataset: Datasets.DatasetId
+}
+
+export interface ShowUnknownPreprintOrDataset {
+  _tag: 'ShowUnknownPreprintOrDataset'
+  dataset: Datasets.DatasetId
 }
 
 export interface ShowUnsupportedDoi {
@@ -67,6 +79,16 @@ export const ShowNotAPreprint: ShowNotAPreprint = { _tag: 'ShowNotAPreprint' }
 export const ShowUnknownPreprint = (preprint: IndeterminatePreprintId): ShowUnknownPreprint => ({
   _tag: 'ShowUnknownPreprint',
   preprint,
+})
+
+export const ShowUnknownDataset = (dataset: Datasets.DatasetId): ShowUnknownDataset => ({
+  _tag: 'ShowUnknownDataset',
+  dataset,
+})
+
+export const ShowUnknownPreprintOrDataset = (dataset: Datasets.DatasetId): ShowUnknownPreprintOrDataset => ({
+  _tag: 'ShowUnknownPreprintOrDataset',
+  dataset,
 })
 
 export const ShowUnsupportedDoi: ShowUnsupportedDoi = { _tag: 'ShowUnsupportedDoi' }

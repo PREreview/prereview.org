@@ -31,6 +31,39 @@ describe('handleDecision', () => {
     }).pipe(Effect.provide(Layer.succeed(Locale, locale))),
   )
 
+  it.effect.prop('with a ShowUnknownDataset decision', [fc.datasetId(), fc.supportedLocale()], ([dataset, locale]) =>
+    Effect.gen(function* () {
+      const actual = yield* _.handleDecision({ _tag: 'ShowUnknownDataset', dataset })
+
+      expect(actual).toStrictEqual({
+        _tag: 'PageResponse',
+        status: StatusCodes.BadRequest,
+        title: expect.anything(),
+        main: expect.anything(),
+        skipToLabel: 'main',
+        js: [],
+      })
+    }).pipe(Effect.provide(Layer.succeed(Locale, locale))),
+  )
+
+  it.effect.prop(
+    'with a ShowUnknownPreprintOrDataset decision',
+    [fc.zenodoDatasetId(), fc.supportedLocale()],
+    ([dataset, locale]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.handleDecision({ _tag: 'ShowUnknownPreprintOrDataset', dataset })
+
+        expect(actual).toStrictEqual({
+          _tag: 'PageResponse',
+          status: StatusCodes.BadRequest,
+          title: expect.anything(),
+          main: expect.anything(),
+          skipToLabel: 'main',
+          js: [],
+        })
+      }).pipe(Effect.provide(Layer.succeed(Locale, locale))),
+  )
+
   it.effect.prop('with a ShowError decision', [fc.supportedLocale()], ([locale]) =>
     Effect.gen(function* () {
       const actual = yield* _.handleDecision({ _tag: 'ShowError' })

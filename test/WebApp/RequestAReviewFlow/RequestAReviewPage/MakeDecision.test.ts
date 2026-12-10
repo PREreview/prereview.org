@@ -37,8 +37,81 @@ describe('makeDecision', () => {
 
           expect(actual).toStrictEqual({ _tag: 'BeginFlowForADataset', dataset: expected })
         }).pipe(
-          Effect.provide(Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new Preprints.NotAPreprint({}) })),
+          Effect.provide([
+            Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new Preprints.NotAPreprint({}) }),
+            Layer.mock(Datasets.Datasets, { resolveDatasetId: Effect.succeed }),
+          ]),
         ),
+    )
+
+    it.effect.prop(
+      'when the dataset is not found',
+      [
+        fc.oneof(
+          fc.datasetId().map(id => Tuple.make(id.value.toString(), id)),
+          fc.supportedDatasetUrl().map(([url, id]) => Tuple.make(url.href, id)),
+        ),
+      ],
+      ([[value, dataset]]) =>
+        Effect.gen(function* () {
+          const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
+
+          expect(actual).toStrictEqual({ _tag: 'ShowUnknownDataset', dataset })
+        }).pipe(
+          Effect.provide([
+            Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new Preprints.NotAPreprint({}) }),
+            Layer.mock(Datasets.Datasets, {
+              resolveDatasetId: datasetId => new Datasets.DatasetIsNotFound({ datasetId }),
+            }),
+          ]),
+        ),
+    )
+
+    it.effect.prop(
+      'when it is neither a preprint nor a dataset',
+      [fc.datasetId().map(id => id.value.toString())],
+      ([value]) =>
+        Effect.gen(function* () {
+          const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
+
+          expect(actual).toStrictEqual({ _tag: 'ShowNotAPreprint' })
+        }).pipe(
+          Effect.provide([
+            Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new Preprints.NotAPreprint({}) }),
+            Layer.mock(Datasets.Datasets, { resolveDatasetId: datasetId => new Datasets.NotADataset({ datasetId }) }),
+          ]),
+        ),
+    )
+
+    it.effect.prop("when the dataset can't be loaded", [fc.datasetId().map(id => id.value.toString())], ([value]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
+
+        expect(actual).toStrictEqual({ _tag: 'ShowError' })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new Preprints.NotAPreprint({}) }),
+          Layer.mock(Datasets.Datasets, {
+            resolveDatasetId: datasetId => new Datasets.DatasetIsUnavailable({ datasetId }),
+          }),
+        ]),
+      ),
+    )
+
+    it.effect.prop('when it could be a preprint or a dataset but is not found', [fc.zenodoDatasetId()], ([dataset]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.makeDecision({
+          body: UrlParams.fromInput({ whichPreprint: dataset.value }),
+          method: 'POST',
+        })
+
+        expect(actual).toStrictEqual({ _tag: 'ShowUnknownPreprintOrDataset', dataset })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new PreprintIsNotFound({}) }),
+          Layer.mock(Datasets.Datasets, {}),
+        ]),
+      ),
     )
 
     it.effect.prop(
@@ -65,7 +138,7 @@ describe('makeDecision', () => {
 
           const actual = yield* Effect.provide(
             _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' }),
-            Layer.mock(Preprints.Preprints, { resolvePreprintId }),
+            [Layer.mock(Preprints.Preprints, { resolvePreprintId }), Layer.mock(Datasets.Datasets, {})],
           )
 
           expect(actual).toStrictEqual({ _tag: 'BeginFlow', preprint: preprintId })
@@ -121,8 +194,14 @@ describe('makeDecision', () => {
       'when the preprint is not found',
       [
         fc.oneof(
-          fc.indeterminatePreprintIdWithDoi().map(id => Tuple.make(id.value, Array.of(id))),
-          fc.supportedPreprintUrl().map(([url, id]) => Tuple.make(url.href, id)),
+          fc
+            .indeterminatePreprintIdWithDoi()
+            .filter(id => !Datasets.isDatasetDoi(id.value))
+            .map(id => Tuple.make(id.value, Array.of(id))),
+          fc
+            .supportedPreprintUrl()
+            .filter(([url]) => Option.isNone(Datasets.fromUrl(url)))
+            .map(([url, id]) => Tuple.make(url.href, id)),
         ),
       ],
       ([[value, preprint]]) =>
@@ -134,7 +213,10 @@ describe('makeDecision', () => {
             preprint: expect.objectContaining({ value: preprint[0].value }),
           })
         }).pipe(
-          Effect.provide(Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new PreprintIsNotFound({}) })),
+          Effect.provide([
+            Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new PreprintIsNotFound({}) }),
+            Layer.mock(Datasets.Datasets, {}),
+          ]),
         ),
     )
 
@@ -154,7 +236,12 @@ describe('makeDecision', () => {
           const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
 
           expect(actual).toStrictEqual({ _tag: 'ShowNotAPreprint' })
-        }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new NotAPreprint({}) }))),
+        }).pipe(
+          Effect.provide([
+            Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new NotAPreprint({}) }),
+            Layer.mock(Datasets.Datasets, {}),
+          ]),
+        ),
     )
 
     it.effect.prop(
@@ -171,7 +258,10 @@ describe('makeDecision', () => {
 
           expect(actual).toStrictEqual({ _tag: 'ShowError' })
         }).pipe(
-          Effect.provide(Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new PreprintIsUnavailable({}) })),
+          Effect.provide([
+            Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new PreprintIsUnavailable({}) }),
+            Layer.mock(Datasets.Datasets, {}),
+          ]),
         ),
     )
 
@@ -180,7 +270,7 @@ describe('makeDecision', () => {
         const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
 
         expect(actual).toStrictEqual({ _tag: 'ShowUnsupportedDoi' })
-      }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, {}))),
+      }).pipe(Effect.provide([Layer.mock(Preprints.Preprints, {}), Layer.mock(Datasets.Datasets, {})])),
     )
 
     it.effect.prop(
@@ -196,7 +286,7 @@ describe('makeDecision', () => {
           const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
 
           expect(actual).toStrictEqual({ _tag: 'ShowUnsupportedUrl' })
-        }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, {}))),
+        }).pipe(Effect.provide([Layer.mock(Preprints.Preprints, {}), Layer.mock(Datasets.Datasets, {})])),
     )
 
     it.effect.prop(
@@ -212,7 +302,7 @@ describe('makeDecision', () => {
               whichPreprint: Result.fail(new RequestAReviewForm.Invalid({ value: whichPreprint })),
             }),
           })
-        }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, {}))),
+        }).pipe(Effect.provide([Layer.mock(Preprints.Preprints, {}), Layer.mock(Datasets.Datasets, {})])),
     )
 
     it.effect.prop(
@@ -233,7 +323,7 @@ describe('makeDecision', () => {
               whichPreprint: Result.fail(new RequestAReviewForm.Missing()),
             }),
           })
-        }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, {}))),
+        }).pipe(Effect.provide([Layer.mock(Preprints.Preprints, {}), Layer.mock(Datasets.Datasets, {})])),
     )
   })
 
@@ -245,6 +335,6 @@ describe('makeDecision', () => {
         const actual = yield* _.makeDecision({ body, method })
 
         expect(actual).toStrictEqual({ _tag: 'ShowEmptyForm' })
-      }).pipe(Effect.provide(Layer.mock(Preprints.Preprints, {}))),
+      }).pipe(Effect.provide([Layer.mock(Preprints.Preprints, {}), Layer.mock(Datasets.Datasets, {})])),
   )
 })
