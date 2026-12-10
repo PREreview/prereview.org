@@ -106,7 +106,7 @@ export const createDatasetReviewsPage = ({
         hasAReviewRequest
           ? html`
               <div class="inset">
-                <p><span ${languageAttributesFor('en')}>A review of this dataset has been requested.</span></p>
+                <p>${t('aReviewHasBeenRequested')()}</p>
               </div>
             `
           : ''
@@ -117,9 +117,7 @@ export const createDatasetReviewsPage = ({
           >${t('writeAPrereview')()}</a
         >
 
-        <a href="${Routes.RequestAReviewOfThisDataset.href({ datasetId: dataset.id })}"
-          ><span ${languageAttributesFor('en')}>Request a PREreview</span></a
-        >
+        <a href="${Routes.RequestAReviewOfThisDataset.href({ datasetId: dataset.id })}">${t('requestAPrereview')()}</a>
       </div>
 
       ${Array.match(datasetReviews, {

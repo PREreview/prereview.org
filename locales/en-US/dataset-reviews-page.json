@@ -35,6 +35,14 @@
     "message": "Write a PREreview",
     "description": "Text for a button that takes the user to the page for writing a dataset review."
   },
+  "requestAPrereview": {
+    "message": "Request a PREreview",
+    "description": "Text for a link that takes the user to the page for requesting a review of the dataset."
+  },
+  "aReviewHasBeenRequested": {
+    "message": "A review of this dataset has been requested.",
+    "description": "Notice shown when someone has requested a review of the dataset."
+  },
   "prereviewTitle": {
     "message": "PREreview by {author}",
     "description": "Title for a dataset review by a single author."
