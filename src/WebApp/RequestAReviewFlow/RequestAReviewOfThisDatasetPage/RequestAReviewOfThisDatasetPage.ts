@@ -28,10 +28,7 @@ export const RequestAReviewOfThisDatasetPage = ({
     main: html`
       <h1>${t('requestAPrereview')()}</h1>
 
-      <p ${languageAttributesFor('en')}>
-        You can request a PREreview of ${datasetTitle}. A PREreview is a review of a dataset and can vary from a few
-        sentences to a lengthy report.
-      </p>
+      <p>${t('youCanRequestAPrereviewOfADataset')({ datasetTitle })}</p>
 
       ${Boolean.match(isLoggedIn, {
         onTrue: () => '',

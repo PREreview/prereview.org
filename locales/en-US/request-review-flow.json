@@ -163,6 +163,10 @@
     "message": "You can request a PREreview of {preprintTitle}. A PREreview is a review of a preprint and can vary from a few sentences to a lengthy report, similar to a journal-organized peer-review report.",
     "description": "Text shown alongside the heading “Request a PREreview” that explains what a PREreview is."
   },
+  "youCanRequestAPrereviewOfADataset": {
+    "message": "You can request a PREreview of {datasetTitle}. A PREreview is a review of a dataset and can vary from a few sentences to a lengthy report.",
+    "description": "Text shown alongside the heading “Request a PREreview” that explains what a PREreview of a dataset is."
+  },
   "beforeYouStart": {
     "message": "Before you start",
     "description": "Heading for the section on the “Request a PREreview” page that explains what the user needs to know before they start their request."
