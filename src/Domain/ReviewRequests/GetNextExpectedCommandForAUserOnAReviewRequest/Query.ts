@@ -1,5 +1,5 @@
-import { Array, Result, type Types } from 'effect'
-import type { Uuid } from '../../../types/index.ts'
+import { Array, Result, Schema, type Types } from 'effect'
+import { Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
@@ -18,9 +18,9 @@ const createFilter = ({ reviewRequestId }: Input) =>
     predicates: { reviewRequestId },
   })
 
-export interface Input {
-  reviewRequestId: Uuid.Uuid
-}
+export type Input = typeof Input.Type
+
+const Input = Schema.Struct({ reviewRequestId: Uuid.UuidSchema })
 
 export type Result = Result.Result<
   NextExpectedCommand,
@@ -56,8 +56,9 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
     return 'PublishReviewRequest'
   })
 
-export const GetNextExpectedCommandForAUserOnAReviewRequest = Queries.OnDemandQuery({
-  name: 'ReviewRequestQueries.getNextExpectedCommandForAUserOnAReviewRequest',
+export const Query = Queries.OnDemandQuery({
+  name: 'ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest.Query',
+  inputSchema: Input,
   createFilter,
   query,
 })

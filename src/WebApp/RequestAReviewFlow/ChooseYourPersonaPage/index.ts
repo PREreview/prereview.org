@@ -2,11 +2,7 @@ import { Effect, Match } from 'effect'
 import type { UrlParams } from 'effect/http'
 import { Locale } from '../../../Context.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
-import {
-  getNextExpectedCommandForAUserOnAReviewRequest,
-  type ReviewRequestQueries,
-  ReviewRequests,
-} from '../../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -80,7 +76,7 @@ export const ChooseYourPersonaSubmission: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  ReviewRequests | ReviewRequestQueries | Prereviewers.Prereviewers | Locale
+  ReviewRequests | Prereviewers.Prereviewers | Locale
 > = Effect.fn('RequestAReviewFlow.ChooseYourPersonaSubmission')(
   function* ({ body, reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
@@ -97,7 +93,7 @@ export const ChooseYourPersonaSubmission: ({
       CompletedForm: Effect.fnUntraced(function* (form: ChooseYourPersonaForm.CompletedForm) {
         yield* ReviewRequests.choosePersona({ persona: form.chooseYourPersona, reviewRequestId })
 
-        const nextExpectedCommand = yield* getNextExpectedCommandForAUserOnAReviewRequest({
+        const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({
           reviewRequestId,
         })
 
@@ -130,7 +126,6 @@ export const ChooseYourPersonaSubmission: ({
       ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnableToGetPersona: () => HavingProblemsPage,
       UnableToHandleCommand: () => HavingProblemsPage,
-      UnableToQuery: () => HavingProblemsPage,
       UnknownReviewRequest: () => PageNotFound,
       UserIsNotLoggedIn: () =>
         Effect.succeed(LogInResponse({ location: Routes.RequestAReviewChooseYourPersona.href({ reviewRequestId }) })),

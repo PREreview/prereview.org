@@ -2,8 +2,8 @@ import { Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/GetNextExpectedCommandForAUserOnAReviewRequest/Query.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Queries/GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 import { Doi, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
@@ -104,7 +104,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.ReviewRequestEvent>, _.Result]>
     Result.fail(new ReviewRequests.ReviewRequestHasBeenPublished({})),
   ],
 ])('%s', (_name, input, events, expected) => {
-  const { query } = _.GetNextExpectedCommandForAUserOnAReviewRequest
+  const { query } = _.Query
 
   const actual = query(events, input)
 

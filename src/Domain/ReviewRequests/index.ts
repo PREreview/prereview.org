@@ -5,6 +5,7 @@ export {
   RecentPreprintReviewRequest,
   type RecentReviewRequest,
 } from './GetFiveMostRecent/index.ts'
+export type { NextExpectedCommand } from './GetNextExpectedCommandForAUserOnAReviewRequest/index.ts'
 export type { ReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
 export type { ReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 export type { ReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'

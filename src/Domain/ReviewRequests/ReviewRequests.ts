@@ -8,6 +8,7 @@ import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesARev
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
 import { GetContactAddressForAReviewRequest } from './GetContactAddressForAReviewRequest/index.ts'
 import { GetFiveMostRecent } from './GetFiveMostRecent/index.ts'
+import { GetNextExpectedCommandForAUserOnAReviewRequest } from './GetNextExpectedCommandForAUserOnAReviewRequest/index.ts'
 import { GetPersonaChoice } from './GetPersonaChoice/index.ts'
 import { GetReviewRequestReadyToBePublished } from './GetReviewRequestReadyToBePublished/index.ts'
 import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/index.ts'
@@ -39,6 +40,7 @@ export class ReviewRequests extends Context.Service<
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
     getContactAddressForAReviewRequest: GetContactAddressForAReviewRequest
     getFiveMostRecent: GetFiveMostRecent
+    getNextExpectedCommandForAUserOnAReviewRequest: GetNextExpectedCommandForAUserOnAReviewRequest
     getPersonaChoice: GetPersonaChoice
     getReviewRequestReadyToBePublished: GetReviewRequestReadyToBePublished
     getReviewRequestToAcknowledge: GetReviewRequestToAcknowledge
@@ -89,6 +91,10 @@ export class ReviewRequests extends Context.Service<
   static readonly getContactAddressForAReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['getContactAddressForAReviewRequest']>
   ) => ReviewRequests.use(service => service.getContactAddressForAReviewRequest(...args))
+
+  static readonly getNextExpectedCommandForAUserOnAReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['getNextExpectedCommandForAUserOnAReviewRequest']>
+  ) => ReviewRequests.use(service => service.getNextExpectedCommandForAUserOnAReviewRequest(...args))
 
   static readonly getPersonaChoice = (...args: Parameters<(typeof ReviewRequests.Service)['getPersonaChoice']>) =>
     ReviewRequests.use(service => service.getPersonaChoice(...args))
@@ -173,6 +179,7 @@ export const layer = pipe(
         getReviewRequestToShareOnTheCommunitySlack: yield* GetReviewRequestToShareOnTheCommunitySlack,
         getContactAddressForAReviewRequest: yield* GetContactAddressForAReviewRequest,
         getFiveMostRecent: yield* GetFiveMostRecent,
+        getNextExpectedCommandForAUserOnAReviewRequest: yield* GetNextExpectedCommandForAUserOnAReviewRequest,
         getPersonaChoice: yield* GetPersonaChoice,
         hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
         listForPrereviewer: yield* ListForPrereviewer,

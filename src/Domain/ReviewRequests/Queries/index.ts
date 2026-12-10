@@ -1,7 +1,6 @@
 import { Context, Effect, Layer } from 'effect'
 import { type EventStore, Queries, type StatefulQueries } from '../../Events/index.ts'
 import { FindReviewRequestsNeedingCategorization } from './FindReviewRequestsNeedingCategorization.ts'
-import { GetNextExpectedCommandForAUserOnAReviewRequest } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 import { GetReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
 import { ListAllPublishedReviewRequestsForStats } from './ListAllPublishedReviewRequestsForStats.ts'
 import { ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications } from './ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications.ts'
@@ -9,9 +8,6 @@ import { ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotificat
 export class ReviewRequestQueries extends Context.Service<
   ReviewRequestQueries,
   {
-    getNextExpectedCommandForAUserOnAReviewRequest: Queries.FromOnDemandQuery<
-      typeof GetNextExpectedCommandForAUserOnAReviewRequest
-    >
     getReceivedReviewRequest: Queries.FromOnDemandQuery<typeof GetReceivedReviewRequest>
     findReviewRequestsNeedingCategorization: Queries.FromOnDemandQuery<typeof FindReviewRequestsNeedingCategorization>
     listAllPublishedReviewRequestsForStats: Queries.FromStatefulQuery<typeof ListAllPublishedReviewRequestsForStats>
@@ -20,10 +16,6 @@ export class ReviewRequestQueries extends Context.Service<
     >
   }
 >()('ReviewRequestQueries') {}
-
-export const getNextExpectedCommandForAUserOnAReviewRequest = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']>
-) => ReviewRequestQueries.use(service => service.getNextExpectedCommandForAUserOnAReviewRequest(...args))
 
 export const getReceivedReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['getReceivedReviewRequest']>
@@ -46,7 +38,6 @@ export const listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotif
     service.listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications(...args),
   )
 
-export type { NextExpectedCommand } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 export type { ReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
 export { ReviewRequestForStats } from './ListAllPublishedReviewRequestsForStats.ts'
 
@@ -56,9 +47,6 @@ const makeReviewRequestQueries: Effect.Effect<
   EventStore.EventStore | StatefulQueries.StatefulQueries
 > = Effect.gen(function* () {
   return {
-    getNextExpectedCommandForAUserOnAReviewRequest: yield* Queries.makeOnDemandQuery(
-      GetNextExpectedCommandForAUserOnAReviewRequest,
-    ),
     getReceivedReviewRequest: yield* Queries.makeOnDemandQuery(GetReceivedReviewRequest),
     findReviewRequestsNeedingCategorization: yield* Queries.makeOnDemandQuery(FindReviewRequestsNeedingCategorization),
     listAllPublishedReviewRequestsForStats: yield* Queries.makeStatefulQuery(ListAllPublishedReviewRequestsForStats),

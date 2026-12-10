@@ -1,11 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { Locale } from '../../../src/Context.ts'
 import * as Preprints from '../../../src/Domain/Preprints/index.ts'
-import {
-  ReviewRequestQueries,
-  ReviewRequests,
-  ReviewRequestWasAlreadyStarted,
-} from '../../../src/Domain/ReviewRequests/index.ts'
+import { ReviewRequests, ReviewRequestWasAlreadyStarted } from '../../../src/Domain/ReviewRequests/index.ts'
 import * as Commands from '../../../src/EventSourcing/Commands.ts'
 import * as StatusCodes from '../../../src/StatusCodes.ts'
 import { RouteForCommand } from '../../../src/WebApp/RequestAReviewFlow/RouteForCommand.ts'
@@ -35,13 +31,16 @@ describe('requestReviewStart', () => {
               (typeof ReviewRequests.Service)['findReviewRequestByAPrereviewer']
             >(() => Effect.succeedNone)
             const getNextExpectedCommandForAUserOnAReviewRequest = vi.fn<
-              (typeof ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']
+              (typeof ReviewRequests.Service)['getNextExpectedCommandForAUserOnAReviewRequest']
             >(() => Effect.succeed(nextExpectedCommand))
             const startReviewRequest = vi.fn<(typeof ReviewRequests.Service)['startReviewRequest']>(() => Effect.void)
 
             const actual = yield* Effect.provide(_.StartNow({ preprintId }), [
-              Layer.mock(ReviewRequests, { findReviewRequestByAPrereviewer, startReviewRequest }),
-              Layer.mock(ReviewRequestQueries, { getNextExpectedCommandForAUserOnAReviewRequest }),
+              Layer.mock(ReviewRequests, {
+                findReviewRequestByAPrereviewer,
+                startReviewRequest,
+                getNextExpectedCommandForAUserOnAReviewRequest,
+              }),
             ])
 
             expect(actual).toStrictEqual({
@@ -108,7 +107,6 @@ describe('requestReviewStart', () => {
                 findReviewRequestByAPrereviewer: () => Effect.succeedNone,
                 startReviewRequest: () => error,
               }),
-              Layer.mock(ReviewRequestQueries, {}),
               Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
             ]),
           ),
@@ -141,7 +139,6 @@ describe('requestReviewStart', () => {
             Layer.mock(ReviewRequests, {
               findReviewRequestByAPrereviewer: () => Effect.succeedSome(reviewRequest),
             }),
-            Layer.mock(ReviewRequestQueries, {}),
             Layer.mock(Uuid.GenerateUuid, {}),
           ]),
         ),
@@ -178,8 +175,6 @@ describe('requestReviewStart', () => {
             Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
             Layer.mock(ReviewRequests, {
               findReviewRequestByAPrereviewer: () => Effect.succeedSome(reviewRequest),
-            }),
-            Layer.mock(ReviewRequestQueries, {
               getNextExpectedCommandForAUserOnAReviewRequest: () => Effect.succeed(nextExpectedCommand),
             }),
             Layer.mock(Uuid.GenerateUuid, {}),
@@ -204,7 +199,6 @@ describe('requestReviewStart', () => {
           Layer.succeed(Locale, locale),
           Layer.mock(Preprints.Preprints, {}),
           Layer.mock(ReviewRequests, {}),
-          Layer.mock(ReviewRequestQueries, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
         ]),
       ),

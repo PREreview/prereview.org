@@ -1,11 +1,7 @@
 import { Effect, Match, Option } from 'effect'
 import { Locale } from '../../../Context.ts'
 import * as Datasets from '../../../Domain/Datasets/index.ts'
-import {
-  getNextExpectedCommandForAUserOnAReviewRequest,
-  type ReviewRequestQueries,
-  ReviewRequests,
-} from '../../../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import * as Routes from '../../../routes.ts'
 import { Temporal, Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -22,7 +18,7 @@ export const StartNowForADataset: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse,
   never,
-  ReviewRequests | ReviewRequestQueries | Datasets.Datasets | Locale | Uuid.GenerateUuid
+  ReviewRequests | Datasets.Datasets | Locale | Uuid.GenerateUuid
 > = Effect.fn('RequestAReviewFlow.StartNowForADataset')(
   function* ({ datasetId }) {
     const user = yield* EnsureUserIsLoggedIn
@@ -48,7 +44,7 @@ export const StartNowForADataset: ({
             requesterId: user.orcid,
           })
 
-          const nextExpectedCommand = yield* getNextExpectedCommandForAUserOnAReviewRequest({
+          const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({
             reviewRequestId,
           })
 
@@ -61,7 +57,7 @@ export const StartNowForADataset: ({
           Effect.succeed(RedirectResponse({ location: Routes.RequestAReviewPublished.href({ reviewRequestId: id }) })),
         ReviewRequestPendingPublication: Effect.fnUntraced(
           function* (reviewRequest) {
-            const nextExpectedCommand = yield* getNextExpectedCommandForAUserOnAReviewRequest({
+            const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({
               reviewRequestId: reviewRequest.id,
             })
 
@@ -79,7 +75,6 @@ export const StartNowForADataset: ({
       ReviewRequestWasAlreadyStarted: () => HavingProblemsPage,
       ReviewRequestsAreUnavailable: () => HavingProblemsPage,
       UnableToHandleCommand: () => HavingProblemsPage,
-      UnableToQuery: () => HavingProblemsPage,
       UserIsNotLoggedIn: () =>
         Effect.succeed(LogInResponse({ location: Routes.RequestAReviewStartNowForADataset.href({ datasetId }) })),
     }),
