@@ -2,6 +2,7 @@ import { Context, Effect, Layer, pipe } from 'effect'
 import { Commands as EventCommands } from '../Events/index.ts'
 import { AcceptReviewRequest } from './AcceptReviewRequest/index.ts'
 import { CategorizeReviewRequest } from './CategorizeReviewRequest/index.ts'
+import { ChoosePersona } from './ChoosePersona/index.ts'
 import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications/index.ts'
@@ -30,6 +31,7 @@ export class ReviewRequests extends Context.Service<
   {
     acceptReviewRequest: AcceptReviewRequest
     categorizeReviewRequest: CategorizeReviewRequest
+    choosePersona: ChoosePersona
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
     doesAReviewRequestNeedADecisionOnReviewNotifications: DoesAReviewRequestNeedADecisionOnReviewNotifications
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
@@ -58,6 +60,9 @@ export class ReviewRequests extends Context.Service<
   static readonly categorizeReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['categorizeReviewRequest']>
   ) => ReviewRequests.use(service => service.categorizeReviewRequest(...args))
+
+  static readonly choosePersona = (...args: Parameters<(typeof ReviewRequests.Service)['choosePersona']>) =>
+    ReviewRequests.use(service => service.choosePersona(...args))
 
   static readonly doesADatasetHaveAReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['doesADatasetHaveAReviewRequest']>
@@ -144,6 +149,7 @@ export const layer = pipe(
       return {
         acceptReviewRequest: yield* AcceptReviewRequest,
         categorizeReviewRequest: yield* CategorizeReviewRequest,
+        choosePersona: yield* ChoosePersona,
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
         doesAReviewRequestNeedADecisionOnReviewNotifications:
           yield* DoesAReviewRequestNeedADecisionOnReviewNotifications,

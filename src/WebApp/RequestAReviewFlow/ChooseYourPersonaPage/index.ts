@@ -76,11 +76,7 @@ export const ChooseYourPersonaSubmission: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse,
   never,
-  | ReviewRequests.ReviewRequests
-  | ReviewRequests.ReviewRequestCommands
-  | ReviewRequests.ReviewRequestQueries
-  | Prereviewers.Prereviewers
-  | Locale
+  ReviewRequests.ReviewRequests | ReviewRequests.ReviewRequestQueries | Prereviewers.Prereviewers | Locale
 > = Effect.fn('RequestAReviewFlow.ChooseYourPersonaSubmission')(
   function* ({ body, reviewRequestId }) {
     const user = yield* EnsureUserIsLoggedIn
@@ -95,7 +91,7 @@ export const ChooseYourPersonaSubmission: ({
 
     return yield* Match.valueTags(form, {
       CompletedForm: Effect.fnUntraced(function* (form: ChooseYourPersonaForm.CompletedForm) {
-        yield* ReviewRequests.choosePersona({ persona: form.chooseYourPersona, reviewRequestId })
+        yield* ReviewRequests.ReviewRequests.choosePersona({ persona: form.chooseYourPersona, reviewRequestId })
 
         const nextExpectedCommand = yield* ReviewRequests.getNextExpectedCommandForAUserOnAReviewRequest({
           reviewRequestId,

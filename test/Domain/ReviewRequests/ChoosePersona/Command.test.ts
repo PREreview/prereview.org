@@ -2,7 +2,7 @@ import { Option, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/ChoosePersona.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/ChoosePersona/Command.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { describe, expect, it } from '../../../vitest.ts'
@@ -106,7 +106,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['imported from a preprint server', [importedFromPreprintServer]],
 ])('review request has never been started (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.ChoosePersona
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -122,7 +122,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['other chosen', [started2, chosen4]],
 ])('persona has not been chosen (%s)', (_case, events) => {
   it('chooses the persona', () => {
-    const { foldState, decide } = _.ChoosePersona
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -147,7 +147,7 @@ describe('persona has been chosen', () => {
     ['twice', [started2, chosen1, chosen2]],
   ])('with a different persona (%s)', (_case, events) => {
     it('chooses the persona', () => {
-      const { foldState, decide } = _.ChoosePersona
+      const { foldState, decide } = _.Command
 
       const state = foldState(events, input)
 
@@ -171,7 +171,7 @@ describe('persona has been chosen', () => {
     ['twice', [started2, chosen1, chosen2, chosen3]],
   ])('with the same persona (%s)', (_case, events) => {
     it('does nothing', () => {
-      const { foldState, decide } = _.ChoosePersona
+      const { foldState, decide } = _.Command
 
       const state = foldState(events, input)
 
@@ -188,7 +188,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['for a dataset', [startedForADataset, published]],
 ])('review request has been published (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.ChoosePersona
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 

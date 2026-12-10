@@ -88,8 +88,8 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     HasBeenPublished: () => Result.fail(new Errors.ReviewRequestHasBeenPublished({})),
   })
 
-export const ChoosePersona = Commands.Command({
-  name: 'ReviewRequestCommands.choosePersona',
+export const Command = Commands.Command({
+  name: 'ReviewRequests.choosePersona',
   createFilter,
   foldState,
   decide,
