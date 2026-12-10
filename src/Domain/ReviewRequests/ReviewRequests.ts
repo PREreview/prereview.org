@@ -1,5 +1,4 @@
 import { Context, Effect, Layer, pipe } from 'effect'
-import { Commands as EventCommands } from '../Events/index.ts'
 import { AcceptReviewRequest } from './AcceptReviewRequest/index.ts'
 import { CategorizeReviewRequest } from './CategorizeReviewRequest/index.ts'
 import { ChoosePersona } from './ChoosePersona/index.ts'
@@ -18,7 +17,7 @@ import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
 import { PublishReviewRequest } from './PublishReviewRequest/index.ts'
 import * as Queries from './Queries/index.ts'
 import { ReceiveReviewRequest } from './ReceiveReviewRequest/index.ts'
-import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
+import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject/index.ts'
 import { RecordEmailSentToAcknowledgeReviewRequest } from './RecordEmailSentToAcknowledgeReviewRequest/index.ts'
 import { RecordFailureToCategorizeReviewRequest } from './RecordFailureToCategorizeReviewRequest/index.ts'
 import { RecordReviewRequestSharedOnTheCommunitySlack } from './RecordReviewRequestSharedOnTheCommunitySlack/index.ts'
@@ -46,7 +45,7 @@ export class ReviewRequests extends Context.Service<
     hasReviewRequestBeenPublished: HasReviewRequestBeenPublished
     listForPrereviewer: ListForPrereviewer
     receiveReviewRequest: ReceiveReviewRequest
-    recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
+    recognizeReviewRequestSubject: RecognizeReviewRequestSubject
     publishReviewRequest: PublishReviewRequest
     recordEmailSentToAcknowledgeReviewRequest: RecordEmailSentToAcknowledgeReviewRequest
     recordFailureToCategorizeReviewRequest: RecordFailureToCategorizeReviewRequest
@@ -171,7 +170,7 @@ export const layer = pipe(
         hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
         listForPrereviewer: yield* ListForPrereviewer,
         receiveReviewRequest: yield* ReceiveReviewRequest,
-        recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
+        recognizeReviewRequestSubject: yield* RecognizeReviewRequestSubject,
         publishReviewRequest: yield* PublishReviewRequest,
         recordEmailSentToAcknowledgeReviewRequest: yield* RecordEmailSentToAcknowledgeReviewRequest,
         recordFailureToCategorizeReviewRequest: yield* RecordFailureToCategorizeReviewRequest,

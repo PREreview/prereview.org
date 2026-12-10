@@ -1,11 +1,11 @@
 import { Option, Result } from 'effect'
-import * as Datasets from '../../../src/Domain/Datasets/index.ts'
-import * as Events from '../../../src/Domain/Events/Events.ts'
-import * as Preprints from '../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../src/Domain/ReviewRequests/RecognizeReviewRequestSubject.ts'
-import * as ReviewRequests from '../../../src/Domain/ReviewRequests/index.ts'
-import { Doi, Name, Uuid } from '../../../src/types/index.ts'
-import { expect, test } from '../../vitest.ts'
+import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
+import * as Events from '../../../../src/Domain/Events/Events.ts'
+import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/RecognizeReviewRequestSubject/Command.ts'
+import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
+import { Doi, Name, Uuid } from '../../../../src/types/index.ts'
+import { expect, test } from '../../../vitest.ts'
 
 const requester = { name: Name.Name('Josiah Carberry') }
 
@@ -126,7 +126,7 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Op
     Result.fail(new ReviewRequests.ReviewRequestHasBeenWithdrawn({})),
   ],
 ])('%s', (_name, events, input, expected) => {
-  const { foldState, decide } = _.RecognizeReviewRequestSubject
+  const { foldState, decide } = _.Command
 
   const state = foldState(events, input)
 

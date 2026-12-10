@@ -1,10 +1,10 @@
 import { Array, Equal, Match, Option, Result, Schema } from 'effect'
-import { UuidSchema } from '../../types/Uuid.ts'
-import * as Datasets from '../Datasets/index.ts'
-import * as Events from '../Events/index.ts'
-import { Commands } from '../Events/index.ts'
-import * as Preprints from '../Preprints/index.ts'
-import * as Errors from './Errors.ts'
+import { UuidSchema } from '../../../types/Uuid.ts'
+import * as Datasets from '../../Datasets/index.ts'
+import * as Events from '../../Events/index.ts'
+import { Commands } from '../../Events/index.ts'
+import * as Preprints from '../../Preprints/index.ts'
+import * as Errors from '../Errors.ts'
 
 export type Input = typeof Input.Type
 
@@ -84,7 +84,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     return Option.some(new Events.ReviewRequestSubjectWasRecognized(input))
   })
 
-export const RecognizeReviewRequestSubject = Commands.Command({
+export const Command = Commands.Command({
   name: 'ReviewRequests.recognizeReviewRequestSubject',
   inputSchema: Input,
   createFilter,
