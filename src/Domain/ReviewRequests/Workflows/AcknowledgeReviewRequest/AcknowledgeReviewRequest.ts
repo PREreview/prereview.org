@@ -4,7 +4,7 @@ import { Temporal, type Uuid } from '../../../../types/index.ts'
 import * as Errors from '../../Errors.ts'
 import { ReviewRequests } from '../../ReviewRequests.ts'
 
-export const AcknowledgeReviewRequest = Effect.fn('ReviewRequests.acknowledgeReviewRequest')(
+export const AcknowledgeReviewRequest = Effect.fn('Workflows.AcknowledgeReviewRequest')(
   function* (reviewRequestId: Uuid.Uuid) {
     const reviewRequest = yield* ReviewRequests.getReviewRequestToAcknowledge(reviewRequestId)
 

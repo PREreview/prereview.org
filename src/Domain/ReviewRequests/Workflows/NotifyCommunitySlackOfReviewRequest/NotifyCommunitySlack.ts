@@ -4,7 +4,7 @@ import type { Uuid } from '../../../../types/index.ts'
 import * as Errors from '../../Errors.ts'
 import { ReviewRequests } from '../../ReviewRequests.ts'
 
-export const NotifyCommunitySlack = Effect.fn('ReviewRequests.notifyCommunitySlack')(
+export const NotifyCommunitySlack = Effect.fn('Workflows.NotifyCommunitySlackOfReviewRequest')(
   function* (reviewRequestId: Uuid.Uuid) {
     const reviewRequest = yield* ReviewRequests.getReviewRequestToShareOnTheCommunitySlack(reviewRequestId)
 

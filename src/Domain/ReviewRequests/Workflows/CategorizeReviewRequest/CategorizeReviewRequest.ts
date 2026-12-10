@@ -4,7 +4,7 @@ import type { Uuid } from '../../../../types/index.ts'
 import * as Errors from '../../Errors.ts'
 import { ReviewRequests } from '../../ReviewRequests.ts'
 
-export const CategorizeReviewRequest = Effect.fn('ReviewRequests.categorizeReviewRequest')(
+export const CategorizeReviewRequest = Effect.fn('Workflows.CategorizeReviewRequest')(
   function* (reviewRequestId: Uuid.Uuid) {
     const reviewRequest = yield* ReviewRequests.getReviewRequestToCategorize(reviewRequestId)
 

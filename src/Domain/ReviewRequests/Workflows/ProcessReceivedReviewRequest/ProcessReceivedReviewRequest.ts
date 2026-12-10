@@ -7,7 +7,7 @@ import * as Errors from '../../Errors.ts'
 import * as Queries from '../../Queries/index.ts'
 import { ReviewRequests } from '../../ReviewRequests.ts'
 
-export const ProcessReceivedReviewRequest = Effect.fn('ReviewRequests.processReceivedReviewRequest')(
+export const ProcessReceivedReviewRequest = Effect.fn('Workflows.ProcessReceivedReviewRequest')(
   function* (reviewRequestId: Uuid.Uuid) {
     const reviewRequest = yield* Queries.getReceivedReviewRequest({ reviewRequestId })
 
