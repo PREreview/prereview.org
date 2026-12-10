@@ -1,7 +1,8 @@
-import { Duration } from 'effect'
 import { getLocale } from './dom.ts'
 
 const translateDep = import('./locales/index.ts')
+
+const eightWeeksInSeconds = 8 * 7 * 24 * 60 * 60
 
 export class SpotlightBanner extends HTMLElement {
   static element = 'spotlight-banner' as const
@@ -25,7 +26,7 @@ export class SpotlightBanner extends HTMLElement {
     button.addEventListener('click', () => {
       this.remove()
 
-      document.cookie = `dismiss-spotlight-banner-${id}=true; max-age=${Duration.toSeconds('8 weeks')}; Path=/;`
+      document.cookie = `dismiss-spotlight-banner-${id}=true; max-age=${eightWeeksInSeconds}; Path=/;`
     })
 
     this.append(button)
