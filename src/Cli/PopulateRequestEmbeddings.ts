@@ -1,17 +1,16 @@
 import { Array, Console, Effect, Filter, Option } from 'effect'
 import { Command } from 'effect/cli'
 import { Preprints } from '../Domain/Preprints/index.ts'
-import { ReviewRequestQueries } from '../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../Domain/ReviewRequests/index.ts'
 import { Embeddings } from '../Embeddings/index.ts'
 
 const program = Effect.fnUntraced(function* () {
-  const reviewRequestQueries = yield* ReviewRequestQueries
   const preprints = yield* Preprints
   const embeddings = yield* Embeddings
 
   yield* Console.log('Populating')
 
-  const reviewRequests = yield* reviewRequestQueries.listAllPublishedReviewRequestsForStats()
+  const reviewRequests = yield* ReviewRequests.listAllPublishedReviewRequestsForStats
 
   const worksWithRequests = yield* Effect.forEach(
     reviewRequests,

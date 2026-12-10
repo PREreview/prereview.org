@@ -17,10 +17,10 @@ import { GetReviewRequestToAcknowledge } from './GetReviewRequestToAcknowledge/i
 import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/index.ts'
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
 import { HasReviewRequestBeenPublished } from './HasReviewRequestBeenPublished/index.ts'
+import { ListAllPublishedReviewRequestsForStats } from './ListAllPublishedReviewRequestsForStats/index.ts'
 import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
 import { ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications } from './ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications/index.ts'
 import { PublishReviewRequest } from './PublishReviewRequest/index.ts'
-import * as Queries from './Queries/index.ts'
 import { ReceiveReviewRequest } from './ReceiveReviewRequest/index.ts'
 import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject/index.ts'
 import { RecordEmailSentToAcknowledgeReviewRequest } from './RecordEmailSentToAcknowledgeReviewRequest/index.ts'
@@ -52,6 +52,7 @@ export class ReviewRequests extends Context.Service<
     getReviewRequestToCategorize: GetReviewRequestToCategorize
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
     hasReviewRequestBeenPublished: HasReviewRequestBeenPublished
+    listAllPublishedReviewRequestsForStats: ListAllPublishedReviewRequestsForStats
     listForPrereviewer: ListForPrereviewer
     listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications: ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications
     receiveReviewRequest: ReceiveReviewRequest
@@ -141,6 +142,10 @@ export class ReviewRequests extends Context.Service<
     ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
 
+  static readonly listAllPublishedReviewRequestsForStats = ReviewRequests.use(
+    service => service.listAllPublishedReviewRequestsForStats,
+  )
+
   static readonly listForPrereviewer = (...args: Parameters<(typeof ReviewRequests.Service)['listForPrereviewer']>) =>
     ReviewRequests.use(service => service.listForPrereviewer(...args))
 
@@ -207,6 +212,7 @@ export const layer = pipe(
         getPersonaChoice: yield* GetPersonaChoice,
         getReceivedReviewRequest: yield* GetReceivedReviewRequest,
         hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
+        listAllPublishedReviewRequestsForStats: yield* ListAllPublishedReviewRequestsForStats,
         listForPrereviewer: yield* ListForPrereviewer,
         listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications:
           yield* ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications,
@@ -223,5 +229,4 @@ export const layer = pipe(
       }
     }),
   ),
-  Layer.provideMerge(Queries.queriesLayer),
 )

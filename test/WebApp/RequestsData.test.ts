@@ -1,7 +1,7 @@
 import { Array, Effect, Layer, Option } from 'effect'
 import { Headers, HttpServerResponse } from 'effect/http'
 import * as Preprints from '../../src/Domain/Preprints/index.ts'
-import * as ReviewRequests from '../../src/Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../src/Domain/ReviewRequests/index.ts'
 import { PublicUrl } from '../../src/public-url.ts'
 import * as StatusCodes from '../../src/StatusCodes.ts'
 import type { Uuid } from '../../src/types/index.ts'
@@ -50,8 +50,8 @@ describe('RequestsData', () => {
         Effect.provide([
           Layer.succeed(PublicUrl, publicUrl),
           Layer.mock(Preprints.Preprints, { getPreprintId: () => Effect.succeed(preprintId) }),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
-            listAllPublishedReviewRequestsForStats: () => Effect.succeed(reviewRequests),
+          Layer.mock(ReviewRequests, {
+            listAllPublishedReviewRequestsForStats: Effect.succeed(reviewRequests),
           }),
         ]),
       ),
@@ -78,8 +78,8 @@ describe('RequestsData', () => {
         Effect.provide([
           Layer.succeed(PublicUrl, publicUrl),
           Layer.mock(Preprints.Preprints, { getPreprintId: () => Effect.succeed(preprintId) }),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
-            listAllPublishedReviewRequestsForStats: () => Effect.succeed(reviewRequests),
+          Layer.mock(ReviewRequests, {
+            listAllPublishedReviewRequestsForStats: Effect.succeed(reviewRequests),
           }),
         ]),
       ),
@@ -99,8 +99,8 @@ describe('RequestsData', () => {
         Effect.provide([
           Layer.succeed(PublicUrl, publicUrl),
           Layer.mock(Preprints.Preprints, { getPreprintId: () => Effect.succeed(preprintId) }),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
-            listAllPublishedReviewRequestsForStats: () => Effect.succeed(reviewRequests),
+          Layer.mock(ReviewRequests, {
+            listAllPublishedReviewRequestsForStats: Effect.succeed(reviewRequests),
           }),
         ]),
       ),
@@ -123,8 +123,8 @@ describe('RequestsData', () => {
         Effect.provide([
           Layer.succeed(PublicUrl, publicUrl),
           Layer.mock(Preprints.Preprints, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {
-            listAllPublishedReviewRequestsForStats: () => Effect.succeed(reviewRequests),
+          Layer.mock(ReviewRequests, {
+            listAllPublishedReviewRequestsForStats: Effect.succeed(reviewRequests),
           }),
         ]),
       ),

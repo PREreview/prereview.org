@@ -1,7 +1,7 @@
 import { Array, Effect, Match, Option, pipe, Schema, SchemaGetter, SchemaIssue, UndefinedOr } from 'effect'
 import { Headers, HttpServerResponse } from 'effect/http'
 import * as Preprints from '../Domain/Preprints/index.ts'
-import * as ReviewRequests from '../Domain/ReviewRequests/index.ts'
+import { ReviewRequestForStats, ReviewRequests } from '../Domain/ReviewRequests/index.ts'
 import * as PublicUrl from '../public-url.ts'
 import * as Routes from '../routes.ts'
 import * as StatusCodes from '../StatusCodes.ts'
@@ -101,11 +101,11 @@ const RequestSchema = Schema.Struct({
 })
 
 const DataToRequestSchema = RequestSchema.pipe(
-  Schema.decodeTo(Schema.toType(ReviewRequests.ReviewRequestForStats), {
+  Schema.decodeTo(Schema.toType(ReviewRequestForStats), {
     decode: SchemaGetter.transformEffect(value =>
       Effect.fail(new SchemaIssue.Forbidden({ message: 'Not implemented.' }, value)),
     ),
-    encode: SchemaGetter.transformEffect((data: ReviewRequests.ReviewRequestForStats) =>
+    encode: SchemaGetter.transformEffect((data: ReviewRequestForStats) =>
       Effect.gen(function* () {
         const server = yield* pipe(
           Preprints.getPreprintId(data.preprintId),
@@ -138,10 +138,10 @@ export const RequestsData: (query: {
 }) => Effect.Effect<
   HttpServerResponse.HttpServerResponse,
   never,
-  Preprints.Preprints | PublicUrl.PublicUrl | ReviewRequests.ReviewRequestQueries
+  Preprints.Preprints | PublicUrl.PublicUrl | ReviewRequests
 > = Effect.fn('RequestsData')(
   function* ({ cursor }) {
-    const reviewRequests = yield* ReviewRequests.listAllPublishedReviewRequestsForStats()
+    const reviewRequests = yield* ReviewRequests.listAllPublishedReviewRequestsForStats
 
     const start = UndefinedOr.match(cursor, {
       onUndefined: () => Option.some(0),
@@ -167,6 +167,7 @@ export const RequestsData: (query: {
   Effect.tapError(error => Effect.annotateLogs(Effect.logError('Failed to create requests data list'), { error })),
   Effect.catchTags({
     HttpBodyError: () => Effect.succeed(HttpServerResponse.empty({ status: StatusCodes.ServiceUnavailable })),
-    UnableToQuery: () => Effect.succeed(HttpServerResponse.empty({ status: StatusCodes.ServiceUnavailable })),
+    ReviewRequestsAreUnavailable: () =>
+      Effect.succeed(HttpServerResponse.empty({ status: StatusCodes.ServiceUnavailable })),
   }),
 )

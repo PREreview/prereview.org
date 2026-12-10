@@ -1,7 +1,7 @@
 import { Array, Option, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Queries/ListAllPublishedReviewRequestsForStats.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/ListAllPublishedReviewRequestsForStats/Query.ts'
 import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
@@ -66,7 +66,7 @@ test.each<[string, ReadonlyArray<Events.ReviewRequestEvent>, unknown]>([
     ]),
   ],
 ])('%s', (_name, events, expected) => {
-  const { initialState, updateStateWithEvents, query } = _.ListAllPublishedReviewRequestsForStats
+  const { initialState, updateStateWithEvents, query } = _.Query
 
   const state = Array.match(events, {
     onNonEmpty: events => updateStateWithEvents(initialState, events),

@@ -23,7 +23,7 @@ import * as PreprintReviews from '../../../Domain/PreprintReviews/index.ts'
 import type * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import * as Prereviews from '../../../Domain/Prereviews/index.ts'
-import type { ReviewRequestQueries, ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
+import type { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import { Zenodo } from '../../../ExternalApis/index.ts'
 import {
   type CloudinaryAvatars,
@@ -182,7 +182,6 @@ export interface Env {
     | SpotlightBanners
     | TemplatePage
     | ReviewRequests
-    | ReviewRequestQueries
     | WorkflowEngine.WorkflowEngine
     | Zenodo.ZenodoApi
     | FeatureFlags.FeatureFlags

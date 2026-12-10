@@ -5,7 +5,7 @@ import { Iso639, Temporal, Uuid } from '../../../types/index.ts'
 import { SubfieldIdSchema } from '../../../types/subfield.ts'
 import { Queries } from '../../Events/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
-import * as shared from './sharedLogic.ts'
+import * as State from './State.ts'
 
 export type ReviewRequestForStats = typeof ReviewRequestForStats.Type
 
@@ -21,7 +21,7 @@ export const ReviewRequestForStats = Schema.Struct({
 
 export type Result = ReadonlyArray<ReviewRequestForStats>
 
-const query = (state: shared.State): Result => {
+const query = (state: State.State): Result => {
   const filteredReviewRequests = HashMap.filterMap(state, reviewRequest =>
     reviewRequest._tag === 'PublishedReviewRequest' ? Result.succeed(reviewRequest) : Result.fail(reviewRequest),
   )
@@ -35,9 +35,9 @@ const query = (state: shared.State): Result => {
   return sortedReviewRequests
 }
 
-export const ListAllPublishedReviewRequestsForStats = Queries.StatefulQuery({
-  name: 'ReviewRequestQueries.listAllPublishedReviewRequests',
-  initialState: shared.initialState,
-  updateStateWithEvents: shared.updateStateWithEvents,
+export const Query = Queries.StatefulQuery({
+  name: 'ReviewRequests.listAllPublishedReviewRequestsForStats.Query',
+  initialState: State.initialState,
+  updateStateWithEvents: State.updateStateWithEvents,
   query: flow(query, Result.succeed),
 })
