@@ -216,11 +216,11 @@
     "description": "Text shown alongside the title “Sorry, we don’t support this DOI”."
   },
   "urlContactUs": {
-    "message": "If this URL is for a preprint on a server we don’t support, please <contact>get in touch</contact>.",
+    "message": "If this URL is for a preprint or dataset on a server or repository we don’t support, please <contact>get in touch</contact>.",
     "description": "Text shown alongside the title “Sorry, we don’t support this URL”."
   },
   "tryDoi": {
-    "message": "Otherwise, if the preprint has a DOI, please try using that instead.",
+    "message": "Otherwise, if the preprint or dataset has a DOI, please try using that instead.",
     "description": "Text shown alongside the title “Sorry, we don’t support this URL”."
   }
 }
