@@ -1,24 +1,16 @@
-import { Effect, Inspectable, Layer, Match, pipe, Schedule, Schema, Struct } from 'effect'
+import { Effect, Layer, Match, pipe, Schedule, Schema, Struct } from 'effect'
 import { Activity, Workflow } from 'effect/workflow'
 import { Temporal, Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 import { ReviewRequests } from '../ReviewRequests.ts'
 import { AcknowledgeReviewRequest as executeAcknowledgeReviewRequest } from './AcknowledgeReviewRequest.ts'
-import { CategorizeReviewRequest as executeCategorizeReviewRequest } from './CategorizeReviewRequest.ts'
+import { CategorizeReviewRequest, layer as categorizeReviewRequestLayer } from './CategorizeReviewRequest/index.ts'
 import { NotifyCommunitySlack as executeNotifyCommunitySlackOfReviewRequest } from './NotifyCommunitySlack.ts'
 import { ProcessReceivedReviewRequest as executeProcessReceivedReviewRequest } from './ProcessReceivedReviewRequest.ts'
 
 export const AcknowledgeReviewRequest = Workflow.make('AcknowledgeReviewRequest', {
   error: Errors.FailedToAcknowledgeReviewRequest,
-  payload: {
-    reviewRequestId: Uuid.UuidSchema,
-  },
-  idempotencyKey: Struct.get('reviewRequestId'),
-})
-
-export const CategorizeReviewRequest = Workflow.make('CategorizeReviewRequest', {
-  error: Errors.FailedToCategorizeReviewRequest,
   payload: {
     reviewRequestId: Uuid.UuidSchema,
   },
@@ -41,34 +33,16 @@ export const ProcessReceivedReviewRequest = Workflow.make('ProcessReceivedReview
   idempotencyKey: Struct.get('reviewRequestId'),
 })
 
+export { CategorizeReviewRequest }
+
 export const workflowsLayer = Layer.mergeAll(
+  categorizeReviewRequestLayer,
   AcknowledgeReviewRequest.toLayer(({ reviewRequestId }) =>
     Activity.make({
       name: AcknowledgeReviewRequest._tag,
       error: AcknowledgeReviewRequest.errorSchema,
       execute: executeAcknowledgeReviewRequest(reviewRequestId),
     }),
-  ),
-  CategorizeReviewRequest.toLayer(({ reviewRequestId }) =>
-    pipe(
-      Activity.make({
-        name: CategorizeReviewRequest._tag,
-        error: CategorizeReviewRequest.errorSchema,
-        execute: executeCategorizeReviewRequest(reviewRequestId),
-      }),
-      Activity.retry({ times: 48, schedule: Schedule.spaced('1 hour') }),
-      Effect.tapError(
-        Effect.fnUntraced(function* (error) {
-          const failedAt = yield* Temporal.currentInstant
-          const failureMessage = Inspectable.toStringUnknown(error.cause)
-
-          yield* pipe(
-            ReviewRequests.recordFailureToCategorizeReviewRequest({ failedAt, failureMessage, reviewRequestId }),
-            Effect.ignore({ log: true }),
-          )
-        }),
-      ),
-    ),
   ),
   NotifyCommunitySlackOfReviewRequest.toLayer(({ reviewRequestId }) =>
     Activity.make({

@@ -5,12 +5,12 @@ import {
   ReviewRequestsAreUnavailable,
   ReviewRequestWasAlreadyCategorized,
   UnknownReviewRequest,
-} from '../../../../src/Domain/ReviewRequests/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Workflows/CategorizeReviewRequest.ts'
-import { UnableToHandleCommand } from '../../../../src/EventSourcing/Commands.ts'
-import { OpenAlexWorks } from '../../../../src/ExternalInteractions/index.ts'
-import * as fc from '../../../fc.ts'
-import { describe, expect, it, vi } from '../../../vitest.ts'
+} from '../../../../../src/Domain/ReviewRequests/index.ts'
+import * as _ from '../../../../../src/Domain/ReviewRequests/Workflows/CategorizeReviewRequest/CategorizeReviewRequest.ts'
+import { UnableToHandleCommand } from '../../../../../src/EventSourcing/Commands.ts'
+import { OpenAlexWorks } from '../../../../../src/ExternalInteractions/index.ts'
+import * as fc from '../../../../fc.ts'
+import { describe, expect, it, vi } from '../../../../vitest.ts'
 
 describe('CategorizeReviewRequest', () => {
   describe('when the request can be categorized', () => {

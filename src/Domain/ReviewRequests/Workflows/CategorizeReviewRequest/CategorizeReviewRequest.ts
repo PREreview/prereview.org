@@ -1,8 +1,8 @@
 import { Effect } from 'effect'
-import { OpenAlexWorks } from '../../../ExternalInteractions/index.ts'
-import type { Uuid } from '../../../types/index.ts'
-import * as Errors from '../Errors.ts'
-import { ReviewRequests } from '../ReviewRequests.ts'
+import { OpenAlexWorks } from '../../../../ExternalInteractions/index.ts'
+import type { Uuid } from '../../../../types/index.ts'
+import * as Errors from '../../Errors.ts'
+import { ReviewRequests } from '../../ReviewRequests.ts'
 
 export const CategorizeReviewRequest = Effect.fn('ReviewRequests.categorizeReviewRequest')(
   function* (reviewRequestId: Uuid.Uuid) {
