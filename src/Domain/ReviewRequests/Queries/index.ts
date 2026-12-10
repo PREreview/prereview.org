@@ -1,6 +1,5 @@
 import { Context, Effect, Layer } from 'effect'
 import { type EventStore, Queries, type StatefulQueries } from '../../Events/index.ts'
-import { DoesAPreprintHaveAReviewRequest } from './DoesAPreprintHaveAReviewRequest.ts'
 import { FindReviewRequestsNeedingCategorization } from './FindReviewRequestsNeedingCategorization.ts'
 import { GetNextExpectedCommandForAUserOnAReviewRequest } from './GetNextExpectedCommandForAUserOnAReviewRequest.ts'
 import { GetReceivedReviewRequest } from './GetReceivedReviewRequest.ts'
@@ -10,7 +9,6 @@ import { ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotificat
 export class ReviewRequestQueries extends Context.Service<
   ReviewRequestQueries,
   {
-    doesAPreprintHaveAReviewRequest: Queries.FromStatefulQuery<typeof DoesAPreprintHaveAReviewRequest>
     getNextExpectedCommandForAUserOnAReviewRequest: Queries.FromOnDemandQuery<
       typeof GetNextExpectedCommandForAUserOnAReviewRequest
     >
@@ -22,10 +20,6 @@ export class ReviewRequestQueries extends Context.Service<
     >
   }
 >()('ReviewRequestQueries') {}
-
-export const doesAPreprintHaveAReviewRequest = (
-  ...args: Parameters<(typeof ReviewRequestQueries.Service)['doesAPreprintHaveAReviewRequest']>
-) => ReviewRequestQueries.use(service => service.doesAPreprintHaveAReviewRequest(...args))
 
 export const getNextExpectedCommandForAUserOnAReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestQueries.Service)['getNextExpectedCommandForAUserOnAReviewRequest']>
@@ -62,7 +56,6 @@ const makeReviewRequestQueries: Effect.Effect<
   EventStore.EventStore | StatefulQueries.StatefulQueries
 > = Effect.gen(function* () {
   return {
-    doesAPreprintHaveAReviewRequest: yield* Queries.makeStatefulQuery(DoesAPreprintHaveAReviewRequest),
     getNextExpectedCommandForAUserOnAReviewRequest: yield* Queries.makeOnDemandQuery(
       GetNextExpectedCommandForAUserOnAReviewRequest,
     ),
