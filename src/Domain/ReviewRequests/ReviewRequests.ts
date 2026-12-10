@@ -18,6 +18,7 @@ import { GetReviewRequestToCategorize } from './GetReviewRequestToCategorize/ind
 import { GetReviewRequestToShareOnTheCommunitySlack } from './GetReviewRequestToShareOnTheCommunitySlack/index.ts'
 import { HasReviewRequestBeenPublished } from './HasReviewRequestBeenPublished/index.ts'
 import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
+import { ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications } from './ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications/index.ts'
 import { PublishReviewRequest } from './PublishReviewRequest/index.ts'
 import * as Queries from './Queries/index.ts'
 import { ReceiveReviewRequest } from './ReceiveReviewRequest/index.ts'
@@ -52,6 +53,7 @@ export class ReviewRequests extends Context.Service<
     getReviewRequestToShareOnTheCommunitySlack: GetReviewRequestToShareOnTheCommunitySlack
     hasReviewRequestBeenPublished: HasReviewRequestBeenPublished
     listForPrereviewer: ListForPrereviewer
+    listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications: ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications
     receiveReviewRequest: ReceiveReviewRequest
     recognizeReviewRequestSubject: RecognizeReviewRequestSubject
     publishReviewRequest: PublishReviewRequest
@@ -142,6 +144,15 @@ export class ReviewRequests extends Context.Service<
   static readonly listForPrereviewer = (...args: Parameters<(typeof ReviewRequests.Service)['listForPrereviewer']>) =>
     ReviewRequests.use(service => service.listForPrereviewer(...args))
 
+  static readonly listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications = (
+    ...args: Parameters<
+      (typeof ReviewRequests.Service)['listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications']
+    >
+  ) =>
+    ReviewRequests.use(service =>
+      service.listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications(...args),
+    )
+
   static readonly publishReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['publishReviewRequest']>
   ) => ReviewRequests.use(service => service.publishReviewRequest(...args))
@@ -197,6 +208,8 @@ export const layer = pipe(
         getReceivedReviewRequest: yield* GetReceivedReviewRequest,
         hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
         listForPrereviewer: yield* ListForPrereviewer,
+        listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications:
+          yield* ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications,
         receiveReviewRequest: yield* ReceiveReviewRequest,
         recognizeReviewRequestSubject: yield* RecognizeReviewRequestSubject,
         publishReviewRequest: yield* PublishReviewRequest,

@@ -178,8 +178,8 @@ const query = (state: State, preprintId: Input): Result => {
   )
 }
 
-export const ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications = Queries.StatefulQuery({
-  name: 'ReviewRequestQueries.listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications',
+export const Query = Queries.StatefulQuery({
+  name: 'ReviewRequests.listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications.Query',
   initialState,
   updateStateWithEvents,
   query: flow(query, Result.succeed),

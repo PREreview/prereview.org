@@ -2,7 +2,7 @@ import { Effect, HashSet, Layer, pipe, Result } from 'effect'
 import * as PreprintReviews from '../../../../src/Domain/PreprintReviews/index.ts'
 import * as _ from '../../../../src/Domain/PreprintReviews/Workflows/NotifyReviewRequestersOfReview.ts'
 import * as Prereviewers from '../../../../src/Domain/Prereviewers/index.ts'
-import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Email } from '../../../../src/ExternalInteractions/index.ts'
 import * as fc from '../../../fc.ts'
 import { describe, expect, it, vi } from '../../../vitest.ts'
@@ -53,7 +53,7 @@ describe('NotifyReviewRequestersOfReview', () => {
             expect(recordEmailSentToNotifyPrereviewerOfAPrereview).toHaveBeenCalledTimes(HashSet.size(requesters))
           }).pipe(
             Effect.provide(
-              Layer.mock(ReviewRequests.ReviewRequestQueries, {
+              Layer.mock(ReviewRequests, {
                 listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications: () =>
                   Effect.succeed(requesters),
               }),
@@ -78,7 +78,7 @@ describe('NotifyReviewRequestersOfReview', () => {
               hasAPrereviewerBeenNotifiedOfAReview: () => Effect.succeed(true),
             }),
             Layer.mock(Prereviewers.Prereviewers, {}),
-            Layer.mock(ReviewRequests.ReviewRequestQueries, {
+            Layer.mock(ReviewRequests, {
               listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications: () =>
                 Effect.succeed(requesters),
             }),
@@ -107,7 +107,7 @@ describe('NotifyReviewRequestersOfReview', () => {
           Layer.mock(Email.Email, {}),
           Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => error }),
           Layer.mock(Prereviewers.Prereviewers, {}),
-          Layer.mock(ReviewRequests.ReviewRequestQueries, {}),
+          Layer.mock(ReviewRequests, {}),
         ]),
       ),
   )

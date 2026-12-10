@@ -1,7 +1,7 @@
 import { Array, HashSet, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Queries/ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications/Query.ts'
 import { Doi, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
@@ -134,8 +134,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     HashSet.empty(),
   ],
 ])('%s', (_name, input, events, expected) => {
-  const { initialState, updateStateWithEvents, query } =
-    _.ListPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications
+  const { initialState, updateStateWithEvents, query } = _.Query
 
   const state = Array.match(events, {
     onNonEmpty: events => updateStateWithEvents(initialState, events),
