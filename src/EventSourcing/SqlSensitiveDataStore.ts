@@ -17,7 +17,9 @@ export const make: Effect.Effect<
   const generateUuid = (yield* Uuid.GenerateUuid).v4()
   const sql = yield* SqlClient.SqlClient
 
-  yield* sql`CREATE TABLE IF NOT EXISTS sensitive_data (id UUID PRIMARY KEY, value TEXT NOT NULL)`
+  yield* sql`CREATE TABLE IF NOT EXISTS sensitive_data (id UUID PRIMARY KEY, value TEXT NOT NULL)`.pipe(
+    Effect.withSpan('SqlSensitiveDataStore.ensureTable'),
+  )
 
   const sensitiveData = yield* SqlModel.makeRepository(SensitiveData, {
     tableName: 'sensitive_data',

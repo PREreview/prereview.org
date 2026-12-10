@@ -89,90 +89,92 @@ export const make: <E extends EventFilter.AnyEvent, RD, RE>(
   const eventsTableSelect = EventsTableSelect(schema, tags, values)
   const matches = EventFilter.matches(schema)
 
-  yield* sql.onDialectOrElse({
-    pg: () => sql`
-      CREATE TABLE IF NOT EXISTS events (
-        id TEXT NOT NULL PRIMARY KEY,
-        type TEXT NOT NULL,
-        timestamp TIMESTAMPTZ DEFAULT (now() AT TIME ZONE 'utc'),
-        payload JSONB NOT NULL,
-        position SERIAL,
-        transaction_id XID8 NOT NULL DEFAULT pg_current_xact_id(),
-        UNIQUE (position)
-      )
-    `,
-    orElse: () => sql`
-      CREATE TABLE IF NOT EXISTS events (
-        id TEXT NOT NULL,
-        type TEXT NOT NULL,
-        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        payload JSONB NOT NULL,
-        position INTEGER PRIMARY KEY AUTOINCREMENT
-      )
-    `,
-  })
-
-  yield* sql.onDialectOrElse({
-    pg: () => sql`
-      CREATE TABLE IF NOT EXISTS event_checkpoints (
-        name TEXT NOT NULL PRIMARY KEY,
-        transaction_id XID8 NOT NULL,
-        position INTEGER NOT NULL
-      )
-    `,
-    orElse: () => sql`
-      CREATE TABLE IF NOT EXISTS event_checkpoints (
-        name TEXT NOT NULL PRIMARY KEY,
-        position INTEGER NOT NULL
-      )
-    `,
-  })
-
-  yield* sql.onDialectOrElse({
-    pg: () =>
-      Effect.gen(function* () {
-        const transactionIdColumn = yield* sql`
-          SELECT
-            1
-          FROM
-            information_schema.columns
-          WHERE
-            table_schema = current_schema()
-            AND table_name = 'events'
-            AND column_name = 'transaction_id'
-        `
-
-        if (Array.isReadonlyArrayNonEmpty(transactionIdColumn)) {
-          return
-        }
-
-        yield* sql.withTransaction(
-          Effect.all([
-            sql`
-              ALTER TABLE events
-              ADD COLUMN IF NOT EXISTS transaction_id XID8 NOT NULL DEFAULT '0'
-            `,
-            sql`
-              ALTER TABLE events
-              ALTER COLUMN transaction_id
-              SET DEFAULT pg_current_xact_id()
-            `,
-          ]),
+  yield* Effect.gen(function* () {
+    yield* sql.onDialectOrElse({
+      pg: () => sql`
+        CREATE TABLE IF NOT EXISTS events (
+          id TEXT NOT NULL PRIMARY KEY,
+          type TEXT NOT NULL,
+          timestamp TIMESTAMPTZ DEFAULT (now() AT TIME ZONE 'utc'),
+          payload JSONB NOT NULL,
+          position SERIAL,
+          transaction_id XID8 NOT NULL DEFAULT pg_current_xact_id(),
+          UNIQUE (position)
         )
-      }),
-    orElse: () => Effect.void,
-  })
+      `,
+      orElse: () => sql`
+        CREATE TABLE IF NOT EXISTS events (
+          id TEXT NOT NULL,
+          type TEXT NOT NULL,
+          timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          payload JSONB NOT NULL,
+          position INTEGER PRIMARY KEY AUTOINCREMENT
+        )
+      `,
+    })
 
-  yield* sql.onDialectOrElse({
-    pg: () =>
-      Effect.all([
-        sql`CREATE INDEX IF NOT EXISTS idx_events_transaction_id_position ON events (transaction_id, position)`,
-        sql`CREATE INDEX IF NOT EXISTS idx_events_type ON events (type)`,
-        sql`CREATE INDEX IF NOT EXISTS idx_events_timestamp ON events (timestamp)`,
-        sql`CREATE INDEX IF NOT EXISTS idx_events_payload_gin ON events USING gin (payload)`,
-      ]),
-    orElse: () => Effect.void,
-  })
+    yield* sql.onDialectOrElse({
+      pg: () => sql`
+        CREATE TABLE IF NOT EXISTS event_checkpoints (
+          name TEXT NOT NULL PRIMARY KEY,
+          transaction_id XID8 NOT NULL,
+          position INTEGER NOT NULL
+        )
+      `,
+      orElse: () => sql`
+        CREATE TABLE IF NOT EXISTS event_checkpoints (
+          name TEXT NOT NULL PRIMARY KEY,
+          position INTEGER NOT NULL
+        )
+      `,
+    })
+
+    yield* sql.onDialectOrElse({
+      pg: () =>
+        Effect.gen(function* () {
+          const transactionIdColumn = yield* sql`
+            SELECT
+              1
+            FROM
+              information_schema.columns
+            WHERE
+              table_schema = current_schema()
+              AND table_name = 'events'
+              AND column_name = 'transaction_id'
+          `
+
+          if (Array.isReadonlyArrayNonEmpty(transactionIdColumn)) {
+            return
+          }
+
+          yield* sql.withTransaction(
+            Effect.all([
+              sql`
+                ALTER TABLE events
+                ADD COLUMN IF NOT EXISTS transaction_id XID8 NOT NULL DEFAULT '0'
+              `,
+              sql`
+                ALTER TABLE events
+                ALTER COLUMN transaction_id
+                SET DEFAULT pg_current_xact_id()
+              `,
+            ]),
+          )
+        }),
+      orElse: () => Effect.void,
+    })
+
+    yield* sql.onDialectOrElse({
+      pg: () =>
+        Effect.all([
+          sql`CREATE INDEX IF NOT EXISTS idx_events_transaction_id_position ON events (transaction_id, position)`,
+          sql`CREATE INDEX IF NOT EXISTS idx_events_type ON events (type)`,
+          sql`CREATE INDEX IF NOT EXISTS idx_events_timestamp ON events (timestamp)`,
+          sql`CREATE INDEX IF NOT EXISTS idx_events_payload_gin ON events USING gin (payload)`,
+        ]),
+      orElse: () => Effect.void,
+    })
+  }).pipe(Effect.withSpan('SqlEventStore.ensureTables'))
 
   const buildFilterCondition = (filter: EventFilter.EventFilter<E>) =>
     sql.or(

@@ -53,13 +53,15 @@ export const embeddingsLayer = pipe(
       const sql = yield* PgClient.PgClient
       const openRouter = yield* OpenRouterClient.OpenRouterClient
 
-      yield* sql`CREATE EXTENSION IF NOT EXISTS vector`
+      yield* Effect.gen(function* () {
+        yield* sql`CREATE EXTENSION IF NOT EXISTS vector`
+
+        yield* Effect.all([ensureRequestEmbeddingsTable(sql), ensureMatchmakingInputWorksTable(sql)], {
+          concurrency: 'unbounded',
+        })
+      }).pipe(Effect.withSpan('Embeddings.ensureTables'))
 
       const tokenizer = new Tokenizer(tokenizerJson, tokenizerConfig)
-
-      yield* Effect.all([ensureRequestEmbeddingsTable(sql), ensureMatchmakingInputWorksTable(sql)], {
-        concurrency: 'unbounded',
-      })
 
       return {
         getMatches: Effect.fnUntraced(
