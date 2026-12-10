@@ -1,11 +1,10 @@
-import { Array, Equal, Option, Result, Tuple } from 'effect'
+import { Option, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/RecordReviewRequestSharedOnTheCommunitySlack.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Slack } from '../../../../src/ExternalApis/index.ts'
 import { Uuid } from '../../../../src/types/index.ts'
-import * as fc from '../../../fc.ts'
-import { describe, expect, it } from '../../../vitest.ts'
+import { expect, test } from '../../../vitest.ts'
 
 const reviewRequestId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
 const otherReviewRequestId = Uuid.Uuid('7bb629bd-9616-4e0f-bab7-f2ab07b95340')
@@ -24,137 +23,58 @@ const otherReviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestW
   reviewRequestId: otherReviewRequestId,
 })
 
-const command = (): fc.Arbitrary<_.Command> =>
-  fc.record({
-    channelId: fc.slackChannelId(),
-    messageTimestamp: fc.slackTimestamp(),
-    reviewRequestId: fc.uuid(),
-  })
+const input = {
+  channelId: Slack.ChannelId.make('C123ABC456'),
+  messageTimestamp: Slack.Timestamp.make('1401383885.000061'),
+  reviewRequestId,
+} satisfies _.Input
 
-describe('foldState', () => {
-  it.prop(
-    'not yet shared',
+test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Option<Events.Event>, _.Error>]>([
+  [
+    'not shared (no events)',
+    [],
+    input,
+    Result.succeed(Option.some(new Events.ReviewRequestWasSharedOnTheCommunitySlack(input))),
+  ],
+  [
+    'not shared (other events)',
+    [reviewRequestWasAccepted],
+    input,
+    Result.succeed(Option.some(new Events.ReviewRequestWasSharedOnTheCommunitySlack(input))),
+  ],
+  [
+    'not shared (another review request was)',
+    [otherReviewRequestWasSharedOnTheCommunitySlack],
+    input,
+    Result.succeed(Option.some(new Events.ReviewRequestWasSharedOnTheCommunitySlack(input))),
+  ],
+  ['shared with the same message', [reviewRequestWasSharedOnTheCommunitySlack], input, Result.succeed(Option.none())],
+  [
+    'shared with the same message (other events)',
     [
-      fc
-        .uuid()
-        .chain(reviewRequestId =>
-          fc.tuple(
-            fc.array(fc.reviewRequestEvent().filter(event => !Equal.equals(event.reviewRequestId, reviewRequestId))),
-            fc.constant(reviewRequestId),
-          ),
-        ),
+      reviewRequestWasAccepted,
+      reviewRequestWasSharedOnTheCommunitySlack,
+      otherReviewRequestWasSharedOnTheCommunitySlack,
     ],
-    ([[events, reviewRequestId]]) => {
-      const state = _.foldState(events, reviewRequestId)
+    input,
+    Result.succeed(Option.none()),
+  ],
+  [
+    'shared in a different channel',
+    [reviewRequestWasSharedOnTheCommunitySlack],
+    { ...input, channelId: Slack.ChannelId.make('C123ABC442') },
+    Result.fail(new ReviewRequests.ReviewRequestWasAlreadySharedOnTheCommunitySlack()),
+  ],
+  [
+    'shared with a different message',
+    [reviewRequestWasSharedOnTheCommunitySlack],
+    { ...input, messageTimestamp: Slack.Timestamp.make('1401383885.000059') },
+    Result.fail(new ReviewRequests.ReviewRequestWasAlreadySharedOnTheCommunitySlack()),
+  ],
+])('%s', (_name, events, input, expected) => {
+  const { foldState, decide } = _.RecordReviewRequestSharedOnTheCommunitySlack
 
-      expect(state).toStrictEqual(new _.NotShared())
-    },
-    {
-      fastCheck: {
-        examples: [
-          [[[], reviewRequestId]], // no events
-          [[[reviewRequestWasAccepted], reviewRequestId]], // with events
-          [[[otherReviewRequestWasSharedOnTheCommunitySlack], reviewRequestId]], // for other review request
-        ],
-      },
-    },
-  )
+  const actual = decide(foldState(events, input), input)
 
-  it.prop(
-    'already shared',
-    [
-      fc
-        .reviewRequestWasSharedOnTheCommunitySlack()
-        .map(event => Tuple.make(Array.make(event as Events.ReviewRequestEvent), event.reviewRequestId, event)),
-    ],
-    ([[events, reviewRequestId, shared]]) => {
-      const state = _.foldState(events, reviewRequestId)
-
-      expect(state).toStrictEqual(
-        new _.HasBeenShared({ channelId: shared.channelId, messageTimestamp: shared.messageTimestamp }),
-      )
-    },
-    {
-      fastCheck: {
-        examples: [
-          [[[reviewRequestWasSharedOnTheCommunitySlack], reviewRequestId, reviewRequestWasSharedOnTheCommunitySlack]], // was shared
-          [
-            [
-              [reviewRequestWasAccepted, reviewRequestWasSharedOnTheCommunitySlack],
-              reviewRequestId,
-              reviewRequestWasSharedOnTheCommunitySlack,
-            ],
-          ], // other events
-          [
-            [
-              [reviewRequestWasSharedOnTheCommunitySlack, otherReviewRequestWasSharedOnTheCommunitySlack],
-              reviewRequestId,
-              reviewRequestWasSharedOnTheCommunitySlack,
-            ],
-          ], // other review request too
-        ],
-      },
-    },
-  )
-})
-
-describe('decide', () => {
-  it.prop('has not been shared', [command()], ([command]) => {
-    const result = _.decide(new _.NotShared(), command)
-
-    expect(result).toStrictEqual(
-      Result.succeed(
-        Option.some(
-          new Events.ReviewRequestWasSharedOnTheCommunitySlack({
-            channelId: command.channelId,
-            messageTimestamp: command.messageTimestamp,
-            reviewRequestId: command.reviewRequestId,
-          }),
-        ),
-      ),
-    )
-  })
-
-  describe('has already been shared', () => {
-    it.prop('with the same message', [command()], ([command]) => {
-      const result = _.decide(
-        new _.HasBeenShared({ channelId: command.channelId, messageTimestamp: command.messageTimestamp }),
-        command,
-      )
-
-      expect(result).toStrictEqual(Result.succeed(Option.none()))
-    })
-
-    it.prop(
-      'with a different message',
-      [
-        fc
-          .tuple(command(), fc.slackTimestamp())
-          .filter(([command, timestamp]) => !Equal.equals(command.messageTimestamp, timestamp)),
-      ],
-      ([[command, messageTimestamp]]) => {
-        const result = _.decide(new _.HasBeenShared({ channelId: command.channelId, messageTimestamp }), command)
-
-        expect(result).toStrictEqual(
-          Result.fail(new ReviewRequests.ReviewRequestWasAlreadySharedOnTheCommunitySlack({})),
-        )
-      },
-    )
-
-    it.prop(
-      'on a different channel',
-      [
-        fc
-          .tuple(command(), fc.slackChannelId())
-          .filter(([command, channelId]) => !Equal.equals(command.channelId, channelId)),
-      ],
-      ([[command, channelId]]) => {
-        const result = _.decide(new _.HasBeenShared({ channelId, messageTimestamp: command.messageTimestamp }), command)
-
-        expect(result).toStrictEqual(
-          Result.fail(new ReviewRequests.ReviewRequestWasAlreadySharedOnTheCommunitySlack({})),
-        )
-      },
-    )
-  })
+  expect(actual).toStrictEqual(expected)
 })

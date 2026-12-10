@@ -1,34 +1,37 @@
-import { Array, Boolean, Data, Equal, Function, Match, Option, Result, type Types } from 'effect'
-import type { Slack } from '../../../ExternalApis/index.ts'
-import type { Uuid } from '../../../types/index.ts'
+import { Array, Boolean, Data, Equal, Match, Option, Result, Schema, type Types } from 'effect'
+import { Slack } from '../../../ExternalApis/index.ts'
+import { UuidSchema } from '../../../types/Uuid.ts'
 import * as Events from '../../Events/index.ts'
+import { Commands } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface Command {
-  readonly channelId: Slack.ChannelId
-  readonly messageTimestamp: Slack.Timestamp
-  readonly reviewRequestId: Uuid.Uuid
-}
+export type Input = typeof Input.Type
+
+const Input = Schema.Struct({
+  channelId: Slack.ChannelId,
+  messageTimestamp: Slack.Timestamp,
+  reviewRequestId: UuidSchema,
+})
 
 export type Error = Errors.ReviewRequestWasAlreadySharedOnTheCommunitySlack
 
-export type State = NotShared | HasBeenShared
+type State = NotShared | HasBeenShared
 
-export class NotShared extends Data.TaggedClass('NotShared') {}
+class NotShared extends Data.TaggedClass('NotShared') {}
 
-export class HasBeenShared extends Data.TaggedClass('HasBeenShared')<{
+class HasBeenShared extends Data.TaggedClass('HasBeenShared')<{
   readonly channelId: Slack.ChannelId
   readonly messageTimestamp: Slack.Timestamp
 }> {}
 
-export const createFilter = (reviewRequestId: Uuid.Uuid) =>
+const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: ['ReviewRequestWasSharedOnTheCommunitySlack'],
     predicates: { reviewRequestId },
   })
 
-export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, reviewRequestId: Uuid.Uuid): State => {
-  const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
+const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
+  const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
   return Option.match(Array.findLast(filteredEvents, hasTag('ReviewRequestWasSharedOnTheCommunitySlack')), {
     onNone: () => new NotShared(),
@@ -36,34 +39,35 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
   })
 }
 
-export const decide: {
-  (state: State, command: Command): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>
-  (command: Command): (state: State) => Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>
-} = Function.dual(2, (state: State, command: Command): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error> =>
+const decide = (state: State, input: Input): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error> =>
   Match.valueTags(state, {
     NotShared: () =>
       Result.succeed(
         Option.some(
           new Events.ReviewRequestWasSharedOnTheCommunitySlack({
-            channelId: command.channelId,
-            messageTimestamp: command.messageTimestamp,
-            reviewRequestId: command.reviewRequestId,
+            channelId: input.channelId,
+            messageTimestamp: input.messageTimestamp,
+            reviewRequestId: input.reviewRequestId,
           }),
         ),
       ),
     HasBeenShared: ({ channelId, messageTimestamp }) =>
       Boolean.match(
-        Boolean.and(
-          Equal.equals(command.channelId, channelId),
-          Equal.equals(command.messageTimestamp, messageTimestamp),
-        ),
+        Boolean.and(Equal.equals(input.channelId, channelId), Equal.equals(input.messageTimestamp, messageTimestamp)),
         {
           onTrue: () => Result.succeed(Option.none()),
           onFalse: () => Result.fail(new Errors.ReviewRequestWasAlreadySharedOnTheCommunitySlack()),
         },
       ),
-  }),
-)
+  })
+
+export const RecordReviewRequestSharedOnTheCommunitySlack = Commands.Command({
+  name: 'ReviewRequestCommands.recordReviewRequestSharedOnTheCommunitySlack',
+  inputSchema: Input,
+  createFilter,
+  foldState,
+  decide,
+})
 
 function hasTag<Tag extends Types.Tags<T>, T extends { _tag: string }>(...tags: ReadonlyArray<Tag>) {
   return (tagged: T): tagged is Types.ExtractTag<T, Tag> => Array.contains(tags, tagged._tag)

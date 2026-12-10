@@ -1,12 +1,11 @@
-import { Context, Effect, flow, Layer, Option, pipe, Result, Scope } from 'effect'
+import { Context, Effect, flow, Layer, pipe, Scope } from 'effect'
 import type { Uuid } from '../../../types/index.ts'
-import type * as Events from '../../Events/index.ts'
 import { Commands, EventStore } from '../../Events/index.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
 import * as RecordEmailSentToAcknowledgeReviewRequest from './RecordEmailSentToAcknowledgeReviewRequest.ts'
 import * as RecordFailureToCategorizeReviewRequest from './RecordFailureToCategorizeReviewRequest.ts'
-import * as RecordReviewRequestSharedOnTheCommunitySlack from './RecordReviewRequestSharedOnTheCommunitySlack.ts'
+import { RecordReviewRequestSharedOnTheCommunitySlack } from './RecordReviewRequestSharedOnTheCommunitySlack.ts'
 import { StartReviewRequest } from './StartReviewRequest.ts'
 import { WithdrawReviewRequest } from './WithdrawReviewRequest.ts'
 
@@ -17,9 +16,8 @@ export class ReviewRequestCommands extends Context.Service<
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
-    recordReviewRequestSharedOnTheCommunitySlack: CommandHandler<
-      RecordReviewRequestSharedOnTheCommunitySlack.Command,
-      RecordReviewRequestSharedOnTheCommunitySlack.Error
+    recordReviewRequestSharedOnTheCommunitySlack: Commands.FromCommand<
+      typeof RecordReviewRequestSharedOnTheCommunitySlack
     >
     recordFailureToCategorizeReviewRequest: CommandHandler<RecordFailureToCategorizeReviewRequest.Command>
     recordEmailSentToAcknowledgeReviewRequest: CommandHandler<RecordEmailSentToAcknowledgeReviewRequest.Command>
@@ -60,62 +58,13 @@ const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Serv
   Effect.gen(function* () {
     const context = yield* Effect.map(Effect.context<EventStore.EventStore>(), Context.omit(Scope.Scope))
 
-    const handleCommand = <
-      Filter extends Events.EventFilter,
-      State,
-      Command extends { reviewRequestId: Uuid.Uuid },
-      Error,
-    >(
-      name: string,
-      createFilter: (reviewRequestId: Uuid.Uuid) => Filter,
-      foldState: (events: ReadonlyArray<Events.EventsForFilter<Filter>>, reviewRequestId: Uuid.Uuid) => State,
-      decide: (
-        command: Command,
-      ) => (
-        state: State,
-      ) => Option.Option<Events.ReviewRequestEvent> | Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>,
-    ): CommandHandler<Command, Error> =>
-      Effect.fn(name)(
-        function* (command) {
-          const filter = createFilter(command.reviewRequestId)
-
-          const { events, lastKnownPosition } = yield* pipe(
-            EventStore.query(filter),
-            Effect.map(Option.getOrElse(() => ({ events: [], lastKnownPosition: undefined }))),
-          )
-
-          yield* pipe(
-            Effect.succeed(foldState(events, command.reviewRequestId)),
-            Effect.map(decide(command)),
-            Effect.andThen(decision =>
-              Effect.fromResult(Result.isResult(decision) ? decision : Result.succeed(decision)),
-            ),
-            Effect.tap(
-              Option.match({
-                onNone: () => Effect.void,
-                onSome: event =>
-                  EventStore.appendIf(event, { filter, lastKnownPosition: Option.fromNullishOr(lastKnownPosition) }),
-              }),
-            ),
-          )
-        },
-        Effect.catchTag(
-          ['FailedToCommitEvent', 'FailedToGetEvents', 'NewEventsFound'],
-          cause => new Commands.UnableToHandleCommand({ cause }),
-        ),
-        Effect.provide(context),
-      )
-
     return {
       startReviewRequest: yield* Commands.makeCommand(StartReviewRequest),
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       publishReviewRequest: yield* Commands.makeCommand(PublishReviewRequest),
       withdrawReviewRequest: yield* Commands.makeCommand(WithdrawReviewRequest),
-      recordReviewRequestSharedOnTheCommunitySlack: handleCommand(
-        'ReviewRequestCommands.recordReviewRequestSharedOnTheCommunitySlack',
-        RecordReviewRequestSharedOnTheCommunitySlack.createFilter,
-        RecordReviewRequestSharedOnTheCommunitySlack.foldState,
-        RecordReviewRequestSharedOnTheCommunitySlack.decide,
+      recordReviewRequestSharedOnTheCommunitySlack: yield* Commands.makeCommand(
+        RecordReviewRequestSharedOnTheCommunitySlack,
       ),
       recordFailureToCategorizeReviewRequest: command =>
         pipe(
