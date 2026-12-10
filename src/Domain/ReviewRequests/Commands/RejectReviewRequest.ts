@@ -1,9 +1,10 @@
-import { Array, Data, Function, Match, Option, Result, type Types } from 'effect'
+import { Array, Data, Match, Option, Result, type Types } from 'effect'
 import type { Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
+import { Commands } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface Command {
+export interface Input {
   readonly rejectedAt: Temporal.Instant
   readonly reviewRequestId: Uuid.Uuid
   readonly reason: Events.ReviewRequestWasRejected['reason']
@@ -12,19 +13,19 @@ export interface Command {
 export type Error =
   Errors.ReviewRequestHasBeenAccepted | Errors.UnknownReviewRequest | Errors.ReviewRequestHasBeenWithdrawn
 
-export type State = NotReceived | NotRejected | HasBeenRejected | HasBeenAccepted | HasBeenWithdrawn
+type State = NotReceived | NotRejected | HasBeenRejected | HasBeenAccepted | HasBeenWithdrawn
 
-export class NotReceived extends Data.TaggedClass('NotReceived') {}
+class NotReceived extends Data.TaggedClass('NotReceived') {}
 
-export class NotRejected extends Data.TaggedClass('NotRejected') {}
+class NotRejected extends Data.TaggedClass('NotRejected') {}
 
-export class HasBeenRejected extends Data.TaggedClass('HasBeenRejected') {}
+class HasBeenRejected extends Data.TaggedClass('HasBeenRejected') {}
 
-export class HasBeenAccepted extends Data.TaggedClass('HasBeenAccepted') {}
+class HasBeenAccepted extends Data.TaggedClass('HasBeenAccepted') {}
 
-export class HasBeenWithdrawn extends Data.TaggedClass('HasBeenWithdrawn') {}
+class HasBeenWithdrawn extends Data.TaggedClass('HasBeenWithdrawn') {}
 
-export const createFilter = (reviewRequestId: Uuid.Uuid) =>
+const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
@@ -36,8 +37,8 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
     predicates: { reviewRequestId },
   })
 
-export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, reviewRequestId: Uuid.Uuid): State => {
-  const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
+const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
+  const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
   if (!Array.some(filteredEvents, hasTag('ReviewRequestForAPreprintWasReceived', 'ReviewRequestWasReceived'))) {
     return new NotReceived()
@@ -58,10 +59,7 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
   return new NotRejected()
 }
 
-export const decide: {
-  (state: State, command: Command): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>
-  (command: Command): (state: State) => Result.Result<Option.Option<Events.ReviewRequestEvent>, Error>
-} = Function.dual(2, (state: State, command: Command): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error> =>
+const decide = (state: State, input: Input): Result.Result<Option.Option<Events.ReviewRequestEvent>, Error> =>
   Match.valueTags(state, {
     NotReceived: () => Result.fail(new Errors.UnknownReviewRequest({})),
     HasBeenAccepted: () => Result.fail(new Errors.ReviewRequestHasBeenAccepted({})),
@@ -71,14 +69,20 @@ export const decide: {
       Result.succeed(
         Option.some(
           new Events.ReviewRequestWasRejected({
-            rejectedAt: command.rejectedAt,
-            reviewRequestId: command.reviewRequestId,
-            reason: command.reason,
+            rejectedAt: input.rejectedAt,
+            reviewRequestId: input.reviewRequestId,
+            reason: input.reason,
           }),
         ),
       ),
-  }),
-)
+  })
+
+export const RejectReviewRequest = Commands.Command({
+  name: 'ReviewRequestCommands.rejectReviewRequest',
+  createFilter,
+  foldState,
+  decide,
+})
 
 function hasTag<Tag extends Types.Tags<T>, T extends { _tag: string }>(...tags: ReadonlyArray<Tag>) {
   return (tagged: T): tagged is Types.ExtractTag<T, Tag> => Array.contains(tags, tagged._tag)
