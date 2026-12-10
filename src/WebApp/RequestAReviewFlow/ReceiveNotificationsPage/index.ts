@@ -21,7 +21,7 @@ export const ReceiveNotificationsPage: (input: {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const { needsADecision } =
+    const { needsADecision, subjectType } =
       yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
         reviewRequestId,
         requesterId: user.orcid,
@@ -35,6 +35,7 @@ export const ReceiveNotificationsPage: (input: {
       form: new ReceiveNotificationsForm.EmptyForm(),
       locale,
       reviewRequestId,
+      subjectType,
     })
   },
   (result, { reviewRequestId }) =>
@@ -61,7 +62,7 @@ export const ReceiveNotificationsSubmission: (input: {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const { needsADecision } =
+    const { needsADecision, subjectType } =
       yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
         reviewRequestId,
         requesterId: user.orcid,
@@ -84,7 +85,7 @@ export const ReceiveNotificationsSubmission: (input: {
         return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })
       }),
       InvalidForm: (form: ReceiveNotificationsForm.InvalidForm) =>
-        Effect.succeed(renderReceiveNotificationsPage({ reviewRequestId, form, locale })),
+        Effect.succeed(renderReceiveNotificationsPage({ reviewRequestId, form, locale, subjectType })),
     })
   },
   (result, { reviewRequestId }) =>

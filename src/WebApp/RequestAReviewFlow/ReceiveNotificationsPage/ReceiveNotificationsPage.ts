@@ -1,5 +1,6 @@
 import { Match, pipe, Result } from 'effect'
 import { html, plainText, rawHtml } from '../../../html.ts'
+import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { errorPrefix, errorSummary } from '../../../shared-translation-elements.ts'
@@ -12,10 +13,12 @@ export function renderReceiveNotificationsPage({
   form,
   locale,
   reviewRequestId,
+  subjectType,
 }: {
   form: ReceiveNotificationsForm
   locale: SupportedLocale
   reviewRequestId: Uuid.Uuid
+  subjectType: 'preprint' | 'dataset'
 }) {
   const hasAnError = form._tag === 'InvalidForm'
   const t = translate(locale, 'request-review-flow')
@@ -49,8 +52,17 @@ export function renderReceiveNotificationsPage({
                   `
                 : ''
             }
-
-            <p>${t('canContactWhenReviewPublished')()}</p>
+            ${Match.value(subjectType).pipe(
+              Match.when('preprint', () => html`<p>${t('canContactWhenReviewPublished')()}</p>`),
+              Match.when(
+                'dataset',
+                () =>
+                  html`<p ${languageAttributesFor('en')}>
+                    We can email you whenever a PREreview is published for this dataset.
+                  </p>`,
+              ),
+              Match.exhaustive,
+            )}
 
             <p>${t('canChangeContactWhenReviewPublished')()}</p>
 

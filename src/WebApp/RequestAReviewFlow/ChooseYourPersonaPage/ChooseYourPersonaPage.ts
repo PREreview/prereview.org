@@ -85,7 +85,19 @@ export function ChooseYourPersonaPage({
                   })}
                 </p>
 
-                <p>${t('whyUseAPseudonym')()}</p>
+                ${Match.value(subject).pipe(
+                  Match.when(
+                    isDatasetId,
+                    () =>
+                      html`<p ${languageAttributesFor('en')}>
+                        Using your pseudonym, you can contribute to open dataset review without fearing retribution or
+                        judgment that may occur when using your real name. However, using a pseudonym retains an element
+                        of accountability.
+                      </p>`,
+                  ),
+                  Match.when(isPreprintId, () => html`<p>${t('whyUseAPseudonym')()}</p>`),
+                  Match.exhaustive,
+                )}
               </div>
             </details>
 

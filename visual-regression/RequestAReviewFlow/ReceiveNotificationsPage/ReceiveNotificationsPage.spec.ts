@@ -10,6 +10,20 @@ test('content looks right', async ({ showPage }) => {
     form: new ReceiveNotificationsForm.EmptyForm(),
     locale,
     reviewRequestId,
+    subjectType: 'preprint',
+  })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right for a dataset', async ({ showPage }) => {
+  const response = _.renderReceiveNotificationsPage({
+    form: new ReceiveNotificationsForm.EmptyForm(),
+    locale,
+    reviewRequestId,
+    subjectType: 'dataset',
   })
 
   const content = await showPage(response)
@@ -24,6 +38,7 @@ test('content looks right when fields are missing', async ({ showPage }) => {
     }),
     locale,
     reviewRequestId,
+    subjectType: 'preprint',
   })
 
   const content = await showPage(response)
