@@ -1,11 +1,10 @@
-import { Array, Equal, Option, Tuple } from 'effect'
+import { Option, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Commands/ReceiveReviewRequest.ts'
 import { Slack } from '../../../../src/ExternalApis/index.ts'
-import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
-import * as fc from '../../../fc.ts'
+import { Doi, EmailAddress, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { describe, expect, it } from '../../../vitest.ts'
 
 const reviewRequestId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
@@ -76,113 +75,67 @@ const reviewRequestWasSharedOnTheCommunitySlack = new Events.ReviewRequestWasSha
   reviewRequestId,
 })
 
-const command = (): fc.Arbitrary<_.Command> =>
-  fc.record({
-    receivedAt: fc.instant(),
-    receivedFrom: fc.url(),
-    subject: fc.doi(),
-    reviewRequestId: fc.uuid(),
-    requester: fc.record({
-      name: fc.name(),
-      orcidId: fc.option(fc.orcidId(), { nil: undefined }),
-      sciProfilesId: fc.option(fc.sciProfilesId(), { nil: undefined }),
-      emailAddress: fc.option(fc.emailAddress(), { nil: undefined }),
-    }),
-  })
+const input = {
+  receivedAt: Temporal.Now.instant(),
+  receivedFrom: new URL('http://example.com'),
+  subject: Doi.Doi('10.5061/dryad.wstqjq2n3'),
+  reviewRequestId,
+  requester: {
+    name: Name.Name('Josiah Carberry'),
+    orcidId: OrcidId.OrcidId('0000-0002-1825-0097'),
+    emailAddress: EmailAddress.EmailAddress('jcarberry@example.com'),
+  },
+} satisfies _.Input
 
-describe('foldState', () => {
-  it.prop(
-    'not yet received',
-    [
-      fc
-        .uuid()
-        .chain(reviewRequestId =>
-          fc.tuple(
-            fc.array(fc.reviewRequestEvent().filter(event => !Equal.equals(event.reviewRequestId, reviewRequestId))),
-            fc.constant(reviewRequestId),
-          ),
+describe.each<[string, ReadonlyArray<Events.Event>]>([
+  ['no events', []],
+  ['other events', [reviewRequestWasSharedOnTheCommunitySlack]],
+  ['another review request was received', [otherReviewRequestForAPreprintWasReceived]],
+  ['another review request was imported from a PREreviewer', [otherReviewRequestByAPrereviewerWasImported]],
+  ['another review request was imported', [otherReviewRequestForAPreprintWasImported]],
+])('review request has not been received (%s)', (_case, events) => {
+  it('receives the review request', () => {
+    const { foldState, decide } = _.ReceiveReviewRequest
+
+    const actual = decide(foldState(events, input), input)
+
+    expect(actual).toStrictEqual(
+      Result.succeed(
+        Option.some(
+          new Events.ReviewRequestWasReceived({
+            receivedAt: input.receivedAt,
+            receivedFrom: input.receivedFrom,
+            subject: input.subject,
+            reviewRequestId: input.reviewRequestId,
+            requester: Option.some(input.requester),
+          }),
         ),
-    ],
-    ([[events, reviewRequestId]]) => {
-      const state = _.foldState(events, reviewRequestId)
-
-      expect(state).toStrictEqual(new _.NotReceived())
-    },
-    {
-      fastCheck: {
-        examples: [
-          [[[], reviewRequestId]], // no events
-          [[[reviewRequestWasSharedOnTheCommunitySlack], reviewRequestId]], // with events
-          [[[otherReviewRequestForAPreprintWasReceived], reviewRequestId]], // for other review request
-          [[[otherReviewRequestByAPrereviewerWasImported], reviewRequestId]], // for other review request
-          [[[otherReviewRequestForAPreprintWasImported], reviewRequestId]], // for other imported review request
-        ],
-      },
-    },
-  )
-
-  it.prop(
-    'already received',
-    [
-      fc
-        .oneof(
-          fc.reviewRequestForAPreprintWasReceived(),
-          fc.reviewRequestWasReceived(),
-          fc.reviewRequestFromAPreprintServerWasImported(),
-        )
-        .map(event => Tuple.make(Array.make(event as Events.ReviewRequestEvent), event.reviewRequestId)),
-    ],
-    ([[events, reviewRequestId]]) => {
-      const state = _.foldState(events, reviewRequestId)
-
-      expect(state).toStrictEqual(new _.HasBeenReceived())
-    },
-    {
-      fastCheck: {
-        examples: [
-          [[[reviewRequestForAPreprintWasReceived], reviewRequestId]], // was received
-          [[[reviewRequestWasReceived], reviewRequestId]], // was received without a known subject
-          [[[reviewRequestForAPreprintWasStarted], reviewRequestId]], // was started
-          [[[reviewRequestForADatasetWasStarted], reviewRequestId]], // was started for a dataset
-          [[[reviewRequestByAPrereviewerWasImported], reviewRequestId]], // was imported from request by PREreviewer
-          [[[reviewRequestForAPreprintWasImported], reviewRequestId]], // was imported
-          [
-            [
-              [
-                reviewRequestForAPreprintWasReceived,
-                reviewRequestForAPreprintWasImported,
-                reviewRequestWasSharedOnTheCommunitySlack,
-              ],
-              reviewRequestId,
-            ],
-          ], // other events
-          [[[reviewRequestForAPreprintWasReceived, otherReviewRequestForAPreprintWasReceived], reviewRequestId]], // other review request too
-        ],
-      },
-    },
-  )
-})
-
-describe('decide', () => {
-  it.prop('has not been received', [command()], ([command]) => {
-    const result = _.decide(new _.NotReceived(), command)
-
-    expect(result).toStrictEqual(
-      Option.some(
-        new Events.ReviewRequestWasReceived({
-          receivedAt: command.receivedAt,
-          receivedFrom: command.receivedFrom,
-          subject: command.subject,
-          reviewRequestId: command.reviewRequestId,
-          requester: Option.some(command.requester),
-        }),
       ),
     )
   })
+})
 
-  it.prop('has already been received', [command()], ([command]) => {
-    const result = _.decide(new _.HasBeenReceived(), command)
+describe.each<[string, ReadonlyArray<Events.Event>]>([
+  ['received for a preprint', [reviewRequestForAPreprintWasReceived]],
+  ['received without a known subject', [reviewRequestWasReceived]],
+  ['started for a preprint', [reviewRequestForAPreprintWasStarted]],
+  ['started for a dataset', [reviewRequestForADatasetWasStarted]],
+  ['imported from a PREreviewer', [reviewRequestByAPrereviewerWasImported]],
+  ['imported from a preprint server', [reviewRequestForAPreprintWasImported]],
+  [
+    'received, imported and shared',
+    [
+      reviewRequestForAPreprintWasReceived,
+      reviewRequestForAPreprintWasImported,
+      reviewRequestWasSharedOnTheCommunitySlack,
+    ],
+  ],
+])('review request already exists (%s)', (_case, events) => {
+  it('does nothing', () => {
+    const { foldState, decide } = _.ReceiveReviewRequest
 
-    expect(result).toStrictEqual(Option.none())
+    const actual = decide(foldState(events, input), input)
+
+    expect(actual).toStrictEqual(Result.succeed(Option.none()))
   })
 })

@@ -1,8 +1,9 @@
-import { Array, Data, Function, Match, Option } from 'effect'
+import { Array, Data, Match, Option, Result } from 'effect'
 import type { Doi, EmailAddress, Name, OrcidId, SciProfilesId, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
+import { Commands } from '../../Events/index.ts'
 
-export interface Command {
+export interface Input {
   readonly receivedAt: Temporal.Instant
   readonly receivedFrom: URL
   readonly subject: Doi.Doi
@@ -15,13 +16,13 @@ export interface Command {
   }
 }
 
-export type State = NotReceived | HasBeenReceived
+type State = NotReceived | HasBeenReceived
 
-export class NotReceived extends Data.TaggedClass('NotReceived') {}
+class NotReceived extends Data.TaggedClass('NotReceived') {}
 
-export class HasBeenReceived extends Data.TaggedClass('HasBeenReceived') {}
+class HasBeenReceived extends Data.TaggedClass('HasBeenReceived') {}
 
-export const createFilter = (reviewRequestId: Uuid.Uuid) =>
+const createFilter = ({ reviewRequestId }: Input) =>
   Events.EventFilter({
     types: [
       'ReviewRequestForAPreprintWasReceived',
@@ -34,8 +35,8 @@ export const createFilter = (reviewRequestId: Uuid.Uuid) =>
     predicates: { reviewRequestId },
   })
 
-export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, reviewRequestId: Uuid.Uuid): State => {
-  const filteredEvents = Array.filter(events, Events.matches(createFilter(reviewRequestId)))
+const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
+  const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
   return Array.match(filteredEvents, {
     onEmpty: () => new NotReceived(),
@@ -43,21 +44,26 @@ export const foldState = (events: ReadonlyArray<Events.ReviewRequestEvent>, revi
   })
 }
 
-export const decide: {
-  (state: State, command: Command): Option.Option<Events.ReviewRequestEvent>
-  (command: Command): (state: State) => Option.Option<Events.ReviewRequestEvent>
-} = Function.dual(2, (state: State, command: Command): Option.Option<Events.ReviewRequestEvent> =>
+const decide = (state: State, input: Input): Result.Result<Option.Option<Events.ReviewRequestEvent>> =>
   Match.valueTags(state, {
-    HasBeenReceived: () => Option.none(),
+    HasBeenReceived: () => Result.succeed(Option.none()),
     NotReceived: () =>
-      Option.some(
-        new Events.ReviewRequestWasReceived({
-          receivedAt: command.receivedAt,
-          receivedFrom: command.receivedFrom,
-          subject: command.subject,
-          reviewRequestId: command.reviewRequestId,
-          requester: Option.some(command.requester),
-        }),
+      Result.succeed(
+        Option.some(
+          new Events.ReviewRequestWasReceived({
+            receivedAt: input.receivedAt,
+            receivedFrom: input.receivedFrom,
+            subject: input.subject,
+            reviewRequestId: input.reviewRequestId,
+            requester: Option.some(input.requester),
+          }),
+        ),
       ),
-  }),
-)
+  })
+
+export const ReceiveReviewRequest = Commands.Command({
+  name: 'ReviewRequestCommands.receiveReviewRequest',
+  createFilter,
+  foldState,
+  decide,
+})
