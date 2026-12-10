@@ -68,6 +68,9 @@
   "canContactWhenReviewPublished": {
     "message": "crwdns6759:0crwdne6759:0"
   },
+  "canContactWhenReviewOfADatasetPublished": {
+    "message": "crwdns8415:0crwdne8415:0"
+  },
   "canChangeContactWhenReviewPublished": {
     "message": "crwdns6761:0crwdne6761:0"
   },
@@ -86,6 +89,9 @@
   "backToPreprint": {
     "message": "crwdns5519:0crwdne5519:0"
   },
+  "backToDataset": {
+    "message": "crwdns8417:0crwdne8417:0"
+  },
   "selectNameYouWouldLikeToUse": {
     "message": "crwdns5523:0crwdne5523:0"
   },
@@ -100,6 +106,9 @@
   },
   "whyUseAPseudonym": {
     "message": "crwdns5531:0crwdne5531:0"
+  },
+  "whyUseAPseudonymForADataset": {
+    "message": "crwdns8419:0crwdne8419:0"
   },
   "weWillLinkRequestToYourOrcid": {
     "message": "crwdns6907:0crwdne6907:0"
@@ -118,6 +127,9 @@
   },
   "youCanRequestAPrereview": {
     "message": "crwdns6851:0{preprintTitle}crwdne6851:0"
+  },
+  "youCanRequestAPrereviewOfADataset": {
+    "message": "crwdns8421:0{datasetTitle}crwdne8421:0"
   },
   "beforeYouStart": {
     "message": "crwdns5545:0crwdne5545:0"

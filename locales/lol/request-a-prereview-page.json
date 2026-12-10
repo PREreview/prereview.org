@@ -1,24 +1,27 @@
 {
   "requestTitle": {
-    "message": "crwdns5852:0crwdne5852:0"
+    "message": "crwdns8407:0crwdne8407:0"
   },
   "useDoiUrl": {
-    "message": "crwdns4514:0crwdne4514:0"
+    "message": "crwdns8409:0crwdne8409:0"
   },
   "whatIsDoi": {
     "message": "crwdns4516:0crwdne4516:0"
   },
   "whatIsDoiText": {
-    "message": "crwdns4518:0{example}crwdnd4518:0{exampleUrl}crwdne4518:0"
+    "message": "crwdns8411:0{example}crwdnd8411:0{exampleUrl}crwdne8411:0"
   },
   "errorEnterPreprint": {
-    "message": "crwdns5854:0crwdne5854:0"
+    "message": "crwdns8413:0crwdne8413:0"
   },
   "doNotKnowPreprint": {
     "message": "crwdns6606:0crwdne6606:0"
   },
+  "doNotKnowDataset": {
+    "message": "crwdns8423:0crwdne8423:0"
+  },
   "notAPreprint": {
-    "message": "crwdns5279:0crwdne5279:0"
+    "message": "crwdns8425:0crwdne8425:0"
   },
   "unsupportedDoiTitle": {
     "message": "crwdns4494:0crwdne4494:0"
@@ -131,6 +134,15 @@
   "doiCouldBeZenodoAfricarxiv": {
     "message": "crwdns5343:0{doi}crwdne5343:0"
   },
+  "doiCouldBeDryadDataset": {
+    "message": "crwdns8427:0{doi}crwdne8427:0"
+  },
+  "doiCouldBeScieloDataset": {
+    "message": "crwdns8429:0{doi}crwdne8429:0"
+  },
+  "doiCouldBeZenodoDataset": {
+    "message": "crwdns8431:0{doi}crwdne8431:0"
+  },
   "urlCouldBePhilsci": {
     "message": "crwdns5345:0{url}crwdne5345:0"
   },
@@ -153,18 +165,18 @@
     "message": "crwdns5357:0crwdne5357:0"
   },
   "supportPreprintsFrom": {
-    "message": "crwdns6629:0{servers}crwdne6629:0"
+    "message": "crwdns8433:0{servers}crwdnd8433:0{repositories}crwdne8433:0"
   },
   "isAPreprint": {
-    "message": "crwdns5281:0crwdne5281:0"
+    "message": "crwdns8435:0crwdne8435:0"
   },
   "doiContactUs": {
-    "message": "crwdns4500:0crwdne4500:0"
+    "message": "crwdns8437:0crwdne8437:0"
   },
   "urlContactUs": {
-    "message": "crwdns4502:0crwdne4502:0"
+    "message": "crwdns8439:0crwdne8439:0"
   },
   "tryDoi": {
-    "message": "crwdns4504:0crwdne4504:0"
+    "message": "crwdns8441:0crwdne8441:0"
   }
 }

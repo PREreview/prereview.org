@@ -26,6 +26,12 @@
   "writeAPrereview": {
     "message": "crwdns6488:0crwdne6488:0"
   },
+  "requestAPrereview": {
+    "message": "crwdns8403:0crwdne8403:0"
+  },
+  "aReviewHasBeenRequested": {
+    "message": "crwdns8405:0crwdne8405:0"
+  },
   "prereviewTitle": {
     "message": "crwdns6490:0{author}crwdne6490:0"
   },
