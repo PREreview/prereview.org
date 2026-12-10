@@ -1,7 +1,6 @@
 import { pipe } from 'effect'
 import type * as Datasets from '../../../Domain/Datasets/index.ts'
 import { html, plainText } from '../../../html.ts'
-import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
@@ -18,9 +17,7 @@ export const CarryOnPage = (
   return PageResponse({
     title: pipe(t('requestAPrereview')(), plainText),
     nav: html`
-      <a href="${Routes.DatasetReviews.href({ datasetId: dataset })}" class="back"
-        ><span ${languageAttributesFor('en')}>Back to dataset</span></a
-      >
+      <a href="${Routes.DatasetReviews.href({ datasetId: dataset })}" class="back">${t('backToDataset')()}</a>
     `,
     main: html`
       <h1>${t('requestAPrereview')()}</h1>

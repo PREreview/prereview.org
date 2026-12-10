@@ -23,9 +23,7 @@ export const RequestAReviewOfThisDatasetPage = ({
   return PageResponse({
     title: pipe(t('requestAPrereview')(), plainText),
     nav: html`
-      <a href="${Routes.DatasetReviews.href({ datasetId: dataset.id })}" class="back"
-        ><span ${languageAttributesFor('en')}>Back to dataset</span></a
-      >
+      <a href="${Routes.DatasetReviews.href({ datasetId: dataset.id })}" class="back">${t('backToDataset')()}</a>
     `,
     main: html`
       <h1>${t('requestAPrereview')()}</h1>

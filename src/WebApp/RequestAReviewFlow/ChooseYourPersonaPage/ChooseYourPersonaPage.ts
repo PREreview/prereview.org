@@ -45,9 +45,7 @@ export function ChooseYourPersonaPage({
       Match.when(
         isDatasetId,
         datasetId =>
-          html`<a href="${Routes.DatasetReviews.href({ datasetId })}" class="back"
-            ><span ${languageAttributesFor('en')}>Back to dataset</span></a
-          >`,
+          html`<a href="${Routes.DatasetReviews.href({ datasetId })}" class="back">${t('backToDataset')()}</a>`,
       ),
       Match.when(
         isPreprintId,

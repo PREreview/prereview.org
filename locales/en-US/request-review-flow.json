@@ -115,6 +115,10 @@
     "message": "Back to preprint",
     "description": "Label for the link that takes the user back to the preprint page."
   },
+  "backToDataset": {
+    "message": "Back to dataset",
+    "description": "Label for the link that takes the user back to the dataset page."
+  },
   "selectNameYouWouldLikeToUse": {
     "message": "Select the name that you would like to use",
     "description": "Error message shown when the user tries submit the “What name would you like to use?” form without selecting a name."
