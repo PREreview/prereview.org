@@ -1,6 +1,5 @@
 import { Match, pipe, Result } from 'effect'
 import { html, plainText, rawHtml } from '../../../html.ts'
-import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { errorPrefix, errorSummary } from '../../../shared-translation-elements.ts'
@@ -54,13 +53,7 @@ export function renderReceiveNotificationsPage({
             }
             ${Match.value(subjectType).pipe(
               Match.when('preprint', () => html`<p>${t('canContactWhenReviewPublished')()}</p>`),
-              Match.when(
-                'dataset',
-                () =>
-                  html`<p ${languageAttributesFor('en')}>
-                    We can email you whenever a PREreview is published for this dataset.
-                  </p>`,
-              ),
+              Match.when('dataset', () => html`<p>${t('canContactWhenReviewOfADatasetPublished')()}</p>`),
               Match.exhaustive,
             )}
 

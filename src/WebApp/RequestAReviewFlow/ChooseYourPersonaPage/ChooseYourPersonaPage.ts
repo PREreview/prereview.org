@@ -4,7 +4,6 @@ import * as Datasets from '../../../Domain/Datasets/index.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import type * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import { html, plainText, rawHtml, type Html } from '../../../html.ts'
-import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { preprintReviewsMatch } from '../../../routes.ts'
@@ -84,15 +83,7 @@ export function ChooseYourPersonaPage({
                 </p>
 
                 ${Match.value(subject).pipe(
-                  Match.when(
-                    isDatasetId,
-                    () =>
-                      html`<p ${languageAttributesFor('en')}>
-                        Using your pseudonym, you can contribute to open dataset review without fearing retribution or
-                        judgment that may occur when using your real name. However, using a pseudonym retains an element
-                        of accountability.
-                      </p>`,
-                  ),
+                  Match.when(isDatasetId, () => html`<p>${t('whyUseAPseudonymForADataset')()}</p>`),
                   Match.when(isPreprintId, () => html`<p>${t('whyUseAPseudonym')()}</p>`),
                   Match.exhaustive,
                 )}
