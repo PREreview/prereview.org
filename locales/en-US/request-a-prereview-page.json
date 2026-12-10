@@ -23,6 +23,10 @@
     "message": "Sorry, we don’t know this preprint",
     "description": "Title of the page following the form “Which preprint or dataset would you like reviewed?” when we don’t recognize the preprint DOI or URL."
   },
+  "doNotKnowDataset": {
+    "message": "Sorry, we don’t know this dataset",
+    "description": "Title of the page following the form “Which preprint or dataset would you like reviewed?” when we don’t recognize the dataset DOI."
+  },
   "notAPreprint": {
     "message": "Sorry, we only support preprints and datasets",
     "description": "Title of the page following the form “Which preprint or dataset would you like reviewed?” when the DOI or URL entered is not a preprint."
@@ -174,6 +178,18 @@
   "doiCouldBeZenodoAfricarxiv": {
     "message": "We think the DOI {doi} could be a Zenodo or AfricArXiv preprint, but we can’t find any details.",
     "description": "Text shown alongside the heading “Sorry, we don’t know this preprint”."
+  },
+  "doiCouldBeDryadDataset": {
+    "message": "We think the DOI {doi} could be a Dryad dataset, but we can’t find any details.",
+    "description": "Text shown alongside the heading “Sorry, we don’t know this dataset”."
+  },
+  "doiCouldBeScieloDataset": {
+    "message": "We think the DOI {doi} could be a SciELO dataset, but we can’t find any details.",
+    "description": "Text shown alongside the heading “Sorry, we don’t know this dataset”."
+  },
+  "doiCouldBeZenodoDataset": {
+    "message": "We think the DOI {doi} could be a Zenodo dataset, but we can’t find any details.",
+    "description": "Text shown alongside the heading “Sorry, we don’t know this dataset”."
   },
   "urlCouldBePhilsci": {
     "message": "We think the URL {url} could be a PhilSci-Archive preprint, but we can’t find any details.",

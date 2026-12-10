@@ -1,6 +1,6 @@
-import * as Datasets from '../../../Domain/Datasets/index.ts'
+import { Match } from 'effect'
+import type * as Datasets from '../../../Domain/Datasets/index.ts'
 import { html, plainText, type Html } from '../../../html.ts'
-import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
@@ -11,13 +11,16 @@ export const UnknownDatasetPage = (dataset: Datasets.DatasetId, locale: Supporte
 
   return PageResponse({
     status: StatusCodes.BadRequest,
-    title: plainText`Sorry, we don’t know this dataset`,
+    title: plainText(t('doNotKnowDataset')()),
     main: html`
-      <h1><span ${languageAttributesFor('en')}>Sorry, we don’t know this dataset</span></h1>
+      <h1>${t('doNotKnowDataset')()}</h1>
 
-      <p ${languageAttributesFor('en')}>
-        We think the DOI <q class="select-all" dir="auto" translate="no">${dataset.value}</q> could be a
-        ${Datasets.getRepositoryName(dataset)} dataset, but we can’t find any details.
+      <p>
+        ${Match.valueTags(dataset, {
+          DryadDatasetId: () => t('doiCouldBeDryadDataset'),
+          ScieloDatasetId: () => t('doiCouldBeScieloDataset'),
+          ZenodoDatasetId: () => t('doiCouldBeZenodoDataset'),
+        })({ doi: html`<q class="select-all" dir="auto" translate="no">${dataset.value}</q>` })}
       </p>
 
       <p>${t('checkCorrectDoi')()}</p>
