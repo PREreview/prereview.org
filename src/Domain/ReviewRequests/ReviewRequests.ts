@@ -16,6 +16,7 @@ import { HasReviewRequestBeenPublished } from './HasReviewRequestBeenPublished/i
 import { ListForPrereviewer } from './ListForPrereviewer/index.ts'
 import * as Queries from './Queries/index.ts'
 import { RecognizeReviewRequestSubject } from './RecognizeReviewRequestSubject.ts'
+import { RejectReviewRequest } from './RejectReviewRequest/index.ts'
 import { Search } from './Search/index.ts'
 
 export class ReviewRequests extends Context.Service<
@@ -35,6 +36,7 @@ export class ReviewRequests extends Context.Service<
     hasReviewRequestBeenPublished: HasReviewRequestBeenPublished
     listForPrereviewer: ListForPrereviewer
     recognizeReviewRequestSubject: EventCommands.FromCommand<typeof RecognizeReviewRequestSubject>
+    rejectReviewRequest: RejectReviewRequest
     search: Search
   }
 >()('ReviewRequests') {
@@ -83,6 +85,9 @@ export class ReviewRequests extends Context.Service<
   static readonly recognizeReviewRequestSubject = (
     ...args: Parameters<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>
   ) => ReviewRequests.use(service => service.recognizeReviewRequestSubject(...args))
+
+  static readonly rejectReviewRequest = (...args: Parameters<(typeof ReviewRequests.Service)['rejectReviewRequest']>) =>
+    ReviewRequests.use(service => service.rejectReviewRequest(...args))
 }
 
 export const findReviewRequestByAPrereviewer = (
@@ -117,6 +122,7 @@ export const layer = pipe(
         hasReviewRequestBeenPublished: yield* HasReviewRequestBeenPublished,
         listForPrereviewer: yield* ListForPrereviewer,
         recognizeReviewRequestSubject: yield* EventCommands.makeCommand(RecognizeReviewRequestSubject),
+        rejectReviewRequest: yield* RejectReviewRequest,
         search: yield* Search,
       }
     }),

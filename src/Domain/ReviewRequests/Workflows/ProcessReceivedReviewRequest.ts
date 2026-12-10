@@ -3,7 +3,6 @@ import { type Doi, Temporal, type Uuid } from '../../../types/index.ts'
 import * as Datasets from '../../Datasets/index.ts'
 import type * as Events from '../../Events/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
-import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
 import * as Queries from '../Queries/index.ts'
 import { ReviewRequests } from '../ReviewRequests.ts'
@@ -30,7 +29,7 @@ export const ProcessReceivedReviewRequest = Effect.fn('ReviewRequests.processRec
         Effect.fnUntraced(function* () {
           const rejectedAt = yield* Temporal.currentInstant
 
-          yield* Commands.rejectReviewRequest({
+          yield* ReviewRequests.rejectReviewRequest({
             rejectedAt,
             reviewRequestId: reviewRequest.id,
             reason: 'unsupported-work',

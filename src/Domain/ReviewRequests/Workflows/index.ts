@@ -4,6 +4,7 @@ import { Temporal, Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Commands from '../Commands/index.ts'
 import * as Errors from '../Errors.ts'
+import { ReviewRequests } from '../ReviewRequests.ts'
 import { AcknowledgeReviewRequest as executeAcknowledgeReviewRequest } from './AcknowledgeReviewRequest.ts'
 import { CategorizeReviewRequest as executeCategorizeReviewRequest } from './CategorizeReviewRequest.ts'
 import { NotifyCommunitySlack as executeNotifyCommunitySlackOfReviewRequest } from './NotifyCommunitySlack.ts'
@@ -98,7 +99,7 @@ export const workflowsLayer = Layer.mergeAll(
           const rejectedAt = yield* Temporal.currentInstant
 
           yield* pipe(
-            Commands.rejectReviewRequest({
+            ReviewRequests.rejectReviewRequest({
               rejectedAt,
               reviewRequestId,
               reason: Match.valueTags(error, {

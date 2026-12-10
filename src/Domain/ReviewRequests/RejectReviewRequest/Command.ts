@@ -1,14 +1,16 @@
-import { Array, Data, Match, Option, Result, type Types } from 'effect'
-import type { Uuid } from '../../../types/index.ts'
+import { Array, Data, Match, Option, Result, Schema, type Types } from 'effect'
+import { Temporal, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
 
-export interface Input {
-  readonly rejectedAt: Temporal.Instant
-  readonly reviewRequestId: Uuid.Uuid
-  readonly reason: Events.ReviewRequestWasRejected['reason']
-}
+export type Input = typeof Input.Type
+
+const Input = Schema.Struct({
+  rejectedAt: Temporal.InstantSchema,
+  reviewRequestId: Uuid.UuidSchema,
+  reason: Events.ReviewRequestWasRejected.fields.reason,
+})
 
 export type Error =
   Errors.ReviewRequestHasBeenAccepted | Errors.UnknownReviewRequest | Errors.ReviewRequestHasBeenWithdrawn
@@ -77,8 +79,9 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
       ),
   })
 
-export const RejectReviewRequest = Commands.Command({
-  name: 'ReviewRequestCommands.rejectReviewRequest',
+export const Command = Commands.Command({
+  name: 'ReviewRequests.rejectReviewRequest',
+  inputSchema: Input,
   createFilter,
   foldState,
   decide,

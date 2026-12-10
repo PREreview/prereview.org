@@ -1,7 +1,7 @@
 import { Option, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/RejectReviewRequest.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/RejectReviewRequest/Command.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Slack } from '../../../../src/ExternalApis/index.ts'
 import { Doi, Name, Uuid } from '../../../../src/types/index.ts'
@@ -84,7 +84,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ],
 ])('review request has not been received (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.RejectReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -101,7 +101,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ],
 ])('review request has not been rejected (%s)', (_case, events) => {
   it('rejects the review request', () => {
-    const { foldState, decide } = _.RejectReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -125,7 +125,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['rejected', [reviewRequestWasReceived, reviewRequestWasRejected, reviewRequestWasWithdrawn]],
 ])('review request has been withdrawn (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.RejectReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -141,7 +141,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ],
 ])('review request has been accepted (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.RejectReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
@@ -154,7 +154,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['received without a known subject', [reviewRequestWasReceived, reviewRequestWasRejected]],
 ])('review request has already been rejected (%s)', (_case, events) => {
   it('does nothing', () => {
-    const { foldState, decide } = _.RejectReviewRequest
+    const { foldState, decide } = _.Command
 
     const actual = decide(foldState(events, input), input)
 
