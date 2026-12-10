@@ -3,6 +3,7 @@ import { AcceptReviewRequest } from './AcceptReviewRequest/index.ts'
 import { CategorizeReviewRequest } from './CategorizeReviewRequest/index.ts'
 import { ChoosePersona } from './ChoosePersona/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
+import { DoesAPreprintHaveAReviewRequest } from './DoesAPreprintHaveAReviewRequest/index.ts'
 import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications/index.ts'
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
 import { GetContactAddressForAReviewRequest } from './GetContactAddressForAReviewRequest/index.ts'
@@ -33,6 +34,7 @@ export class ReviewRequests extends Context.Service<
     categorizeReviewRequest: CategorizeReviewRequest
     choosePersona: ChoosePersona
     doesADatasetHaveAReviewRequest: DoesADatasetHaveAReviewRequest
+    doesAPreprintHaveAReviewRequest: DoesAPreprintHaveAReviewRequest
     doesAReviewRequestNeedADecisionOnReviewNotifications: DoesAReviewRequestNeedADecisionOnReviewNotifications
     findReviewRequestByAPrereviewer: FindReviewRequestByAPrereviewer
     getContactAddressForAReviewRequest: GetContactAddressForAReviewRequest
@@ -69,6 +71,10 @@ export class ReviewRequests extends Context.Service<
   static readonly doesADatasetHaveAReviewRequest = (
     ...args: Parameters<(typeof ReviewRequests.Service)['doesADatasetHaveAReviewRequest']>
   ) => ReviewRequests.use(service => service.doesADatasetHaveAReviewRequest(...args))
+
+  static readonly doesAPreprintHaveAReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['doesAPreprintHaveAReviewRequest']>
+  ) => ReviewRequests.use(service => service.doesAPreprintHaveAReviewRequest(...args))
 
   static readonly doesAReviewRequestNeedADecisionOnReviewNotifications = (
     ...args: Parameters<(typeof ReviewRequests.Service)['doesAReviewRequestNeedADecisionOnReviewNotifications']>
@@ -157,6 +163,7 @@ export const layer = pipe(
         categorizeReviewRequest: yield* CategorizeReviewRequest,
         choosePersona: yield* ChoosePersona,
         doesADatasetHaveAReviewRequest: yield* DoesADatasetHaveAReviewRequest,
+        doesAPreprintHaveAReviewRequest: yield* DoesAPreprintHaveAReviewRequest,
         doesAReviewRequestNeedADecisionOnReviewNotifications:
           yield* DoesAReviewRequestNeedADecisionOnReviewNotifications,
         findReviewRequestByAPrereviewer: yield* FindReviewRequestByAPrereviewer,
