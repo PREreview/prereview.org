@@ -3,10 +3,10 @@ import { UrlParams } from 'effect/http'
 import { Locale } from '../../../../src/Context.ts'
 import { Prereviewers } from '../../../../src/Domain/Prereviewers/index.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
-import * as StatusCodes from '../../../../src/StatusCodes.ts'
-import * as _ from '../../../../src/WebApp/RequestAReviewFlow/ReceiveNotificationsPage/index.ts'
 import * as Routes from '../../../../src/routes.ts'
+import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import { LoggedInUser } from '../../../../src/user.ts'
+import * as _ from '../../../../src/WebApp/RequestAReviewFlow/ReceiveNotificationsPage/index.ts'
 import * as fc from '../../../fc.ts'
 import { describe, expect, it, vi } from '../../../vitest.ts'
 
@@ -18,7 +18,7 @@ describe('ReceiveNotificationsPage', () => {
       Effect.gen(function* () {
         const doesAReviewRequestNeedADecisionOnReviewNotifications = vi.fn<
           (typeof ReviewRequests.ReviewRequests.Service)['doesAReviewRequestNeedADecisionOnReviewNotifications']
-        >(() => Effect.succeed(true))
+        >(() => Effect.succeed({ subjectType: 'preprint', needsADecision: true }))
 
         const actual = yield* Effect.provide(
           _.ReceiveNotificationsPage({ reviewRequestId }),
@@ -54,7 +54,8 @@ describe('ReceiveNotificationsPage', () => {
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
-            doesAReviewRequestNeedADecisionOnReviewNotifications: () => Effect.succeed(false),
+            doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
+              Effect.succeed({ subjectType: 'preprint', needsADecision: false }),
           }),
         ]),
       ),
@@ -164,7 +165,8 @@ describe('ReceiveNotificationsSubmission', () => {
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
-            doesAReviewRequestNeedADecisionOnReviewNotifications: () => Effect.succeed(true),
+            doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
+              Effect.succeed({ subjectType: 'preprint', needsADecision: true }),
           }),
         ]),
       ),
@@ -198,7 +200,8 @@ describe('ReceiveNotificationsSubmission', () => {
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
-            doesAReviewRequestNeedADecisionOnReviewNotifications: () => Effect.succeed(true),
+            doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
+              Effect.succeed({ subjectType: 'preprint', needsADecision: true }),
           }),
         ]),
       ),
@@ -221,7 +224,8 @@ describe('ReceiveNotificationsSubmission', () => {
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),
           Layer.mock(ReviewRequests.ReviewRequests, {
-            doesAReviewRequestNeedADecisionOnReviewNotifications: () => Effect.succeed(true),
+            doesAReviewRequestNeedADecisionOnReviewNotifications: () =>
+              Effect.succeed({ subjectType: 'preprint', needsADecision: true }),
           }),
           Layer.mock(Prereviewers, {}),
         ]),

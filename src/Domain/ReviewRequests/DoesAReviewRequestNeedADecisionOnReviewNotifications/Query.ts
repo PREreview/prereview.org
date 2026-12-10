@@ -1,4 +1,4 @@
-import { Array, Result, Schema, type Types } from 'effect'
+import { Array, Match, Result, Schema, type Types } from 'effect'
 import { OrcidId, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
@@ -8,7 +8,15 @@ export type Input = typeof Input.Type
 
 const Input = Schema.Struct({ reviewRequestId: Uuid.UuidSchema, requesterId: OrcidId.OrcidIdSchema })
 
-export type Result = Result.Result<boolean, Errors.UnknownReviewRequest | Errors.ReviewRequestHasBeenPublished>
+export interface DecisionOnReviewNotifications {
+  readonly subjectType: 'preprint' | 'dataset'
+  readonly needsADecision: boolean
+}
+
+export type Result = Result.Result<
+  DecisionOnReviewNotifications,
+  Errors.UnknownReviewRequest | Errors.ReviewRequestHasBeenPublished
+>
 
 const createFilter = (input: Input) =>
   Events.EventFilter([
@@ -53,13 +61,19 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       return yield* Result.fail(new Errors.ReviewRequestHasBeenPublished({}))
     }
 
-    return !Array.some(
-      filteredEvents,
-      hasTag(
-        'PrereviewerOptedInToNotificationsForReviewsPublishedInResponseToTheirRequests',
-        'PrereviewerOptedOutOfNotificationsForReviewsPublishedInResponseToTheirRequests',
+    return {
+      subjectType: Match.valueTags(started, {
+        ReviewRequestForAPreprintWasStarted: () => 'preprint' as const,
+        ReviewRequestForADatasetWasStarted: () => 'dataset' as const,
+      }),
+      needsADecision: !Array.some(
+        filteredEvents,
+        hasTag(
+          'PrereviewerOptedInToNotificationsForReviewsPublishedInResponseToTheirRequests',
+          'PrereviewerOptedOutOfNotificationsForReviewsPublishedInResponseToTheirRequests',
+        ),
       ),
-    )
+    }
   })
 
 export const Query = Queries.OnDemandQuery({

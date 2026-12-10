@@ -21,12 +21,13 @@ export const ReceiveNotificationsPage: (input: {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const needADecision = yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
-      reviewRequestId,
-      requesterId: user.orcid,
-    })
+    const { needsADecision } =
+      yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
+        reviewRequestId,
+        requesterId: user.orcid,
+      })
 
-    if (!needADecision) {
+    if (!needsADecision) {
       return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })
     }
 
@@ -60,12 +61,13 @@ export const ReceiveNotificationsSubmission: (input: {
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const needADecision = yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
-      reviewRequestId,
-      requesterId: user.orcid,
-    })
+    const { needsADecision } =
+      yield* ReviewRequests.ReviewRequests.doesAReviewRequestNeedADecisionOnReviewNotifications({
+        reviewRequestId,
+        requesterId: user.orcid,
+      })
 
-    if (!needADecision) {
+    if (!needsADecision) {
       return RedirectResponse({ location: Routes.RequestAReviewCheckYourRequest.href({ reviewRequestId }) })
     }
 

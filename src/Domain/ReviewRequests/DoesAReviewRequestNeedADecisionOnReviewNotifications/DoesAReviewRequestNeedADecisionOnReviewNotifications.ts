@@ -5,11 +5,14 @@ import {
   ReviewRequestsAreUnavailable,
   type UnknownReviewRequest,
 } from '../Errors.ts'
-import { type Input, Query } from './Query.ts'
+import { type DecisionOnReviewNotifications, type Input, Query } from './Query.ts'
 
 export type DoesAReviewRequestNeedADecisionOnReviewNotifications = (
   input: Input,
-) => Effect.Effect<boolean, UnknownReviewRequest | ReviewRequestHasBeenPublished | ReviewRequestsAreUnavailable>
+) => Effect.Effect<
+  DecisionOnReviewNotifications,
+  UnknownReviewRequest | ReviewRequestHasBeenPublished | ReviewRequestsAreUnavailable
+>
 
 export const DoesAReviewRequestNeedADecisionOnReviewNotifications: Effect.Effect<
   DoesAReviewRequestNeedADecisionOnReviewNotifications,

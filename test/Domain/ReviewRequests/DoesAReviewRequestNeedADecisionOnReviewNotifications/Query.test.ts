@@ -73,12 +73,42 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     [startedForAPreprint, optedIn, published],
     Result.fail(new ReviewRequests.ReviewRequestHasBeenPublished({})),
   ],
-  ['no decision for a preprint', input, [startedForAPreprint], Result.succeed(true)],
-  ['no decision for a dataset', input, [startedForADataset], Result.succeed(true)],
-  ['someone else’s decision', input, [startedForAPreprint, someoneElseOptedIn], Result.succeed(true)],
-  ['opted in', input, [startedForAPreprint, optedIn], Result.succeed(false)],
-  ['opted out', input, [startedForADataset, optedOut], Result.succeed(false)],
-  ['opted in before starting', input, [optedIn, startedForAPreprint], Result.succeed(false)],
+  [
+    'no decision for a preprint',
+    input,
+    [startedForAPreprint],
+    Result.succeed({ subjectType: 'preprint', needsADecision: true }),
+  ],
+  [
+    'no decision for a dataset',
+    input,
+    [startedForADataset],
+    Result.succeed({ subjectType: 'dataset', needsADecision: true }),
+  ],
+  [
+    'someone else’s decision',
+    input,
+    [startedForAPreprint, someoneElseOptedIn],
+    Result.succeed({ subjectType: 'preprint', needsADecision: true }),
+  ],
+  [
+    'opted in',
+    input,
+    [startedForAPreprint, optedIn],
+    Result.succeed({ subjectType: 'preprint', needsADecision: false }),
+  ],
+  [
+    'opted out',
+    input,
+    [startedForADataset, optedOut],
+    Result.succeed({ subjectType: 'dataset', needsADecision: false }),
+  ],
+  [
+    'opted in before starting',
+    input,
+    [optedIn, startedForAPreprint],
+    Result.succeed({ subjectType: 'preprint', needsADecision: false }),
+  ],
 ])('%s', (_name, input, events, expected) => {
   const actual = _.Query.query(events, input)
 
