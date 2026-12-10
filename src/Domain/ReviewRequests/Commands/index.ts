@@ -2,21 +2,16 @@ import { Context, Effect, Layer } from 'effect'
 import { Commands, type EventStore } from '../../Events/index.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
-import { StartReviewRequest } from './StartReviewRequest.ts'
 import { WithdrawReviewRequest } from './WithdrawReviewRequest.ts'
 
 export class ReviewRequestCommands extends Context.Service<
   ReviewRequestCommands,
   {
-    startReviewRequest: Commands.FromCommand<typeof StartReviewRequest>
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
   }
 >()('ReviewRequestCommands') {}
-
-export const startReviewRequest = (...args: Parameters<(typeof ReviewRequestCommands.Service)['startReviewRequest']>) =>
-  ReviewRequestCommands.use(service => service.startReviewRequest(...args))
 
 export const choosePersona = (...args: Parameters<(typeof ReviewRequestCommands.Service)['choosePersona']>) =>
   ReviewRequestCommands.use(service => service.choosePersona(...args))
@@ -32,7 +27,6 @@ export const withdrawReviewRequest = (
 const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Service, never, EventStore.EventStore> =
   Effect.gen(function* () {
     return {
-      startReviewRequest: yield* Commands.makeCommand(StartReviewRequest),
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       publishReviewRequest: yield* Commands.makeCommand(PublishReviewRequest),
       withdrawReviewRequest: yield* Commands.makeCommand(WithdrawReviewRequest),

@@ -2,7 +2,7 @@ import { Option, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/StartReviewRequest.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/StartReviewRequest/Command.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { describe, expect, it } from '../../../vitest.ts'
@@ -129,7 +129,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['different requester same preprint ID (imported)', [importedByPrereviewer2]],
 ])('review request has never been started (%s)', (_case, events) => {
   it('starts the review request', () => {
-    const { foldState, decide } = _.StartReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -155,7 +155,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['same requester different preprint ID', [started1]],
 ])('review request for a dataset has never been started (%s)', (_case, events) => {
   it('starts the review request', () => {
-    const { foldState, decide } = _.StartReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, inputForADataset)
 
@@ -185,7 +185,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['imported from preprint server event with matching id', [importedFromPreprintServer]],
 ])('review request id already exists (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.StartReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 

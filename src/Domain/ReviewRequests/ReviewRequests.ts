@@ -23,6 +23,7 @@ import { RecordFailureToCategorizeReviewRequest } from './RecordFailureToCategor
 import { RecordReviewRequestSharedOnTheCommunitySlack } from './RecordReviewRequestSharedOnTheCommunitySlack/index.ts'
 import { RejectReviewRequest } from './RejectReviewRequest/index.ts'
 import { Search } from './Search/index.ts'
+import { StartReviewRequest } from './StartReviewRequest/index.ts'
 
 export class ReviewRequests extends Context.Service<
   ReviewRequests,
@@ -47,6 +48,7 @@ export class ReviewRequests extends Context.Service<
     recordFailureToCategorizeReviewRequest: RecordFailureToCategorizeReviewRequest
     recordReviewRequestSharedOnTheCommunitySlack: RecordReviewRequestSharedOnTheCommunitySlack
     rejectReviewRequest: RejectReviewRequest
+    startReviewRequest: StartReviewRequest
     search: Search
   }
 >()('ReviewRequests') {
@@ -118,6 +120,9 @@ export class ReviewRequests extends Context.Service<
 
   static readonly rejectReviewRequest = (...args: Parameters<(typeof ReviewRequests.Service)['rejectReviewRequest']>) =>
     ReviewRequests.use(service => service.rejectReviewRequest(...args))
+
+  static readonly startReviewRequest = (...args: Parameters<(typeof ReviewRequests.Service)['startReviewRequest']>) =>
+    ReviewRequests.use(service => service.startReviewRequest(...args))
 }
 
 export const findReviewRequestByAPrereviewer = (
@@ -158,6 +163,7 @@ export const layer = pipe(
         recordFailureToCategorizeReviewRequest: yield* RecordFailureToCategorizeReviewRequest,
         recordReviewRequestSharedOnTheCommunitySlack: yield* RecordReviewRequestSharedOnTheCommunitySlack,
         rejectReviewRequest: yield* RejectReviewRequest,
+        startReviewRequest: yield* StartReviewRequest,
         search: yield* Search,
       }
     }),

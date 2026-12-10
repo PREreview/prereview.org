@@ -19,12 +19,7 @@ export const StartNow: ({
 }) => Effect.Effect<
   LogInResponse | PageResponse | RedirectResponse,
   never,
-  | ReviewRequests.ReviewRequests
-  | ReviewRequests.ReviewRequestCommands
-  | ReviewRequests.ReviewRequestQueries
-  | Preprints.Preprints
-  | Locale
-  | Uuid.GenerateUuid
+  ReviewRequests.ReviewRequests | ReviewRequests.ReviewRequestQueries | Preprints.Preprints | Locale | Uuid.GenerateUuid
 > = Effect.fn('RequestAReviewFlow.StartNow')(
   function* ({ preprintId }) {
     const user = yield* EnsureUserIsLoggedIn
@@ -43,7 +38,7 @@ export const StartNow: ({
           const startedAt = yield* Temporal.currentInstant
           const reviewRequestId = yield* Uuid.v4()
 
-          yield* ReviewRequests.startReviewRequest({
+          yield* ReviewRequests.ReviewRequests.startReviewRequest({
             startedAt,
             subject: preprint.id,
             reviewRequestId,

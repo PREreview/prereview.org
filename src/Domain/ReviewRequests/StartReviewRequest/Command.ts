@@ -71,8 +71,8 @@ const decide = (state: State, input: Input): Result.Result<Events.ReviewRequestE
       ),
   })
 
-export const StartReviewRequest = Commands.Command({
-  name: 'ReviewRequestCommands.startReviewRequest',
+export const Command = Commands.Command({
+  name: 'ReviewRequests.startReviewRequest',
   createFilter,
   foldState,
   decide: flow(decide, Result.map(Option.some)),
