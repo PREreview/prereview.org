@@ -1,7 +1,6 @@
 import { Effect, Layer, pipe, Result } from 'effect'
 import {
   FailedToCategorizeReviewRequest,
-  ReviewRequestCommands,
   ReviewRequests,
   ReviewRequestsAreUnavailable,
   ReviewRequestWasAlreadyCategorized,
@@ -27,7 +26,7 @@ describe('CategorizeReviewRequest', () => {
           const getCategoriesForAReviewRequest = vi.fn<
             (typeof OpenAlexWorks.OpenAlexWorks.Service)['getCategoriesForAReviewRequest']
           >(() => Effect.succeed(categories))
-          const categorizeReviewRequest = vi.fn<(typeof ReviewRequestCommands.Service)['categorizeReviewRequest']>(
+          const categorizeReviewRequest = vi.fn<(typeof ReviewRequests.Service)['categorizeReviewRequest']>(
             () => Effect.void,
           )
 
@@ -35,7 +34,10 @@ describe('CategorizeReviewRequest', () => {
             _.CategorizeReviewRequest(reviewRequestId),
             Effect.provide([
               Layer.mock(OpenAlexWorks.OpenAlexWorks, { getCategoriesForAReviewRequest }),
-              Layer.mock(ReviewRequestCommands, { categorizeReviewRequest }),
+              Layer.mock(ReviewRequests, {
+                getReviewRequestToCategorize: () => Effect.succeed(reviewRequest),
+                categorizeReviewRequest,
+              }),
             ]),
             Effect.result,
           )
@@ -47,11 +49,7 @@ describe('CategorizeReviewRequest', () => {
             topics: categories.topics,
             reviewRequestId,
           })
-        }).pipe(
-          Effect.provide(
-            Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => Effect.succeed(reviewRequest) }),
-          ),
-        ),
+        }),
     )
 
     it.effect.prop(
@@ -76,8 +74,10 @@ describe('CategorizeReviewRequest', () => {
             Layer.mock(OpenAlexWorks.OpenAlexWorks, {
               getCategoriesForAReviewRequest: () => Effect.succeed(categories),
             }),
-            Layer.mock(ReviewRequestCommands, { categorizeReviewRequest: () => error }),
-            Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => Effect.succeed(reviewRequest) }),
+            Layer.mock(ReviewRequests, {
+              getReviewRequestToCategorize: () => Effect.succeed(reviewRequest),
+              categorizeReviewRequest: () => error,
+            }),
           ]),
         ),
     )
@@ -98,7 +98,6 @@ describe('CategorizeReviewRequest', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(OpenAlexWorks.OpenAlexWorks, { getCategoriesForAReviewRequest: () => error }),
-          Layer.mock(ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => Effect.succeed(reviewRequest) }),
         ]),
       ),
@@ -122,7 +121,6 @@ describe('CategorizeReviewRequest', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(OpenAlexWorks.OpenAlexWorks, {}),
-          Layer.mock(ReviewRequestCommands, {}),
           Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => error }),
         ]),
       ),

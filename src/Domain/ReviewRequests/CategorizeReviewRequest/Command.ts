@@ -97,8 +97,8 @@ const constructRecategorizationEvent = (
   })
 }
 
-export const CategorizeReviewRequest = Commands.Command({
-  name: 'ReviewRequestCommands.categorizeReviewRequest',
+export const Command = Commands.Command({
+  name: 'ReviewRequests.categorizeReviewRequest',
   inputSchema: Input,
   createFilter,
   foldState,

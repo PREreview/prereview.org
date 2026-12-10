@@ -1,6 +1,6 @@
 import { Console, Effect, pipe } from 'effect'
 import { Argument, Command, Flag } from 'effect/cli'
-import { categorizeReviewRequest, ReviewRequests } from '../Domain/ReviewRequests/index.ts'
+import { ReviewRequests } from '../Domain/ReviewRequests/index.ts'
 import { OpenAlexWorks } from '../ExternalInteractions/index.ts'
 import { Uuid } from '../types/index.ts'
 
@@ -29,7 +29,7 @@ const program = Effect.fnUntraced(function* ({
     return
   }
 
-  yield* categorizeReviewRequest({
+  yield* ReviewRequests.categorizeReviewRequest({
     language: subject.language,
     topics: categories.topics,
     reviewRequestId,

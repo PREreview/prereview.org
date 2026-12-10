@@ -2,7 +2,6 @@ import { Context, Effect, flow, Layer, Option, pipe, Result, Scope } from 'effec
 import type { Uuid } from '../../../types/index.ts'
 import type * as Events from '../../Events/index.ts'
 import { Commands, EventStore } from '../../Events/index.ts'
-import { CategorizeReviewRequest } from './CategorizeReviewRequest.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { PublishReviewRequest } from './PublishReviewRequest.ts'
 import * as RecordEmailSentToAcknowledgeReviewRequest from './RecordEmailSentToAcknowledgeReviewRequest.ts'
@@ -18,7 +17,6 @@ export class ReviewRequestCommands extends Context.Service<
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     publishReviewRequest: Commands.FromCommand<typeof PublishReviewRequest>
     withdrawReviewRequest: Commands.FromCommand<typeof WithdrawReviewRequest>
-    categorizeReviewRequest: Commands.FromCommand<typeof CategorizeReviewRequest>
     recordReviewRequestSharedOnTheCommunitySlack: CommandHandler<
       RecordReviewRequestSharedOnTheCommunitySlack.Command,
       RecordReviewRequestSharedOnTheCommunitySlack.Error
@@ -45,10 +43,6 @@ export const publishReviewRequest = (
 export const withdrawReviewRequest = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['withdrawReviewRequest']>
 ) => ReviewRequestCommands.use(service => service.withdrawReviewRequest(...args))
-
-export const categorizeReviewRequest = (
-  ...args: Parameters<(typeof ReviewRequestCommands.Service)['categorizeReviewRequest']>
-) => ReviewRequestCommands.use(service => service.categorizeReviewRequest(...args))
 
 export const recordReviewRequestSharedOnTheCommunitySlack = (
   ...args: Parameters<(typeof ReviewRequestCommands.Service)['recordReviewRequestSharedOnTheCommunitySlack']>
@@ -117,7 +111,6 @@ const makeReviewRequestCommands: Effect.Effect<typeof ReviewRequestCommands.Serv
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       publishReviewRequest: yield* Commands.makeCommand(PublishReviewRequest),
       withdrawReviewRequest: yield* Commands.makeCommand(WithdrawReviewRequest),
-      categorizeReviewRequest: yield* Commands.makeCommand(CategorizeReviewRequest),
       recordReviewRequestSharedOnTheCommunitySlack: handleCommand(
         'ReviewRequestCommands.recordReviewRequestSharedOnTheCommunitySlack',
         RecordReviewRequestSharedOnTheCommunitySlack.createFilter,
