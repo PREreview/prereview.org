@@ -1,2 +1,2 @@
 export * from './GetReviewRequestToAcknowledge.ts'
-export * from './Types.ts'
+export type * from './Types.ts'

@@ -1,4 +1,4 @@
-import { Data, type Option } from 'effect'
+import type { Option } from 'effect'
 import type { Name } from '../../../types/index.ts'
 import type { Dataset } from '../../Datasets/index.ts'
 import type { Preprint } from '../../Preprints/index.ts'
@@ -17,5 +17,3 @@ export interface ReviewRequestForADatasetToShareOnTheCommunitySlack {
   readonly author: Option.Option<Name.Name>
   readonly dataset: Dataset
 }
-
-export class ReviewRequestIsUnavailable extends Data.TaggedError('ReviewRequestIsUnavailable')<{ cause?: unknown }> {}

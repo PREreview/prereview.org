@@ -1,9 +1,9 @@
 import { Effect, Layer, pipe, Result } from 'effect'
-import { ReviewRequestIsUnavailable } from '../../../../src/Domain/ReviewRequests/GetReviewRequestToShareOnTheCommunitySlack/Types.ts'
 import {
   FailedToNotifyCommunitySlack,
   ReviewRequestCommands,
   ReviewRequests,
+  ReviewRequestsAreUnavailable,
   UnknownReviewRequest,
 } from '../../../../src/Domain/ReviewRequests/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/Workflows/NotifyCommunitySlack.ts'
@@ -143,7 +143,7 @@ describe('NotifyCommunitySlack', () => {
       fc
         .anything()
         .chain(cause =>
-          fc.constantFrom(new UnknownReviewRequest({ cause }), new ReviewRequestIsUnavailable({ cause })),
+          fc.constantFrom(new UnknownReviewRequest({ cause }), new ReviewRequestsAreUnavailable({ cause })),
         ),
     ],
     ([reviewRequestId, error]) =>

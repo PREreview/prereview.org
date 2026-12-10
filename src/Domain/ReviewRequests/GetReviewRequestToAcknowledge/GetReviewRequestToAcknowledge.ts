@@ -3,10 +3,10 @@ import type { Uuid } from '../../../types/index.ts'
 import type { Datasets } from '../../Datasets/index.ts'
 import { type EventStore, Queries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
-import type * as Errors from '../Errors.ts'
+import * as Errors from '../Errors.ts'
 import { Enrich } from './Enrich.ts'
 import { Query } from './Query.ts'
-import { type ReviewRequestToAcknowledge, ReviewRequestIsUnavailable } from './Types.ts'
+import type { ReviewRequestToAcknowledge } from './Types.ts'
 
 export type GetReviewRequestToAcknowledge = (
   reviewRequestId: Uuid.Uuid,
@@ -18,7 +18,7 @@ export type GetReviewRequestToAcknowledge = (
   | Errors.ReviewRequestHasNotBeenAccepted
   | Errors.ReviewRequestSubjectHasNotBeenRecognized
   | Errors.UnknownReviewRequest
-  | ReviewRequestIsUnavailable
+  | Errors.ReviewRequestsAreUnavailable
 >
 
 export const GetReviewRequestToAcknowledge: Effect.Effect<
@@ -36,7 +36,7 @@ export const GetReviewRequestToAcknowledge: Effect.Effect<
       Effect.andThen(Enrich),
       Effect.catchTag(
         ['UnableToQuery', 'DatasetIsNotFound', 'DatasetIsUnavailable', 'PreprintIsNotFound', 'PreprintIsUnavailable'],
-        error => new ReviewRequestIsUnavailable({ cause: error }),
+        error => new Errors.ReviewRequestsAreUnavailable({ cause: error }),
       ),
       Effect.provideContext(context),
       Effect.withSpan('ReviewRequests.getReviewRequestToAcknowledge', { attributes: { reviewRequestId } }),

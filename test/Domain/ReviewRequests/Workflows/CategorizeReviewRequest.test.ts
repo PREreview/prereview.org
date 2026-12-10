@@ -1,9 +1,9 @@
 import { Effect, Layer, pipe, Result } from 'effect'
-import { ReviewRequestIsUnavailable } from '../../../../src/Domain/ReviewRequests/GetReviewRequestToCategorize/Types.ts'
 import {
   FailedToCategorizeReviewRequest,
   ReviewRequestCommands,
   ReviewRequests,
+  ReviewRequestsAreUnavailable,
   ReviewRequestWasAlreadyCategorized,
   UnknownReviewRequest,
 } from '../../../../src/Domain/ReviewRequests/index.ts'
@@ -111,7 +111,7 @@ describe('CategorizeReviewRequest', () => {
       fc
         .anything()
         .chain(cause =>
-          fc.constantFrom(new UnknownReviewRequest({ cause }), new ReviewRequestIsUnavailable({ cause })),
+          fc.constantFrom(new UnknownReviewRequest({ cause }), new ReviewRequestsAreUnavailable({ cause })),
         ),
     ],
     ([reviewRequestId, error]) =>

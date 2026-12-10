@@ -1,2 +1,2 @@
 export * from './GetReviewRequestToCategorize.ts'
-export * from './Types.ts'
+export type * from './Types.ts'

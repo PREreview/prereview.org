@@ -5,8 +5,8 @@ import {
   ReviewRequestCommands,
   ReviewRequestHasBeenRejected,
   ReviewRequestHasNotBeenAccepted,
-  ReviewRequestIsUnavailable,
   ReviewRequests,
+  ReviewRequestsAreUnavailable,
   ReviewRequestWasAlreadyAcknowledged,
   UnknownReviewRequest,
 } from '../../../../src/Domain/ReviewRequests/index.ts'
@@ -121,7 +121,7 @@ describe('AcknowledgeReviewRequest', () => {
             new ReviewRequestHasBeenRejected({ cause }),
             new ReviewRequestHasNotBeenAccepted({ cause }),
             new UnknownReviewRequest({ cause }),
-            new ReviewRequestIsUnavailable({ cause }),
+            new ReviewRequestsAreUnavailable({ cause }),
           ),
         ),
     ],

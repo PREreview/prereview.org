@@ -3,16 +3,20 @@ import type { Uuid } from '../../../types/index.ts'
 import type { Datasets } from '../../Datasets/index.ts'
 import { type EventStore, Queries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
-import type { ReviewRequestSubjectHasNotBeenRecognized, UnknownReviewRequest } from '../Errors.ts'
+import {
+  ReviewRequestsAreUnavailable,
+  type ReviewRequestSubjectHasNotBeenRecognized,
+  type UnknownReviewRequest,
+} from '../Errors.ts'
 import { Enrich } from './Enrich.ts'
 import { Query } from './Query.ts'
-import { ReviewRequestIsUnavailable, type ReviewRequestToCategorize } from './Types.ts'
+import type { ReviewRequestToCategorize } from './Types.ts'
 
 export type GetReviewRequestToCategorize = (
   reviewRequestId: Uuid.Uuid,
 ) => Effect.Effect<
   ReviewRequestToCategorize,
-  ReviewRequestSubjectHasNotBeenRecognized | UnknownReviewRequest | ReviewRequestIsUnavailable
+  ReviewRequestSubjectHasNotBeenRecognized | UnknownReviewRequest | ReviewRequestsAreUnavailable
 >
 
 export const GetReviewRequestToCategorize: Effect.Effect<
@@ -30,7 +34,7 @@ export const GetReviewRequestToCategorize: Effect.Effect<
       Effect.andThen(Enrich),
       Effect.catchTag(
         ['UnableToQuery', 'DatasetIsNotFound', 'DatasetIsUnavailable', 'PreprintIsNotFound', 'PreprintIsUnavailable'],
-        error => new ReviewRequestIsUnavailable({ cause: error }),
+        error => new ReviewRequestsAreUnavailable({ cause: error }),
       ),
       Effect.provideContext(context),
       Effect.withSpan('ReviewRequests.getReviewRequestToCategorize', { attributes: { reviewRequestId } }),
