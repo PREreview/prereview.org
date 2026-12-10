@@ -182,7 +182,6 @@ export interface Env {
     | SpotlightBanners
     | TemplatePage
     | ReviewRequests.ReviewRequests
-    | ReviewRequests.ReviewRequestCommands
     | ReviewRequests.ReviewRequestQueries
     | WorkflowEngine.WorkflowEngine
     | Zenodo.ZenodoApi

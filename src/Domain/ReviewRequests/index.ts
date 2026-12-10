@@ -1,4 +1,3 @@
-export * from './Commands/index.ts'
 export * from './Errors.ts'
 export type { ContactAddress } from './GetContactAddressForAReviewRequest/index.ts'
 export {

@@ -2,7 +2,7 @@ import { Option, Result } from 'effect'
 import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Commands/WithdrawReviewRequest.ts'
+import * as _ from '../../../../src/Domain/ReviewRequests/WithdrawReviewRequest/Command.ts'
 import * as ReviewRequests from '../../../../src/Domain/ReviewRequests/index.ts'
 import { Doi, Name, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { describe, expect, it } from '../../../vitest.ts'
@@ -93,7 +93,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['started but not published', [started]],
 ])('review request has not been published (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.WithdrawReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -109,7 +109,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['received and subject recognized', [receivedWithoutAKnownSubject, recognized]],
 ])('review request has not been accepted (%s)', (_case, events) => {
   it('withdraws the review request', () => {
-    const { foldState, decide } = _.WithdrawReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -134,7 +134,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['received without a known subject', [receivedWithoutAKnownSubject, rejected]],
 ])('review request has been rejected (%s)', (_case, events) => {
   it('rejects the command with an error', () => {
-    const { foldState, decide } = _.WithdrawReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -152,7 +152,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['imported from a preprint server', [importedPreprintServer]],
 ])('review request has been published (%s)', (_case, events) => {
   it('withdraws the review request', () => {
-    const { foldState, decide } = _.WithdrawReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 
@@ -180,7 +180,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['imported from a preprint server', [importedPreprintServer, withdrawn]],
 ])('review request has been withdrawn (%s)', (_case, events) => {
   it('does nothing', () => {
-    const { foldState, decide } = _.WithdrawReviewRequest
+    const { foldState, decide } = _.Command
 
     const state = foldState(events, input)
 

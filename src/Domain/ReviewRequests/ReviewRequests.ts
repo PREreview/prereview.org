@@ -3,7 +3,6 @@ import { Commands as EventCommands } from '../Events/index.ts'
 import { AcceptReviewRequest } from './AcceptReviewRequest/index.ts'
 import { CategorizeReviewRequest } from './CategorizeReviewRequest/index.ts'
 import { ChoosePersona } from './ChoosePersona/index.ts'
-import * as Commands from './Commands/index.ts'
 import { DoesADatasetHaveAReviewRequest } from './DoesADatasetHaveAReviewRequest/index.ts'
 import { DoesAReviewRequestNeedADecisionOnReviewNotifications } from './DoesAReviewRequestNeedADecisionOnReviewNotifications/index.ts'
 import { FindReviewRequestByAPrereviewer } from './FindReviewRequestByAPrereviewer/index.ts'
@@ -26,6 +25,7 @@ import { RecordReviewRequestSharedOnTheCommunitySlack } from './RecordReviewRequ
 import { RejectReviewRequest } from './RejectReviewRequest/index.ts'
 import { Search } from './Search/index.ts'
 import { StartReviewRequest } from './StartReviewRequest/index.ts'
+import { WithdrawReviewRequest } from './WithdrawReviewRequest/index.ts'
 
 export class ReviewRequests extends Context.Service<
   ReviewRequests,
@@ -53,6 +53,7 @@ export class ReviewRequests extends Context.Service<
     recordReviewRequestSharedOnTheCommunitySlack: RecordReviewRequestSharedOnTheCommunitySlack
     rejectReviewRequest: RejectReviewRequest
     startReviewRequest: StartReviewRequest
+    withdrawReviewRequest: WithdrawReviewRequest
     search: Search
   }
 >()('ReviewRequests') {
@@ -134,6 +135,10 @@ export class ReviewRequests extends Context.Service<
 
   static readonly startReviewRequest = (...args: Parameters<(typeof ReviewRequests.Service)['startReviewRequest']>) =>
     ReviewRequests.use(service => service.startReviewRequest(...args))
+
+  static readonly withdrawReviewRequest = (
+    ...args: Parameters<(typeof ReviewRequests.Service)['withdrawReviewRequest']>
+  ) => ReviewRequests.use(service => service.withdrawReviewRequest(...args))
 }
 
 export const findReviewRequestByAPrereviewer = (
@@ -177,9 +182,10 @@ export const layer = pipe(
         recordReviewRequestSharedOnTheCommunitySlack: yield* RecordReviewRequestSharedOnTheCommunitySlack,
         rejectReviewRequest: yield* RejectReviewRequest,
         startReviewRequest: yield* StartReviewRequest,
+        withdrawReviewRequest: yield* WithdrawReviewRequest,
         search: yield* Search,
       }
     }),
   ),
-  Layer.provideMerge(Layer.mergeAll(Commands.commandsLayer, Queries.queriesLayer)),
+  Layer.provideMerge(Queries.queriesLayer),
 )

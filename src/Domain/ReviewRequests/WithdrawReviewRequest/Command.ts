@@ -125,8 +125,8 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     HasBeenWithdrawn: () => Result.succeed(Option.none()),
   })
 
-export const WithdrawReviewRequest = Commands.Command({
-  name: 'ReviewRequestCommands.withdrawReviewRequest',
+export const Command = Commands.Command({
+  name: 'ReviewRequests.withdrawReviewRequest',
   createFilter,
   foldState,
   decide,

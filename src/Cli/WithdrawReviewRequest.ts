@@ -20,7 +20,7 @@ const program = Effect.fnUntraced(function* ({
 }) {
   const withdrawnAt = yield* Temporal.currentInstant
 
-  yield* ReviewRequests.withdrawReviewRequest({
+  yield* ReviewRequests.ReviewRequests.withdrawReviewRequest({
     reviewRequestId,
     withdrawnAt,
     reason,
