@@ -1,6 +1,8 @@
 import { Array, flow } from 'effect'
+import { RepositoryNames } from '../../../Domain/Datasets/index.ts'
 import { ServerNames } from '../../../Domain/Preprints/index.ts'
 import { html, plainText, rawHtml, type Html } from '../../../html.ts'
+import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
@@ -9,19 +11,16 @@ import { PageResponse } from '../../Response/index.ts'
 export const NotAPreprintPage = (locale: SupportedLocale) =>
   PageResponse({
     status: StatusCodes.BadRequest,
-    title: plainText(translate(locale, 'request-a-prereview-page', 'notAPreprint')()),
+    title: plainText`Sorry, we only support preprints and datasets`,
     main: html`
-      <h1>${translate(locale, 'request-a-prereview-page', 'notAPreprint')()}</h1>
+      <h1><span ${languageAttributesFor('en')}>Sorry, we only support preprints and datasets</span></h1>
 
-      <p>
-        ${translate(
-          locale,
-          'request-a-prereview-page',
-          'supportPreprintsFrom',
-        )({ servers: formatList(locale)(ServerNames) })}
+      <p ${languageAttributesFor('en')}>
+        We support preprints from ${formatList(locale)(ServerNames)} and datasets from
+        ${formatList(locale)(RepositoryNames)}.
       </p>
 
-      <p>${translate(locale, 'request-a-prereview-page', 'isAPreprint')({ contact: mailToHelp })}</p>
+      <p ${languageAttributesFor('en')}>If this is a preprint or dataset, please ${mailToHelp(html`get in touch`)}.</p>
 
       <a href="${Routes.RequestAReview}" class="button">${translate(locale, 'forms', 'backLink')()}</a>
     `,

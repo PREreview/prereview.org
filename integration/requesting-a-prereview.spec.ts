@@ -27,7 +27,7 @@ test.extend(canLogIn).extend(hasAVerifiedEmailAddress).extend(optedInToRequested
   async ({ page }) => {
     await page.goto('/', { waitUntil: 'commit' })
     await page.getByRole('link', { name: 'Request a review' }).click()
-    await page.getByLabel('Which preprint would you like reviewed?').fill('10.1101/12345678')
+    await page.getByLabel('Which preprint or dataset would you like reviewed?').fill('10.1101/12345678')
     await page.getByRole('button', { name: 'Continue' }).click()
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request a PREreview')
@@ -61,7 +61,7 @@ test.extend(canLogIn).extend(hasAVerifiedEmailAddress).extend(optedInToRequested
   async ({ page }) => {
     await page.goto('/', { waitUntil: 'commit' })
     await page.getByRole('link', { name: 'Request a review' }).click()
-    await page.getByLabel('Which preprint would you like reviewed?').fill('10.5061/dryad.wstqjq2n3')
+    await page.getByLabel('Which preprint or dataset would you like reviewed?').fill('10.5061/dryad.wstqjq2n3')
     await page.getByRole('button', { name: 'Continue' }).click()
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Request a PREreview')
@@ -152,7 +152,7 @@ test
     await page.getByRole('button', { name: 'Save and continue' }).click()
     await page.goto('/', { waitUntil: 'commit' })
     await page.getByRole('link', { name: 'Request a review' }).click()
-    await page.getByLabel('Which preprint would you like reviewed?').fill('10.1101/12345678')
+    await page.getByLabel('Which preprint or dataset would you like reviewed?').fill('10.1101/12345678')
     await page.getByRole('button', { name: 'Continue' }).click()
     await page.getByRole('button', { name: 'Start now' }).click()
 
@@ -351,19 +351,22 @@ test
 
 test.extend(canLogIn).extend(areLoggedIn)('requires a valid preprint', async ({ page }) => {
   await page.goto('/request-a-prereview', { waitUntil: 'commit' })
-  await page.getByLabel('Which preprint would you like reviewed?').fill('not-a-preprint')
+  await page.getByLabel('Which preprint or dataset would you like reviewed?').fill('not-a-preprint')
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  await expect(page.getByLabel('Which preprint would you like reviewed?')).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByLabel('Which preprint or dataset would you like reviewed?')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  )
 
-  await page.getByRole('link', { name: 'Enter the preprint DOI or URL' }).click()
+  await page.getByRole('link', { name: 'Enter the preprint or dataset DOI or URL' }).click()
 
-  await expect(page.getByLabel('Which preprint would you like reviewed?')).toBeFocused()
+  await expect(page.getByLabel('Which preprint or dataset would you like reviewed?')).toBeFocused()
 })
 
 test.extend(canLogIn).extend(areLoggedIn)('when the DOI is not supported', async ({ page }) => {
   await page.goto('/request-a-prereview', { waitUntil: 'commit' })
-  await page.getByLabel('Which preprint would you like reviewed?').fill('10.5555/12345678')
+  await page.getByLabel('Which preprint or dataset would you like reviewed?').fill('10.5555/12345678')
   await page.getByRole('button', { name: 'Continue' }).click()
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sorry, we don’t support this DOI')
@@ -372,7 +375,7 @@ test.extend(canLogIn).extend(areLoggedIn)('when the DOI is not supported', async
 test.extend(canLogIn).extend(areLoggedIn)('when the URL is not supported', async ({ page }) => {
   await page.goto('/request-a-prereview', { waitUntil: 'commit' })
   await page
-    .getByLabel('Which preprint would you like reviewed?')
+    .getByLabel('Which preprint or dataset would you like reviewed?')
     .fill('https://chemrxiv.org/engage/chemrxiv/article-details/6424647b91074bccd07d1aa5')
   await page.getByRole('button', { name: 'Continue' }).click()
 
@@ -381,7 +384,7 @@ test.extend(canLogIn).extend(areLoggedIn)('when the URL is not supported', async
 
 test.extend(canLogIn).extend(areLoggedIn)('when it is not a preprint', async ({ fetch, page }) => {
   await page.goto('/request-a-prereview', { waitUntil: 'commit' })
-  await page.getByLabel('Which preprint would you like reviewed?').fill('10.1101/not-a-preprint')
+  await page.getByLabel('Which preprint or dataset would you like reviewed?').fill('10.1101/not-a-preprint')
 
   fetch.get('https://api.crossref.org/works/10.1101%2Fnot-a-preprint', {
     body: {
@@ -443,12 +446,14 @@ test.extend(canLogIn).extend(areLoggedIn)('when it is not a preprint', async ({ 
 
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sorry, we only support preprints')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sorry, we only support preprints and datasets')
 })
 
 test.extend(canLogIn).extend(areLoggedIn)('when the preprint is not found', async ({ fetch, page }) => {
   await page.goto('/request-a-prereview', { waitUntil: 'commit' })
-  await page.getByLabel('Which preprint would you like reviewed?').fill('10.1101/this-should-not-find-anything')
+  await page
+    .getByLabel('Which preprint or dataset would you like reviewed?')
+    .fill('10.1101/this-should-not-find-anything')
 
   fetch.get('https://api.crossref.org/works/10.1101%2Fthis-should-not-find-anything', { status: StatusCodes.NotFound })
 

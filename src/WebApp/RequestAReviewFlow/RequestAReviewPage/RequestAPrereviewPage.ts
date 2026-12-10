@@ -1,5 +1,6 @@
 import { Match, pipe, Result } from 'effect'
 import { html, plainText, rawHtml } from '../../../html.ts'
+import { languageAttributesFor } from '../../../Locales.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { errorPrefix } from '../../../shared-translation-elements.ts'
@@ -13,7 +14,7 @@ export const RequestAPrereviewPage = (form: RequestAReviewForm.IncompleteForm, l
 
   return PageResponse({
     status: hasAnError ? StatusCodes.BadRequest : StatusCodes.OK,
-    title: pipe(t('request-a-prereview-page', 'requestTitle')(), errorPrefix(locale, hasAnError), plainText),
+    title: pipe(html`Which preprint or dataset would you like reviewed?`, errorPrefix(locale, hasAnError), plainText),
     nav: html`<a href="${Routes.HomePage}" class="back">${t('forms', 'backLink')()}</a>`,
     main: html`
       <form method="post" action="${Routes.RequestAReview}" novalidate>
@@ -24,7 +25,9 @@ export const RequestAPrereviewPage = (form: RequestAReviewForm.IncompleteForm, l
                   <h2 id="error-summary-title">${t('forms', 'errorSummaryTitle')()}</h2>
                   <ul>
                     <li>
-                      <a href="#which-preprint">${t('request-a-prereview-page', 'errorEnterPreprint')()}</a>
+                      <a href="#which-preprint"
+                        ><span ${languageAttributesFor('en')}>Enter the preprint or dataset DOI or URL</span></a
+                      >
                     </li>
                   </ul>
                 </error-summary>
@@ -35,27 +38,23 @@ export const RequestAPrereviewPage = (form: RequestAReviewForm.IncompleteForm, l
         <div ${rawHtml(hasAnError ? 'class="error"' : '')}>
           <h1>
             <label id="which-preprint-label" for="which-preprint"
-              >${t('request-a-prereview-page', 'requestTitle')()}</label
+              ><span ${languageAttributesFor('en')}>Which preprint or dataset would you like reviewed?</span></label
             >
           </h1>
 
-          <p id="which-preprint-tip" role="note">${t('request-a-prereview-page', 'useDoiUrl')()}</p>
+          <p id="which-preprint-tip" role="note" ${languageAttributesFor('en')}>
+            Use the preprint or dataset DOI or URL.
+          </p>
 
           <details>
             <summary>${t('request-a-prereview-page', 'whatIsDoi')()}</summary>
 
             <div>
-              <p>
-                ${t(
-                  'request-a-prereview-page',
-                  'whatIsDoiText',
-                )({
-                  doi: text => html`<a href="https://www.doi.org/"><dfn>${text}</dfn></a>`,
-                  example: html`<q class="select-all" dir="auto" translate="no">10.1101/2022.10.06.511170</q>`,
-                  exampleUrl: html`<q class="select-all" dir="auto" translate="no"
-                    >https://doi.org/10.1101/2022.10.06.511170</q
-                  >`,
-                })}
+              <p ${languageAttributesFor('en')}>
+                A <a href="https://www.doi.org/"><dfn>DOI</dfn></a> is a unique identifier that you can find on many
+                preprints and datasets. For example,
+                <q class="select-all" dir="auto" translate="no">10.1101/2022.10.06.511170</q> or
+                <q class="select-all" dir="auto" translate="no">https://doi.org/10.1101/2022.10.06.511170</q>.
               </p>
             </div>
           </details>
@@ -65,7 +64,7 @@ export const RequestAPrereviewPage = (form: RequestAReviewForm.IncompleteForm, l
               ? html`
                   <div class="error-message" id="which-preprint-error">
                     <span class="visually-hidden">${t('forms', 'errorPrefix')()}:</span>
-                    ${t('request-a-prereview-page', 'errorEnterPreprint')()}
+                    <span ${languageAttributesFor('en')}>Enter the preprint or dataset DOI or URL</span>
                   </div>
                 `
               : ''

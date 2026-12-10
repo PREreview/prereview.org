@@ -1,6 +1,8 @@
 import { Array, flow } from 'effect'
+import { RepositoryNames } from '../../../Domain/Datasets/index.ts'
 import { ServerNames } from '../../../Domain/Preprints/index.ts'
 import { type Html, html, plainText, rawHtml } from '../../../html.ts'
+import { languageAttributesFor } from '../../../Locales.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
@@ -13,20 +15,14 @@ export const UnsupportedDoiPage = (locale: SupportedLocale) =>
     main: html`
       <h1>${translate(locale, 'request-a-prereview-page', 'unsupportedDoiTitle')()}</h1>
 
-      <p>
-        ${translate(
-          locale,
-          'request-a-prereview-page',
-          'supportPreprintsFrom',
-        )({ servers: formatList(locale)(ServerNames) })}
+      <p ${languageAttributesFor('en')}>
+        We support preprints from ${formatList(locale)(ServerNames)} and datasets from
+        ${formatList(locale)(RepositoryNames)}.
       </p>
 
-      <p>
-        ${translate(
-          locale,
-          'request-a-prereview-page',
-          'doiContactUs',
-        )({ contact: text => html`<a href="mailto:help@prereview.org">${text}</a>` })}
+      <p ${languageAttributesFor('en')}>
+        If this DOI is for a preprint or dataset on a server or repository we don’t support, please
+        <a href="mailto:help@prereview.org">get in touch</a>.
       </p>
 
       <a href="${Routes.RequestAReview}" class="button">${translate(locale, 'forms', 'backLink')()}</a>
