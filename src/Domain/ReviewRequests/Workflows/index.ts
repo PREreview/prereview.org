@@ -4,18 +4,10 @@ import { Temporal, Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 import { ReviewRequests } from '../ReviewRequests.ts'
-import { AcknowledgeReviewRequest as executeAcknowledgeReviewRequest } from './AcknowledgeReviewRequest.ts'
+import { AcknowledgeReviewRequest, layer as acknowledgeReviewRequestLayer } from './AcknowledgeReviewRequest/index.ts'
 import { CategorizeReviewRequest, layer as categorizeReviewRequestLayer } from './CategorizeReviewRequest/index.ts'
 import { NotifyCommunitySlack as executeNotifyCommunitySlackOfReviewRequest } from './NotifyCommunitySlack.ts'
 import { ProcessReceivedReviewRequest as executeProcessReceivedReviewRequest } from './ProcessReceivedReviewRequest.ts'
-
-export const AcknowledgeReviewRequest = Workflow.make('AcknowledgeReviewRequest', {
-  error: Errors.FailedToAcknowledgeReviewRequest,
-  payload: {
-    reviewRequestId: Uuid.UuidSchema,
-  },
-  idempotencyKey: Struct.get('reviewRequestId'),
-})
 
 export const NotifyCommunitySlackOfReviewRequest = Workflow.make('NotifyCommunitySlackOfReviewRequest', {
   error: Errors.FailedToNotifyCommunitySlack,
@@ -33,17 +25,11 @@ export const ProcessReceivedReviewRequest = Workflow.make('ProcessReceivedReview
   idempotencyKey: Struct.get('reviewRequestId'),
 })
 
-export { CategorizeReviewRequest }
+export { AcknowledgeReviewRequest, CategorizeReviewRequest }
 
 export const workflowsLayer = Layer.mergeAll(
+  acknowledgeReviewRequestLayer,
   categorizeReviewRequestLayer,
-  AcknowledgeReviewRequest.toLayer(({ reviewRequestId }) =>
-    Activity.make({
-      name: AcknowledgeReviewRequest._tag,
-      error: AcknowledgeReviewRequest.errorSchema,
-      execute: executeAcknowledgeReviewRequest(reviewRequestId),
-    }),
-  ),
   NotifyCommunitySlackOfReviewRequest.toLayer(({ reviewRequestId }) =>
     Activity.make({
       name: NotifyCommunitySlackOfReviewRequest._tag,

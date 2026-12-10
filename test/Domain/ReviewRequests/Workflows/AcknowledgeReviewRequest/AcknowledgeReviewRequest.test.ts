@@ -8,13 +8,13 @@ import {
   ReviewRequestsAreUnavailable,
   ReviewRequestWasAlreadyAcknowledged,
   UnknownReviewRequest,
-} from '../../../../src/Domain/ReviewRequests/index.ts'
-import * as _ from '../../../../src/Domain/ReviewRequests/Workflows/AcknowledgeReviewRequest.ts'
-import { UnableToHandleCommand } from '../../../../src/EventSourcing/Commands.ts'
-import { Nodemailer } from '../../../../src/ExternalApis/index.ts'
-import { Email } from '../../../../src/ExternalInteractions/index.ts'
-import * as fc from '../../../fc.ts'
-import { describe, expect, it, vi } from '../../../vitest.ts'
+} from '../../../../../src/Domain/ReviewRequests/index.ts'
+import * as _ from '../../../../../src/Domain/ReviewRequests/Workflows/AcknowledgeReviewRequest/AcknowledgeReviewRequest.ts'
+import { UnableToHandleCommand } from '../../../../../src/EventSourcing/Commands.ts'
+import { Nodemailer } from '../../../../../src/ExternalApis/index.ts'
+import { Email } from '../../../../../src/ExternalInteractions/index.ts'
+import * as fc from '../../../../fc.ts'
+import { describe, expect, it, vi } from '../../../../vitest.ts'
 
 describe('AcknowledgeReviewRequest', () => {
   describe('when the request can be acknowledged', () => {
