@@ -2,7 +2,10 @@ import { Effect, Layer } from 'effect'
 import { ClubNotFound, Clubs } from '../../../../src/Domain/Clubs/index.ts'
 import * as _ from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Enrich.ts'
 import type { PublishedPreprintReviewDetails } from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Query.ts'
-import { PublishedPreprintReview } from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Types.ts'
+import {
+  NoLongerAvailablePreprint,
+  PublishedPreprintReview,
+} from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Types.ts'
 import {
   BiorxivOrMedrxivPreprintId,
   PreprintIsNotFound,
@@ -112,21 +115,32 @@ it.effect.prop('in a club', [fc.preprint(), fc.publicPersona(), fc.clubName()], 
   ),
 )
 
-it.effect.prop(
-  "when the preprint can't be found",
-  [fc.publicPersona(), fc.constantFrom(new PreprintIsNotFound({}), new PreprintIsUnavailable({}))],
-  ([persona, error]) =>
-    Effect.gen(function* () {
-      const actual = yield* Effect.flip(_.Enrich(() => Effect.succeed(false))(details))
+it.effect.prop("when the preprint can't be found", [fc.publicPersona()], ([persona]) =>
+  Effect.gen(function* () {
+    const actual = yield* _.Enrich(() => Effect.succeed(false))(details)
 
-      expect(actual).toStrictEqual(error)
-    }).pipe(
-      Effect.provide([
-        Layer.mock(Clubs, {}),
-        Layer.mock(Preprints, { getPreprint: () => error }),
-        Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
-      ]),
-    ),
+    expect(actual.preprint).toStrictEqual(new NoLongerAvailablePreprint({ id: details.preprintId }))
+  }).pipe(
+    Effect.provide([
+      Layer.mock(Clubs, {}),
+      Layer.mock(Preprints, { getPreprint: () => new PreprintIsNotFound({}) }),
+      Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
+    ]),
+  ),
+)
+
+it.effect.prop('when the preprint is unavailable', [fc.publicPersona()], ([persona]) =>
+  Effect.gen(function* () {
+    const actual = yield* Effect.flip(_.Enrich(() => Effect.succeed(false))(details))
+
+    expect(actual).toStrictEqual(new PreprintIsUnavailable({}))
+  }).pipe(
+    Effect.provide([
+      Layer.mock(Clubs, {}),
+      Layer.mock(Preprints, { getPreprint: () => new PreprintIsUnavailable({}) }),
+      Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
+    ]),
+  ),
 )
 
 it.effect.prop("when an author's persona can't be found", [fc.preprint()], ([preprint]) =>

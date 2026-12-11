@@ -32,7 +32,7 @@ export const GetPublishedPreprintReview: Effect.Effect<
       query(id),
       Effect.andThen(Enrich(wasAReviewRequested)),
       Effect.catchTag(
-        ['ClubNotFound', 'UnableToQuery', 'UnableToGetPersona', 'PreprintIsNotFound', 'PreprintIsUnavailable'],
+        ['ClubNotFound', 'UnableToQuery', 'UnableToGetPersona', 'PreprintIsUnavailable'],
         error => new PrereviewIsUnavailable({ cause: error }),
       ),
       Effect.tapErrorTag('PrereviewIsUnavailable', ({ cause }) =>

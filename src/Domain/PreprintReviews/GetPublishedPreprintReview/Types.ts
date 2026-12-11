@@ -5,7 +5,7 @@ import type { Doi } from '../../../types/Doi.ts'
 import type { TopicId } from '../../../types/Topic.ts'
 import type { ClubName } from '../../Clubs/index.ts'
 import type * as Events from '../../Events/index.ts'
-import type { PreprintId } from '../../Preprints/index.ts'
+import type { IndeterminatePreprintId, PreprintId } from '../../Preprints/index.ts'
 import type { Persona } from '../../Prereviewers/index.ts'
 
 export class PublishedPreprintReview extends Data.TaggedClass('PublishedPreprintReview')<{
@@ -24,16 +24,22 @@ export class PublishedPreprintReview extends Data.TaggedClass('PublishedPreprint
   language?: LanguageCode
   license: 'CC0-1.0' | 'CC-BY-4.0'
   published: Temporal.Instant | Temporal.PlainDate
-  preprint: {
-    id: PreprintId
-    language: LanguageCode
-    title: Html
-    url: URL
-  }
+  preprint:
+    | {
+        id: PreprintId
+        language: LanguageCode
+        title: Html
+        url: URL
+      }
+    | NoLongerAvailablePreprint
   live: boolean
   requested: boolean
   topics: ReadonlyArray<TopicId>
   useOfAi: (typeof Events.PreprintReviewImported.Type)['useOfAi']
+}> {}
+
+export class NoLongerAvailablePreprint extends Data.TaggedClass('NoLongerAvailablePreprint')<{
+  id: IndeterminatePreprintId
 }> {}
 
 export class PrereviewIsNotFound extends Data.TaggedError('PrereviewIsNotFound') {}

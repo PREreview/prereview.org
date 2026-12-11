@@ -1,4 +1,4 @@
-import { Array, Context, Effect, flow, Layer, pipe, Struct, type Result } from 'effect'
+import { Array, Context, Effect, flow, Layer, pipe, Predicate, Struct, type Result } from 'effect'
 import { Clubs } from '../Clubs/index.ts'
 import { Commands, Queries } from '../Events/index.ts'
 import type { IndeterminatePreprintId, PreprintId } from '../Preprints/index.ts'
@@ -9,7 +9,11 @@ import * as CheckIfUserCanAddToAClub from './CheckIfUserCanAddToAClub.ts'
 import { DeclareUseOfAi } from './DeclareUseOfAi.ts'
 import type * as Errors from './Errors.ts'
 import * as FormStore from './FormStore.ts'
-import { fromPublishedPreprintReview, toPreprintPrereview } from './FromPublishedPreprintReview.ts'
+import {
+  fromPublishedPreprintReview,
+  hasAvailablePreprint,
+  toPreprintPrereview,
+} from './FromPublishedPreprintReview.ts'
 import {
   GetAllPublishedPreprintReviewsForReviewsData,
   type PublishedPreprintReviewForReviewsData,
@@ -22,11 +26,14 @@ import * as GetNextExpectedCommand from './GetNextExpectedCommand.ts'
 import { GetPreprintReviewIdForADoi } from './GetPreprintReviewIdForADoi/index.ts'
 import {
   GetPublishedPreprintReview,
+  PrereviewIsUnavailable,
   type PrereviewIsNotFound,
-  type PrereviewIsUnavailable,
   type PrereviewWasRemoved,
 } from './GetPublishedPreprintReview/index.ts'
-import { GetPublishedPreprintReviewsForAPreprint } from './GetPublishedPreprintReviewsForAPreprint/index.ts'
+import {
+  GetPublishedPreprintReviewsForAPreprint,
+  PrereviewsAreUnavailable,
+} from './GetPublishedPreprintReviewsForAPreprint/index.ts'
 import { GetRapidPrereviewsForAPreprint, type RapidPrereviewForAPreprint } from './GetRapidPrereviewsForAPreprint.ts'
 import * as GetUseOfAiDetails from './GetUseOfAiDetails.ts'
 import { HasAPrereviewerBeenNotifiedOfAReview } from './HasAPrereviewerBeenNotifiedOfAReview.ts'
@@ -155,11 +162,36 @@ export const layer = Layer.effect(
 
     const getPublishedPreprintReview = yield* GetPublishedPreprintReview
 
-    const getPreprintReview = flow(getPublishedPreprintReview, Effect.map(fromPublishedPreprintReview))
+    // Pages can't show reviews of preprints that are no longer available yet.
+    const getPreprintReview = flow(
+      getPublishedPreprintReview,
+      Effect.flatMap(review =>
+        hasAvailablePreprint(review)
+          ? Effect.succeed(fromPublishedPreprintReview(review))
+          : pipe(
+              Effect.logError('Unable to show a review of a preprint that is no longer available'),
+              Effect.annotateLogs({ error: review.preprint }),
+              Effect.andThen(Effect.fail(new PrereviewIsUnavailable({ cause: review.preprint }))),
+            ),
+      ),
+    )
 
     const getForPreprint = flow(
       yield* GetPublishedPreprintReviewsForAPreprint(getPublishedPreprintReview),
-      Effect.map(Array.map(toPreprintPrereview)),
+      Effect.flatMap(reviews => {
+        const unavailablePreprints = Array.map(
+          Array.filter(reviews, Predicate.not(hasAvailablePreprint)),
+          Struct.get('preprint'),
+        )
+
+        return Array.every(reviews, hasAvailablePreprint)
+          ? Effect.succeed(Array.map(reviews, toPreprintPrereview))
+          : pipe(
+              Effect.logError('Unable to show reviews of a preprint that is no longer available'),
+              Effect.annotateLogs({ error: unavailablePreprints }),
+              Effect.andThen(Effect.fail(new PrereviewsAreUnavailable({ cause: unavailablePreprints }))),
+            )
+      }),
     )
 
     const getAllPublishedPreprintReviewsForReviewsData = yield* GetAllPublishedPreprintReviewsForReviewsData

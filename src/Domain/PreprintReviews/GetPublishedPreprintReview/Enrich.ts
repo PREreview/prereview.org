@@ -1,10 +1,10 @@
-import { Effect, Struct, UndefinedOr } from 'effect'
+import { Effect, pipe, Struct, UndefinedOr } from 'effect'
 import { Clubs } from '../../Clubs/index.ts'
 import type { Queries } from '../../Events/index.ts'
 import { Preprints } from '../../Preprints/index.ts'
 import { Prereviewers, type UnableToGetPersona } from '../../Prereviewers/index.ts'
 import type { PublishedPreprintReviewDetails } from './Query.ts'
-import { PublishedPreprintReview } from './Types.ts'
+import { NoLongerAvailablePreprint, PublishedPreprintReview } from './Types.ts'
 import type { WasAReviewRequested } from './WasAReviewRequested.ts'
 
 export const Enrich = (wasAReviewRequested: Queries.FromStatefulQuery<typeof WasAReviewRequested>) =>
@@ -15,7 +15,18 @@ export const Enrich = (wasAReviewRequested: Queries.FromStatefulQuery<typeof Was
 
     const { preprint, namedAuthors, club, requested } = yield* Effect.all(
       {
-        preprint: preprints.getPreprint(publishedPreprintReview.preprintId),
+        preprint: pipe(
+          preprints.getPreprint(publishedPreprintReview.preprintId),
+          Effect.map(preprint => ({
+            id: preprint.id,
+            url: preprint.url,
+            title: preprint.title.text,
+            language: preprint.title.language,
+          })),
+          Effect.catchTag('PreprintIsNotFound', () =>
+            Effect.succeed(new NoLongerAvailablePreprint({ id: publishedPreprintReview.preprintId })),
+          ),
+        ),
         namedAuthors: getNamedAuthors(publishedPreprintReview.authors.named),
         club: getClubName(publishedPreprintReview.clubId),
         requested: wasAReviewRequested({
@@ -28,7 +39,7 @@ export const Enrich = (wasAReviewRequested: Queries.FromStatefulQuery<typeof Was
 
     return new PublishedPreprintReview({
       ...Struct.omit(publishedPreprintReview, ['preprintId', 'clubId']),
-      preprint: { id: preprint.id, url: preprint.url, title: preprint.title.text, language: preprint.title.language },
+      preprint,
       authors: { named: namedAuthors, anonymous: publishedPreprintReview.authors.anonymous },
       club,
       requested,
