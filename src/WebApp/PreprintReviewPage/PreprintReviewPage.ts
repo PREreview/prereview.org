@@ -1,4 +1,4 @@
-import { Array, flow, identity, Match, Option, pipe, Struct } from 'effect'
+import { Array, flow, identity, Match, Option, pipe, Struct, UndefinedOr } from 'effect'
 import { format } from 'fp-ts-routing'
 import type { PublishedCommentWithAuthor } from '../../Domain/Comments/index.ts'
 import type { Prereview } from '../../Domain/PreprintReviews/index.ts'
@@ -35,7 +35,12 @@ export const createPreprintReviewPage = ({
         AvailablePreprint: preprint =>
           t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: preprint.title }),
         NoLongerAvailablePreprint: () => titleForAPreprintThatIsNoLongerAvailable(review.structured),
-        WithdrawnPreprint: () => titleForAPreprintThatIsNoLongerAvailable(review.structured),
+        WithdrawnPreprint: preprint =>
+          UndefinedOr.match(preprint.title, {
+            onUndefined: () => titleForAWithdrawnPreprint(review.structured),
+            onDefined: title =>
+              t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: title.text }),
+          }),
       }),
     ),
     description: plainText(
@@ -93,10 +98,15 @@ export const createPreprintReviewPage = ({
               html`<span ${languageAttributesFor('en')}
                 >${titleForAPreprintThatIsNoLongerAvailable(review.structured)}</span
               >`,
-            WithdrawnPreprint: () =>
-              html`<span ${languageAttributesFor('en')}
-                >${titleForAPreprintThatIsNoLongerAvailable(review.structured)}</span
-              >`,
+            WithdrawnPreprint: preprint =>
+              UndefinedOr.match(preprint.title, {
+                onUndefined: () =>
+                  html`<span ${languageAttributesFor('en')}>${titleForAWithdrawnPreprint(review.structured)}</span>`,
+                onDefined: title =>
+                  t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({
+                    preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                  }),
+              }),
           })}
         </h1>
 
@@ -171,6 +181,16 @@ export const createPreprintReviewPage = ({
           </div>
         </dl>
       </header>
+
+      ${Match.valueTags(review.preprint, {
+        AvailablePreprint: () => '',
+        NoLongerAvailablePreprint: () => '',
+        WithdrawnPreprint: () => html`
+          <div class="inset" ${languageAttributesFor('en')}>
+            <p>The preprint has been withdrawn.</p>
+          </div>
+        `,
+      })}
 
       <div ${review.language ? languageAttributesFor(review.language) : ''}>${fixHeadingLevels(1, review.text)}</div>
 
@@ -323,6 +343,9 @@ function formatList(
     rawHtml,
   )
 }
+
+const titleForAWithdrawnPreprint = (structured: boolean) =>
+  structured ? 'Structured PREreview of a withdrawn preprint' : 'PREreview of a withdrawn preprint'
 
 const titleForAPreprintThatIsNoLongerAvailable = (structured: boolean) =>
   structured

@@ -1,7 +1,17 @@
 import { Option } from 'effect'
 import type { PublishedCommentWithAuthor } from '../../src/Domain/Comments/index.ts'
-import { AvailablePreprint, NoLongerAvailablePreprint, Prereview } from '../../src/Domain/PreprintReviews/index.ts'
-import { BiorxivPreprintId, EdarxivPreprintId, ZenodoOrAfricarxivPreprintId } from '../../src/Domain/Preprints/index.ts'
+import {
+  AvailablePreprint,
+  NoLongerAvailablePreprint,
+  Prereview,
+  WithdrawnPreprint,
+} from '../../src/Domain/PreprintReviews/index.ts'
+import {
+  BiorxivPreprintId,
+  EdarxivPreprintId,
+  PsyarxivPreprintId,
+  ZenodoOrAfricarxivPreprintId,
+} from '../../src/Domain/Preprints/index.ts'
 import { PseudonymPersona, PublicPersona } from '../../src/Domain/Prereviewers/index.ts'
 import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
@@ -115,6 +125,46 @@ test('content looks right when the preprint is no longer available', async ({ sh
       ...review,
       preprint: new NoLongerAvailablePreprint({
         id: new ZenodoOrAfricarxivPreprintId({ value: Doi('10.5281/zenodo.23105722') }),
+      }),
+    }),
+    comments: [],
+  })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right when the preprint has been withdrawn', async ({ showPage }) => {
+  const response = createPreprintReviewPage({
+    id: 1234,
+    locale: DefaultLocale,
+    review: new Prereview({
+      ...review,
+      preprint: new WithdrawnPreprint({
+        id: new BiorxivPreprintId({ value: Doi('10.1101/2023.12.21.572824') }),
+        title: {
+          language: 'en',
+          text: html`Virion morphology and on-virus spike protein structures of diverse SARS-CoV-2 variants`,
+        },
+      }),
+    }),
+    comments: [],
+  })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right when the preprint has been withdrawn and its details removed', async ({ showPage }) => {
+  const response = createPreprintReviewPage({
+    id: 1234,
+    locale: DefaultLocale,
+    review: new Prereview({
+      ...review,
+      preprint: new WithdrawnPreprint({
+        id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }),
       }),
     }),
     comments: [],
