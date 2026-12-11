@@ -112,6 +112,57 @@ describe('workToPreprint', () => {
       }).pipe(Effect.provide(LanguageDetection.layerCld)),
   )
 
+  it.effect.each([
+    ['WITHDRAWN', undefined],
+    ['WITHDRAWN: The title', 'The title'],
+    ['Withdrawn: The title', 'The title'],
+    ['withdrawn: The title', 'The title'],
+    ['WITHDRAWN — The title', 'The title'],
+    ['WITHDRAWN – The title', 'The title'],
+    ['Withdrawn - The title', 'The title'],
+    ['[WITHDRAWN] The title', 'The title'],
+    ['[withdrawn] The title', 'The title'],
+    ['(Withdrawn) The title', 'The title'],
+    ['[RETRACTED] The title', 'The title'],
+    ['[Retracted] The title', 'The title'],
+    ['[REMOVED] The title', 'The title'],
+    ['RETRACTED: The title', 'The title'],
+    ['Retracted: The title', 'The title'],
+    ['REMOVED: The title', 'The title'],
+    ['REMOVED DUE TO POLICY VIOLATIONS', undefined],
+    ['withdrawn', undefined],
+    ['Withdraw', undefined],
+    ['Removed', undefined],
+    ['[WITHDRAWN]', undefined],
+    ['Withdrawn preprint', undefined],
+  ] as const)('a title marked as withdrawn (%s)', ([title, expected]) =>
+    Effect.gen(function* () {
+      const work = new Crossref.Work({ ...stubWork, title: [title] })
+
+      const actual = yield* _.workToPreprint(work)
+
+      expect(actual._tag).toStrictEqual('WithdrawnPreprint')
+      expect(actual.title?.text.toString()).toStrictEqual(expected)
+    }).pipe(Effect.provide(LanguageDetection.layerCld)),
+  )
+
+  it.effect.each([
+    ['Withdrawn from the world: social isolation in later life'],
+    ['Withdrawal: The title'],
+    ['Removed: a novel'],
+    ['Retraction notice for an article'],
+    ['Removing barriers to open science'],
+    ['WITHDRAWNESS'],
+  ] as const)('a title that looks withdrawn but is not (%s)', ([title]) =>
+    Effect.gen(function* () {
+      const work = new Crossref.Work({ ...stubWork, title: [title] })
+
+      const actual = yield* _.workToPreprint(work)
+
+      expect(actual._tag).toStrictEqual('Preprint')
+    }).pipe(Effect.provide(LanguageDetection.layerCld)),
+  )
+
   it.effect('no title', () =>
     Effect.gen(function* () {
       const work = new Crossref.Work({

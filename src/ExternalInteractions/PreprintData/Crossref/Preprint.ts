@@ -108,9 +108,28 @@ export const workToPreprint: (
   })
 })
 
-// Some servers mark withdrawn preprints by prefixing their title, sometimes leaving nothing else.
-const withdrawnTitlePrefix =
-  /^\s*(?:\[(?:WITHDRAWN|Withdrawn)\]\s*|(?:WITHDRAWN|Withdrawn|REMOVED|RETRACTED)\s*(?::\s*|$))/
+// Servers mark withdrawn preprints in their titles in many ways: as the whole title, or as a stamp before it.
+const wholeTitleWithdrawalStamp =
+  /^\s*[[(]?(?:withdrawn?|removed|withdrawn preprint|removed due to policy violations?)[\])]?\.?\s*$/i
+const withdrawnTitleStamps = [
+  /^\s*[[(](?:withdrawn|retracted|removed)[\])]\s*(?:[:\-–—]\s*)?/i,
+  // Only capitals for "REMOVED", as "Removed: …" can be a real title.
+  /^\s*(?:WITHDRAWN|Withdrawn|withdrawn|RETRACTED|Retracted|REMOVED)\s*(?:[:\-–—]\s*|$)/,
+]
+
+const removeWithdrawalStamp = (title: string): { title: string | undefined } | undefined => {
+  if (wholeTitleWithdrawalStamp.test(title)) {
+    return { title: undefined }
+  }
+
+  return pipe(
+    Array.findFirst(withdrawnTitleStamps, stamp => stamp.test(title)),
+    Option.map(stamp => ({
+      title: pipe(title.replace(stamp, '').trim(), Option.liftPredicate(String.isNonEmpty), Option.getOrUndefined),
+    })),
+    Option.getOrUndefined,
+  )
+}
 
 // Crossref records notices of updates, including Retraction Watch's data.
 const withdrawalUpdateTypes: ReadonlyArray<string> = ['removal', 'retraction', 'withdrawal']
@@ -121,15 +140,10 @@ const hasANoticeOfWithdrawal = (updatedBy: Crossref.Work['updated-by']): boolean
 const getWithdrawnTitle = (work: Crossref.Work): { title: string | undefined } | undefined => {
   const title = Array.head(work.title)
 
-  if (Option.exists(title, title => withdrawnTitlePrefix.test(title))) {
-    return {
-      title: pipe(
-        title,
-        Option.map(title => title.replace(withdrawnTitlePrefix, '').trim()),
-        Option.filter(String.isNonEmpty),
-        Option.getOrUndefined,
-      ),
-    }
+  const withdrawnTitle = Option.getOrUndefined(Option.flatMapNullishOr(title, removeWithdrawalStamp))
+
+  if (withdrawnTitle !== undefined) {
+    return withdrawnTitle
   }
 
   if (hasANoticeOfWithdrawal(work['updated-by'])) {

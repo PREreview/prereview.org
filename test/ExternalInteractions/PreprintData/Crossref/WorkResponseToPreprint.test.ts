@@ -1165,6 +1165,42 @@ it.effect.each([
       title: { language: 'en', text: rawHtml('Visualizing Simulated Annealing Using Empathic Symmetries') },
     }),
   },
+  {
+    response: 'psyarxiv-removed-policy-violations.json',
+    expected: WithdrawnPreprint({
+      id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/6gbpa_v1') }),
+      posted: Temporal.PlainDate.from({ year: 2026, month: 1, day: 18 }),
+    }),
+  },
+  {
+    response: 'osf-preprints-retracted.json',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          '<p>Retraction note:I retract this paper - initially I thought that the bacteria and the virus had integrations, but these turned out to be chimeric reads, a sequencing artifact. Please follow my other research thread that SARS-Cov2 is enabling anaerobic bacteria to colonize the lungs at https://osf.io/usztn/.</p>',
+        ),
+      },
+      authors: [{ name: Name('Sandeep Chakraborty'), orcid: OrcidId('0000-0003-0455-0723') }],
+      id: new OsfPreprintsPreprintId({ value: Doi('10.31219/osf.io/ktngw') }),
+      posted: Temporal.PlainDate.from({ year: 2020, month: 2, day: 5 }),
+      title: {
+        language: 'en',
+        text: rawHtml(
+          'Sequencing data (N=3) shows Wuhan coronavirus integration in bacteria (Prevotella mostly). Sequencing artifact - or is the virus infecting both bacterial and human cells?',
+        ),
+      },
+    }),
+  },
+  {
+    response: 'osf-preprints-withdrawn-lowercase.json',
+    expected: WithdrawnPreprint({
+      abstract: { language: 'en', text: rawHtml('<p>Pending withdrawal.</p>') },
+      authors: [{ name: Name('Neel Sirivara'), orcid: OrcidId('0009-0009-8390-936X') }],
+      id: new OsfPreprintsPreprintId({ value: Doi('10.31219/osf.io/e53dy_v1') }),
+      posted: Temporal.PlainDate.from({ year: 2023, month: 10, day: 21 }),
+    }),
+  },
 ])('turns a Crossref work response into a preprint ($response)', ({ response, expected }) =>
   Effect.gen(function* () {
     const actual = yield* pipe(

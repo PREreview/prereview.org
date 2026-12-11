@@ -1,0 +1,123 @@
+{
+  "data": {
+    "id": "10.5281/zenodo.18815916",
+    "type": "dois",
+    "attributes": {
+      "doi": "10.5281/zenodo.18815916",
+      "prefix": "10.5281",
+      "suffix": "zenodo.18815916",
+      "identifiers": [],
+      "alternateIdentifiers": [],
+      "creators": [
+        {
+          "name": "Hammann, Jonathan",
+          "nameType": "Personal",
+          "givenName": "Jonathan",
+          "familyName": "Hammann",
+          "nameIdentifiers": [],
+          "affiliation": []
+        }
+      ],
+      "titles": [
+        {
+          "title": "WITHDRAWN — Emergent Standard Model Spectrum from the conjugated Ankhor Vacuum: Spin, Color, and Gauge Structure via Golden Torsion"
+        }
+      ],
+      "publisher": "Zenodo",
+      "container": {},
+      "publicationYear": 2026,
+      "subjects": [
+        {
+          "subject": "Janus vacuum, golden torsion, spectral closure, emergent Standard Model, golden ratio, Hopf fibration, Fibonacci filtering, post-quantum ontology, CKM matrix, neutrino masses, proton lifetime"
+        }
+      ],
+      "contributors": [],
+      "dates": [{ "date": "2026-04-02", "dateType": "Issued" }],
+      "language": null,
+      "types": {
+        "ris": "GEN",
+        "bibtex": "misc",
+        "citeproc": "article",
+        "schemaOrg": "CreativeWork",
+        "resourceType": "",
+        "resourceTypeGeneral": "Preprint"
+      },
+      "relatedIdentifiers": [
+        {
+          "relationType": "HasVersion",
+          "relatedIdentifier": "10.5281/zenodo.19377650",
+          "relatedIdentifierType": "DOI"
+        },
+        {
+          "relationType": "HasVersion",
+          "relatedIdentifier": "10.5281/zenodo.19571313",
+          "relatedIdentifierType": "DOI"
+        },
+        { "relationType": "HasVersion", "relatedIdentifier": "10.5281/zenodo.18815917", "relatedIdentifierType": "DOI" }
+      ],
+      "relatedItems": [],
+      "sizes": [],
+      "formats": [],
+      "version": null,
+      "rightsList": [
+        {
+          "rights": "Creative Commons Attribution 4.0 International",
+          "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+          "schemeUri": "https://spdx.org/licenses/",
+          "rightsIdentifier": "cc-by-4.0",
+          "rightsIdentifierScheme": "SPDX"
+        }
+      ],
+      "descriptions": [
+        {
+          "description": "I let the files free of access after all. You are just warned that all is maybe not correct/right.  Have to rework this but if I came to, there is something to exploit.JonAUTHOR WITHDRAWAL NOTICE — 24 July 2026\n\nThis preprint has been withdrawn by the author from active scientific consideration.\n\nThe present version contains unsupported or insufficiently derivedidentifications concerning the emergence of the Standard Model gaugestructure, including the proposed relation between a threefold cyclicclassification and SU(3) colour, the stated generation-mass scaling,and the interpretation of electroweak and flavour quantities.\n\nThese issues affect central claims of the manuscript rather than minordetails. The document should therefore not be cited as a valid derivationof the Standard Model spectrum from the Ankhor framework.\n\nThe record is retained only for transparency and archival traceability.Any future treatment of this subject will require a substantially newconstruction and will be deposited as a separate work.---------------------------------------This work investigates whether the Standard Model can be understood, within a specific Ankhor-vacuum realization, as the low-energy effective spectrum supported by a constrained two-sector vacuum structure.\n\nThe broader background is provided by previous closure results on admissible vacuum residues: stable, finite, and reproducible residues motivate a conjugated two-sector organization, while remaining neutral with respect to physical realization. Starting from one explicit Ankhor realization of that structure, based on a Hopf–Berger geometric ansatz and the preferred golden-torsion organization, the paper develops a constructive chain of correspondences linking the vacuum architecture to the familiar sectors of the Standard Model.\n\nWithin this framework, antiperiodic versus periodic fiber modes provide a natural spinorial/bosonic split; a threefold cyclic fiber structure supplies a constrained route toward color organization; residual continuous symmetries support an electroweak-sector identification; deterministic golden-ratio filtering organizes a hierarchical family pattern; and the lowest inter-sector bosonic mode provides a constrained Higgs-like scalar candidate. The resulting low-energy local description is of Standard-Model type, while ordinary local quantum field theory remains unchanged.\n\nThe point of the paper is not to claim that every parameter of the Standard Model is already derived uniquely from structural closure alone. Rather, it asks whether one explicit Ankhor realization can support a coherent, constrained, and phenomenologically meaningful effective organization of the observed field content. In that sense, the Standard Model is revisited not as a disconnected list of local ingredients, but as a candidate low-energy organization selected by a globally structured vacuum background.\n\nThe work concludes by identifying the main phenomenological directions through which this realization may be tested, including flavor hierarchy, neutrino ordering, electroweak precision departures from strict minimality, and ultraviolet baryon-number-violating scales.\n\nThis work completes the program initiated in \"The Ankhor Vacuum Framework\" (Hammann, February 2026).",
+          "descriptionType": "Abstract"
+        }
+      ],
+      "geoLocations": [],
+      "fundingReferences": [],
+      "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHJlc291cmNlIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCIgeHNpOnNjaGVtYUxvY2F0aW9uPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCBodHRwOi8vc2NoZW1hLmRhdGFjaXRlLm9yZy9tZXRhL2tlcm5lbC00L21ldGFkYXRhLnhzZCI+CiAgPGlkZW50aWZpZXIgaWRlbnRpZmllclR5cGU9IkRPSSI+MTAuNTI4MS9aRU5PRE8uMTg4MTU5MTY8L2lkZW50aWZpZXI+CiAgPGNyZWF0b3JzPgogICAgPGNyZWF0b3I+CiAgICAgIDxjcmVhdG9yTmFtZSBuYW1lVHlwZT0iUGVyc29uYWwiPkhhbW1hbm4sIEpvbmF0aGFuPC9jcmVhdG9yTmFtZT4KICAgICAgPGdpdmVuTmFtZT5Kb25hdGhhbjwvZ2l2ZW5OYW1lPgogICAgICA8ZmFtaWx5TmFtZT5IYW1tYW5uPC9mYW1pbHlOYW1lPgogICAgPC9jcmVhdG9yPgogIDwvY3JlYXRvcnM+CiAgPHRpdGxlcz4KICAgIDx0aXRsZT5XSVRIRFJBV04g4oCUIEVtZXJnZW50IFN0YW5kYXJkIE1vZGVsIFNwZWN0cnVtIGZyb20gdGhlIGNvbmp1Z2F0ZWQgQW5raG9yIFZhY3V1bTogU3BpbiwgQ29sb3IsIGFuZCBHYXVnZSBTdHJ1Y3R1cmUgdmlhIEdvbGRlbiBUb3JzaW9uPC90aXRsZT4KICA8L3RpdGxlcz4KICA8cHVibGlzaGVyPlplbm9kbzwvcHVibGlzaGVyPgogIDxwdWJsaWNhdGlvblllYXI+MjAyNjwvcHVibGljYXRpb25ZZWFyPgogIDxyZXNvdXJjZVR5cGUgcmVzb3VyY2VUeXBlR2VuZXJhbD0iUHJlcHJpbnQiLz4KICA8c3ViamVjdHM+CiAgICA8c3ViamVjdD5KYW51cyB2YWN1dW0sIGdvbGRlbiB0b3JzaW9uLCBzcGVjdHJhbCBjbG9zdXJlLCBlbWVyZ2VudCBTdGFuZGFyZCBNb2RlbCwgZ29sZGVuIHJhdGlvLCBIb3BmIGZpYnJhdGlvbiwgRmlib25hY2NpIGZpbHRlcmluZywgcG9zdC1xdWFudHVtIG9udG9sb2d5LCBDS00gbWF0cml4LCBuZXV0cmlubyBtYXNzZXMsIHByb3RvbiBsaWZldGltZTwvc3ViamVjdD4KICA8L3N1YmplY3RzPgogIDxkYXRlcz4KICAgIDxkYXRlIGRhdGVUeXBlPSJJc3N1ZWQiPjIwMjYtMDQtMDI8L2RhdGU+CiAgPC9kYXRlcz4KICA8cmVsYXRlZElkZW50aWZpZXJzPgogICAgPHJlbGF0ZWRJZGVudGlmaWVyIHJlbGF0ZWRJZGVudGlmaWVyVHlwZT0iRE9JIiByZWxhdGlvblR5cGU9Ikhhc1ZlcnNpb24iPjEwLjUyODEvemVub2RvLjE5Mzc3NjUwPC9yZWxhdGVkSWRlbnRpZmllcj4KICAgIDxyZWxhdGVkSWRlbnRpZmllciByZWxhdGVkSWRlbnRpZmllclR5cGU9IkRPSSIgcmVsYXRpb25UeXBlPSJIYXNWZXJzaW9uIj4xMC41MjgxL3plbm9kby4xOTU3MTMxMzwvcmVsYXRlZElkZW50aWZpZXI+CiAgICA8cmVsYXRlZElkZW50aWZpZXIgcmVsYXRlZElkZW50aWZpZXJUeXBlPSJET0kiIHJlbGF0aW9uVHlwZT0iSGFzVmVyc2lvbiI+MTAuNTI4MS96ZW5vZG8uMTg4MTU5MTc8L3JlbGF0ZWRJZGVudGlmaWVyPgogIDwvcmVsYXRlZElkZW50aWZpZXJzPgogIDxzaXplcy8+CiAgPGZvcm1hdHMvPgogIDx2ZXJzaW9uLz4KICA8cmlnaHRzTGlzdD4KICAgIDxyaWdodHMgcmlnaHRzVVJJPSJodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnkvNC4wL2xlZ2FsY29kZSIgcmlnaHRzSWRlbnRpZmllcj0iY2MtYnktNC4wIiByaWdodHNJZGVudGlmaWVyU2NoZW1lPSJzcGR4Ij5DcmVhdGl2ZSBDb21tb25zIEF0dHJpYnV0aW9uIDQuMCBJbnRlcm5hdGlvbmFsPC9yaWdodHM+CiAgPC9yaWdodHNMaXN0PgogIDxkZXNjcmlwdGlvbnM+CiAgICA8ZGVzY3JpcHRpb24gZGVzY3JpcHRpb25UeXBlPSJBYnN0cmFjdCI+SSBsZXQgdGhlIGZpbGVzIGZyZWUgb2YgYWNjZXNzIGFmdGVyIGFsbC4gWW91IGFyZSBqdXN0IHdhcm5lZCB0aGF0IGFsbCBpcyBtYXliZSBub3QgY29ycmVjdC9yaWdodC7CoCBIYXZlIHRvIHJld29yayB0aGlzIGJ1dCBpZiBJIGNhbWUgdG8sIHRoZXJlIGlzIHNvbWV0aGluZyB0byBleHBsb2l0LkpvbkFVVEhPUiBXSVRIRFJBV0FMIE5PVElDRSDigJQgMjQgSnVseSAyMDI2CgpUaGlzIHByZXByaW50IGhhcyBiZWVuIHdpdGhkcmF3biBieSB0aGUgYXV0aG9yIGZyb20gYWN0aXZlIHNjaWVudGlmaWMgY29uc2lkZXJhdGlvbi4KClRoZSBwcmVzZW50IHZlcnNpb24gY29udGFpbnMgdW5zdXBwb3J0ZWQgb3IgaW5zdWZmaWNpZW50bHkgZGVyaXZlZGlkZW50aWZpY2F0aW9ucyBjb25jZXJuaW5nIHRoZSBlbWVyZ2VuY2Ugb2YgdGhlIFN0YW5kYXJkIE1vZGVsIGdhdWdlc3RydWN0dXJlLCBpbmNsdWRpbmcgdGhlIHByb3Bvc2VkIHJlbGF0aW9uIGJldHdlZW4gYSB0aHJlZWZvbGQgY3ljbGljY2xhc3NpZmljYXRpb24gYW5kIFNVKDMpIGNvbG91ciwgdGhlIHN0YXRlZCBnZW5lcmF0aW9uLW1hc3Mgc2NhbGluZyxhbmQgdGhlIGludGVycHJldGF0aW9uIG9mIGVsZWN0cm93ZWFrIGFuZCBmbGF2b3VyIHF1YW50aXRpZXMuCgpUaGVzZSBpc3N1ZXMgYWZmZWN0IGNlbnRyYWwgY2xhaW1zIG9mIHRoZSBtYW51c2NyaXB0IHJhdGhlciB0aGFuIG1pbm9yZGV0YWlscy4gVGhlIGRvY3VtZW50IHNob3VsZCB0aGVyZWZvcmUgbm90IGJlIGNpdGVkIGFzIGEgdmFsaWQgZGVyaXZhdGlvbm9mIHRoZSBTdGFuZGFyZCBNb2RlbCBzcGVjdHJ1bSBmcm9tIHRoZSBBbmtob3IgZnJhbWV3b3JrLgoKVGhlIHJlY29yZCBpcyByZXRhaW5lZCBvbmx5IGZvciB0cmFuc3BhcmVuY3kgYW5kIGFyY2hpdmFsIHRyYWNlYWJpbGl0eS5BbnkgZnV0dXJlIHRyZWF0bWVudCBvZiB0aGlzIHN1YmplY3Qgd2lsbCByZXF1aXJlIGEgc3Vic3RhbnRpYWxseSBuZXdjb25zdHJ1Y3Rpb24gYW5kIHdpbGwgYmUgZGVwb3NpdGVkIGFzIGEgc2VwYXJhdGUgd29yay4tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS1UaGlzIHdvcmsgaW52ZXN0aWdhdGVzIHdoZXRoZXIgdGhlIFN0YW5kYXJkIE1vZGVsIGNhbiBiZSB1bmRlcnN0b29kLCB3aXRoaW4gYSBzcGVjaWZpYyBBbmtob3ItdmFjdXVtIHJlYWxpemF0aW9uLCBhcyB0aGUgbG93LWVuZXJneSBlZmZlY3RpdmUgc3BlY3RydW0gc3VwcG9ydGVkIGJ5IGEgY29uc3RyYWluZWQgdHdvLXNlY3RvciB2YWN1dW0gc3RydWN0dXJlLgoKVGhlIGJyb2FkZXIgYmFja2dyb3VuZCBpcyBwcm92aWRlZCBieSBwcmV2aW91cyBjbG9zdXJlIHJlc3VsdHMgb24gYWRtaXNzaWJsZSB2YWN1dW0gcmVzaWR1ZXM6IHN0YWJsZSwgZmluaXRlLCBhbmQgcmVwcm9kdWNpYmxlIHJlc2lkdWVzIG1vdGl2YXRlIGEgY29uanVnYXRlZCB0d28tc2VjdG9yIG9yZ2FuaXphdGlvbiwgd2hpbGUgcmVtYWluaW5nIG5ldXRyYWwgd2l0aCByZXNwZWN0IHRvIHBoeXNpY2FsIHJlYWxpemF0aW9uLiBTdGFydGluZyBmcm9tIG9uZSBleHBsaWNpdCBBbmtob3IgcmVhbGl6YXRpb24gb2YgdGhhdCBzdHJ1Y3R1cmUsIGJhc2VkIG9uIGEgSG9wZuKAk0JlcmdlciBnZW9tZXRyaWMgYW5zYXR6IGFuZCB0aGUgcHJlZmVycmVkIGdvbGRlbi10b3JzaW9uIG9yZ2FuaXphdGlvbiwgdGhlIHBhcGVyIGRldmVsb3BzIGEgY29uc3RydWN0aXZlIGNoYWluIG9mIGNvcnJlc3BvbmRlbmNlcyBsaW5raW5nIHRoZSB2YWN1dW0gYXJjaGl0ZWN0dXJlIHRvIHRoZSBmYW1pbGlhciBzZWN0b3JzIG9mIHRoZSBTdGFuZGFyZCBNb2RlbC4KCldpdGhpbiB0aGlzIGZyYW1ld29yaywgYW50aXBlcmlvZGljIHZlcnN1cyBwZXJpb2RpYyBmaWJlciBtb2RlcyBwcm92aWRlIGEgbmF0dXJhbCBzcGlub3JpYWwvYm9zb25pYyBzcGxpdDsgYSB0aHJlZWZvbGQgY3ljbGljIGZpYmVyIHN0cnVjdHVyZSBzdXBwbGllcyBhIGNvbnN0cmFpbmVkIHJvdXRlIHRvd2FyZCBjb2xvciBvcmdhbml6YXRpb247IHJlc2lkdWFsIGNvbnRpbnVvdXMgc3ltbWV0cmllcyBzdXBwb3J0IGFuIGVsZWN0cm93ZWFrLXNlY3RvciBpZGVudGlmaWNhdGlvbjsgZGV0ZXJtaW5pc3RpYyBnb2xkZW4tcmF0aW8gZmlsdGVyaW5nIG9yZ2FuaXplcyBhIGhpZXJhcmNoaWNhbCBmYW1pbHkgcGF0dGVybjsgYW5kIHRoZSBsb3dlc3QgaW50ZXItc2VjdG9yIGJvc29uaWMgbW9kZSBwcm92aWRlcyBhIGNvbnN0cmFpbmVkIEhpZ2dzLWxpa2Ugc2NhbGFyIGNhbmRpZGF0ZS4gVGhlIHJlc3VsdGluZyBsb3ctZW5lcmd5IGxvY2FsIGRlc2NyaXB0aW9uIGlzIG9mIFN0YW5kYXJkLU1vZGVsIHR5cGUsIHdoaWxlIG9yZGluYXJ5IGxvY2FsIHF1YW50dW0gZmllbGQgdGhlb3J5IHJlbWFpbnMgdW5jaGFuZ2VkLgoKVGhlIHBvaW50IG9mIHRoZSBwYXBlciBpcyBub3QgdG8gY2xhaW0gdGhhdCBldmVyeSBwYXJhbWV0ZXIgb2YgdGhlIFN0YW5kYXJkIE1vZGVsIGlzIGFscmVhZHkgZGVyaXZlZCB1bmlxdWVseSBmcm9tIHN0cnVjdHVyYWwgY2xvc3VyZSBhbG9uZS4gUmF0aGVyLCBpdCBhc2tzIHdoZXRoZXIgb25lIGV4cGxpY2l0IEFua2hvciByZWFsaXphdGlvbiBjYW4gc3VwcG9ydCBhIGNvaGVyZW50LCBjb25zdHJhaW5lZCwgYW5kIHBoZW5vbWVub2xvZ2ljYWxseSBtZWFuaW5nZnVsIGVmZmVjdGl2ZSBvcmdhbml6YXRpb24gb2YgdGhlIG9ic2VydmVkIGZpZWxkIGNvbnRlbnQuIEluIHRoYXQgc2Vuc2UsIHRoZSBTdGFuZGFyZCBNb2RlbCBpcyByZXZpc2l0ZWQgbm90IGFzIGEgZGlzY29ubmVjdGVkIGxpc3Qgb2YgbG9jYWwgaW5ncmVkaWVudHMsIGJ1dCBhcyBhIGNhbmRpZGF0ZSBsb3ctZW5lcmd5IG9yZ2FuaXphdGlvbiBzZWxlY3RlZCBieSBhIGdsb2JhbGx5IHN0cnVjdHVyZWQgdmFjdXVtIGJhY2tncm91bmQuCgpUaGUgd29yayBjb25jbHVkZXMgYnkgaWRlbnRpZnlpbmcgdGhlIG1haW4gcGhlbm9tZW5vbG9naWNhbCBkaXJlY3Rpb25zIHRocm91Z2ggd2hpY2ggdGhpcyByZWFsaXphdGlvbiBtYXkgYmUgdGVzdGVkLCBpbmNsdWRpbmcgZmxhdm9yIGhpZXJhcmNoeSwgbmV1dHJpbm8gb3JkZXJpbmcsIGVsZWN0cm93ZWFrIHByZWNpc2lvbiBkZXBhcnR1cmVzIGZyb20gc3RyaWN0IG1pbmltYWxpdHksIGFuZCB1bHRyYXZpb2xldCBiYXJ5b24tbnVtYmVyLXZpb2xhdGluZyBzY2FsZXMuCgpUaGlzIHdvcmsgY29tcGxldGVzIHRoZSBwcm9ncmFtIGluaXRpYXRlZCBpbiAiVGhlIEFua2hvciBWYWN1dW0gRnJhbWV3b3JrIiAoSGFtbWFubiwgRmVicnVhcnkgMjAyNikuPC9kZXNjcmlwdGlvbj4KICA8L2Rlc2NyaXB0aW9ucz4KPC9yZXNvdXJjZT4K",
+      "url": "https://zenodo.org/doi/10.5281/zenodo.18815916",
+      "contentUrl": null,
+      "metadataVersion": 5,
+      "schemaVersion": "http://datacite.org/schema/kernel-4",
+      "source": "api",
+      "isActive": true,
+      "state": "findable",
+      "reason": null,
+      "viewCount": 0,
+      "viewsOverTime": [],
+      "downloadCount": 0,
+      "downloadsOverTime": [],
+      "referenceCount": 0,
+      "citationCount": 0,
+      "citationsOverTime": [],
+      "partCount": 0,
+      "partOfCount": 0,
+      "versionCount": 4,
+      "versionOfCount": 1,
+      "created": "2026-02-28T15:06:07.000Z",
+      "registered": "2026-02-28T15:06:07.000Z",
+      "published": "2026",
+      "updated": "2026-09-01T04:45:11.000Z"
+    },
+    "relationships": {
+      "client": { "data": { "id": "cern.zenodo", "type": "clients" } },
+      "provider": { "data": { "id": "cern", "type": "providers" } },
+      "media": { "data": { "id": "10.5281/zenodo.18815916", "type": "media" } },
+      "references": { "data": [] },
+      "citations": { "data": [] },
+      "parts": { "data": [] },
+      "partOf": { "data": [] },
+      "versions": {
+        "data": [
+          { "id": "10.5281/zenodo.18815917", "type": "dois" },
+          { "id": "10.5281/zenodo.19377650", "type": "dois" },
+          { "id": "10.5281/zenodo.19571313", "type": "dois" },
+          { "id": "10.5281/zenodo.18815916", "type": "dois" }
+        ]
+      },
+      "versionOf": { "data": [{ "id": "10.5281/zenodo.18815916", "type": "dois" }] }
+    }
+  }
+}

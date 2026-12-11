@@ -124,9 +124,28 @@ const ensureIsAPreprint = (
     ? Result.void
     : Result.fail(new Preprints.NotAPreprint({ cause: types }))
 
-// Some servers mark withdrawn preprints by prefixing their title, sometimes leaving nothing else.
-const withdrawnTitlePrefix =
-  /^\s*(?:\[(?:WITHDRAWN|Withdrawn)\]\s*|(?:WITHDRAWN|Withdrawn|REMOVED|RETRACTED)\s*(?::\s*|$))/
+// Servers mark withdrawn preprints in their titles in many ways: as the whole title, or as a stamp before it.
+const wholeTitleWithdrawalStamp =
+  /^\s*[[(]?(?:withdrawn?|removed|withdrawn preprint|removed due to policy violations?)[\])]?\.?\s*$/i
+const withdrawnTitleStamps = [
+  /^\s*[[(](?:withdrawn|retracted|removed)[\])]\s*(?:[:\-–—]\s*)?/i,
+  // Only capitals for "REMOVED", as "Removed: …" can be a real title.
+  /^\s*(?:WITHDRAWN|Withdrawn|withdrawn|RETRACTED|Retracted|REMOVED)\s*(?:[:\-–—]\s*|$)/,
+]
+
+const removeWithdrawalStamp = (title: string): { title: string | undefined } | undefined => {
+  if (wholeTitleWithdrawalStamp.test(title)) {
+    return { title: undefined }
+  }
+
+  return pipe(
+    Array.findFirst(withdrawnTitleStamps, stamp => stamp.test(title)),
+    Option.map(stamp => ({
+      title: pipe(title.replace(stamp, '').trim(), Option.liftPredicate(String.isNonEmpty), Option.getOrUndefined),
+    })),
+    Option.getOrUndefined,
+  )
+}
 
 // arXiv records a withdrawal as a new version, with a "Withdrawn" date naming it (e.g. "v2; <reason>").
 const hasBeenWithdrawnAtItsCurrentVersion = (record: Datacite.Record): boolean =>
@@ -140,14 +159,10 @@ const hasBeenWithdrawnAtItsCurrentVersion = (record: Datacite.Record): boolean =
 const getWithdrawnTitle = (record: Datacite.Record): { title: string | undefined } | undefined => {
   const title = record.titles[0].title
 
-  if (withdrawnTitlePrefix.test(title)) {
-    return {
-      title: pipe(
-        title.replace(withdrawnTitlePrefix, '').trim(),
-        Option.liftPredicate(String.isNonEmpty),
-        Option.getOrUndefined,
-      ),
-    }
+  const withdrawnTitle = removeWithdrawalStamp(title)
+
+  if (withdrawnTitle !== undefined) {
+    return withdrawnTitle
   }
 
   if (hasBeenWithdrawnAtItsCurrentVersion(record)) {

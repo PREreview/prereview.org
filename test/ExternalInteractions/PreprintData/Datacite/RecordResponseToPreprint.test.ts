@@ -531,6 +531,46 @@ it.effect.each([
       title: { language: 'en', text: rawHtml('Conservation Principles in AQUAL') },
     }),
   },
+  {
+    response: 'zenodo-withdrawn-dash',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          '<p>I let the files free of access after all. You are just warned that all is maybe not correct/right. Have to rework this but if I came to, there is something to exploit.JonAUTHOR WITHDRAWAL NOTICE — 24 July 2026</p>\n\n<p>This preprint has been withdrawn by the author from active scientific consideration.</p>\n\n<p>The present version contains unsupported or insufficiently derivedidentifications concerning the emergence of the Standard Model gaugestructure, including the proposed relation between a threefold cyclicclassification and SU(3) colour, the stated generation-mass scaling,and the interpretation of electroweak and flavour quantities.</p>\n\n<p>These issues affect central claims of the manuscript rather than minordetails. The document should therefore not be cited as a valid derivationof the Standard Model spectrum from the Ankhor framework.</p>\n\n<p>The record is retained only for transparency and archival traceability.Any future treatment of this subject will require a substantially newconstruction and will be deposited as a separate work.---------------------------------------This work investigates whether the Standard Model can be understood, within a specific Ankhor-vacuum realization, as the low-energy effective spectrum supported by a constrained two-sector vacuum structure.</p>\n\n<p>The broader background is provided by previous closure results on admissible vacuum residues: stable, finite, and reproducible residues motivate a conjugated two-sector organization, while remaining neutral with respect to physical realization. Starting from one explicit Ankhor realization of that structure, based on a Hopf–Berger geometric ansatz and the preferred golden-torsion organization, the paper develops a constructive chain of correspondences linking the vacuum architecture to the familiar sectors of the Standard Model.</p>\n\n<p>Within this framework, antiperiodic versus periodic fiber modes provide a natural spinorial/bosonic split; a threefold cyclic fiber structure supplies a constrained route toward color organization; residual continuous symmetries support an electroweak-sector identification; deterministic golden-ratio filtering organizes a hierarchical family pattern; and the lowest inter-sector bosonic mode provides a constrained Higgs-like scalar candidate. The resulting low-energy local description is of Standard-Model type, while ordinary local quantum field theory remains unchanged.</p>\n\n<p>The point of the paper is not to claim that every parameter of the Standard Model is already derived uniquely from structural closure alone. Rather, it asks whether one explicit Ankhor realization can support a coherent, constrained, and phenomenologically meaningful effective organization of the observed field content. In that sense, the Standard Model is revisited not as a disconnected list of local ingredients, but as a candidate low-energy organization selected by a globally structured vacuum background.</p>\n\n<p>The work concludes by identifying the main phenomenological directions through which this realization may be tested, including flavor hierarchy, neutrino ordering, electroweak precision departures from strict minimality, and ultraviolet baryon-number-violating scales.</p>\n\n<p>This work completes the program initiated in "The Ankhor Vacuum Framework" (Hammann, February 2026).</p>',
+        ),
+      },
+      authors: [{ name: Name('Jonathan Hammann') }],
+      id: new ZenodoPreprintId({ value: Doi('10.5281/zenodo.18815916') }),
+      posted: Temporal.PlainDate.from({ year: 2026, month: 4, day: 2 }),
+      title: {
+        language: 'en',
+        text: rawHtml(
+          'Emergent Standard Model Spectrum from the conjugated Ankhor Vacuum: Spin, Color, and Gauge Structure via Golden Torsion',
+        ),
+      },
+    }),
+  },
+  {
+    response: 'zenodo-retracted',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          '<p>V1.1 DESCRIPTION:Version 1.1 of Paper 34, resolving the April 2026 note indicating inconsistency between the reported M_max = 2.330 M☉ and verification with denser EOS tables yielding ~4.0–4.3 M☉. This version provides complete numerical TOV integration via DOP853 with full inclusion of the geometric pressure term, confirming M_max = 4.26 M☉ robustly across three equations of state (APR4, SLy, MPA1). Results in excellent agreement with NICER observations (R(1.4) = 9.74 km vs 10.3 ± 1.0 km observed) and provide unambiguous falsification thresholds for NICER 2029 and Einstein Telescope 2035+ tests. The parameter ρ_c = 7.4 ρ_nuc derived from QCD-scale physics (P43) is unchanged.</p>\n\n<p>M_max RESULT:</p>\n\n<p>v1.0: 2.330 M☉</p>\n\n<p>v1.1: 4.26 M☉</p>\n\n<p>Factor: 1.83×</p>\n\n<p>R(1.4 M☉):</p>\n\n<p>v1.0: 12.63 km (outside NICER 1σ)</p>\n\n<p>v1.1: 9.74 km (inside NICER 0.5σ) ✓</p>\n\n<p>WHAT CHANGED:</p>\n\n<p>✓ Complete numerical integration (DOP853, rtol=1e-7, atol=1e-13)</p>\n\n<p>✓ Geometric pressure term fully included (not approximated)</p>\n\n<p>✓ Tested across 3 EOS (APR4, SLy, MPA1): 4.24 ± 0.04 M☉ mean</p>\n\n<p>✓ Better observational agreement with NICER</p>\n\n<p>✓ Resolves April 2026 note on inconsistency</p>\n\n<p>================================================================================</p>\n\n<p>ZENODO LINKING (IMPORTANT)</p>\n\n<p>================================================================================</p>\n\n<p>IN v1.1 RECORD (10.5281/zenodo.19398765):</p>\n\n<p>Add Related Identifier:</p>\n\n<p>DOI: 10.5281/zenodo.19334714</p>\n\n<p>Relation type: IsVersionOf (or HasPreviousVersion)</p>\n\n<p>Description</p>\n\n<p>: "Previous version v1.0"</p>\n\n<p>V1.0.0 First numerical verification of the maximum neutron star mass predicted by the CCEGA framework. TOV equations with G_eff(ρ) = G_N·exp(−ρ/ρ_c) and APR4 EOS yield M_max = 2.330 M☉ and R(1.4 M☉) = 12.63 km, consistent with PSR J0952-0607 and NICER. The exponential functional form is uniquely selected among power-law alternatives. ρ_c = 7.4 ρ_nuc derived independently from QCD transition physics (P18) — not fitted to stellar data. CCEGA Program Paper 34.</p>',
+        ),
+      },
+      authors: [{ name: Name('Marc López Sánchez'), orcid: OrcidId('0009-0005-6356-3702') }],
+      id: new ZenodoPreprintId({ value: Doi('10.5281/zenodo.19398765') }),
+      posted: Temporal.PlainDate.from({ year: 2026, month: 4, day: 3 }),
+      title: {
+        language: 'en',
+        text: rawHtml(
+          'P34 V1.1 The Exponential is Unique: Only G_eff = G·exp(−ρ/ρ_c) is Compatible with Neutron Star Observations',
+        ),
+      },
+    }),
+  },
 ])('can parse a DataCite record ($response)', ({ response, expected }) =>
   Effect.gen(function* () {
     const actual = yield* pipe(
@@ -541,6 +581,65 @@ it.effect.each([
     )
 
     expect(actual).toStrictEqual(expected)
+  }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
+)
+
+it.effect.each([
+  ['WITHDRAWN', undefined],
+  ['WITHDRAWN: The title', 'The title'],
+  ['Withdrawn: The title', 'The title'],
+  ['withdrawn: The title', 'The title'],
+  ['WITHDRAWN — The title', 'The title'],
+  ['WITHDRAWN – The title', 'The title'],
+  ['Withdrawn - The title', 'The title'],
+  ['[WITHDRAWN] The title', 'The title'],
+  ['[withdrawn] The title', 'The title'],
+  ['(Withdrawn) The title', 'The title'],
+  ['[RETRACTED] The title', 'The title'],
+  ['[Retracted] The title', 'The title'],
+  ['[REMOVED] The title', 'The title'],
+  ['RETRACTED: The title', 'The title'],
+  ['Retracted: The title', 'The title'],
+  ['REMOVED: The title', 'The title'],
+  ['REMOVED DUE TO POLICY VIOLATIONS', undefined],
+  ['withdrawn', undefined],
+  ['Withdraw', undefined],
+  ['Removed', undefined],
+  ['[WITHDRAWN]', undefined],
+  ['Withdrawn preprint', undefined],
+] as const)('recognizes a title marked as withdrawn (%s)', ([title, expected]) =>
+  Effect.gen(function* () {
+    const record = yield* pipe(
+      FileSystem.FileSystem,
+      Effect.andThen(fs => fs.readFileString('test/ExternalApis/Datacite/RecordSamples/zenodo.json')),
+      Effect.andThen(Schema.decodeUnknownEffect(Schema.fromJsonString(Datacite.RecordResponseSchema))),
+    )
+
+    const actual = yield* recordToPreprint(new Datacite.Record({ ...record, titles: [{ title }] }))
+
+    expect(actual._tag).toStrictEqual('WithdrawnPreprint')
+    expect(actual.title?.text.toString()).toStrictEqual(expected)
+  }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
+)
+
+it.effect.each([
+  ['Withdrawn from the world: social isolation in later life'],
+  ['Withdrawal: The title'],
+  ['Removed: a novel'],
+  ['Retraction notice for an article'],
+  ['Removing barriers to open science'],
+  ['WITHDRAWNESS'],
+] as const)("doesn't recognize a title that looks withdrawn but is not (%s)", ([title]) =>
+  Effect.gen(function* () {
+    const record = yield* pipe(
+      FileSystem.FileSystem,
+      Effect.andThen(fs => fs.readFileString('test/ExternalApis/Datacite/RecordSamples/zenodo.json')),
+      Effect.andThen(Schema.decodeUnknownEffect(Schema.fromJsonString(Datacite.RecordResponseSchema))),
+    )
+
+    const actual = yield* recordToPreprint(new Datacite.Record({ ...record, titles: [{ title }] }))
+
+    expect(actual._tag).toStrictEqual('Preprint')
   }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
 )
 

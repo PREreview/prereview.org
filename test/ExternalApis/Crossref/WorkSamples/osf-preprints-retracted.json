@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+    "indexed": {
+      "date-parts": [[2025, 11, 16]],
+      "date-time": "2025-11-16T13:08:49Z",
+      "timestamp": 1763298529023,
+      "version": "3.45.0"
+    },
+    "posted": { "date-parts": [[2020, 2, 5]] },
+    "group-title": "Open Science Framework",
+    "reference-count": 0,
+    "publisher": "Center for Open Science",
+    "license": [
+      {
+        "start": { "date-parts": [[2020, 2, 5]], "date-time": "2020-02-05T00:00:00Z", "timestamp": 1580860800000 },
+        "content-version": "unspecified",
+        "delay-in-days": 0,
+        "URL": "https:\/\/creativecommons.org\/publicdomain\/zero\/1.0\/legalcode"
+      }
+    ],
+    "content-domain": { "domain": [], "crossmark-restriction": false },
+    "short-container-title": [],
+    "abstract": "<p>Retraction note:I retract this paper - initially I thought that the bacteria and the virus had integrations, but these turned out to be chimeric reads, a sequencing artifact. Please follow my other research thread that SARS-Cov2 is enabling anaerobic bacteria to colonize the lungs at https:\/\/osf.io\/usztn\/.<\/p>",
+    "DOI": "10.31219\/osf.io\/ktngw",
+    "type": "posted-content",
+    "created": { "date-parts": [[2020, 2, 5]], "date-time": "2020-02-05T01:59:06Z", "timestamp": 1580867946000 },
+    "source": "Crossref",
+    "is-referenced-by-count": 3,
+    "title": [
+      "Retracted: Sequencing data (N=3) shows Wuhan coronavirus integration in bacteria (Prevotella mostly). Sequencing artifact - or is the virus infecting both bacterial and human cells?"
+    ],
+    "prefix": "10.31219",
+    "author": [
+      {
+        "ORCID": "https:\/\/orcid.org\/0000-0003-0455-0723",
+        "authenticated-orcid": true,
+        "given": "Sandeep",
+        "family": "Chakraborty",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [{ "role": "author", "vocabulary": "crossref" }]
+      }
+    ],
+    "member": "15934",
+    "container-title": [],
+    "original-title": [],
+    "deposited": { "date-parts": [[2025, 11, 16]], "date-time": "2025-11-16T13:08:05Z", "timestamp": 1763298485000 },
+    "score": 1,
+    "resource": { "primary": { "URL": "https:\/\/osf.io\/ktngw_v1" } },
+    "subtitle": [],
+    "short-title": [],
+    "issued": { "date-parts": [[2020, 2, 5]] },
+    "references-count": 0,
+    "URL": "https:\/\/doi.org\/10.31219\/osf.io\/ktngw",
+    "relation": {},
+    "subject": [],
+    "published": { "date-parts": [[2020, 2, 5]] },
+    "subtype": "preprint"
+  }
+}

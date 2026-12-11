@@ -1,0 +1,49 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+    "indexed": {
+      "date-parts": [[2026, 10, 11]],
+      "date-time": "2026-10-11T02:57:18Z",
+      "timestamp": 1791687438548,
+      "version": "4.3.4"
+    },
+    "posted": { "date-parts": [[2026, 1, 18]] },
+    "group-title": "PsyArXiv",
+    "reference-count": 0,
+    "publisher": "Center for Open Science",
+    "license": [
+      {
+        "start": { "date-parts": [[2026, 1, 18]], "date-time": "2026-01-18T00:00:00Z", "timestamp": 1768694400000 },
+        "content-version": "unspecified",
+        "delay-in-days": 0,
+        "URL": "https:\/\/creativecommons.org\/licenses\/by\/4.0\/legalcode"
+      }
+    ],
+    "content-domain": { "domain": [], "crossmark-restriction": false },
+    "short-container-title": [],
+    "DOI": "10.31234\/osf.io\/6gbpa_v1",
+    "type": "posted-content",
+    "created": { "date-parts": [[2026, 1, 18]], "date-time": "2026-01-18T16:53:20Z", "timestamp": 1768755200000 },
+    "source": "Crossref",
+    "is-referenced-by-count": 1,
+    "title": ["REMOVED DUE TO POLICY VIOLATIONS"],
+    "prefix": "10.31234",
+    "member": "15934",
+    "container-title": [],
+    "original-title": [],
+    "deposited": { "date-parts": [[2026, 7, 9]], "date-time": "2026-07-09T22:58:01Z", "timestamp": 1783637881000 },
+    "score": 1,
+    "resource": { "primary": { "URL": "https:\/\/osf.io\/6gbpa_v1" } },
+    "subtitle": [],
+    "short-title": [],
+    "issued": { "date-parts": [[2026, 1, 18]] },
+    "references-count": 0,
+    "URL": "https:\/\/doi.org\/10.31234\/osf.io\/6gbpa_v1",
+    "relation": {},
+    "subject": [],
+    "published": { "date-parts": [[2026, 1, 18]] },
+    "subtype": "preprint"
+  }
+}

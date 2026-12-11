@@ -1,0 +1,145 @@
+{
+  "data": {
+    "id": "10.5281/zenodo.19398765",
+    "type": "dois",
+    "attributes": {
+      "doi": "10.5281/zenodo.19398765",
+      "prefix": "10.5281",
+      "suffix": "zenodo.19398765",
+      "identifiers": [{ "identifier": "oai:zenodo.org:19398765", "identifierType": "oai" }],
+      "alternateIdentifiers": [{ "alternateIdentifierType": "oai", "alternateIdentifier": "oai:zenodo.org:19398765" }],
+      "creators": [
+        {
+          "name": "López Sánchez, Marc",
+          "nameType": "Personal",
+          "givenName": "Marc",
+          "familyName": "López Sánchez",
+          "nameIdentifiers": [{ "nameIdentifier": "0009-0005-6356-3702", "nameIdentifierScheme": "ORCID" }],
+          "affiliation": []
+        }
+      ],
+      "titles": [
+        {
+          "title": "[RETRACTED] P34 V1.1 The Exponential is Unique: Only G_eff = G·exp(−ρ/ρ_c) is Compatible with Neutron Star Observations"
+        }
+      ],
+      "publisher": "Zenodo",
+      "container": {},
+      "publicationYear": 2026,
+      "subjects": [
+        {
+          "subject": "neutron stars, modified gravity, brane-world, TOV equations, mass-radius relation, APR4, CCEGA, G_eff, density-dependent gravity, PSR J0952-0607"
+        },
+        {
+          "subject": "CCEGA, TOV equations, neutron stars, gravitational waves,  maximum mass, ultracompact objects, modified gravity,  density-dependent coupling, equation of state, NICER"
+        }
+      ],
+      "contributors": [],
+      "dates": [
+        { "date": "2026-04-03", "dateType": "Issued" },
+        { "date": "2026-04-01", "dateType": "Other" }
+      ],
+      "language": "en",
+      "types": {
+        "ris": "GEN",
+        "bibtex": "misc",
+        "citeproc": "article",
+        "schemaOrg": "CreativeWork",
+        "resourceType": "",
+        "resourceTypeGeneral": "Preprint"
+      },
+      "relatedIdentifiers": [
+        {
+          "relationType": "IsVersionOf",
+          "relatedIdentifier": "10.5281/zenodo.19766662",
+          "resourceTypeGeneral": "Preprint",
+          "relatedIdentifierType": "DOI"
+        },
+        {
+          "relationType": "IsVersionOf",
+          "relatedIdentifier": "10.5281/zenodo.19334713",
+          "relatedIdentifierType": "DOI"
+        }
+      ],
+      "relatedItems": [],
+      "sizes": [],
+      "formats": [],
+      "version": "V1.1",
+      "rightsList": [
+        {
+          "rights": "Creative Commons Attribution 4.0 International",
+          "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+          "schemeUri": "https://spdx.org/licenses/",
+          "rightsIdentifier": "cc-by-4.0",
+          "rightsIdentifierScheme": "SPDX"
+        }
+      ],
+      "descriptions": [
+        {
+          "description": "V1.1 DESCRIPTION:Version 1.1 of Paper 34, resolving the April 2026 note indicating inconsistency between the reported M_max = 2.330 M☉ and verification with denser EOS tables yielding ~4.0–4.3 M☉. This version provides complete numerical TOV integration via DOP853 with full inclusion of the geometric pressure term, confirming M_max = 4.26 M☉ robustly across three equations of state (APR4, SLy, MPA1). Results in excellent agreement with NICER observations (R(1.4) = 9.74 km vs 10.3 ± 1.0 km observed) and provide unambiguous falsification thresholds for NICER 2029 and Einstein Telescope 2035+ tests. The parameter ρ_c = 7.4 ρ_nuc derived from QCD-scale physics (P43) is unchanged.\n\nM_max RESULT:\n\nv1.0: 2.330 M☉\n\nv1.1: 4.26 M☉\n\nFactor: 1.83×\n\n \n\nR(1.4 M☉):\n\nv1.0: 12.63 km (outside NICER 1σ)\n\nv1.1: 9.74 km (inside NICER 0.5σ) ✓\n\n \n\nWHAT CHANGED:\n\n✓ Complete numerical integration (DOP853, rtol=1e-7, atol=1e-13)\n\n✓ Geometric pressure term fully included (not approximated)\n\n✓ Tested across 3 EOS (APR4, SLy, MPA1): 4.24 ± 0.04 M☉ mean\n\n✓ Better observational agreement with NICER\n\n✓ Resolves April 2026 note on inconsistency\n\n \n\n================================================================================\n\nZENODO LINKING (IMPORTANT)\n\n================================================================================\n\n \n\nIN v1.1 RECORD (10.5281/zenodo.19398765):\n\n \n\nAdd Related Identifier:\n\n  DOI: 10.5281/zenodo.19334714\n\n  Relation type: IsVersionOf (or HasPreviousVersion)\n\n  Description\n\n: \"Previous version v1.0\"\n\nV1.0.0  First numerical verification of the maximum neutron star mass predicted by the CCEGA framework. TOV equations with G_eff(ρ) = G_N·exp(−ρ/ρ_c) and APR4 EOS yield M_max = 2.330 M☉ and R(1.4 M☉) = 12.63 km, consistent with PSR J0952-0607 and NICER. The exponential functional form is uniquely selected among power-law alternatives. ρ_c = 7.4 ρ_nuc derived independently from QCD transition physics (P18) — not fitted to stellar data. CCEGA Program Paper 34.",
+          "descriptionType": "Abstract"
+        },
+        {
+          "lang": "eng",
+          "description": "[RETRACTED - April 25, 2026]\n\nThis version reported M_max = 4.26 M☉ based on insufficient numerical resolution (~30 density points). Independent verification using parameter sweep (150 points, DOP853, rtol=1e-7) yields M_max = 4.56 ± 0.03 M☉ (7.0% correction).\n\nSee official correction:López Sánchez, M. (2026). CORRECTION TO P34 v1.1: Numerical Verification of the CCEGA Mass-Radius Relation via Modified TOV Equations (P34 v2.0). Zenodo. https://doi.org/10.5281/zenodo.19766662\n\nPapers P35, P36, P40, P41, P42 require updates with corrected M_max value.",
+          "descriptionType": "Other"
+        }
+      ],
+      "geoLocations": [],
+      "fundingReferences": [],
+      "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHJlc291cmNlIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCIgeHNpOnNjaGVtYUxvY2F0aW9uPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCBodHRwOi8vc2NoZW1hLmRhdGFjaXRlLm9yZy9tZXRhL2tlcm5lbC00L21ldGFkYXRhLnhzZCI+CiAgPGlkZW50aWZpZXIgaWRlbnRpZmllclR5cGU9IkRPSSI+MTAuNTI4MS9aRU5PRE8uMTkzOTg3NjU8L2lkZW50aWZpZXI+CiAgPGNyZWF0b3JzPgogICAgPGNyZWF0b3I+CiAgICAgIDxjcmVhdG9yTmFtZSBuYW1lVHlwZT0iUGVyc29uYWwiPkzDs3BleiBTw6FuY2hleiwgTWFyYzwvY3JlYXRvck5hbWU+CiAgICAgIDxnaXZlbk5hbWU+TWFyYzwvZ2l2ZW5OYW1lPgogICAgICA8ZmFtaWx5TmFtZT5Mw7NwZXogU8OhbmNoZXo8L2ZhbWlseU5hbWU+CiAgICAgIDxuYW1lSWRlbnRpZmllciBuYW1lSWRlbnRpZmllclNjaGVtZT0iT1JDSUQiIHNjaGVtZVVSST0iIj4wMDA5LTAwMDUtNjM1Ni0zNzAyPC9uYW1lSWRlbnRpZmllcj4KICAgIDwvY3JlYXRvcj4KICA8L2NyZWF0b3JzPgogIDx0aXRsZXM+CiAgICA8dGl0bGU+W1JFVFJBQ1RFRF0gUDM0IFYxLjEgVGhlIEV4cG9uZW50aWFsIGlzIFVuaXF1ZTogT25seSBHX2VmZiA9IEfCt2V4cCjiiJLPgS/PgV9jKSBpcyBDb21wYXRpYmxlIHdpdGggTmV1dHJvbiBTdGFyIE9ic2VydmF0aW9uczwvdGl0bGU+CiAgPC90aXRsZXM+CiAgPHB1Ymxpc2hlcj5aZW5vZG88L3B1Ymxpc2hlcj4KICA8cHVibGljYXRpb25ZZWFyPjIwMjY8L3B1YmxpY2F0aW9uWWVhcj4KICA8cmVzb3VyY2VUeXBlIHJlc291cmNlVHlwZUdlbmVyYWw9IlByZXByaW50Ii8+CiAgPHN1YmplY3RzPgogICAgPHN1YmplY3Q+bmV1dHJvbiBzdGFycywgbW9kaWZpZWQgZ3Jhdml0eSwgYnJhbmUtd29ybGQsIFRPViBlcXVhdGlvbnMsIG1hc3MtcmFkaXVzIHJlbGF0aW9uLCBBUFI0LCBDQ0VHQSwgR19lZmYsIGRlbnNpdHktZGVwZW5kZW50IGdyYXZpdHksIFBTUiBKMDk1Mi0wNjA3PC9zdWJqZWN0PgogICAgPHN1YmplY3Q+Q0NFR0EsIFRPViBlcXVhdGlvbnMsIG5ldXRyb24gc3RhcnMsIGdyYXZpdGF0aW9uYWwgd2F2ZXMsICBtYXhpbXVtIG1hc3MsIHVsdHJhY29tcGFjdCBvYmplY3RzLCBtb2RpZmllZCBncmF2aXR5LCAgZGVuc2l0eS1kZXBlbmRlbnQgY291cGxpbmcsIGVxdWF0aW9uIG9mIHN0YXRlLCBOSUNFUjwvc3ViamVjdD4KICA8L3N1YmplY3RzPgogIDxkYXRlcz4KICAgIDxkYXRlIGRhdGVUeXBlPSJJc3N1ZWQiPjIwMjYtMDQtMDM8L2RhdGU+CiAgICA8ZGF0ZSBkYXRlVHlwZT0iT3RoZXIiPjIwMjYtMDQtMDE8L2RhdGU+CiAgPC9kYXRlcz4KICA8bGFuZ3VhZ2U+ZW48L2xhbmd1YWdlPgogIDxhbHRlcm5hdGVJZGVudGlmaWVycz4KICAgIDxhbHRlcm5hdGVJZGVudGlmaWVyIGFsdGVybmF0ZUlkZW50aWZpZXJUeXBlPSJvYWkiPm9haTp6ZW5vZG8ub3JnOjE5Mzk4NzY1PC9hbHRlcm5hdGVJZGVudGlmaWVyPgogIDwvYWx0ZXJuYXRlSWRlbnRpZmllcnM+CiAgPHJlbGF0ZWRJZGVudGlmaWVycz4KICAgIDxyZWxhdGVkSWRlbnRpZmllciByZWxhdGVkSWRlbnRpZmllclR5cGU9IkRPSSIgcmVsYXRpb25UeXBlPSJJc1ZlcnNpb25PZiIgcmVzb3VyY2VUeXBlR2VuZXJhbD0iUHJlcHJpbnQiPjEwLjUyODEvemVub2RvLjE5NzY2NjYyPC9yZWxhdGVkSWRlbnRpZmllcj4KICAgIDxyZWxhdGVkSWRlbnRpZmllciByZWxhdGVkSWRlbnRpZmllclR5cGU9IkRPSSIgcmVsYXRpb25UeXBlPSJJc1ZlcnNpb25PZiI+MTAuNTI4MS96ZW5vZG8uMTkzMzQ3MTM8L3JlbGF0ZWRJZGVudGlmaWVyPgogIDwvcmVsYXRlZElkZW50aWZpZXJzPgogIDxzaXplcy8+CiAgPGZvcm1hdHMvPgogIDx2ZXJzaW9uPlYxLjE8L3ZlcnNpb24+CiAgPHJpZ2h0c0xpc3Q+CiAgICA8cmlnaHRzIHJpZ2h0c1VSST0iaHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LzQuMC9sZWdhbGNvZGUiIHJpZ2h0c0lkZW50aWZpZXI9ImNjLWJ5LTQuMCIgcmlnaHRzSWRlbnRpZmllclNjaGVtZT0iU1BEWCIgc2NoZW1lVVJJPSJodHRwczovL3NwZHgub3JnL2xpY2Vuc2VzLyI+Q3JlYXRpdmUgQ29tbW9ucyBBdHRyaWJ1dGlvbiA0LjAgSW50ZXJuYXRpb25hbDwvcmlnaHRzPgogIDwvcmlnaHRzTGlzdD4KICA8ZGVzY3JpcHRpb25zPgogICAgPGRlc2NyaXB0aW9uIGRlc2NyaXB0aW9uVHlwZT0iQWJzdHJhY3QiPlYxLjEgREVTQ1JJUFRJT046VmVyc2lvbiAxLjEgb2YgUGFwZXIgMzQsIHJlc29sdmluZyB0aGUgQXByaWwgMjAyNiBub3RlIGluZGljYXRpbmfCoGluY29uc2lzdGVuY3kgYmV0d2VlbiB0aGUgcmVwb3J0ZWQgTV9tYXggPSAyLjMzMCBN4piJIGFuZCB2ZXJpZmljYXRpb27CoHdpdGggZGVuc2VyIEVPUyB0YWJsZXMgeWllbGRpbmcgfjQuMOKAkzQuMyBN4piJLiBUaGlzIHZlcnNpb24gcHJvdmlkZXPCoGNvbXBsZXRlIG51bWVyaWNhbCBUT1YgaW50ZWdyYXRpb24gdmlhIERPUDg1MyB3aXRoIGZ1bGwgaW5jbHVzaW9uIG9mwqB0aGUgZ2VvbWV0cmljIHByZXNzdXJlIHRlcm0sIGNvbmZpcm1pbmcgTV9tYXggPSA0LjI2IE3imIkgcm9idXN0bHnCoGFjcm9zcyB0aHJlZSBlcXVhdGlvbnMgb2Ygc3RhdGUgKEFQUjQsIFNMeSwgTVBBMSkuIFJlc3VsdHMgaW7CoGV4Y2VsbGVudCBhZ3JlZW1lbnQgd2l0aCBOSUNFUiBvYnNlcnZhdGlvbnMgKFIoMS40KSA9IDkuNzQga20gdnPCoDEwLjMgwrEgMS4wIGttIG9ic2VydmVkKSBhbmQgcHJvdmlkZSB1bmFtYmlndW91cyBmYWxzaWZpY2F0aW9uwqB0aHJlc2hvbGRzIGZvciBOSUNFUiAyMDI5IGFuZCBFaW5zdGVpbiBUZWxlc2NvcGUgMjAzNSsgdGVzdHMuIFRoZcKgcGFyYW1ldGVyIM+BX2MgPSA3LjQgz4FfbnVjIGRlcml2ZWQgZnJvbSBRQ0Qtc2NhbGUgcGh5c2ljcyAoUDQzKcKgaXMgdW5jaGFuZ2VkLgoKTV9tYXggUkVTVUxUOgoKdjEuMDogMi4zMzAgTeKYiQoKdjEuMTogNC4yNiBN4piJCgpGYWN0b3I6IDEuODPDlwoKwqAKClIoMS40IE3imIkpOgoKdjEuMDogMTIuNjMga20gKG91dHNpZGUgTklDRVIgMc+DKQoKdjEuMTogOS43NCBrbSAoaW5zaWRlIE5JQ0VSIDAuNc+DKSDinJMKCsKgCgpXSEFUIENIQU5HRUQ6CgrinJMgQ29tcGxldGUgbnVtZXJpY2FsIGludGVncmF0aW9uIChET1A4NTMsIHJ0b2w9MWUtNywgYXRvbD0xZS0xMykKCuKckyBHZW9tZXRyaWMgcHJlc3N1cmUgdGVybSBmdWxseSBpbmNsdWRlZCAobm90IGFwcHJveGltYXRlZCkKCuKckyBUZXN0ZWQgYWNyb3NzIDMgRU9TIChBUFI0LCBTTHksIE1QQTEpOiA0LjI0IMKxIDAuMDQgTeKYiSBtZWFuCgrinJMgQmV0dGVyIG9ic2VydmF0aW9uYWwgYWdyZWVtZW50IHdpdGggTklDRVIKCuKckyBSZXNvbHZlcyBBcHJpbCAyMDI2IG5vdGUgb24gaW5jb25zaXN0ZW5jeQoKwqAKCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CgpaRU5PRE8gTElOS0lORyAoSU1QT1JUQU5UKQoKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KCsKgCgpJTiB2MS4xIFJFQ09SRCAoMTAuNTI4MS96ZW5vZG8uMTkzOTg3NjUpOgoKwqAKCkFkZCBSZWxhdGVkIElkZW50aWZpZXI6CgrCoCBET0k6IDEwLjUyODEvemVub2RvLjE5MzM0NzE0CgrCoCBSZWxhdGlvbiB0eXBlOiBJc1ZlcnNpb25PZiAob3IgSGFzUHJldmlvdXNWZXJzaW9uKQoKwqAgRGVzY3JpcHRpb24KCjogIlByZXZpb3VzIHZlcnNpb24gdjEuMCIKClYxLjAuMMKgIEZpcnN0IG51bWVyaWNhbCB2ZXJpZmljYXRpb24gb2YgdGhlIG1heGltdW0gbmV1dHJvbiBzdGFyIG1hc3MgcHJlZGljdGVkIGJ5IHRoZSBDQ0VHQSBmcmFtZXdvcmsuIFRPViBlcXVhdGlvbnMgd2l0aCBHX2VmZijPgSkgPSBHX07Ct2V4cCjiiJLPgS/PgV9jKSBhbmQgQVBSNCBFT1MgeWllbGQgTV9tYXggPSAyLjMzMCBN4piJIGFuZCBSKDEuNCBN4piJKSA9IDEyLjYzIGttLCBjb25zaXN0ZW50IHdpdGggUFNSIEowOTUyLTA2MDcgYW5kIE5JQ0VSLiBUaGUgZXhwb25lbnRpYWwgZnVuY3Rpb25hbCBmb3JtIGlzIHVuaXF1ZWx5IHNlbGVjdGVkIGFtb25nIHBvd2VyLWxhdyBhbHRlcm5hdGl2ZXMuIM+BX2MgPSA3LjQgz4FfbnVjIGRlcml2ZWQgaW5kZXBlbmRlbnRseSBmcm9tIFFDRCB0cmFuc2l0aW9uIHBoeXNpY3MgKFAxOCkg4oCUIG5vdCBmaXR0ZWQgdG8gc3RlbGxhciBkYXRhLiBDQ0VHQSBQcm9ncmFtIFBhcGVyIDM0LjwvZGVzY3JpcHRpb24+CiAgICA8ZGVzY3JpcHRpb24geG1sOmxhbmc9ImVuZyIgZGVzY3JpcHRpb25UeXBlPSJPdGhlciI+W1JFVFJBQ1RFRCAtIEFwcmlsIDI1LCAyMDI2XQoKVGhpcyB2ZXJzaW9uIHJlcG9ydGVkIE1fbWF4ID0gNC4yNiBN4piJIGJhc2VkIG9uIGluc3VmZmljaWVudCBudW1lcmljYWzCoHJlc29sdXRpb24gKH4zMCBkZW5zaXR5IHBvaW50cykuIEluZGVwZW5kZW50IHZlcmlmaWNhdGlvbiB1c2luZyBwYXJhbWV0ZXLCoHN3ZWVwICgxNTAgcG9pbnRzLCBET1A4NTMsIHJ0b2w9MWUtNykgeWllbGRzIE1fbWF4ID0gNC41NiDCsSAwLjAzIE3imInCoCg3LjAlIGNvcnJlY3Rpb24pLgoKU2VlIG9mZmljaWFsIGNvcnJlY3Rpb246TMOzcGV6IFPDoW5jaGV6LCBNLiAoMjAyNikuIENPUlJFQ1RJT04gVE8gUDM0IHYxLjE6IE51bWVyaWNhbCBWZXJpZmljYXRpb27CoG9mIHRoZSBDQ0VHQSBNYXNzLVJhZGl1cyBSZWxhdGlvbiB2aWEgTW9kaWZpZWQgVE9WIEVxdWF0aW9ucyAoUDM0IHYyLjApLsKgWmVub2RvLiBodHRwczovL2RvaS5vcmcvMTAuNTI4MS96ZW5vZG8uMTk3NjY2NjIKClBhcGVycyBQMzUsIFAzNiwgUDQwLCBQNDEsIFA0MiByZXF1aXJlIHVwZGF0ZXMgd2l0aCBjb3JyZWN0ZWQgTV9tYXggdmFsdWUuPC9kZXNjcmlwdGlvbj4KICA8L2Rlc2NyaXB0aW9ucz4KPC9yZXNvdXJjZT4K",
+      "url": "https://zenodo.org/doi/10.5281/zenodo.19398765",
+      "contentUrl": null,
+      "metadataVersion": 4,
+      "schemaVersion": "http://datacite.org/schema/kernel-4",
+      "source": "api",
+      "isActive": true,
+      "state": "findable",
+      "reason": null,
+      "viewCount": 0,
+      "viewsOverTime": [],
+      "downloadCount": 0,
+      "downloadsOverTime": [],
+      "referenceCount": 4,
+      "citationCount": 3,
+      "citationsOverTime": [{ "year": "2026", "total": 3 }],
+      "partCount": 0,
+      "partOfCount": 1,
+      "versionCount": 1,
+      "versionOfCount": 2,
+      "created": "2026-04-03T10:02:50.000Z",
+      "registered": "2026-04-03T10:02:50.000Z",
+      "published": "2026",
+      "updated": "2026-09-13T23:28:30.000Z"
+    },
+    "relationships": {
+      "client": { "data": { "id": "cern.zenodo", "type": "clients" } },
+      "provider": { "data": { "id": "cern", "type": "providers" } },
+      "media": { "data": { "id": "10.5281/zenodo.19398765", "type": "media" } },
+      "references": {
+        "data": [
+          { "id": "10.5281/zenodo.19394258", "type": "dois" },
+          { "id": "10.5281/zenodo.19282566", "type": "dois" },
+          { "id": "10.5281/zenodo.19363327", "type": "dois" },
+          { "id": "10.5281/zenodo.19222319", "type": "dois" }
+        ]
+      },
+      "citations": {
+        "data": [
+          { "id": "10.5281/zenodo.19468276", "type": "dois" },
+          { "id": "10.5281/zenodo.19468277", "type": "dois" },
+          { "id": "10.5281/zenodo.19282566", "type": "dois" }
+        ]
+      },
+      "parts": { "data": [] },
+      "partOf": { "data": [{ "id": "10.5281/zenodo.19096510", "type": "dois" }] },
+      "versions": { "data": [{ "id": "10.5281/zenodo.19334714", "type": "dois" }] },
+      "versionOf": {
+        "data": [
+          { "id": "10.5281/zenodo.19334713", "type": "dois" },
+          { "id": "10.5281/zenodo.19766662", "type": "dois" }
+        ]
+      }
+    }
+  }
+}
