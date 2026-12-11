@@ -15,6 +15,7 @@ export const WorkSchema = Schema.Struct({
     }),
   ),
   abstract_inverted_index: Schema.OptionFromNullOr(Schema.Record(Schema.String, Schema.Array(Schema.Int))),
+  is_pulled: Schema.Boolean,
   authorships: Schema.Array(
     Schema.Struct({
       author: Schema.Struct({

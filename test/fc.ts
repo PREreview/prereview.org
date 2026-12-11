@@ -682,6 +682,7 @@ export const openAlexWork = ({
         fc.record({ landing_page_url: maybe(url()), source: maybe(fc.record({ display_name: fc.string() })) }),
       ),
       abstract_inverted_index: abstract_inverted_index ?? maybe(fc.dictionary(fc.string(), fc.array(fc.nat()))),
+      is_pulled: fc.boolean(),
       authorships:
         authorships ??
         fc.array(

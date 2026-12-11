@@ -143,6 +143,7 @@
   "cited_by_percentile_year": { "min": 99, "max": 100 },
   "biblio": { "volume": null, "issue": null, "first_page": null, "last_page": null },
   "is_retracted": false,
+  "is_pulled": false,
   "is_paratext": false,
   "is_xpac": false,
   "primary_topic": {

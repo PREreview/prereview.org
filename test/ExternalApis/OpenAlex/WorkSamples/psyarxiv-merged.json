@@ -233,6 +233,7 @@
     "last_page": "284"
   },
   "is_retracted": false,
+  "is_pulled": false,
   "is_paratext": false,
   "is_xpac": false,
   "primary_topic": {

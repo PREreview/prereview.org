@@ -1,0 +1,303 @@
+{
+  "id": "https://openalex.org/W4399295455",
+  "doi": "https://doi.org/10.26434/chemrxiv-2024-k207c",
+  "title": "WITHDRAWN",
+  "display_name": "WITHDRAWN",
+  "alternate_titles": [],
+  "publication_year": 2024,
+  "publication_date": "2024-06-02",
+  "publication_date_precision": "day",
+  "ids": {
+    "openalex": "https://openalex.org/W4399295455",
+    "doi": "https://doi.org/10.26434/chemrxiv-2024-k207c"
+  },
+  "language": "en",
+  "primary_location": {
+    "id": "doi:10.26434/chemrxiv-2024-k207c",
+    "doi": "https://doi.org/10.26434/chemrxiv-2024-k207c",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.26434/chemrxiv-2024-k207c",
+    "pdf_url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/664fde8821291e5d1d1f0777/original/non-fertilizer-uses-of-phosphorus-an-overview.pdf",
+    "source": {
+      "id": "https://openalex.org/S4393918830",
+      "display_name": "ChemRxiv",
+      "issn_l": "2573-2293",
+      "issn": ["2573-2293"],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+    },
+    "license": "cc-by-nc-nd",
+    "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+    "version": "submittedVersion",
+    "is_accepted": false,
+    "is_published": false,
+    "raw_source_name": null,
+    "raw_type": "posted-content"
+  },
+  "parent_works": [],
+  "lineage": ["https://openalex.org/W4399295455"],
+  "child_works_count": 0,
+  "pull_notice_works": [],
+  "type": "preprint",
+  "is_traditional": true,
+  "indexed_in": ["crossref"],
+  "open_access": {
+    "is_oa": true,
+    "oa_status": "green",
+    "oa_url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/664fde8821291e5d1d1f0777/original/non-fertilizer-uses-of-phosphorus-an-overview.pdf",
+    "any_repository_has_fulltext": true
+  },
+  "authorships": [
+    {
+      "author_position": "first",
+      "author": {
+        "id": "https://openalex.org/A5044710831",
+        "display_name": "Willem Schipper",
+        "type": null,
+        "orcid": "https://orcid.org/0000-0001-7503-1934",
+        "observed_orcids": ["https://orcid.org/0000-0001-7503-1934"]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Willem  Schipper",
+      "raw_affiliation_strings": ["The Global Phosphorus Institute"],
+      "raw_orcid": null,
+      "affiliations": [
+        {
+          "raw_affiliation_string": "The Global Phosphorus Institute",
+          "institution_ids": []
+        }
+      ]
+    },
+    {
+      "author_position": "last",
+      "author": {
+        "id": "https://openalex.org/A5020572521",
+        "display_name": "Joann K. Whalen",
+        "type": null,
+        "orcid": "https://orcid.org/0000-0001-8774-0594",
+        "observed_orcids": ["https://orcid.org/0000-0001-8774-0594"]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Joann Whalen",
+      "raw_affiliation_strings": ["The Global Phosphorus Institute"],
+      "raw_orcid": null,
+      "affiliations": [
+        {
+          "raw_affiliation_string": "The Global Phosphorus Institute",
+          "institution_ids": []
+        }
+      ]
+    }
+  ],
+  "institutions": [],
+  "countries_distinct_count": 0,
+  "institutions_distinct_count": 0,
+  "corresponding_author_ids": [],
+  "corresponding_institution_ids": [],
+  "apc_list": null,
+  "apc_paid": null,
+  "fwci": null,
+  "has_fulltext": true,
+  "cited_by_count": 0,
+  "reviewed_by_count": 0,
+  "citation_normalized_percentile": null,
+  "cited_by_percentile_year": null,
+  "biblio": {
+    "volume": null,
+    "issue": null,
+    "first_page": null,
+    "last_page": null
+  },
+  "is_retracted": false,
+  "is_pulled": true,
+  "is_paratext": false,
+  "is_xpac": false,
+  "primary_topic": null,
+  "topics": [],
+  "keywords": [],
+  "concepts": [
+    {
+      "id": "https://openalex.org/C2780560099",
+      "wikidata": "https://www.wikidata.org/wiki/Q83323",
+      "display_name": "Fertilizer",
+      "level": 2,
+      "score": 0.7220694422721863
+    },
+    {
+      "id": "https://openalex.org/C510538283",
+      "wikidata": "https://www.wikidata.org/wiki/Q674",
+      "display_name": "Phosphorus",
+      "level": 2,
+      "score": 0.6854304671287537
+    },
+    {
+      "id": "https://openalex.org/C39432304",
+      "wikidata": "https://www.wikidata.org/wiki/Q188847",
+      "display_name": "Environmental science",
+      "level": 0,
+      "score": 0.3857332170009613
+    },
+    {
+      "id": "https://openalex.org/C185592680",
+      "wikidata": "https://www.wikidata.org/wiki/Q2329",
+      "display_name": "Chemistry",
+      "level": 0,
+      "score": 0.36938685178756714
+    },
+    {
+      "id": "https://openalex.org/C41008148",
+      "wikidata": "https://www.wikidata.org/wiki/Q21198",
+      "display_name": "Computer science",
+      "level": 0,
+      "score": 0.3288002610206604
+    },
+    {
+      "id": "https://openalex.org/C178790620",
+      "wikidata": "https://www.wikidata.org/wiki/Q11351",
+      "display_name": "Organic chemistry",
+      "level": 1,
+      "score": 0.07361757755279541
+    }
+  ],
+  "mesh": [],
+  "locations_count": 1,
+  "locations": [
+    {
+      "id": "doi:10.26434/chemrxiv-2024-k207c",
+      "doi": "https://doi.org/10.26434/chemrxiv-2024-k207c",
+      "is_oa": true,
+      "landing_page_url": "https://doi.org/10.26434/chemrxiv-2024-k207c",
+      "pdf_url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/664fde8821291e5d1d1f0777/original/non-fertilizer-uses-of-phosphorus-an-overview.pdf",
+      "source": {
+        "id": "https://openalex.org/S4393918830",
+        "display_name": "ChemRxiv",
+        "issn_l": "2573-2293",
+        "issn": ["2573-2293"],
+        "is_oa": false,
+        "is_in_doaj": false,
+        "is_core": false,
+        "is_suspected_hijacked": false,
+        "listed_in": [],
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by-nc-nd",
+      "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "posted-content"
+    }
+  ],
+  "best_oa_location": {
+    "id": "doi:10.26434/chemrxiv-2024-k207c",
+    "doi": "https://doi.org/10.26434/chemrxiv-2024-k207c",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.26434/chemrxiv-2024-k207c",
+    "pdf_url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/664fde8821291e5d1d1f0777/original/non-fertilizer-uses-of-phosphorus-an-overview.pdf",
+    "source": {
+      "id": "https://openalex.org/S4393918830",
+      "display_name": "ChemRxiv",
+      "issn_l": "2573-2293",
+      "issn": ["2573-2293"],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+    },
+    "license": "cc-by-nc-nd",
+    "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+    "version": "submittedVersion",
+    "is_accepted": false,
+    "is_published": false,
+    "raw_source_name": null,
+    "raw_type": "posted-content"
+  },
+  "sustainable_development_goals": [],
+  "study_designs": [],
+  "awards": [],
+  "funders": [],
+  "has_content": {
+    "grobid_xml": true,
+    "pdf": true
+  },
+  "content_urls": {
+    "pdf": "https://content.openalex.org/works/W4399295455.pdf",
+    "grobid_xml": "https://content.openalex.org/works/W4399295455.grobid-xml"
+  },
+  "referenced_works_count": 20,
+  "referenced_works": [
+    "https://openalex.org/W1968604082",
+    "https://openalex.org/W1978821236",
+    "https://openalex.org/W2000016100",
+    "https://openalex.org/W2020023668",
+    "https://openalex.org/W2042137248",
+    "https://openalex.org/W2091337215",
+    "https://openalex.org/W2094995275",
+    "https://openalex.org/W2101812546",
+    "https://openalex.org/W2108196777",
+    "https://openalex.org/W2153547641",
+    "https://openalex.org/W2169411954",
+    "https://openalex.org/W2883668918",
+    "https://openalex.org/W3070034737",
+    "https://openalex.org/W3143995546",
+    "https://openalex.org/W3209944506",
+    "https://openalex.org/W4206918158",
+    "https://openalex.org/W4231632995",
+    "https://openalex.org/W4321435921",
+    "https://openalex.org/W4382583196",
+    "https://openalex.org/W4413708478"
+  ],
+  "related_works": [],
+  "abstract_inverted_index": {
+    "This": [0],
+    "preprint": [1],
+    "was": [2],
+    "retracted": [3],
+    "at": [4],
+    "the": [5],
+    "authors'": [6],
+    "request": [7],
+    "because": [8],
+    "it": [9],
+    "included": [10],
+    "an": [11],
+    "author": [12],
+    "that": [13],
+    "did": [14],
+    "not": [15],
+    "meet": [16],
+    "authorship": [17],
+    "criteria.": [18]
+  },
+  "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W4399295455",
+  "counts_by_year": [],
+  "updated_date": "2026-11-29T10:15:13.290424",
+  "created_date": "2024-06-04T00:00:00"
+}

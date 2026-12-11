@@ -1,4 +1,5 @@
 import { Effect, Result } from 'effect'
+import fs from 'node:fs'
 import * as _ from '../../../../src/ExternalApis/OpenAlex/GetWork/HandleResponse.ts'
 import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import * as fc from '../../../fc.ts'
@@ -23,6 +24,29 @@ describe('HandleResponse', () => {
           }),
       )
     })
+
+    it.effect.prop(
+      'decodes whether the work has been pulled',
+      [
+        fc
+          .constantFrom(['chemrxiv-withdrawn.json', true] as const, ['chemrxiv.json', false] as const)
+          .chain(([sample, isPulled]) =>
+            fc.tuple(
+              fc.httpClientResponse({
+                body: fc.constant(fs.readFileSync(`test/ExternalApis/OpenAlex/WorkSamples/${sample}`)),
+                status: fc.constant(StatusCodes.OK),
+              }),
+              fc.constant(isPulled),
+            ),
+          ),
+      ],
+      ([[response, isPulled]]) =>
+        Effect.gen(function* () {
+          const actual = yield* _.HandleResponse(response)
+
+          expect(actual.is_pulled).toStrictEqual(isPulled)
+        }),
+    )
 
     describe('with an unknown JSON body', () => {
       it.effect.prop(
