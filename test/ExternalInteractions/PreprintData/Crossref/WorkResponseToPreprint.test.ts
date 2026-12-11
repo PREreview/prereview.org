@@ -1108,6 +1108,44 @@ it.effect.each([
       posted: Temporal.PlainDate.from({ year: 2025, month: 8, day: 1 }),
     }),
   },
+  {
+    response: 'engrxiv-withdrawn-brackets.json',
+    expected: WithdrawnPreprint({
+      abstract: { language: 'en', text: rawHtml('<p>Withdrawn due to plagiarism.</p>') },
+      authors: [{ name: Name('Shruti Hardia'), orcid: OrcidId('0009-0005-1925-1402') }],
+      id: new EngrxivPreprintId({ value: Doi('10.31224/5321') }),
+      posted: Temporal.PlainDate.from({ year: 2025, month: 9, day: 8 }),
+      title: { language: 'en', text: rawHtml('A Scalable System for Software Repository Analysis and Retrieval') },
+    }),
+  },
+  {
+    response: 'engrxiv-removed.json',
+    expected: WithdrawnPreprint({
+      authors: [{ name: Name('S M Nazmuz Sakib') }],
+      id: new EngrxivPreprintId({ value: Doi('10.31224/2288') }),
+      posted: Temporal.PlainDate.from({ year: 2022, month: 4, day: 19 }),
+      title: {
+        language: 'en',
+        text: rawHtml(
+          'Using Machine Learning Methods and vis-NIRS in Screening of GMO, Non-GMO, and Hybrids of Brassica',
+        ),
+      },
+    }),
+  },
+  {
+    response: 'ess-retracted.json',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          '<p>This preprint was inadvertently submitted twice. This duplicate has been removed. The current version of the work is available here: doi.org/10.22541/essoar.15003568/v1</p>',
+        ),
+      },
+      id: new AuthoreaPreprintId({ value: Doi('10.22541/essoar.15005505/v1') }),
+      posted: Temporal.PlainDate.from({ year: 2026, month: 7, day: 1 }),
+      title: { language: 'en', text: rawHtml('Surface waves on the dawn and dusk flanks of Jupiter’s magnetopause') },
+    }),
+  },
 ])('turns a Crossref work response into a preprint ($response)', ({ response, expected }) =>
   Effect.gen(function* () {
     const actual = yield* pipe(

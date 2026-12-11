@@ -1,0 +1,54 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+    "indexed": { "date-parts": [[2022, 4, 28]], "date-time": "2022-04-28T01:10:41Z", "timestamp": 1651108241023 },
+    "posted": { "date-parts": [[2022, 4, 19]] },
+    "reference-count": 0,
+    "publisher": "Open Engineering Inc",
+    "license": [
+      {
+        "start": { "date-parts": [[2022, 4, 19]], "date-time": "2022-04-19T00:00:00Z", "timestamp": 1650326400000 },
+        "content-version": "unspecified",
+        "delay-in-days": 0,
+        "URL": "https:\/\/creativecommons.org\/licenses\/by\/4.0"
+      }
+    ],
+    "content-domain": { "domain": [], "crossmark-restriction": false },
+    "short-container-title": [],
+    "DOI": "10.31224\/2288",
+    "type": "posted-content",
+    "created": { "date-parts": [[2022, 4, 19]], "date-time": "2022-04-19T22:51:40Z", "timestamp": 1650408700000 },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+      "REMOVED: Using Machine Learning Methods and vis-NIRS in Screening of GMO, Non-GMO, and Hybrids of Brassica"
+    ],
+    "prefix": "10.31224",
+    "author": [
+      {
+        "given": "S M Nazmuz",
+        "family": "Sakib",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [{ "role": "author", "vocabulary": "crossref" }]
+      }
+    ],
+    "member": "33966",
+    "container-title": [],
+    "original-title": [],
+    "deposited": { "date-parts": [[2022, 4, 26]], "date-time": "2022-04-26T18:53:53Z", "timestamp": 1650999233000 },
+    "score": 1,
+    "resource": { "primary": { "URL": "https:\/\/engrxiv.org\/preprint\/view\/2288\/version\/3388" } },
+    "subtitle": [],
+    "short-title": [],
+    "issued": { "date-parts": [[2022, 4, 19]] },
+    "references-count": 0,
+    "URL": "https:\/\/doi.org\/10.31224\/2288",
+    "relation": {},
+    "subject": [],
+    "published": { "date-parts": [[2022, 4, 19]] },
+    "subtype": "preprint"
+  }
+}

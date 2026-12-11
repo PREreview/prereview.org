@@ -109,7 +109,8 @@ export const workToPreprint: (
 })
 
 // Some servers mark withdrawn preprints by prefixing their title, sometimes leaving nothing else.
-const withdrawnTitlePrefix = /^\s*(?:WITHDRAWN|Withdrawn)\s*(?::\s*|$)/
+const withdrawnTitlePrefix =
+  /^\s*(?:\[(?:WITHDRAWN|Withdrawn)\]\s*|(?:WITHDRAWN|Withdrawn|REMOVED|RETRACTED)\s*(?::\s*|$))/
 
 const getWithdrawnTitle = (title: Crossref.Work['title']): { title: string | undefined } | undefined =>
   pipe(
