@@ -2,7 +2,8 @@ import { format, type Formatter } from 'fp-ts-routing'
 import type { IndeterminatePreprintId, PreprintId } from '../../Domain/Preprints/index.ts'
 import { html, plainText, type Html } from '../../html.ts'
 import { translate, type SupportedLocale } from '../../locales/index.ts'
-import { preprintReviewsMatch } from '../../routes.ts'
+import * as Routes from '../../routes.ts'
+
 import * as StatusCodes from '../../StatusCodes.ts'
 import { PageResponse } from '../Response/index.ts'
 
@@ -15,7 +16,7 @@ export const ownPreprintPage = (
     status: StatusCodes.Forbidden,
     title: plainText(translate(locale, 'write-review', 'ownPreprint')()),
     nav: html`
-      <a href="${format(preprintReviewsMatch.formatter, { id: preprint })}" class="back"
+      <a href="${Routes.PreprintReviews.href({ id: preprint })}" class="back"
         >${translate(locale, 'write-review', 'backToPreprint')()}</a
       >
     `,

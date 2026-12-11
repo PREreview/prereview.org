@@ -1,8 +1,8 @@
-import { format } from 'fp-ts-routing'
 import type { PreprintTitle } from '../../../Domain/Preprints/index.ts'
 import { html, plainText, type Html } from '../../../html.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
-import { preprintReviewsMatch } from '../../../routes.ts'
+import * as Routes from '../../../routes.ts'
+
 import { isScietyPreprint, scietyUrl } from '../../../sciety.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 import type { PublishedReview } from '../published-review.ts'
@@ -150,7 +150,7 @@ export const publishedPage = ({
         })}
       </p>
 
-      <a href="${format(preprintReviewsMatch.formatter, { id: preprint.id })}" class="button"
+      <a href="${Routes.PreprintReviews.href({ id: preprint.id })}" class="button"
         >${t('write-review', 'backToPreprint')()}</a
       >
     `,

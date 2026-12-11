@@ -9,7 +9,7 @@ import { fixHeadingLevels, html, plainText, rawHtml, type Html } from '../../htm
 import { languageAttributesFor } from '../../Locales.ts'
 import { translate, type SupportedLocale } from '../../locales/index.ts'
 import * as Routes from '../../routes.ts'
-import { preprintReviewsMatch, profileMatch, writeReviewMatch } from '../../routes.ts'
+import { profileMatch, writeReviewMatch } from '../../routes.ts'
 import { renderDate } from '../../time.ts'
 import { isDoi, toUrl } from '../../types/Doi.ts'
 import { ProfileId } from '../../types/index.ts'
@@ -139,7 +139,7 @@ export const createPreprintReviewsPage = ({
         `,
       })}
     `,
-    canonical: format(preprintReviewsMatch.formatter, { id: preprint.id }),
+    canonical: Routes.PreprintReviews.href({ id: preprint.id }),
     type: 'preprint',
   })
 

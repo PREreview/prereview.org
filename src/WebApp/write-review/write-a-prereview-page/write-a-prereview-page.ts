@@ -6,7 +6,8 @@ import * as Preprints from '../../../Domain/Preprints/index.ts'
 import { fixHeadingLevels, html, plainText, rawHtml, type Html } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
-import { preprintReviewsMatch, writeReviewMatch, writeReviewStartMatch } from '../../../routes.ts'
+import * as Routes from '../../../routes.ts'
+import { writeReviewMatch, writeReviewStartMatch } from '../../../routes.ts'
 import { renderDate } from '../../../time.ts'
 import { isDoi } from '../../../types/Doi.ts'
 import { PageResponse } from '../../Response/index.ts'
@@ -15,7 +16,7 @@ export const startPage = (preprint: Preprint, locale: SupportedLocale, isLoggedI
   PageResponse({
     title: plainText(translate(locale, 'write-review', 'writeAPrereview')()),
     nav: html`
-      <a href="${format(preprintReviewsMatch.formatter, { id: preprint.id })}" class="back"
+      <a href="${Routes.PreprintReviews.href({ id: preprint.id })}" class="back"
         >${translate(locale, 'write-review', 'backToPreprint')()}</a
       >
     `,

@@ -6,7 +6,8 @@ import type { PreprintTitle } from '../../../Domain/Preprints/index.ts'
 import { hasAnError, type MissingE } from '../../../form.ts'
 import { html, plainText, rawHtml } from '../../../html.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
-import { preprintReviewsMatch, writeReviewReviewTypeMatch } from '../../../routes.ts'
+import * as Routes from '../../../routes.ts'
+import { writeReviewReviewTypeMatch } from '../../../routes.ts'
 import { errorPrefix, errorSummary } from '../../../shared-translation-elements.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
@@ -29,7 +30,7 @@ export function reviewTypeForm(preprint: PreprintTitle, form: ReviewTypeForm, lo
       plainText,
     ),
     nav: html`
-      <a href="${format(preprintReviewsMatch.formatter, { id: preprint.id })}" class="back">${t('backToPreprint')()}</a>
+      <a href="${Routes.PreprintReviews.href({ id: preprint.id })}" class="back">${t('backToPreprint')()}</a>
     `,
     main: html`
       <form method="post" action="${format(writeReviewReviewTypeMatch.formatter, { id: preprint.id })}" novalidate>

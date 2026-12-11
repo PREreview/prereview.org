@@ -7,7 +7,7 @@ import { fixHeadingLevels, type Html, html, plainText, rawHtml } from '../../htm
 import { languageAttributesFor } from '../../Locales.ts'
 import { type SupportedLocale, translate } from '../../locales/index.ts'
 import * as Routes from '../../routes.ts'
-import { preprintReviewsMatch, profileMatch } from '../../routes.ts'
+import { profileMatch } from '../../routes.ts'
 import { renderDate } from '../../time.ts'
 import { toUrl } from '../../types/Doi.ts'
 import { ProfileId } from '../../types/index.ts'
@@ -64,9 +64,7 @@ export const createPreprintReviewPage = ({
           }),
     ),
     nav: html`
-      <a href="${format(preprintReviewsMatch.formatter, { id: review.preprint.id })}" class="back"
-        >${t('otherReviewsLink')()}</a
-      >
+      <a href="${Routes.PreprintReviews.href({ id: review.preprint.id })}" class="back">${t('otherReviewsLink')()}</a>
       ${Match.valueTags(review.preprint, {
         AvailablePreprint: preprint =>
           html`<a href="${preprint.url.href}" class="forward">${t('readPreprintLink')()}</a>`,

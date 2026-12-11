@@ -1,5 +1,4 @@
 import { Boolean, pipe } from 'effect'
-import { format } from 'fp-ts-routing'
 import type { PreprintTitle } from '../../../Domain/Preprints/index.ts'
 import { html, plainText, type Html } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
@@ -24,9 +23,7 @@ export const RequestAReviewOfThisPreprintPage = ({
   return PageResponse({
     title: pipe(t('requestAPrereview')(), plainText),
     nav: html`
-      <a href="${format(Routes.preprintReviewsMatch.formatter, { id: preprint.id })}" class="back"
-        >${t('backToPreprint')()}</a
-      >
+      <a href="${Routes.PreprintReviews.href({ id: preprint.id })}" class="back">${t('backToPreprint')()}</a>
     `,
     main: html`
       <h1>${t('requestAPrereview')()}</h1>

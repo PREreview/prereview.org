@@ -1,10 +1,10 @@
 import { Effect, Layer } from 'effect'
-import { format } from 'fp-ts-routing'
 import { Locale } from '../../../src/Context.ts'
 import * as PreprintReviews from '../../../src/Domain/PreprintReviews/index.ts'
 import { PreprintIsNotFound, PreprintIsUnavailable, Preprints } from '../../../src/Domain/Preprints/index.ts'
 import { UnableToQuery } from '../../../src/EventSourcing/Queries.ts'
-import { preprintReviewsMatch } from '../../../src/routes.ts'
+import * as Routes from '../../../src/routes.ts'
+
 import * as StatusCodes from '../../../src/StatusCodes.ts'
 import * as _ from '../../../src/WebApp/PreprintReviewsPage/index.ts'
 import * as fc from '../../fc.ts'
@@ -50,7 +50,7 @@ describe('PreprintReviewsPage', () => {
 
         expect(actual).toStrictEqual({
           _tag: 'TwoUpPageResponse',
-          canonical: format(preprintReviewsMatch.formatter, { id: preprint.id }),
+          canonical: Routes.PreprintReviews.href({ id: preprint.id }),
           title: expect.anything(),
           description: expect.anything(),
           h1: expect.anything(),
@@ -79,7 +79,7 @@ describe('PreprintReviewsPage', () => {
 
         expect(actual).toStrictEqual({
           _tag: 'TwoUpPageResponse',
-          canonical: format(preprintReviewsMatch.formatter, { id: preprint.id }),
+          canonical: Routes.PreprintReviews.href({ id: preprint.id }),
           title: expect.anything(),
           description: expect.anything(),
           h1: expect.anything(),

@@ -1,12 +1,11 @@
 import { Match, pipe, Result, Schema } from 'effect'
-import { format } from 'fp-ts-routing'
 import * as Datasets from '../../../Domain/Datasets/index.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import type * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import { html, plainText, rawHtml, type Html } from '../../../html.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
-import { preprintReviewsMatch } from '../../../routes.ts'
+
 import { errorPrefix, errorSummary, saveAndContinueButton } from '../../../shared-translation-elements.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
@@ -49,9 +48,7 @@ export function ChooseYourPersonaPage({
       Match.when(
         isPreprintId,
         preprintId =>
-          html`<a href="${format(preprintReviewsMatch.formatter, { id: preprintId })}" class="back"
-            >${t('backToPreprint')()}</a
-          >`,
+          html`<a href="${Routes.PreprintReviews.href({ id: preprintId })}" class="back">${t('backToPreprint')()}</a>`,
       ),
       Match.exhaustive,
     ),

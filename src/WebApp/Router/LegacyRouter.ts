@@ -370,7 +370,7 @@ export const LegacyRouter = [
       HttpRouter.schemaParams(Schema.Struct({ suffix: Schema.String })),
       Effect.andThen(({ suffix }) =>
         movedPermanently(
-          format(Routes.preprintReviewsMatch.formatter, {
+          Routes.PreprintReviews.href({
             id: new BiorxivOrMedrxivPreprintId({ value: Doi(`10.1101/${suffix}`) }),
           }),
         ),
@@ -383,7 +383,7 @@ export const LegacyRouter = [
       HttpRouter.schemaParams(Schema.Struct({ suffix: Schema.String })),
       Effect.andThen(({ suffix }) =>
         movedPermanently(
-          format(Routes.preprintReviewsMatch.formatter, {
+          Routes.PreprintReviews.href({
             id: new ZenodoOrAfricarxivPreprintId({ value: Doi(`10.5281/${suffix}`) }),
           }),
         ),
@@ -458,7 +458,7 @@ export const LegacyRouter = [
       HttpRouter.schemaParams(Schema.Struct({ id: Schema.NonEmptyString })),
       Effect.andThen(({ id }) =>
         movedPermanently(
-          format(Routes.preprintReviewsMatch.formatter, {
+          Routes.PreprintReviews.href({
             id: new ArxivPreprintId({ value: Doi(`10.48550/arxiv.${id}`) }),
           }),
         ),

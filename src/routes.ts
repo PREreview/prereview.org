@@ -775,8 +775,6 @@ export const changeContactEmailAddressMatch = pipe(
 
 export const profileMatch = pipe(P.lit('profiles'), P.andThen(type('profile', ProfileIdC)), P.andThen(P.end))
 
-export const preprintReviewsMatch = pipe(P.lit('preprints'), P.andThen(type('id', PreprintIdC)), P.andThen(P.end))
-
 export const reviewsMatch = pipe(
   P.lit('reviews'),
   P.andThen(

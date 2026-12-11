@@ -4,7 +4,8 @@ import type { PreprintTitle } from '../../../Domain/Preprints/index.ts'
 import { html, plainText, type Html } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
-import { preprintReviewsMatch, writeReviewStartMatch } from '../../../routes.ts'
+import * as Routes from '../../../routes.ts'
+import { writeReviewStartMatch } from '../../../routes.ts'
 import { PageResponse } from '../../Response/index.ts'
 
 const cite = (lang: PreprintTitle['language']) => (text: Html) =>
@@ -15,7 +16,7 @@ export const carryOnPage = (preprint: PreprintTitle, form: Form, locale: Support
   return PageResponse({
     title: plainText`${t('write-review', 'writeAPrereview')()}`,
     nav: html`
-      <a href="${format(preprintReviewsMatch.formatter, { id: preprint.id })}" class="back"
+      <a href="${Routes.PreprintReviews.href({ id: preprint.id })}" class="back"
         >${t('write-review', 'backToPreprint')()}</a
       >
     `,
