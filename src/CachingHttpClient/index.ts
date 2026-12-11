@@ -10,6 +10,7 @@ import {
   Option,
   pipe,
   Queue,
+  Tracer,
   type Duration,
 } from 'effect'
 import {
@@ -33,6 +34,7 @@ export class RevalidationQueue extends Context.Service<
     request: HttpClientRequest.HttpClientRequest
     timeToStale: Duration.Input
     httpClient: HttpClient.HttpClient
+    requestedBy: Option.Option<Tracer.AnySpan>
   }>
 >()('RevalidationQueue') {}
 
@@ -79,7 +81,12 @@ export const CachingHttpClient: (
           yield* Effect.logDebug('Cache hit').pipe(Effect.annotateLogs(logAnnotations))
         } else {
           yield* Effect.logDebug('Cache stale').pipe(Effect.annotateLogs(logAnnotations))
-          yield* Queue.offer(revalidationQueue, { request: req, timeToStale, httpClient })
+          yield* Queue.offer(revalidationQueue, {
+            request: req,
+            timeToStale,
+            httpClient,
+            requestedBy: yield* Effect.serviceOption(Tracer.ParentSpan),
+          })
         }
         return response.response
       }
@@ -126,7 +133,7 @@ const revalidationWorker = Effect.gen(function* () {
   const cache = yield* HttpCache.HttpCache
   const revalidationQueue = yield* RevalidationQueue
 
-  const revalidate = Effect.fn('CachingHttpClient.revalidate')(
+  const revalidate = Effect.fnUntraced(
     function* ({
       request,
       timeToStale,
@@ -136,7 +143,6 @@ const revalidationWorker = Effect.gen(function* () {
       timeToStale: Duration.Input
       httpClient: HttpClient.HttpClient
     }) {
-      yield* Effect.annotateCurrentSpan({ url: request.url })
       yield* Effect.logDebug('Cache revalidating request').pipe(
         Effect.annotateLogs({ url: request.url, urlParams: request.urlParams }),
       )
@@ -154,7 +160,20 @@ const revalidationWorker = Effect.gen(function* () {
     Effect.tapError(error => Effect.logError('Unable to update cached response').pipe(Effect.annotateLogs({ error }))),
   )
 
-  return yield* pipe(Queue.take(revalidationQueue), Effect.flatMap(revalidate), Effect.ignore, Effect.forever)
+  return yield* pipe(
+    Queue.take(revalidationQueue),
+    Effect.flatMap(item =>
+      Effect.withSpan(revalidate(item), 'CachingHttpClient.revalidate', {
+        attributes: { url: item.request.url },
+        links: Option.match(item.requestedBy, {
+          onNone: () => [],
+          onSome: span => [{ span, attributes: {} }],
+        }),
+      }),
+    ),
+    Effect.ignore,
+    Effect.forever,
+  )
 })
 
 export const layerRevalidationWorker = Layer.effectDiscard(
@@ -173,6 +192,7 @@ export const layerRevalidationQueue = Layer.effect(
         request: HttpClientRequest.HttpClientRequest
         timeToStale: Duration.Input
         httpClient: HttpClient.HttpClient
+        requestedBy: Option.Option<Tracer.AnySpan>
       }>(100),
       Effect.tap(Effect.logDebug('Revalidation queue started')),
     ),
