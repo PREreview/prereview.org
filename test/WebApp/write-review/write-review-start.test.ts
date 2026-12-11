@@ -158,6 +158,38 @@ describe('writeReviewStart', () => {
   )
 
   it.effect.prop(
+    'when the preprint has been withdrawn',
+    [
+      fc.indeterminatePreprintId(),
+      fc.withdrawnPreprint(),
+      fc.option(fc.user(), { nil: undefined }),
+      fc.supportedLocale(),
+    ],
+    ([preprintId, preprint, user, locale]) =>
+      Effect.gen(function* () {
+        const runtime = yield* Effect.context<FormStore.Store | Preprints>()
+
+        const actual = yield* Effect.promise(_.writeReviewStart({ id: preprintId, locale, user })({ runtime }))
+
+        expect(actual).toStrictEqual({
+          _tag: 'PageResponse',
+          canonical: format(writeReviewStartMatch.formatter, { id: preprint.id }),
+          status: StatusCodes.Gone,
+          title: expect.anything(),
+          nav: expect.anything(),
+          main: expect.anything(),
+          skipToLabel: 'main',
+          js: [],
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Preprints, { getPreprint: () => Effect.succeed(preprint) }),
+          FormStore.layerInMemory,
+        ]),
+      ),
+  )
+
+  it.effect.prop(
     'when the preprint is not found',
     [fc.indeterminatePreprintId(), fc.option(fc.user(), { nil: undefined }), fc.supportedLocale()],
     ([preprintId, user, locale]) =>
