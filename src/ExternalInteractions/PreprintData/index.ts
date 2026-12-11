@@ -57,7 +57,10 @@ export const layer = Layer.effect(
           Effect.flatMap(preprint =>
             UndefinedOr.match(preprint.title, {
               onUndefined: () => new Preprints.PreprintIsUnavailable({ cause: preprint }),
-              onDefined: title => Effect.succeed({ id: preprint.id, language: title.language, title: title.text }),
+              onDefined: title =>
+                Effect.succeed(
+                  Preprints.PreprintTitle({ id: preprint.id, language: title.language, title: title.text }),
+                ),
             }),
           ),
           Effect.catchTag('NotAPreprint', error => new Preprints.PreprintIsNotFound({ cause: error })),

@@ -1,6 +1,7 @@
 import { Array, Boolean, Effect, Option, pipe } from 'effect'
 import { Email } from '../../../ExternalInteractions/index.ts'
 import { Temporal } from '../../../types/index.ts'
+import * as Preprints from '../../Preprints/index.ts'
 import * as Prereviewers from '../../Prereviewers/index.ts'
 import { ReviewRequests } from '../../ReviewRequests/index.ts'
 import * as Errors from '../Errors.ts'
@@ -38,7 +39,11 @@ export const NotifyReviewRequestersOfReview = Effect.fn('PreprintReviews.notifyR
           review: {
             author: Option.some(Array.headNonEmpty(prereview.authors.named).name),
             id: prereview.id,
-            preprint: prereview.preprint,
+            preprint: Preprints.PreprintTitle({
+              id: prereview.preprint.id,
+              language: prereview.preprint.language,
+              title: prereview.preprint.title,
+            }),
           },
         })
 

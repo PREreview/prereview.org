@@ -9,6 +9,7 @@ import {
   ArxivPreprintId,
   BiorxivPreprintId,
   EdarxivPreprintId,
+  PreprintTitle,
   PsyarxivPreprintId,
   ScieloPreprintId,
   ZenodoOrAfricarxivPreprintId,
@@ -244,44 +245,44 @@ const recentReviewRequest1 = new ReviewRequests.RecentPreprintReviewRequest({
   published: Temporal.PlainDate.from('2024-04-24'),
   fields: ['33'],
   subfields: ['3304'],
-  preprint: {
+  preprint: PreprintTitle({
     id: new ScieloPreprintId({ value: Doi('10.1590/scielopreprints.8406') }),
     language: 'pt',
     title: rawHtml('TENDÊNCIAS TEMÁTICAS DE PESQUISAS SOBRE FORMAÇÃO DE PROFESSORES: REVISÃO BIBLIOMÉTRICA'),
-  },
+  }),
 })
 
 const recentReviewRequest2 = new ReviewRequests.RecentPreprintReviewRequest({
   published: Temporal.PlainDate.from('2024-04-24'),
   fields: [],
   subfields: [],
-  preprint: {
+  preprint: PreprintTitle({
     id: new ScieloPreprintId({ value: Doi('10.1590/scielopreprints.8470') }),
     language: 'pt',
     title: rawHtml('CORPOS, SOCIEDADE E ESPAÇOS ACADÊMICOS: IDENTIDADES SUBALTERNAS E O DESAFIO DA CIDADANIA'),
-  },
+  }),
 })
 
 const recentReviewRequest3 = new ReviewRequests.RecentPreprintReviewRequest({
   published: Temporal.PlainDate.from('2024-04-23'),
   fields: ['23', '13'],
   subfields: ['2303', '1312'],
-  preprint: {
+  preprint: PreprintTitle({
     id: new BiorxivPreprintId({ value: Doi('10.1101/2024.04.20.590411') }),
     language: 'en',
     title: rawHtml('A Blueprint for Broadly Effective Bacteriophage Therapy Against Bacterial Infections'),
-  },
+  }),
 })
 
 const recentReviewRequest4 = new ReviewRequests.RecentPreprintReviewRequest({
   published: Temporal.PlainDate.from('2024-04-23'),
   fields: ['23', '36', '33'],
   subfields: ['2307', '3600', '3308'],
-  preprint: {
+  preprint: PreprintTitle({
     id: new ScieloPreprintId({ value: Doi('10.1590/scielopreprints.8326') }),
     language: 'es',
     title: rawHtml('FACTORES ASOCIADOS A LA ERC-5 EN PACIENTES DE UNA EPS DEL VALLE DEL CAUCA 2018-2020'),
-  },
+  }),
 })
 
 const recentReviewRequest5 = new ReviewRequests.RecentDatasetReviewRequest({

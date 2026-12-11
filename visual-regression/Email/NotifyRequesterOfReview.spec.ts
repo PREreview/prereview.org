@@ -1,5 +1,5 @@
 import { Effect, Layer, Option } from 'effect'
-import { BiorxivPreprintId } from '../../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId, PreprintTitle } from '../../src/Domain/Preprints/index.ts'
 import * as _ from '../../src/ExternalInteractions/Email/NotifyRequesterOfReview/CreateEmail.ts'
 import { html } from '../../src/html.ts'
 import { PublicUrl } from '../../src/public-url.ts'
@@ -63,11 +63,11 @@ const requesterWithoutName = {
 const review = {
   author: Option.some(Name('Jean-Baptiste Botul')),
   id: 12345,
-  preprint: {
+  preprint: PreprintTitle({
     id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
     title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
     language: 'en',
-  },
+  }),
 } satisfies _.Review
 
 const reviewWithoutName = {

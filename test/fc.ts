@@ -85,7 +85,7 @@ import {
   Preprint,
   type PreprintId,
   type PreprintIdWithDoi,
-  type PreprintTitle,
+  PreprintTitle,
   PreprintsorgPreprintId,
   PsyarxivPreprintId,
   PsychArchivesPreprintId,
@@ -1821,11 +1821,13 @@ export const withdrawnPreprint = (): fc.Arbitrary<WithdrawnPreprint> =>
     .map(args => WithdrawnPreprint(args))
 
 export const preprintTitle = ({ id }: { id?: fc.Arbitrary<PreprintId> } = {}): fc.Arbitrary<PreprintTitle> =>
-  fc.record({
-    id: id ?? preprintId(),
-    language: languageCode(),
-    title: html(),
-  })
+  fc
+    .record({
+      id: id ?? preprintId(),
+      language: languageCode(),
+      title: html(),
+    })
+    .map(args => PreprintTitle(args))
 
 export const availablePreprint = (): fc.Arbitrary<AvailablePreprint> =>
   fc

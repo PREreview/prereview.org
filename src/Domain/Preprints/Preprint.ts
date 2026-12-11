@@ -44,9 +44,19 @@ export interface WithdrawnPreprint {
 }
 
 export interface PreprintTitle {
+  readonly _tag: 'PreprintTitle'
   id: PreprintId
   language: LanguageCode
   title: Html
+}
+
+export interface WithdrawnPreprintTitle {
+  readonly _tag: 'WithdrawnPreprintTitle'
+  id: PreprintId
+  title?: {
+    language: LanguageCode
+    text: Html
+  }
 }
 
 export class NotAPreprint extends Data.TaggedError('NotAPreprint')<{ cause?: unknown }> {}
@@ -58,6 +68,8 @@ export class PreprintIsNotFound extends Schema.TaggedError<PreprintIsNotFound>()
 export class PreprintIsUnavailable extends Data.TaggedError('PreprintIsUnavailable')<{ cause?: unknown }> {}
 
 export const { Preprint, WithdrawnPreprint } = Data.taggedEnum<Preprint | WithdrawnPreprint>()
+
+export const { PreprintTitle, WithdrawnPreprintTitle } = Data.taggedEnum<PreprintTitle | WithdrawnPreprintTitle>()
 
 // For uses that need a preprint that hasn't been withdrawn: they fail as if the preprint were unavailable.
 export const requireNotWithdrawn = (

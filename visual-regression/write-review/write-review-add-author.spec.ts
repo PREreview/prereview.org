@@ -1,5 +1,5 @@
 import * as E from 'fp-ts/lib/Either.js'
-import { type PreprintTitle, BiorxivPreprintId } from '../../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId, PreprintTitle } from '../../src/Domain/Preprints/index.ts'
 import { invalidE, missingE } from '../../src/form.ts'
 import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
@@ -9,11 +9,11 @@ import { addAuthorForm } from '../../src/WebApp/write-review/add-author-page/add
 import { addMultipleAuthorsForm } from '../../src/WebApp/write-review/add-author-page/add-multiple-authors.ts'
 import { expect, test } from '../base.ts'
 
-const preprint = {
+const preprint = PreprintTitle({
   id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
   title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
   language: 'en',
-} satisfies PreprintTitle
+})
 const locale = DefaultLocale
 
 test('content looks right', async ({ showPage }) => {

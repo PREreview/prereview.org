@@ -1,5 +1,5 @@
 import { Option, Result } from 'effect'
-import { BiorxivPreprintId, type PreprintTitle } from '../../../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId, PreprintTitle } from '../../../src/Domain/Preprints/index.ts'
 import { html } from '../../../src/html.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
 import { Doi } from '../../../src/types/Doi.ts'
@@ -96,8 +96,8 @@ test('content looks right when use of AI for ideas is missing', async ({ showPag
 
 const locale = DefaultLocale
 
-const preprint = {
+const preprint = PreprintTitle({
   id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
   title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
   language: 'en',
-} satisfies PreprintTitle
+})

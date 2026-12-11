@@ -1,5 +1,5 @@
 import { UnverifiedContactEmailAddress } from '../../../src/Domain/ContactEmailAddresses/index.ts'
-import { type PreprintTitle, BiorxivPreprintId } from '../../../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId, PreprintTitle } from '../../../src/Domain/Preprints/index.ts'
 import { html } from '../../../src/html.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
 import { Doi, EmailAddress, Uuid } from '../../../src/types/index.ts'
@@ -21,8 +21,8 @@ const contactEmailAddress = new UnverifiedContactEmailAddress({
 
 const locale = DefaultLocale
 
-const preprint = {
+const preprint = PreprintTitle({
   id: new BiorxivPreprintId({ value: Doi.Doi('10.1101/2022.01.13.476201') }),
   title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
   language: 'en',
-} satisfies PreprintTitle
+})

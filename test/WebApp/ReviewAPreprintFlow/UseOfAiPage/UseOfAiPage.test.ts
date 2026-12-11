@@ -8,7 +8,7 @@ import {
   PreprintIsNotFound,
   PreprintIsUnavailable,
   Preprints,
-  type PreprintTitle,
+  PreprintTitle,
 } from '../../../../src/Domain/Preprints/index.ts'
 import { UnableToHandleCommand } from '../../../../src/EventSourcing/Commands.ts'
 import { UnableToQuery } from '../../../../src/EventSourcing/Queries.ts'
@@ -234,11 +234,11 @@ describe('UseOfAiSubmission', () => {
   )
 })
 
-const preprint = {
+const preprint = PreprintTitle({
   id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
   title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
   language: 'en',
-} satisfies PreprintTitle
+})
 
 const user = { orcid: OrcidId('0000-0002-1825-0097') }
 

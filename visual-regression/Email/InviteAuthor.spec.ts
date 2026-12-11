@@ -1,5 +1,6 @@
 import { Effect, Layer, Option } from 'effect'
 import { Locale } from '../../src/Context.ts'
+import { PreprintTitle } from '../../src/Domain/Preprints/index.ts'
 import { BiorxivPreprintId } from '../../src/Domain/Preprints/PreprintId.ts'
 import * as _ from '../../src/ExternalInteractions/Email/InviteAuthor/CreateEmail.ts'
 import { html } from '../../src/html.ts'
@@ -22,11 +23,11 @@ test('HTML looks right', async ({ page }) => {
         authorInviteId: Uuid('cda07004-01ec-4d48-8ff0-87bb32c6e81d'),
         newPrereview: {
           author: Option.some(Name('Jean-Baptiste Botul')),
-          preprint: {
+          preprint: PreprintTitle({
             id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
             title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
             language: 'en',
-          },
+          }),
         },
       }),
       [Layer.succeed(Locale, DefaultLocale), Layer.succeed(PublicUrl, new URL('http://example.com'))],
@@ -49,11 +50,11 @@ test('HTML looks right with no name', async ({ page }) => {
         authorInviteId: Uuid('cda07004-01ec-4d48-8ff0-87bb32c6e81d'),
         newPrereview: {
           author: Option.none(),
-          preprint: {
+          preprint: PreprintTitle({
             id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
             title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
             language: 'en',
-          },
+          }),
         },
       }),
       [Layer.succeed(Locale, DefaultLocale), Layer.succeed(PublicUrl, new URL('http://example.com'))],
@@ -76,11 +77,11 @@ test('text looks right', { tag: '@text' }, async () => {
         authorInviteId: Uuid('cda07004-01ec-4d48-8ff0-87bb32c6e81d'),
         newPrereview: {
           author: Option.some(Name('Jean-Baptiste Botul')),
-          preprint: {
+          preprint: PreprintTitle({
             id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
             title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
             language: 'en',
-          },
+          }),
         },
       }),
       [Layer.succeed(Locale, DefaultLocale), Layer.succeed(PublicUrl, new URL('http://example.com'))],
@@ -101,11 +102,11 @@ test('text looks right with no name', { tag: '@text' }, async () => {
         authorInviteId: Uuid('cda07004-01ec-4d48-8ff0-87bb32c6e81d'),
         newPrereview: {
           author: Option.none(),
-          preprint: {
+          preprint: PreprintTitle({
             id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
             title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
             language: 'en',
-          },
+          }),
         },
       }),
       [Layer.succeed(Locale, DefaultLocale), Layer.succeed(PublicUrl, new URL('http://example.com'))],

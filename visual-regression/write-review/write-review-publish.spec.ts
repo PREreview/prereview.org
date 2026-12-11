@@ -1,5 +1,5 @@
 import { Option } from 'effect'
-import { type PreprintTitle, BiorxivPreprintId } from '../../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId, PreprintTitle } from '../../src/Domain/Preprints/index.ts'
 import * as Prereviewers from '../../src/Domain/Prereviewers/index.ts'
 import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
@@ -11,11 +11,11 @@ import { OrcidId } from '../../src/types/OrcidId.ts'
 import { publishForm } from '../../src/WebApp/write-review/publish-page/publish-form.ts'
 import { expect, test } from '../base.ts'
 
-const preprint = {
+const preprint = PreprintTitle({
   id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
   title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
   language: 'en',
-} satisfies PreprintTitle
+})
 
 const publicPersona = new Prereviewers.PublicPersona({
   name: Option.some(Name('Josiah Carberry')),

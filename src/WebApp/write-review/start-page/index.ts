@@ -3,7 +3,12 @@ import { format } from 'fp-ts-routing'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import { type FormStore, getForm } from '../../../Domain/PreprintReviews/index.ts'
-import { getPreprint, type IndeterminatePreprintId, type Preprints } from '../../../Domain/Preprints/index.ts'
+import {
+  getPreprint,
+  type IndeterminatePreprintId,
+  type Preprints,
+  PreprintTitle,
+} from '../../../Domain/Preprints/index.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import { writeReviewReviewTypeMatch, writeReviewStartMatch } from '../../../routes.ts'
@@ -63,7 +68,7 @@ export const writeReviewStart = ({
                 ),
               ({ form, locale }) =>
                 carryOnPage(
-                  { id: preprint.id, language: preprint.title.language, title: preprint.title.text },
+                  PreprintTitle({ id: preprint.id, language: preprint.title.language, title: preprint.title.text }),
                   form,
                   locale,
                 ),

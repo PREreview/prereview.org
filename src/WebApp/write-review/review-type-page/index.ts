@@ -16,7 +16,7 @@ import {
 } from '../../../Domain/PreprintReviews/index.ts'
 import {
   type IndeterminatePreprintId,
-  type PreprintTitle,
+  PreprintTitle,
   type Preprints,
   getPreprint,
 } from '../../../Domain/Preprints/index.ts'
@@ -66,14 +66,12 @@ export const writeReviewReviewType = ({
         Preprint: preprint =>
           pipe(
             RTE.Do,
-            RTE.let(
-              'preprint',
-              () =>
-                ({
-                  id: preprint.id,
-                  title: preprint.title.text,
-                  language: preprint.title.language,
-                }) satisfies PreprintTitle,
+            RTE.let('preprint', () =>
+              PreprintTitle({
+                id: preprint.id,
+                title: preprint.title.text,
+                language: preprint.title.language,
+              }),
             ),
             RTE.apS(
               'user',

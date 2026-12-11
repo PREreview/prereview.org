@@ -1,4 +1,4 @@
-import { type PreprintTitle, BiorxivPreprintId, PhilsciPreprintId } from '../../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId, PhilsciPreprintId, PreprintTitle } from '../../src/Domain/Preprints/index.ts'
 import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
 import { Doi } from '../../src/types/Doi.ts'
@@ -37,11 +37,11 @@ test('content looks right when using a pseudonym', async ({ showPage }) => {
 test('content looks right when the preprint is not on Sciety', async ({ showPage }) => {
   const response = publishedPage({
     review,
-    preprint: {
+    preprint: PreprintTitle({
       id: new PhilsciPreprintId({ value: 21986 }),
       title: html`Philosophy of Open Science`,
       language: 'en',
-    },
+    }),
     url: new URL('http://example.com/review'),
     locale,
   })
@@ -64,11 +64,11 @@ test('content looks right when there are more authors', async ({ showPage }) => 
   await expect(content).toHaveScreenshot()
 })
 
-const preprint = {
+const preprint = PreprintTitle({
   id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
   title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
   language: 'en',
-} satisfies PreprintTitle
+})
 
 const review = {
   doi: Doi('10.5281/zenodo.10779310'),

@@ -1,15 +1,15 @@
-import { type PreprintTitle, BiorxivPreprintId } from '../../../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId, PreprintTitle } from '../../../src/Domain/Preprints/index.ts'
 import { html } from '../../../src/html.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
 import { Doi } from '../../../src/types/Doi.ts'
 import * as _ from '../../../src/WebApp/RequestAReviewFlow/RequestAReviewOfThisPreprintPage/RequestAReviewOfThisPreprintPage.ts'
 import { expect, test } from '../../base.ts'
 
-const preprint = {
+const preprint = PreprintTitle({
   id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
   title: html`Cytoplasmic protein-free mRNA induces stress granules by two G3BP1/2-dependent mechanisms`,
   language: 'en',
-} satisfies PreprintTitle
+})
 
 const locale = DefaultLocale
 
