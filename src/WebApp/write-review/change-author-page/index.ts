@@ -1,4 +1,4 @@
-import { Array, Match, Option, String, Struct, flow, pipe } from 'effect'
+import { Array, Effect, Match, Option, String, Struct, flow, pipe } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as E from 'fp-ts/lib/Either.js'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
@@ -11,6 +11,7 @@ import {
   type PreprintTitle,
   type Preprints,
   getPreprintTitle,
+  requirePreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import { getInput, invalidE, missingE } from '../../../form.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
@@ -42,7 +43,7 @@ export const writeReviewChangeAuthor = ({
   PageResponse | RedirectResponse | StreamlinePageResponse
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(getPreprintTitle(id)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),

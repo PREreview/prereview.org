@@ -1,7 +1,7 @@
 import { Array, Effect, Match } from 'effect'
 import { getTopicSubfield } from '../../../types/Topic.ts'
 import { Datasets } from '../../Datasets/index.ts'
-import { Preprints } from '../../Preprints/index.ts'
+import { Preprints, requirePreprintTitle } from '../../Preprints/index.ts'
 import type { ListedReviewRequest } from './ListPublishedReviewRequests.ts'
 import { DatasetReviewRequestForPrereviewer, PreprintReviewRequestForPrereviewer } from './Types.ts'
 
@@ -17,7 +17,7 @@ export const Enrich = Effect.fn('ReviewRequests.listForPrereviewer.Enrich')(func
   return yield* Match.valueTags(reviewRequest, {
     PreprintReviewRequest: reviewRequest =>
       Effect.map(
-        preprints.getPreprintTitle(reviewRequest.preprintId),
+        Effect.flatMap(preprints.getPreprintTitle(reviewRequest.preprintId), requirePreprintTitle),
         preprint => new PreprintReviewRequestForPrereviewer({ published, subfields, preprint }),
       ),
     DatasetReviewRequest: reviewRequest =>

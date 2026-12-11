@@ -11,6 +11,7 @@ import {
   type IndeterminatePreprintId,
   type Preprints,
   type PreprintTitle,
+  requirePreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
@@ -47,7 +48,7 @@ export const writeReviewNeedToVerifyEmailAddress = ({
   PageResponse | RedirectResponse | FlashMessageResponse | StreamlinePageResponse
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(getPreprintTitle(id)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),

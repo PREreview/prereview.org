@@ -20,7 +20,10 @@ export class Preprints extends Context.Service<
     ) => Effect.Effect<PreprintId, Preprint.NotAPreprint | Preprint.PreprintIsNotFound | Preprint.PreprintIsUnavailable>
     getPreprintTitle: (
       id: IndeterminatePreprintId,
-    ) => Effect.Effect<Preprint.PreprintTitle, Preprint.PreprintIsNotFound | Preprint.PreprintIsUnavailable>
+    ) => Effect.Effect<
+      Preprint.PreprintTitle | Preprint.WithdrawnPreprintTitle,
+      Preprint.PreprintIsNotFound | Preprint.PreprintIsUnavailable
+    >
     resolvePreprintId: (
       ...ids: Array.NonEmptyReadonlyArray<IndeterminatePreprintId>
     ) => Effect.Effect<PreprintId, Preprint.NotAPreprint | Preprint.PreprintIsNotFound | Preprint.PreprintIsUnavailable>

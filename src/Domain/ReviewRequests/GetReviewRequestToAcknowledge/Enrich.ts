@@ -1,6 +1,6 @@
 import { Effect, Match } from 'effect'
 import { Datasets } from '../../Datasets/index.ts'
-import { Preprints } from '../../Preprints/index.ts'
+import { Preprints, requirePreprintTitle } from '../../Preprints/index.ts'
 import type { ReviewRequestToAcknowledgeDetails } from './Query.ts'
 import type { ReviewRequestToAcknowledge } from './Types.ts'
 
@@ -11,7 +11,8 @@ export const Enrich = Effect.fn('ReviewRequests.getReviewRequestToAcknowledge.En
   const preprints = yield* Preprints
 
   const subject = yield* Match.valueTags(details, {
-    ReviewRequestForAPreprintToAcknowledge: details => preprints.getPreprintTitle(details.preprintId),
+    ReviewRequestForAPreprintToAcknowledge: details =>
+      Effect.flatMap(preprints.getPreprintTitle(details.preprintId), requirePreprintTitle),
     ReviewRequestForADatasetToAcknowledge: details => datasets.getDatasetTitle(details.datasetId),
   })
 

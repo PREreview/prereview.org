@@ -1,10 +1,11 @@
-import { Match, pipe } from 'effect'
+import { Effect, Match, pipe } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as R from 'fp-ts/lib/Reader.js'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import {
   getPreprintTitle,
+  requirePreprintTitle,
   type IndeterminatePreprintId,
   type Preprints,
   type PreprintTitle,
@@ -31,7 +32,7 @@ export const writeReviewPublished = ({
   user?: User
 }): RT.ReaderTask<EffectToFpts.EffectEnv<Preprints> & PopFromSessionEnv & PublicUrlEnv, Response> =>
   pipe(
-    EffectToFpts.toReaderTaskEither(getPreprintTitle(id)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),

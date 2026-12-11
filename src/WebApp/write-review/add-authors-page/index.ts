@@ -1,4 +1,4 @@
-import { Array, flow, Match, Option, pipe } from 'effect'
+import { Array, Effect, flow, Match, Option, pipe } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
@@ -9,6 +9,7 @@ import {
   type IndeterminatePreprintId,
   type Preprints,
   type PreprintTitle,
+  requirePreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
@@ -38,7 +39,7 @@ export const writeReviewAddAuthors = ({
   LogInResponse | PageResponse | RedirectResponse | StreamlinePageResponse
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(getPreprintTitle(id)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),

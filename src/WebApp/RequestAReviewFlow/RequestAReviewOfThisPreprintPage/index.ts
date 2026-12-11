@@ -18,7 +18,7 @@ export const RequestAReviewOfThisPreprintPage: ({
     const user = yield* Effect.serviceOption(LoggedInUser)
     const locale = yield* Locale
 
-    const preprint = yield* Preprints.getPreprintTitle(preprintId)
+    const preprint = yield* Effect.flatMap(Preprints.getPreprintTitle(preprintId), Preprints.requirePreprintTitle)
 
     return MakeResponse({ preprint, isLoggedIn: Option.isSome(user), locale })
   },

@@ -28,6 +28,7 @@ import {
   type PreprintTitle,
   type Preprints,
   getPreprintTitle,
+  requirePreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import type { LanguageDetection } from '../../../ExternalInteractions/index.ts'
@@ -75,7 +76,7 @@ export const writeReviewPublish = ({
   Response
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(getPreprintTitle(id)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),

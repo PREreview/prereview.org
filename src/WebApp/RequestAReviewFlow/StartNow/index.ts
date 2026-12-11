@@ -25,7 +25,7 @@ export const StartNow: ({
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const preprint = yield* Preprints.getPreprintTitle(preprintId)
+    const preprint = yield* Effect.flatMap(Preprints.getPreprintTitle(preprintId), Preprints.requirePreprintTitle)
 
     const reviewRequestId = yield* ReviewRequests.findReviewRequestByAPrereviewer({
       requesterId: user.orcid,

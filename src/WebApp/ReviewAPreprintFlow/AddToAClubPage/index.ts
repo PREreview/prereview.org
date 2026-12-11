@@ -4,7 +4,7 @@ import { format } from 'fp-ts-routing'
 import { Locale } from '../../../Context.ts'
 import { Clubs } from '../../../Domain/Clubs/index.ts'
 import { PreprintReviews } from '../../../Domain/PreprintReviews/index.ts'
-import { Preprints, type IndeterminatePreprintId } from '../../../Domain/Preprints/index.ts'
+import { Preprints, requirePreprintTitle, type IndeterminatePreprintId } from '../../../Domain/Preprints/index.ts'
 import { FeatureFlags } from '../../../FeatureFlags.ts'
 import * as Routes from '../../../routes.ts'
 import { LoggedInUser } from '../../../user.ts'
@@ -39,7 +39,7 @@ export const AddToAClubPage: ({
         return yield* PageNotFound
       }
 
-      const preprint = yield* preprints.getPreprintTitle(preprintId)
+      const preprint = yield* Effect.flatMap(preprints.getPreprintTitle(preprintId), requirePreprintTitle)
       const choice = yield* preprintReviews.checkIfUserCanAddToAClub({ preprintId: preprint.id, orcidId: user.orcid })
 
       const form = AddToAClubForm.fromChoice(choice)
@@ -82,7 +82,7 @@ export const AddToAClubSubmission: ({
         return yield* PageNotFound
       }
 
-      const preprint = yield* preprints.getPreprintTitle(preprintId)
+      const preprint = yield* Effect.flatMap(preprints.getPreprintTitle(preprintId), requirePreprintTitle)
 
       const form = AddToAClubForm.fromBody(body)
 
