@@ -1,7 +1,7 @@
 import { Array, flow, identity, Match, Option, pipe, Struct } from 'effect'
 import { format } from 'fp-ts-routing'
 import type { PublishedCommentWithAuthor } from '../../Domain/Comments/index.ts'
-import type { PrereviewOfAnAvailablePreprint } from '../../Domain/PreprintReviews/index.ts'
+import type { Prereview } from '../../Domain/PreprintReviews/index.ts'
 import { matchPersona } from '../../Domain/Prereviewers/index.ts'
 import { fixHeadingLevels, type Html, html, plainText, rawHtml } from '../../html.ts'
 import { languageAttributesFor } from '../../Locales.ts'
@@ -24,14 +24,18 @@ export const createPreprintReviewPage = ({
 }: {
   id: number
   locale: SupportedLocale
-  review: PrereviewOfAnAvailablePreprint
+  review: Prereview
   comments: ReadonlyArray<PublishedCommentWithAuthor>
 }) => {
   const t = translate(locale, 'review-page')
 
   return PageResponse({
     title: plainText(
-      t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: review.preprint.title }),
+      Match.valueTags(review.preprint, {
+        AvailablePreprint: preprint =>
+          t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: preprint.title }),
+        NoLongerAvailablePreprint: () => titleForAPreprintThatIsNoLongerAvailable(review.structured),
+      }),
     ),
     description: plainText(
       review.club
@@ -63,7 +67,11 @@ export const createPreprintReviewPage = ({
       <a href="${format(preprintReviewsMatch.formatter, { id: review.preprint.id })}" class="back"
         >${t('otherReviewsLink')()}</a
       >
-      <a href="${review.preprint.url.href}" class="forward">${t('readPreprintLink')()}</a>
+      ${Match.valueTags(review.preprint, {
+        AvailablePreprint: preprint =>
+          html`<a href="${preprint.url.href}" class="forward">${t('readPreprintLink')()}</a>`,
+        NoLongerAvailablePreprint: () => '',
+      })}
     `,
     main: html`
       <header>
@@ -76,8 +84,15 @@ export const createPreprintReviewPage = ({
         }
 
         <h1>
-          ${t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({
-            preprint: html`<cite ${languageAttributesFor(review.preprint.language)}>${review.preprint.title}</cite>`,
+          ${Match.valueTags(review.preprint, {
+            AvailablePreprint: preprint =>
+              t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({
+                preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
+              }),
+            NoLongerAvailablePreprint: () =>
+              html`<span ${languageAttributesFor('en')}
+                >${titleForAPreprintThatIsNoLongerAvailable(review.structured)}</span
+              >`,
           })}
         </h1>
 
@@ -304,3 +319,8 @@ function formatList(
     rawHtml,
   )
 }
+
+const titleForAPreprintThatIsNoLongerAvailable = (structured: boolean) =>
+  structured
+    ? 'Structured PREreview of a preprint that’s no longer available'
+    : 'PREreview of a preprint that’s no longer available'
