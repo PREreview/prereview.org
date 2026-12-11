@@ -138,40 +138,40 @@ export const createPage = (
                             prereview.club
                               ? html`<span ${languageAttributesFor('en')}
                                   >${pipe(
-                                prereview.reviewers.named,
-                                Array.appendAll(
-                                  prereview.reviewers.anonymous > 0
-                                    ? [
-                                        translate(
-                                          locale,
-                                          'reviews-list',
-                                          'otherAuthors',
-                                        )({ number: prereview.reviewers.anonymous }),
-                                      ]
-                                    : [],
-                                ),
-                                formatList(locale),
-                              )}
+                                    prereview.reviewers.named,
+                                    Array.appendAll(
+                                      prereview.reviewers.anonymous > 0
+                                        ? [
+                                            translate(
+                                              locale,
+                                              'reviews-list',
+                                              'otherAuthors',
+                                            )({ number: prereview.reviewers.anonymous }),
+                                          ]
+                                        : [],
+                                    ),
+                                    formatList(locale),
+                                  )}
                                   of
                                   ${html`<b ${languageAttributesFor(prereview.club.language)}>${prereview.club.name}</b>`}
                                   reviewed a withdrawn preprint</span
                                 >`
                               : html`<span ${languageAttributesFor('en')}
                                   >${pipe(
-                                prereview.reviewers.named,
-                                Array.appendAll(
-                                  prereview.reviewers.anonymous > 0
-                                    ? [
-                                        translate(
-                                          locale,
-                                          'reviews-list',
-                                          'otherAuthors',
-                                        )({ number: prereview.reviewers.anonymous }),
-                                      ]
-                                    : [],
-                                ),
-                                formatList(locale),
-                              )}
+                                    prereview.reviewers.named,
+                                    Array.appendAll(
+                                      prereview.reviewers.anonymous > 0
+                                        ? [
+                                            translate(
+                                              locale,
+                                              'reviews-list',
+                                              'otherAuthors',
+                                            )({ number: prereview.reviewers.anonymous }),
+                                          ]
+                                        : [],
+                                    ),
+                                    formatList(locale),
+                                  )}
                                   reviewed a withdrawn preprint</span
                                 >`,
                           onDefined: title =>

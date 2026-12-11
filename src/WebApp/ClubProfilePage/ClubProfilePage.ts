@@ -196,21 +196,21 @@ export function createPage({
                               onUndefined: () =>
                                 html`<span ${languageAttributesFor('en')}
                                   >${pipe(
-                                prereview.reviewers.named,
-                                Array.appendAll(
-                                  prereview.reviewers.anonymous > 0
-                                    ? [
-                                        translate(
-                                          locale,
-                                          'reviews-list',
-                                          'otherAuthors',
-                                        )({ number: prereview.reviewers.anonymous }),
-                                      ]
-                                    : [],
-                                ),
-                                Array.map(name => html`<b dir="auto">${name}</b>`),
-                                formatList(locale),
-                              )}
+                                    prereview.reviewers.named,
+                                    Array.appendAll(
+                                      prereview.reviewers.anonymous > 0
+                                        ? [
+                                            translate(
+                                              locale,
+                                              'reviews-list',
+                                              'otherAuthors',
+                                            )({ number: prereview.reviewers.anonymous }),
+                                          ]
+                                        : [],
+                                    ),
+                                    Array.map(name => html`<b dir="auto">${name}</b>`),
+                                    formatList(locale),
+                                  )}
                                   reviewed a withdrawn preprint</span
                                 >`,
                               onDefined: title =>
