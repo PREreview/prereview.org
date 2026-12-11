@@ -1,0 +1,271 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+    "indexed": {
+      "date-parts": [[2026, 8, 12]],
+      "date-time": "2026-08-12T13:29:37Z",
+      "timestamp": 1786541377114,
+      "version": "build-2736575974"
+    },
+    "posted": { "date-parts": [[2013]] },
+    "update-to": [
+      {
+        "DOI": "10.2139\/ssrn.2287453",
+        "type": "retraction",
+        "label": "Retraction",
+        "source": "retraction-watch",
+        "updated": { "date-parts": [[2021, 1, 1]], "date-time": "2021-01-01T00:00:00Z", "timestamp": 1609459200000 },
+        "record-id": "33766"
+      }
+    ],
+    "group-title": "SSRN",
+    "reference-count": 25,
+    "publisher": "Elsevier BV",
+    "content-domain": { "domain": [], "crossmark-restriction": false },
+    "short-container-title": [],
+    "abstract": "<jats:p>Steganographers agree that highly-available theory are an interesting new topic in the field of cryptoanalysis, and end-users concur. In our research, we prove the visualization of model checking, which embodies the compelling principles of steganography [5]. Here, we confirm that RAID and symmetric encryption can cooperate to answer this quagmire.<\/jats:p>",
+    "DOI": "10.2139\/ssrn.2287453",
+    "type": "posted-content",
+    "created": { "date-parts": [[2013, 7, 3]], "date-time": "2013-07-03T14:22:40Z", "timestamp": 1372861360000 },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": ["Visualizing Simulated Annealing Using Empathic Symmetries"],
+    "prefix": "10.2139",
+    "author": [
+      {
+        "given": "Cesare",
+        "family": "Cavalcanti",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [{ "vocabulary": "crossref", "role": "author" }]
+      },
+      {
+        "given": "Michael",
+        "family": "Beyer",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [{ "vocabulary": "crossref", "role": "author" }]
+      },
+      {
+        "given": "Stefan",
+        "family": "Goldschmidt",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [{ "vocabulary": "crossref", "role": "author" }]
+      }
+    ],
+    "member": "78",
+    "reference": [
+      {
+        "key": "ref1",
+        "article-title": "Deconstructing DHTs with durnous",
+        "author": "M Beyer",
+        "year": "1992",
+        "journal-title": "Proceedings of ASPLOS"
+      },
+      {
+        "key": "ref2",
+        "article-title": "Towards the understanding of Boolean logic",
+        "author": "U Bhabha",
+        "year": "2002",
+        "journal-title": "Proceedings of FPCA"
+      },
+      {
+        "key": "ref3",
+        "first-page": "20",
+        "article-title": "A study of IPv6 using Sciatica",
+        "volume": "43",
+        "author": "G Brown",
+        "year": "2002",
+        "journal-title": "Ambimorphic Theory"
+      },
+      {
+        "key": "ref4",
+        "article-title": "A visualization of journaling file systems using SodaFasti",
+        "author": "J Cocke",
+        "year": "2001",
+        "journal-title": "Proceedings of SIG-METRICS"
+      },
+      {
+        "key": "ref5",
+        "article-title": "Decoupling thin clients from scatter\/gather I\/O in Web services",
+        "author": "A Einstein",
+        "year": "1992",
+        "journal-title": "Proceedings of the Symposium on Amphibious, Flexible Communication"
+      },
+      {
+        "key": "ref6",
+        "article-title": "Simulating lambda calculus and the Internet",
+        "author": "K Gupta",
+        "year": "1994",
+        "journal-title": "Proceedings of FPCA"
+      },
+      {
+        "key": "ref7",
+        "first-page": "1",
+        "article-title": "Constructing semaphores using game-theoretic communication",
+        "volume": "22",
+        "author": "P Gupta",
+        "year": "2004",
+        "journal-title": "Journal of Cooperative Archetypes"
+      },
+      {
+        "key": "ref8",
+        "article-title": "Synthesizing superpages using low-energy communication",
+        "author": "K Harris",
+        "year": "2003",
+        "journal-title": "Proceedings of SIGGRAPH"
+      },
+      {
+        "key": "ref9",
+        "article-title": "SlimyJilt: A methodology for the improvement of RPCs",
+        "author": "J Hartmanis",
+        "year": "2003",
+        "journal-title": "Proceedings of the Conference on Robust, Virtual Configurations"
+      },
+      {
+        "key": "ref10",
+        "article-title": "A study of SMPs",
+        "author": "L Ito",
+        "year": "2001",
+        "journal-title": "Proceedings of the Symposium on Pervasive, Cooperative Configurations"
+      },
+      {
+        "key": "ref11",
+        "first-page": "75",
+        "article-title": "An emulation of access points with PUS",
+        "volume": "0",
+        "author": "A Jones",
+        "year": "2004",
+        "journal-title": "Adaptive Technology"
+      },
+      {
+        "key": "ref12",
+        "article-title": "Encrypted, empathic, highlyavailable archetypes for consistent hashing",
+        "author": "J Kubiatowicz",
+        "year": "2003",
+        "journal-title": "Proceedings of FPCA"
+      },
+      {
+        "key": "ref13",
+        "article-title": "A simulation of hash tables using IranicHoax",
+        "author": "Miller",
+        "year": "2005",
+        "journal-title": "Proceedings of OSDI"
+      },
+      {
+        "key": "ref14",
+        "article-title": "Synthesizing thin clients and wide-area networks",
+        "author": "O Y Moore",
+        "year": "1990",
+        "journal-title": "Proceedings of MICRO"
+      },
+      {
+        "key": "ref15",
+        "article-title": "Deconstructing interrupts with SilverSpade",
+        "author": "T Moore",
+        "year": "1994",
+        "journal-title": "Proceedings of MICRO"
+      },
+      {
+        "key": "ref16",
+        "first-page": "75",
+        "article-title": "Deconstructing the Ethernet",
+        "volume": "10",
+        "author": "R T Morrison",
+        "year": "2000",
+        "journal-title": "Journal of Probabilistic, Flexible Theory"
+      },
+      {
+        "key": "ref17",
+        "author": "I Nehru",
+        "year": "2003",
+        "journal-title": "Deploying systems and symmetric encryption using SCALA"
+      },
+      {
+        "key": "ref18",
+        "article-title": "SCSI disks considered harmful",
+        "author": "N Qian",
+        "year": "1995",
+        "journal-title": "Proceedings of WMSCI"
+      },
+      {
+        "key": "ref19",
+        "article-title": "Visualization of RPCs",
+        "author": "D Ritchie",
+        "year": "2000",
+        "journal-title": "Proceedings of HPCA"
+      },
+      {
+        "key": "ref20",
+        "article-title": "Contrasting robots and object-oriented languages",
+        "author": "G Sun",
+        "year": "1999",
+        "journal-title": "Proceedings of INFOCOM"
+      },
+      {
+        "key": "ref21",
+        "article-title": "Web browsers no longer considered harmful",
+        "author": "B K Suzuki",
+        "year": "2001",
+        "journal-title": "Proceedings of JAIR"
+      },
+      {
+        "key": "ref22",
+        "article-title": "Understanding of replication",
+        "author": "K V Watanabe",
+        "year": "1992",
+        "journal-title": "Proceedings of the USENIX Technical Conference"
+      },
+      {
+        "key": "ref23",
+        "article-title": "Deconstructing the memory bus using TAU",
+        "author": "C Zhao",
+        "year": "2000",
+        "journal-title": "Proceedings of JAIR"
+      },
+      {
+        "key": "ref24",
+        "article-title": "Comparing reinforcement learning and write-ahead logging using OldKipper",
+        "author": "I Zheng",
+        "year": "2004",
+        "journal-title": "Proceedings of HPCA"
+      },
+      {
+        "key": "ref25",
+        "first-page": "1",
+        "article-title": "A methodology for the improvement of multicast heuristics",
+        "volume": "968",
+        "author": "R Zhou",
+        "year": "1990",
+        "journal-title": "Journal of Constant-Time Methodologies"
+      }
+    ],
+    "updated-by": [
+      {
+        "DOI": "10.2139\/ssrn.2287453",
+        "type": "retraction",
+        "label": "Retraction",
+        "source": "retraction-watch",
+        "updated": { "date-parts": [[2021, 1, 1]], "date-time": "2021-01-01T00:00:00Z", "timestamp": 1609459200000 },
+        "record-id": "33766"
+      }
+    ],
+    "container-title": [],
+    "original-title": [],
+    "deposited": { "date-parts": [[2026, 8, 12]], "date-time": "2026-08-12T12:36:35Z", "timestamp": 1786538195000 },
+    "score": 1,
+    "resource": { "primary": { "URL": "https:\/\/www.ssrn.com\/abstract=2287453" } },
+    "subtitle": [],
+    "short-title": [],
+    "issued": { "date-parts": [[2013]] },
+    "references-count": 25,
+    "URL": "https:\/\/doi.org\/10.2139\/ssrn.2287453",
+    "relation": {},
+    "subject": [],
+    "published": { "date-parts": [[2013]] },
+    "subtype": "preprint"
+  }
+}

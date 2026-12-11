@@ -83,6 +83,7 @@ export class Work extends Schema.Class<Work>('Work')({
   ).pipe(Schema.withDecodingDefaultType(Effect.sync(Array.empty))),
   institution: Schema.optional(Schema.Tuple([Schema.Struct({ name: Schema.String })])),
   published: PublishedSchema,
+  'updated-by': Schema.optional(Schema.Array(Schema.Struct({ type: Schema.String }))),
   'group-title': Schema.optional(
     Schema.String.pipe(Schema.decodeTo(Schema.NonEmptyString, SchemaTransformation.trim())),
   ),
