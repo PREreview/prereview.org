@@ -1,4 +1,4 @@
-import { Array, flow, Match, pipe, String, Struct } from 'effect'
+import { Array, flow, Match, pipe, String, Struct, UndefinedOr } from 'effect'
 import { format } from 'fp-ts-routing'
 import type { ClubDetails as BaseClubDetails } from '../../Domain/Clubs/index.ts'
 import * as Datasets from '../../Domain/Datasets/index.ts'
@@ -191,6 +191,54 @@ export function createPage({
                               )}
                               reviewed a preprint that’s no longer available</span
                             >`,
+                          WithdrawnPreprint: preprint =>
+                            UndefinedOr.match(preprint.title, {
+                              onUndefined: () =>
+                                html`<span ${languageAttributesFor('en')}
+                                  >${pipe(
+                                prereview.reviewers.named,
+                                Array.appendAll(
+                                  prereview.reviewers.anonymous > 0
+                                    ? [
+                                        translate(
+                                          locale,
+                                          'reviews-list',
+                                          'otherAuthors',
+                                        )({ number: prereview.reviewers.anonymous }),
+                                      ]
+                                    : [],
+                                ),
+                                Array.map(name => html`<b dir="auto">${name}</b>`),
+                                formatList(locale),
+                              )}
+                                  reviewed a withdrawn preprint</span
+                                >`,
+                              onDefined: title =>
+                                translate(
+                                  locale,
+                                  'reviews-list',
+                                  'reviewText',
+                                )({
+                                  numberOfReviewers: prereview.reviewers.named.length + prereview.reviewers.anonymous,
+                                  reviewers: pipe(
+                                    prereview.reviewers.named,
+                                    Array.appendAll(
+                                      prereview.reviewers.anonymous > 0
+                                        ? [
+                                            translate(
+                                              locale,
+                                              'reviews-list',
+                                              'otherAuthors',
+                                            )({ number: prereview.reviewers.anonymous }),
+                                          ]
+                                        : [],
+                                    ),
+                                    Array.map(name => html`<b dir="auto">${name}</b>`),
+                                    formatList(locale),
+                                  ),
+                                  preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                                }),
+                            }),
                         })}
                       </a>
 
@@ -215,6 +263,10 @@ export function createPage({
                             <dd>${Preprints.getServerName(preprint.id)}</dd>
                           `,
                           NoLongerAvailablePreprint: () => '',
+                          WithdrawnPreprint: preprint => html`
+                            <dt>${translate(locale, 'reviews-list', 'reviewServer')()}</dt>
+                            <dd>${Preprints.getServerName(preprint.id)}</dd>
+                          `,
                         })}
                       </dl>
                     </article>

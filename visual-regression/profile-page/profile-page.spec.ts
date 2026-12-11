@@ -1,9 +1,14 @@
 import { Option } from 'effect'
 import * as Datasets from '../../src/Domain/Datasets/index.ts'
-import { AvailablePreprint, NoLongerAvailablePreprint } from '../../src/Domain/PreprintReviews/index.ts'
+import {
+  AvailablePreprint,
+  NoLongerAvailablePreprint,
+  WithdrawnPreprint,
+} from '../../src/Domain/PreprintReviews/index.ts'
 import {
   ArxivPreprintId,
   EdarxivPreprintId,
+  PsyarxivPreprintId,
   ScieloPreprintId,
   ZenodoOrAfricarxivPreprintId,
 } from '../../src/Domain/Preprints/index.ts'
@@ -94,6 +99,47 @@ test('content looks right with a preprint that’s no longer available', async (
       avatar: new URL('https://placehold.co/300x300'),
       isOpenForRequests: true,
       prereviews: [prereviewOfAPreprintThatIsNoLongerAvailable],
+    },
+    DefaultLocale,
+  )
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right with a withdrawn preprint', async ({ showPage }) => {
+  const response = createPage(
+    {
+      type: 'orcid',
+      name: Name('Josiah Carberry'),
+      orcid: OrcidId('0000-0002-1825-0097'),
+      slackUser: {
+        name: Name('jcarberry'),
+        image: new URL('https://placehold.co/48x48'),
+        profile: new URL('http://example.com/'),
+      },
+      careerStage: 'late',
+      researchInterests: NonEmptyString('Psychoceramics'),
+      location: NonEmptyString('Providence, Rhode Island'),
+      languages: NonEmptyString('English'),
+      clubs: [
+        {
+          id: Uuid.Uuid('13e21570-0d1a-47f0-b378-b8c20776496a'),
+          language: 'en',
+          name: Name('ASAPbio Cancer Biology Crowd'),
+          slug: Slug('asapbio-cancer-biology'),
+        },
+        {
+          id: Uuid.Uuid('998f32b4-ced9-49f8-8042-ce8fe41e62ec'),
+          language: 'en',
+          name: Name('Language Club'),
+          slug: Slug('language-club'),
+        },
+      ],
+      avatar: new URL('https://placehold.co/300x300'),
+      isOpenForRequests: true,
+      prereviews: [prereviewOfAWithdrawnPreprint, prereviewOfAWithdrawnPreprintWithATitle],
     },
     DefaultLocale,
   )
@@ -295,4 +341,29 @@ const prereviewOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprin
   ...prereview1,
   club: undefined,
   preprint: preprintThatIsNoLongerAvailable,
+})
+
+const withdrawnPreprint = new WithdrawnPreprint({
+  id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }),
+})
+
+const withdrawnPreprintWithATitle = new WithdrawnPreprint({
+  id: new ArxivPreprintId({ value: Doi('10.48550/arxiv.2402.04845') }),
+  title: {
+    language: 'en',
+    text: rawHtml('AlphaFold Meets Flow Matching for Generating Protein Ensembles'),
+  },
+})
+
+const prereviewOfAWithdrawnPreprint = new Prereviews.RecentPreprintPrereview({
+  ...prereview1,
+  club: undefined,
+  preprint: withdrawnPreprint,
+})
+
+const prereviewOfAWithdrawnPreprintWithATitle = new Prereviews.RecentPreprintPrereview({
+  ...prereview1,
+  id: 11062554,
+  club: undefined,
+  preprint: withdrawnPreprintWithATitle,
 })

@@ -1,9 +1,14 @@
 import { Option } from 'effect'
 import * as Datasets from '../../src/Domain/Datasets/index.ts'
-import { AvailablePreprint, NoLongerAvailablePreprint } from '../../src/Domain/PreprintReviews/index.ts'
+import {
+  AvailablePreprint,
+  NoLongerAvailablePreprint,
+  WithdrawnPreprint,
+} from '../../src/Domain/PreprintReviews/index.ts'
 import {
   ArxivPreprintId,
   EdarxivPreprintId,
+  PsyarxivPreprintId,
   ScieloPreprintId,
   ZenodoOrAfricarxivPreprintId,
 } from '../../src/Domain/Preprints/index.ts'
@@ -41,6 +46,25 @@ test('content looks right with a preprint that’s no longer available', async (
       recentPrereviews: [
         prereviewOfAPreprintThatIsNoLongerAvailable,
         prereviewInAClubOfAPreprintThatIsNoLongerAvailable,
+      ],
+    },
+    DefaultLocale,
+  )
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right with a withdrawn preprint', async ({ showPage }) => {
+  const response = createPage(
+    {
+      currentPage: 1,
+      totalPages: 3,
+      recentPrereviews: [
+        prereviewOfAWithdrawnPreprint,
+        prereviewOfAWithdrawnPreprintWithATitle,
+        prereviewInAClubOfAWithdrawnPreprint,
       ],
     },
     DefaultLocale,
@@ -286,4 +310,34 @@ const prereviewOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprin
 const prereviewInAClubOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprintPrereview({
   ...recentPrereview2,
   preprint: preprintThatIsNoLongerAvailable,
+})
+
+const withdrawnPreprint = new WithdrawnPreprint({
+  id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }),
+})
+
+const withdrawnPreprintWithATitle = new WithdrawnPreprint({
+  id: new ArxivPreprintId({ value: Doi('10.48550/arxiv.2402.04845') }),
+  title: {
+    language: 'en',
+    text: rawHtml('AlphaFold Meets Flow Matching for Generating Protein Ensembles'),
+  },
+})
+
+const prereviewOfAWithdrawnPreprint = new Prereviews.RecentPreprintPrereview({
+  ...recentPrereview1,
+  club: undefined,
+  preprint: withdrawnPreprint,
+})
+
+const prereviewOfAWithdrawnPreprintWithATitle = new Prereviews.RecentPreprintPrereview({
+  ...recentPrereview1,
+  id: 11062554,
+  club: undefined,
+  preprint: withdrawnPreprintWithATitle,
+})
+
+const prereviewInAClubOfAWithdrawnPreprint = new Prereviews.RecentPreprintPrereview({
+  ...recentPrereview2,
+  preprint: withdrawnPreprint,
 })

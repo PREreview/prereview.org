@@ -10,6 +10,7 @@ import {
   PrereviewIsUnavailable,
   type AvailablePreprint,
   type NoLongerAvailablePreprint,
+  type WithdrawnPreprint,
 } from './GetPublishedPreprintReview/index.ts'
 
 export class Prereview extends Data.TaggedClass('Prereview')<{
@@ -24,7 +25,7 @@ export class Prereview extends Data.TaggedClass('Prereview')<{
   language?: LanguageCode
   license: 'CC0-1.0' | 'CC-BY-4.0'
   published: Temporal.PlainDate
-  preprint: AvailablePreprint | NoLongerAvailablePreprint
+  preprint: AvailablePreprint | NoLongerAvailablePreprint | WithdrawnPreprint
   live: boolean
   requested: boolean
   structured: boolean

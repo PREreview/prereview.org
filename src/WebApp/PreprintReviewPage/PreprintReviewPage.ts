@@ -35,6 +35,7 @@ export const createPreprintReviewPage = ({
         AvailablePreprint: preprint =>
           t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: preprint.title }),
         NoLongerAvailablePreprint: () => titleForAPreprintThatIsNoLongerAvailable(review.structured),
+        WithdrawnPreprint: () => titleForAPreprintThatIsNoLongerAvailable(review.structured),
       }),
     ),
     description: plainText(
@@ -69,6 +70,7 @@ export const createPreprintReviewPage = ({
         AvailablePreprint: preprint =>
           html`<a href="${preprint.url.href}" class="forward">${t('readPreprintLink')()}</a>`,
         NoLongerAvailablePreprint: () => '',
+        WithdrawnPreprint: () => '',
       })}
     `,
     main: html`
@@ -88,6 +90,10 @@ export const createPreprintReviewPage = ({
                 preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
               }),
             NoLongerAvailablePreprint: () =>
+              html`<span ${languageAttributesFor('en')}
+                >${titleForAPreprintThatIsNoLongerAvailable(review.structured)}</span
+              >`,
+            WithdrawnPreprint: () =>
               html`<span ${languageAttributesFor('en')}
                 >${titleForAPreprintThatIsNoLongerAvailable(review.structured)}</span
               >`,

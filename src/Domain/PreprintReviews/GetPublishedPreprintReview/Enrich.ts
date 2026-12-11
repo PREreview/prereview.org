@@ -4,7 +4,7 @@ import type { Queries } from '../../Events/index.ts'
 import { Preprints } from '../../Preprints/index.ts'
 import { Prereviewers, type UnableToGetPersona } from '../../Prereviewers/index.ts'
 import type { PublishedPreprintReviewDetails } from './Query.ts'
-import { AvailablePreprint, NoLongerAvailablePreprint, PublishedPreprintReview } from './Types.ts'
+import { AvailablePreprint, NoLongerAvailablePreprint, PublishedPreprintReview, WithdrawnPreprint } from './Types.ts'
 import type { WasAReviewRequested } from './WasAReviewRequested.ts'
 
 export const Enrich = (wasAReviewRequested: Queries.FromStatefulQuery<typeof WasAReviewRequested>) =>
@@ -26,7 +26,7 @@ export const Enrich = (wasAReviewRequested: Queries.FromStatefulQuery<typeof Was
                   title: preprint.title.text,
                   language: preprint.title.language,
                 }),
-              WithdrawnPreprint: preprint => new NoLongerAvailablePreprint({ id: preprint.id }),
+              WithdrawnPreprint: preprint => new WithdrawnPreprint({ id: preprint.id, title: preprint.title }),
             }),
           ),
           Effect.catchTag('PreprintIsNotFound', () =>

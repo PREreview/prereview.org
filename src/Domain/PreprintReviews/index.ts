@@ -8,6 +8,7 @@ export {
   PrereviewIsNotFound,
   PrereviewIsUnavailable,
   PrereviewWasRemoved,
+  WithdrawnPreprint,
 } from './GetPublishedPreprintReview/index.ts'
 export * from './legacy-completed-form.ts'
 export * from './legacy-form.ts'

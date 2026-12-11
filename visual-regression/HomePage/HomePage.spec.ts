@@ -1,10 +1,15 @@
 import { Option } from 'effect'
 import * as Datasets from '../../src/Domain/Datasets/index.ts'
-import { AvailablePreprint, NoLongerAvailablePreprint } from '../../src/Domain/PreprintReviews/index.ts'
+import {
+  AvailablePreprint,
+  NoLongerAvailablePreprint,
+  WithdrawnPreprint,
+} from '../../src/Domain/PreprintReviews/index.ts'
 import {
   ArxivPreprintId,
   BiorxivPreprintId,
   EdarxivPreprintId,
+  PsyarxivPreprintId,
   ScieloPreprintId,
   ZenodoOrAfricarxivPreprintId,
 } from '../../src/Domain/Preprints/index.ts'
@@ -41,6 +46,30 @@ test('content looks right', async ({ showPage, baseURL }) => {
 test('content looks right with a preprint that’s no longer available', async ({ showPage, baseURL }) => {
   const response = createPage({
     recentPrereviews: [prereviewOfAPreprintThatIsNoLongerAvailable, prereviewInAClubOfAPreprintThatIsNoLongerAvailable],
+    recentReviewRequests: [
+      recentReviewRequest1,
+      recentReviewRequest2,
+      recentReviewRequest3,
+      recentReviewRequest4,
+      recentReviewRequest5,
+    ],
+    statistics,
+    locale: DefaultLocale,
+    publicUrl: new URL(baseURL),
+  })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right with a withdrawn preprint', async ({ showPage, baseURL }) => {
+  const response = createPage({
+    recentPrereviews: [
+      prereviewOfAWithdrawnPreprint,
+      prereviewOfAWithdrawnPreprintWithATitle,
+      prereviewInAClubOfAWithdrawnPreprint,
+    ],
     recentReviewRequests: [
       recentReviewRequest1,
       recentReviewRequest2,
@@ -281,4 +310,34 @@ const prereviewOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprin
 const prereviewInAClubOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprintPrereview({
   ...recentPrereview2,
   preprint: preprintThatIsNoLongerAvailable,
+})
+
+const withdrawnPreprint = new WithdrawnPreprint({
+  id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }),
+})
+
+const withdrawnPreprintWithATitle = new WithdrawnPreprint({
+  id: new ArxivPreprintId({ value: Doi('10.48550/arxiv.2402.04845') }),
+  title: {
+    language: 'en',
+    text: rawHtml('AlphaFold Meets Flow Matching for Generating Protein Ensembles'),
+  },
+})
+
+const prereviewOfAWithdrawnPreprint = new Prereviews.RecentPreprintPrereview({
+  ...recentPrereview1,
+  club: undefined,
+  preprint: withdrawnPreprint,
+})
+
+const prereviewOfAWithdrawnPreprintWithATitle = new Prereviews.RecentPreprintPrereview({
+  ...recentPrereview1,
+  id: 11062554,
+  club: undefined,
+  preprint: withdrawnPreprintWithATitle,
+})
+
+const prereviewInAClubOfAWithdrawnPreprint = new Prereviews.RecentPreprintPrereview({
+  ...recentPrereview2,
+  preprint: withdrawnPreprint,
 })

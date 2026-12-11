@@ -24,7 +24,7 @@ export class PublishedPreprintReview extends Data.TaggedClass('PublishedPreprint
   language?: LanguageCode
   license: 'CC0-1.0' | 'CC-BY-4.0'
   published: Temporal.Instant | Temporal.PlainDate
-  preprint: AvailablePreprint | NoLongerAvailablePreprint
+  preprint: AvailablePreprint | NoLongerAvailablePreprint | WithdrawnPreprint
   live: boolean
   requested: boolean
   topics: ReadonlyArray<TopicId>
@@ -40,6 +40,14 @@ export class AvailablePreprint extends Data.TaggedClass('AvailablePreprint')<{
 
 export class NoLongerAvailablePreprint extends Data.TaggedClass('NoLongerAvailablePreprint')<{
   id: IndeterminatePreprintId
+}> {}
+
+export class WithdrawnPreprint extends Data.TaggedClass('WithdrawnPreprint')<{
+  id: PreprintId
+  title?: {
+    language: LanguageCode
+    text: Html
+  }
 }> {}
 
 export class PrereviewIsNotFound extends Data.TaggedError('PrereviewIsNotFound') {}

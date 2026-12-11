@@ -1,4 +1,4 @@
-import { Array, flow, identity, Match, pipe, Struct } from 'effect'
+import { Array, flow, identity, Match, pipe, Struct, UndefinedOr } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as Datasets from '../../Domain/Datasets/index.ts'
 import * as Preprints from '../../Domain/Preprints/index.ts'
@@ -141,6 +141,19 @@ export const createPage = ({
                               html`<span ${languageAttributesFor('en')}
                                 >PREreview of a preprint that’s no longer available</span
                               >`,
+                            WithdrawnPreprint: preprint =>
+                              UndefinedOr.match(preprint.title, {
+                                onUndefined: () =>
+                                  html`<span ${languageAttributesFor('en')}>PREreview of a withdrawn preprint</span>`,
+                                onDefined: title =>
+                                  translate(
+                                    locale,
+                                    'reviews-list',
+                                    'reviewTitle',
+                                  )({
+                                    preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                                  }),
+                              }),
                           })}
                         </h3>
 
@@ -243,6 +256,108 @@ export const createPage = ({
                                     )}
                                     reviewed a preprint that’s no longer available</span
                                   >`,
+                            WithdrawnPreprint: preprint =>
+                              UndefinedOr.match(preprint.title, {
+                                onUndefined: () =>
+                                  prereview.club
+                                    ? html`<span ${languageAttributesFor('en')}
+                                        >${pipe(
+                                      prereview.reviewers.named,
+                                      Array.appendAll(
+                                        prereview.reviewers.anonymous > 0
+                                          ? [
+                                              translate(
+                                                locale,
+                                                'reviews-list',
+                                                'otherAuthors',
+                                              )({ number: prereview.reviewers.anonymous }),
+                                            ]
+                                          : [],
+                                      ),
+                                      formatList(locale),
+                                    )}
+                                        of
+                                        ${html`<b ${languageAttributesFor(prereview.club.language)}
+                                      >${prereview.club.name}</b
+                                    >`}
+                                        reviewed a withdrawn preprint</span
+                                      >`
+                                    : html`<span ${languageAttributesFor('en')}
+                                        >${pipe(
+                                      prereview.reviewers.named,
+                                      Array.appendAll(
+                                        prereview.reviewers.anonymous > 0
+                                          ? [
+                                              translate(
+                                                locale,
+                                                'reviews-list',
+                                                'otherAuthors',
+                                              )({ number: prereview.reviewers.anonymous }),
+                                            ]
+                                          : [],
+                                      ),
+                                      formatList(locale),
+                                    )}
+                                        reviewed a withdrawn preprint</span
+                                      >`,
+                                onDefined: title =>
+                                  prereview.club
+                                    ? translate(
+                                        locale,
+                                        'reviews-list',
+                                        'clubReviewText',
+                                      )({
+                                        club: html`<b ${languageAttributesFor(prereview.club.language)}
+                                          >${prereview.club.name}</b
+                                        >`,
+                                        numberOfReviewers:
+                                          prereview.reviewers.named.length + prereview.reviewers.anonymous,
+                                        reviewers: pipe(
+                                          prereview.reviewers.named,
+                                          Array.appendAll(
+                                            prereview.reviewers.anonymous > 0
+                                              ? [
+                                                  translate(
+                                                    locale,
+                                                    'reviews-list',
+                                                    'otherAuthors',
+                                                  )({ number: prereview.reviewers.anonymous }),
+                                                ]
+                                              : [],
+                                          ),
+                                          formatList(locale),
+                                        ),
+                                        preprint: html`<cite ${languageAttributesFor(title.language)}
+                                          >${title.text}</cite
+                                        >`,
+                                      })
+                                    : translate(
+                                        locale,
+                                        'reviews-list',
+                                        'reviewText',
+                                      )({
+                                        numberOfReviewers:
+                                          prereview.reviewers.named.length + prereview.reviewers.anonymous,
+                                        reviewers: pipe(
+                                          prereview.reviewers.named,
+                                          Array.appendAll(
+                                            prereview.reviewers.anonymous > 0
+                                              ? [
+                                                  translate(
+                                                    locale,
+                                                    'reviews-list',
+                                                    'otherAuthors',
+                                                  )({ number: prereview.reviewers.anonymous }),
+                                                ]
+                                              : [],
+                                          ),
+                                          formatList(locale),
+                                        ),
+                                        preprint: html`<cite ${languageAttributesFor(title.language)}
+                                          >${title.text}</cite
+                                        >`,
+                                      }),
+                              }),
                           })}
                         </a>
 
@@ -267,6 +382,10 @@ export const createPage = ({
                               <dd>${Preprints.getServerName(preprint.id)}</dd>
                             `,
                             NoLongerAvailablePreprint: () => '',
+                            WithdrawnPreprint: preprint => html`
+                              <dt>${translate(locale, 'reviews-list', 'reviewServer')()}</dt>
+                              <dd>${Preprints.getServerName(preprint.id)}</dd>
+                            `,
                           })}
                         </dl>
                       </article>

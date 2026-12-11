@@ -14,6 +14,7 @@ import {
   Schema,
   Struct,
   type Types,
+  UndefinedOr,
 } from 'effect'
 import slugify from 'slugify'
 import { Locale } from '../../Context.ts'
@@ -282,6 +283,104 @@ const EmbeddedEntryToHtml = Match.typeTags<
                               )}
                               reviewed a preprint that’s no longer available</span
                             >`,
+                      WithdrawnPreprint: preprint =>
+                        UndefinedOr.match(preprint.title, {
+                          onUndefined: () =>
+                            prereview.club
+                              ? html`<span ${languageAttributesFor('en')}
+                                  >${pipe(
+                                prereview.reviewers.named,
+                                Array.appendAll(
+                                  prereview.reviewers.anonymous > 0
+                                    ? [
+                                        translate(
+                                          locale,
+                                          'reviews-list',
+                                          'otherAuthors',
+                                        )({ number: prereview.reviewers.anonymous }),
+                                      ]
+                                    : [],
+                                ),
+                                Array.map(name => html`<b dir="auto">${name}</b>`),
+                                formatList(locale),
+                              )}
+                                  of
+                                  ${html`<b ${languageAttributesFor(prereview.club.language)}>${prereview.club.name}</b>`}
+                                  reviewed a withdrawn preprint</span
+                                >`
+                              : html`<span ${languageAttributesFor('en')}
+                                  >${pipe(
+                                prereview.reviewers.named,
+                                Array.appendAll(
+                                  prereview.reviewers.anonymous > 0
+                                    ? [
+                                        translate(
+                                          locale,
+                                          'reviews-list',
+                                          'otherAuthors',
+                                        )({ number: prereview.reviewers.anonymous }),
+                                      ]
+                                    : [],
+                                ),
+                                Array.map(name => html`<b dir="auto">${name}</b>`),
+                                formatList(locale),
+                              )}
+                                  reviewed a withdrawn preprint</span
+                                >`,
+                          onDefined: title =>
+                            prereview.club
+                              ? translate(
+                                  locale,
+                                  'reviews-list',
+                                  'clubReviewText',
+                                )({
+                                  club: html`<b ${languageAttributesFor(prereview.club.language)}
+                                    >${prereview.club.name}</b
+                                  >`,
+                                  numberOfReviewers: prereview.reviewers.named.length + prereview.reviewers.anonymous,
+                                  reviewers: pipe(
+                                    prereview.reviewers.named,
+                                    Array.appendAll(
+                                      prereview.reviewers.anonymous > 0
+                                        ? [
+                                            translate(
+                                              locale,
+                                              'reviews-list',
+                                              'otherAuthors',
+                                            )({ number: prereview.reviewers.anonymous }),
+                                          ]
+                                        : [],
+                                    ),
+                                    Array.map(name => html`<b dir="auto">${name}</b>`),
+                                    formatList(locale),
+                                  ),
+                                  preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                                })
+                              : translate(
+                                  locale,
+                                  'reviews-list',
+                                  'reviewText',
+                                )({
+                                  numberOfReviewers: prereview.reviewers.named.length + prereview.reviewers.anonymous,
+                                  reviewers: pipe(
+                                    prereview.reviewers.named,
+                                    Array.appendAll(
+                                      prereview.reviewers.anonymous > 0
+                                        ? [
+                                            translate(
+                                              locale,
+                                              'reviews-list',
+                                              'otherAuthors',
+                                            )({ number: prereview.reviewers.anonymous }),
+                                          ]
+                                        : [],
+                                    ),
+                                    Array.map(name => html`<b dir="auto">${name}</b>`),
+                                    formatList(locale),
+                                  ),
+                                  preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                                }),
+                        }),
                     })}
                   </a>
 
@@ -304,6 +403,10 @@ const EmbeddedEntryToHtml = Match.typeTags<
                         <dd>${Preprints.getServerName(preprint.id)}</dd>
                       `,
                       NoLongerAvailablePreprint: () => '',
+                      WithdrawnPreprint: preprint => html`
+                        <dt>${translate(locale, 'reviews-list', 'reviewServer')()}</dt>
+                        <dd>${Preprints.getServerName(preprint.id)}</dd>
+                      `,
                     })}
                   </dl>
                 </article>

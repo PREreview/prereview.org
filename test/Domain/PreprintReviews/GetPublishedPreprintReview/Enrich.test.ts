@@ -6,6 +6,7 @@ import {
   AvailablePreprint,
   NoLongerAvailablePreprint,
   PublishedPreprintReview,
+  WithdrawnPreprint as WithdrawnPreprintOfAReview,
 } from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Types.ts'
 import {
   BiorxivOrMedrxivPreprintId,
@@ -144,7 +145,9 @@ describe('when the preprint has been withdrawn', () => {
       Effect.gen(function* () {
         const actual = yield* _.Enrich(() => Effect.succeed(false))(details)
 
-        expect(actual.preprint).toStrictEqual(new NoLongerAvailablePreprint({ id: preprint.id }))
+        expect(actual.preprint).toStrictEqual(
+          new WithdrawnPreprintOfAReview({ id: preprint.id, title: preprint.title }),
+        )
       }).pipe(
         Effect.provide([
           Layer.mock(Clubs, {}),
@@ -164,7 +167,7 @@ describe('when the preprint has been withdrawn', () => {
       Effect.gen(function* () {
         const actual = yield* _.Enrich(() => Effect.succeed(false))(details)
 
-        expect(actual.preprint).toStrictEqual(new NoLongerAvailablePreprint({ id: preprint.id }))
+        expect(actual.preprint).toStrictEqual(new WithdrawnPreprintOfAReview({ id: preprint.id }))
       }).pipe(
         Effect.provide([
           Layer.mock(Clubs, {}),
