@@ -1,5 +1,6 @@
 import { Option } from 'effect'
 import * as Datasets from '../../src/Domain/Datasets/index.ts'
+import { AvailablePreprint } from '../../src/Domain/PreprintReviews/index.ts'
 import {
   ArxivPreprintId,
   BiorxivPreprintId,
@@ -59,11 +60,12 @@ const recentPrereview1 = new Prereviews.RecentPreprintPrereview({
   published: Temporal.PlainDate.from('2024-04-25'),
   fields: ['16'],
   subfields: ['1607'],
-  preprint: {
+  preprint: new AvailablePreprint({
     id: new ArxivPreprintId({ value: Doi('10.48550/arxiv.2402.04845') }),
     language: 'en',
     title: rawHtml('AlphaFold Meets Flow Matching for Generating Protein Ensembles'),
-  },
+    url: new URL('https://doi.org/10.48550/arxiv.2402.04845'),
+  }),
 })
 
 const recentPrereview2 = new Prereviews.RecentPreprintPrereview({
@@ -78,11 +80,12 @@ const recentPrereview2 = new Prereviews.RecentPreprintPrereview({
   published: Temporal.PlainDate.from('2024-03-28'),
   fields: [],
   subfields: [],
-  preprint: {
+  preprint: new AvailablePreprint({
     id: new ScieloPreprintId({ value: Doi('10.1590/scielopreprints.7628') }),
     language: 'es',
     title: rawHtml('Grado de avance en Metas Sanitarias de salud bucal infantil en la Región del Maule'),
-  },
+    url: new URL('https://doi.org/10.1590/scielopreprints.7628'),
+  }),
 })
 
 const recentPrereview3 = new Prereviews.RecentPreprintPrereview({
@@ -112,11 +115,12 @@ const recentPrereview3 = new Prereviews.RecentPreprintPrereview({
   published: Temporal.PlainDate.from('2024-03-25'),
   fields: ['27'],
   subfields: ['2746'],
-  preprint: {
+  preprint: new AvailablePreprint({
     id: new EdarxivPreprintId({ value: Doi('10.35542/osf.io/hsnke') }),
     language: 'en',
     title: rawHtml('A population perspective on international students in Australian universities'),
-  },
+    url: new URL('https://doi.org/10.35542/osf.io/hsnke'),
+  }),
 })
 
 const recentPrereview4 = new Prereviews.RecentDatasetPrereview({

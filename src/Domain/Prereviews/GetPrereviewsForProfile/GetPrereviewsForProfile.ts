@@ -97,11 +97,7 @@ const getRecentPreprintPrereview = flow(
         published: prereview.published,
         fields: Array.dedupe(Array.map(prereview.topics ?? [], getTopicField)),
         subfields: Array.dedupe(Array.map(prereview.topics ?? [], getTopicSubfield)),
-        preprint: {
-          id: prereview.preprint.id,
-          language: prereview.preprint.language,
-          title: prereview.preprint.title,
-        },
+        preprint: prereview.preprint,
       }),
   ),
 )

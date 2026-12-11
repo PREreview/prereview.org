@@ -24,7 +24,7 @@ describe('ClubProfilePage', () => {
             published: fc.plainDate(),
             fields: fc.array(fc.fieldId()),
             subfields: fc.array(fc.subfieldId()),
-            preprint: fc.preprintTitle(),
+            preprint: fc.availablePreprint(),
           })
           .map(args => new Prereviews.RecentPreprintPrereview(args)),
       ),

@@ -7,7 +7,7 @@ import type { Name } from '../../types/Name.ts'
 import type { SubfieldId } from '../../types/subfield.ts'
 import type { ClubName } from '../Clubs/index.ts'
 import type * as Datasets from '../Datasets/index.ts'
-import type * as Preprints from '../Preprints/index.ts'
+import type * as PreprintReviews from '../PreprintReviews/index.ts'
 import type * as Prereviewers from '../Prereviewers/index.ts'
 
 export interface RecentPrereviews {
@@ -28,7 +28,7 @@ export class RecentPreprintPrereview extends Data.TaggedClass('RecentPreprintPre
   published: Temporal.PlainDate
   fields: ReadonlyArray<FieldId>
   subfields: ReadonlyArray<SubfieldId>
-  preprint: Preprints.PreprintTitle
+  preprint: PreprintReviews.AvailablePreprint
 }> {}
 
 export class RecentDatasetPrereview extends Data.TaggedClass('RecentDatasetPrereview')<{

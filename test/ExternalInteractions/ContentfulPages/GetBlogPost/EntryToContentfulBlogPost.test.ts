@@ -2,6 +2,7 @@ import { NodeFileSystem } from '@effect/platform-node'
 import { assertEquals } from '@effect/vitest/utils'
 import { Array, Effect, FileSystem, HashSet, Layer, pipe, Schema, Struct } from 'effect'
 import { Locale } from '../../../../src/Context.ts'
+import * as PreprintReviews from '../../../../src/Domain/PreprintReviews/index.ts'
 import { BiorxivPreprintId } from '../../../../src/Domain/Preprints/index.ts'
 import * as Prereviews from '../../../../src/Domain/Prereviews/index.ts'
 import { Contentful, Entries, LinkContext, UsePreviewApi } from '../../../../src/ExternalApis/Contentful/index.ts'
@@ -2224,11 +2225,12 @@ it.effect.each<{
                   published: Temporal.PlainDate.from('2023-07-28'),
                   fields: ['13'],
                   subfields: ['1310'],
-                  preprint: {
+                  preprint: new PreprintReviews.AvailablePreprint({
                     id: new BiorxivPreprintId({ value: Doi('10.1101/2023.07.20.549883') }),
                     language: 'en',
                     title: rawHtml(`Preprint reviewed by ${id}`),
-                  },
+                    url: new URL('https://www.biorxiv.org/content/10.1101/2023.07.20.549883'),
+                  }),
                 }),
               )
             : new Prereviews.PrereviewIsNotFound(),

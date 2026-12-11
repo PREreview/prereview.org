@@ -15,7 +15,7 @@ export const localPrereview = (): fc.Arbitrary<Prereview> =>
           published: fc.plainDate(),
           fields: fc.array(fc.fieldId()),
           subfields: fc.array(fc.subfieldId()),
-          preprint: fc.preprintTitle(),
+          preprint: fc.availablePreprint(),
         },
         { requiredKeys: ['id', 'reviewers', 'published', 'fields', 'subfields', 'preprint'] },
       )

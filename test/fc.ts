@@ -1795,6 +1795,16 @@ export const preprintTitle = ({ id }: { id?: fc.Arbitrary<PreprintId> } = {}): f
     title: html(),
   })
 
+export const availablePreprint = (): fc.Arbitrary<AvailablePreprint> =>
+  fc
+    .record({
+      id: preprintId(),
+      language: languageCode(),
+      title: html(),
+      url: url(),
+    })
+    .map(args => new AvailablePreprint(args))
+
 export const dataset = (): fc.Arbitrary<Datasets.Dataset> =>
   fc
     .record(
