@@ -1,7 +1,7 @@
 import { Array, Effect, Option, pipe } from 'effect'
 import { Locale } from '../../Context.ts'
 import * as PreprintReviews from '../../Domain/PreprintReviews/index.ts'
-import { getPreprint, type IndeterminatePreprintId } from '../../Domain/Preprints/index.ts'
+import { getPreprint, type IndeterminatePreprintId, requireNotWithdrawn } from '../../Domain/Preprints/index.ts'
 import { PageNotFound } from '../PageNotFound/index.ts'
 import { createFailureMessage } from './FailureMessage.ts'
 import {
@@ -15,6 +15,7 @@ export const PreprintReviewsPage = Effect.fn('PreprintReviewsPage')(
 
     const preprint = yield* pipe(
       getPreprint(id),
+      Effect.flatMap(requireNotWithdrawn),
       Effect.map(Option.some),
       Effect.catchTag('PreprintIsNotFound', () => Effect.succeedNone),
     )

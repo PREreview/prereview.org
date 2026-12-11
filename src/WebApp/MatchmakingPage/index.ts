@@ -1,6 +1,6 @@
 import { Array, Effect, Filter, Option, pipe, Struct } from 'effect'
 import { UrlParams } from 'effect/http'
-import { Preprints } from '../../Domain/Preprints/index.ts'
+import { Preprints, requireNotWithdrawn } from '../../Domain/Preprints/index.ts'
 import { type MatchmakingInputWork, Embeddings } from '../../Embeddings/index.ts'
 import { OpenAlexWorks } from '../../ExternalInteractions/OpenAlexWorks/index.ts'
 import * as Doi from '../../types/Doi.ts'
@@ -40,7 +40,7 @@ export const MatchmakingSubmission = Effect.fn('MatchmakingSubmission')(
     const matchedWorks = yield* Effect.forEach(
       matches,
       Effect.fnUntraced(function* (match) {
-        const preprint = yield* preprints.getPreprint(match.preprintId)
+        const preprint = yield* Effect.flatMap(preprints.getPreprint(match.preprintId), requireNotWithdrawn)
         return { ...preprint, requested: PlainDate.from(match.latestRequest.toZonedDateTimeISO('UTC').toPlainDate()) }
       }),
     )

@@ -17,7 +17,7 @@ export const GetCategories = (preprintId: Preprints.PreprintIdWithDoi) =>
 const GetCategoriesFromText = (preprintId: Preprints.PreprintIdWithDoi) =>
   pipe(
     Effect.logInfo('Work not found in OpenAlex; getting categories from its text'),
-    Effect.andThen(Preprints.getPreprint(preprintId)),
+    Effect.andThen(Effect.flatMap(Preprints.getPreprint(preprintId), Preprints.requireNotWithdrawn)),
     Effect.map(TextFromWork),
     Effect.andThen(
       Option.match({

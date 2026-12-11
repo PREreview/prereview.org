@@ -1,7 +1,7 @@
 import { Effect, pipe, Struct, UndefinedOr } from 'effect'
 import { Clubs } from '../../Clubs/index.ts'
 import type { Queries } from '../../Events/index.ts'
-import { Preprints } from '../../Preprints/index.ts'
+import { Preprints, requireNotWithdrawn } from '../../Preprints/index.ts'
 import { Prereviewers, type UnableToGetPersona } from '../../Prereviewers/index.ts'
 import type { PublishedPreprintReviewDetails } from './Query.ts'
 import { AvailablePreprint, NoLongerAvailablePreprint, PublishedPreprintReview } from './Types.ts'
@@ -17,6 +17,7 @@ export const Enrich = (wasAReviewRequested: Queries.FromStatefulQuery<typeof Was
       {
         preprint: pipe(
           preprints.getPreprint(publishedPreprintReview.preprintId),
+          Effect.flatMap(requireNotWithdrawn),
           Effect.map(
             preprint =>
               new AvailablePreprint({

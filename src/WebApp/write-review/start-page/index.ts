@@ -1,9 +1,14 @@
-import { flow, Match, pipe } from 'effect'
+import { Effect, flow, Match, pipe } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import { type FormStore, getForm } from '../../../Domain/PreprintReviews/index.ts'
-import { getPreprint, type IndeterminatePreprintId, type Preprints } from '../../../Domain/Preprints/index.ts'
+import {
+  getPreprint,
+  type IndeterminatePreprintId,
+  type Preprints,
+  requireNotWithdrawn,
+} from '../../../Domain/Preprints/index.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import { writeReviewReviewTypeMatch, writeReviewStartMatch } from '../../../routes.ts'
@@ -27,7 +32,7 @@ export const writeReviewStart = ({
   PageResponse | RedirectResponse | LogInResponse
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(getPreprint(id)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprint(id), requireNotWithdrawn)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),

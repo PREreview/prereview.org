@@ -11,7 +11,10 @@ export class Preprints extends Context.Service<
   {
     getPreprint: (
       id: IndeterminatePreprintId,
-    ) => Effect.Effect<Preprint.Preprint, Preprint.PreprintIsNotFound | Preprint.PreprintIsUnavailable>
+    ) => Effect.Effect<
+      Preprint.Preprint | Preprint.WithdrawnPreprint,
+      Preprint.PreprintIsNotFound | Preprint.PreprintIsUnavailable
+    >
     getPreprintId: (
       id: IndeterminatePreprintId,
     ) => Effect.Effect<PreprintId, Preprint.NotAPreprint | Preprint.PreprintIsNotFound | Preprint.PreprintIsUnavailable>

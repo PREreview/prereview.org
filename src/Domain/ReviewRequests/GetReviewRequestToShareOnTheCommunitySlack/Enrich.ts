@@ -1,6 +1,6 @@
 import { Effect, Match } from 'effect'
 import { Datasets } from '../../Datasets/index.ts'
-import { Preprints } from '../../Preprints/index.ts'
+import { Preprints, requireNotWithdrawn } from '../../Preprints/index.ts'
 import { getPersonaName, Prereviewers } from '../../Prereviewers/index.ts'
 import type { ReviewRequestToShareOnTheCommunitySlackDetails } from './Query.ts'
 import type { ReviewRequestToShareOnTheCommunitySlack } from './Types.ts'
@@ -19,7 +19,10 @@ export const Enrich = Effect.fn('ReviewRequests.getReviewRequestToShareOnTheComm
   return yield* Match.valueTags(details, {
     ReviewRequestForAPreprintToShare: details =>
       Effect.map(
-        Effect.all({ author, preprint: preprints.getPreprint(details.preprintId) }, { concurrency: 'unbounded' }),
+        Effect.all(
+          { author, preprint: Effect.flatMap(preprints.getPreprint(details.preprintId), requireNotWithdrawn) },
+          { concurrency: 'unbounded' },
+        ),
         ({ author, preprint }): ReviewRequestToShareOnTheCommunitySlack => ({
           _tag: 'ReviewRequestForAPreprintToShare',
           author,

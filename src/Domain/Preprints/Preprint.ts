@@ -1,4 +1,4 @@
-import { type Array, Data, Schema } from 'effect'
+import { type Array, Data, Effect, pipe, Schema } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { Html } from '../../html.ts'
 import type { PartialDate } from '../../time.ts'
@@ -58,3 +58,15 @@ export class PreprintIsNotFound extends Schema.TaggedError<PreprintIsNotFound>()
 export class PreprintIsUnavailable extends Data.TaggedError('PreprintIsUnavailable')<{ cause?: unknown }> {}
 
 export const { Preprint, WithdrawnPreprint } = Data.taggedEnum<Preprint | WithdrawnPreprint>()
+
+// For uses that need a preprint that hasn't been withdrawn: they fail as if the preprint were unavailable.
+export const requireNotWithdrawn = (
+  preprint: Preprint | WithdrawnPreprint,
+): Effect.Effect<Preprint, PreprintIsUnavailable> =>
+  preprint._tag === 'Preprint'
+    ? Effect.succeed(preprint)
+    : pipe(
+        Effect.logError('Unable to use a preprint that has been withdrawn'),
+        Effect.annotateLogs({ preprint: preprint.id }),
+        Effect.andThen(new PreprintIsUnavailable({ cause: preprint })),
+      )
