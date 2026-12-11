@@ -82,7 +82,7 @@ import {
   OsfPreprintId,
   OsfPreprintsPreprintId,
   PhilsciPreprintId,
-  type Preprint,
+  Preprint,
   type PreprintId,
   type PreprintIdWithDoi,
   type PreprintTitle,
@@ -1761,33 +1761,35 @@ export const email = (): fc.Arbitrary<Nodemailer.Email> =>
   })
 
 export const preprint = ({ authors }: { authors?: Arbitrary<Preprint['authors']> } = {}): fc.Arbitrary<Preprint> =>
-  fc.record(
-    {
-      abstract: fc.record({
-        language: languageCode(),
-        text: html(),
-      }),
-      authors:
-        authors ??
-        nonEmptyArray(
-          fc.record(
-            {
-              name: name(),
-              orcid: orcidId(),
-            },
-            { requiredKeys: ['name'] },
+  fc
+    .record(
+      {
+        abstract: fc.record({
+          language: languageCode(),
+          text: html(),
+        }),
+        authors:
+          authors ??
+          nonEmptyArray(
+            fc.record(
+              {
+                name: name(),
+                orcid: orcidId(),
+              },
+              { requiredKeys: ['name'] },
+            ),
           ),
-        ),
-      id: preprintId(),
-      posted: plainDate(),
-      title: fc.record({
-        language: languageCode(),
-        text: html(),
-      }),
-      url: url(),
-    },
-    { requiredKeys: ['authors', 'id', 'posted', 'title', 'url'] },
-  )
+        id: preprintId(),
+        posted: plainDate(),
+        title: fc.record({
+          language: languageCode(),
+          text: html(),
+        }),
+        url: url(),
+      },
+      { requiredKeys: ['authors', 'id', 'posted', 'title', 'url'] },
+    )
+    .map(args => Preprint(args))
 
 export const preprintTitle = ({ id }: { id?: fc.Arbitrary<PreprintId> } = {}): fc.Arbitrary<PreprintTitle> =>
   fc.record({
