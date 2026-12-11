@@ -1146,6 +1146,25 @@ it.effect.each([
       title: { language: 'en', text: rawHtml('Surface waves on the dawn and dusk flanks of Jupiter’s magnetopause') },
     }),
   },
+  {
+    response: 'ssrn-retracted.json',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          '<p>Steganographers agree that highly-available theory are an interesting new topic in the field of cryptoanalysis, and end-users concur. In our research, we prove the visualization of model checking, which embodies the compelling principles of steganography [5]. Here, we confirm that RAID and symmetric encryption can cooperate to answer this quagmire.</p>',
+        ),
+      },
+      authors: [
+        { name: Name('Cesare Cavalcanti') },
+        { name: Name('Michael Beyer') },
+        { name: Name('Stefan Goldschmidt') },
+      ],
+      id: new SsrnPreprintId({ value: Doi('10.2139/ssrn.2287453') }),
+      posted: 2013,
+      title: { language: 'en', text: rawHtml('Visualizing Simulated Annealing Using Empathic Symmetries') },
+    }),
+  },
 ])('turns a Crossref work response into a preprint ($response)', ({ response, expected }) =>
   Effect.gen(function* () {
     const actual = yield* pipe(

@@ -77,7 +77,7 @@ export const workToPreprint: (
 
   const workLanguage = Iso639.isIso6391(work.language) ? work.language : undefined
 
-  const withdrawnTitle = getWithdrawnTitle(work.title)
+  const withdrawnTitle = getWithdrawnTitle(work)
 
   if (withdrawnTitle !== undefined) {
     return Preprints.WithdrawnPreprint({
@@ -112,19 +112,32 @@ export const workToPreprint: (
 const withdrawnTitlePrefix =
   /^\s*(?:\[(?:WITHDRAWN|Withdrawn)\]\s*|(?:WITHDRAWN|Withdrawn|REMOVED|RETRACTED)\s*(?::\s*|$))/
 
-const getWithdrawnTitle = (title: Crossref.Work['title']): { title: string | undefined } | undefined =>
-  pipe(
-    Array.head(title),
-    Option.filter(title => withdrawnTitlePrefix.test(title)),
-    Option.map(title => ({
+// Crossref records notices of updates, including Retraction Watch's data.
+const withdrawalUpdateTypes: ReadonlyArray<string> = ['removal', 'retraction', 'withdrawal']
+
+const hasANoticeOfWithdrawal = (updatedBy: Crossref.Work['updated-by']): boolean =>
+  Array.some(updatedBy ?? [], ({ type }) => Array.contains(withdrawalUpdateTypes, type))
+
+const getWithdrawnTitle = (work: Crossref.Work): { title: string | undefined } | undefined => {
+  const title = Array.head(work.title)
+
+  if (Option.exists(title, title => withdrawnTitlePrefix.test(title))) {
+    return {
       title: pipe(
-        title.replace(withdrawnTitlePrefix, '').trim(),
-        Option.liftPredicate(String.isNonEmpty),
+        title,
+        Option.map(title => title.replace(withdrawnTitlePrefix, '').trim()),
+        Option.filter(String.isNonEmpty),
         Option.getOrUndefined,
       ),
-    })),
-    Option.getOrUndefined,
-  )
+    }
+  }
+
+  if (hasANoticeOfWithdrawal(work['updated-by'])) {
+    return { title: Option.getOrUndefined(title) }
+  }
+
+  return undefined
+}
 
 const ensureIsAPreprint = (work: Crossref.Work): Result.Result<void, Preprints.NotAPreprint> =>
   work.type === 'posted-content' && work.subtype === 'preprint'

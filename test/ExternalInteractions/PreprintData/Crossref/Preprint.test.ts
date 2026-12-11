@@ -79,6 +79,39 @@ describe('workToPreprint', () => {
     }).pipe(Effect.provide(LanguageDetection.layerCld)),
   )
 
+  it.effect.prop(
+    'a notice that it has been withdrawn',
+    [fc.constantFrom('retraction', 'removal', 'withdrawal')],
+    ([type]) =>
+      Effect.gen(function* () {
+        const work = new Crossref.Work({
+          ...stubWork,
+          'updated-by': [{ type }],
+        })
+
+        const actual = yield* _.workToPreprint(work)
+
+        expect(actual._tag).toStrictEqual('WithdrawnPreprint')
+        expect(actual.title?.text.toString()).toStrictEqual(stubWork.title[0])
+      }).pipe(Effect.provide(LanguageDetection.layerCld)),
+  )
+
+  it.effect.prop(
+    'a notice of another update',
+    [fc.constantFrom('correction', 'erratum', 'expression_of_concern', 'new_version')],
+    ([type]) =>
+      Effect.gen(function* () {
+        const work = new Crossref.Work({
+          ...stubWork,
+          'updated-by': [{ type }],
+        })
+
+        const actual = yield* _.workToPreprint(work)
+
+        expect(actual._tag).toStrictEqual('Preprint')
+      }).pipe(Effect.provide(LanguageDetection.layerCld)),
+  )
+
   it.effect('no title', () =>
     Effect.gen(function* () {
       const work = new Crossref.Work({
