@@ -8,7 +8,7 @@ import { workToPreprint } from './WorkToPreprint.ts'
 export const getPreprintFromOpenAlex = (
   id: Preprints.IndeterminatePreprintIdWithDoi,
 ): Effect.Effect<
-  Preprints.Preprint,
+  Preprints.Preprint | Preprints.WithdrawnPreprint,
   Preprints.NotAPreprint | Preprints.PreprintIsNotFound | Preprints.PreprintIsUnavailable,
   OpenAlex.OpenAlex | LanguageDetection.LanguageDetection
 > =>

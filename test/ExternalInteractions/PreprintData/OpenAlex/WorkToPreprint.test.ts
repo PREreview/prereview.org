@@ -24,6 +24,7 @@ import {
   SsrnPreprintId,
   TechrxivPreprintId,
   VerixivPreprintId,
+  WithdrawnPreprint,
   ZenodoPreprintId,
 } from '../../../../src/Domain/Preprints/index.ts'
 import { OpenAlex } from '../../../../src/ExternalApis/index.ts'
@@ -408,6 +409,25 @@ it.effect.each([
       url: new URL('https://doi.org/10.5281/zenodo.23105722'),
     }),
   },
+  {
+    response: 'chemrxiv-withdrawn',
+    id: new ChemrxivPreprintId({ value: Doi('10.26434/chemrxiv-2024-k207c') }),
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          "<p>This preprint was retracted at the authors' request because it included an author that did not meet authorship criteria.</p>",
+        ),
+      },
+      authors: [
+        { name: Name('Willem Schipper'), orcid: OrcidId('0000-0001-7503-1934') },
+        { name: Name('Joann K. Whalen'), orcid: OrcidId('0000-0001-8774-0594') },
+      ],
+      id: new ChemrxivPreprintId({ value: Doi('10.26434/chemrxiv-2024-k207c') }),
+      posted: Temporal.PlainDate.from('2024-06-02'),
+      title: undefined,
+    }),
+  },
 ])('can parse an OpenAlex work ($response)', ({ response, id, expected }) =>
   Effect.gen(function* () {
     const actual = yield* pipe(readWork(response), Effect.andThen(workToPreprint(id)))
@@ -437,6 +457,36 @@ it.effect.each([
 
 const zenodoId = new ZenodoPreprintId({ value: Doi('10.5281/zenodo.23105722') })
 
+it.effect('keeps the title of a pulled work, without a withdrawal stamp', () =>
+  Effect.gen(function* () {
+    const actual = yield* pipe(
+      readWork('zenodo-deleted-preprint'),
+      Effect.andThen(work =>
+        workToPreprint(zenodoId)({
+          ...work,
+          is_pulled: true,
+          title: 'WITHDRAWN: Female Signatories and Peace Durability',
+        }),
+      ),
+    )
+
+    expect(actual._tag).toStrictEqual('WithdrawnPreprint')
+    expect(actual.title?.text.toString()).toStrictEqual('Female Signatories and Peace Durability')
+  }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
+)
+
+it.effect('keeps what survives of a pulled work without authors', () =>
+  Effect.gen(function* () {
+    const actual = yield* pipe(
+      readWork('zenodo-deleted-preprint'),
+      Effect.andThen(work => workToPreprint(zenodoId)({ ...work, is_pulled: true, authorships: [] })),
+    )
+
+    expect(actual._tag).toStrictEqual('WithdrawnPreprint')
+    expect(actual.authors).toStrictEqual(undefined)
+  }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
+)
+
 it.effect('returns a specific error for a work without authors', () =>
   Effect.gen(function* () {
     const actual = yield* pipe(
@@ -458,6 +508,6 @@ it.effect.each<[Option.Option<string>]>([[Option.none()], [Option.some('enc')]])
         Effect.andThen(work => workToPreprint(zenodoId)({ ...work, language })),
       )
 
-      expect(actual.title.language).toStrictEqual('en')
+      expect(actual.title?.language).toStrictEqual('en')
     }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
 )
