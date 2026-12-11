@@ -41,11 +41,12 @@ const GetTopicsFromText = (id: Preprints.IndeterminatePreprintIdWithDoi | Datase
   Effect.gen(function* () {
     yield* Effect.logInfo('Work not found in OpenAlex; getting topics from its text')
 
-    const work = isDatasetId(id)
-      ? yield* Datasets.getDataset(id)
-      : yield* Effect.flatMap(Preprints.getPreprint(id), Preprints.requireNotWithdrawn)
-
-    const text = TextFromWork(work)
+    const text = isDatasetId(id)
+      ? TextFromWork(yield* Datasets.getDataset(id))
+      : Match.valueTags(yield* Preprints.getPreprint(id), {
+          Preprint: TextFromWork,
+          WithdrawnPreprint: () => Option.none(),
+        })
 
     if (Option.isNone(text)) {
       return []

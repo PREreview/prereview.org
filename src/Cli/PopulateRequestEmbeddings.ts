@@ -1,6 +1,6 @@
 import { Array, Console, Effect, Filter, Option } from 'effect'
 import { Command } from 'effect/cli'
-import { Preprints, requireNotWithdrawn } from '../Domain/Preprints/index.ts'
+import { Preprints } from '../Domain/Preprints/index.ts'
 import { ReviewRequests } from '../Domain/ReviewRequests/index.ts'
 import { Embeddings } from '../Embeddings/index.ts'
 
@@ -16,7 +16,16 @@ const program = Effect.fnUntraced(function* () {
     reviewRequests,
     Effect.fnUntraced(
       function* (reviewRequest) {
-        const preprint = yield* Effect.flatMap(preprints.getPreprint(reviewRequest.preprintId), requireNotWithdrawn)
+        const preprint = yield* preprints.getPreprint(reviewRequest.preprintId)
+
+        if (preprint._tag === 'WithdrawnPreprint') {
+          yield* Effect.logWarning('Skipping review request as the preprint has been withdrawn').pipe(
+            Effect.annotateLogs({ preprintId: reviewRequest.preprintId }),
+          )
+
+          return Option.none()
+        }
+
         return Option.some({
           preprintId: preprint.id,
           title: preprint.title.text.value,

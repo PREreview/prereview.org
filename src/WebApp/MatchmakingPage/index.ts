@@ -1,6 +1,6 @@
 import { Array, Effect, Filter, Option, pipe, Struct } from 'effect'
 import { UrlParams } from 'effect/http'
-import { Preprints, requireNotWithdrawn } from '../../Domain/Preprints/index.ts'
+import { Preprints } from '../../Domain/Preprints/index.ts'
 import { type MatchmakingInputWork, Embeddings } from '../../Embeddings/index.ts'
 import { OpenAlexWorks } from '../../ExternalInteractions/OpenAlexWorks/index.ts'
 import * as Doi from '../../types/Doi.ts'
@@ -40,12 +40,20 @@ export const MatchmakingSubmission = Effect.fn('MatchmakingSubmission')(
     const matchedWorks = yield* Effect.forEach(
       matches,
       Effect.fnUntraced(function* (match) {
-        const preprint = yield* Effect.flatMap(preprints.getPreprint(match.preprintId), requireNotWithdrawn)
-        return { ...preprint, requested: PlainDate.from(match.latestRequest.toZonedDateTimeISO('UTC').toPlainDate()) }
+        const preprint = yield* preprints.getPreprint(match.preprintId)
+
+        if (preprint._tag === 'WithdrawnPreprint') {
+          return Option.none()
+        }
+
+        return Option.some({
+          ...preprint,
+          requested: PlainDate.from(match.latestRequest.toZonedDateTimeISO('UTC').toPlainDate()),
+        })
       }),
     )
 
-    return createMatchmakingPage(doi, matchedWorks)
+    return createMatchmakingPage(doi, Array.getSomes(matchedWorks))
   },
   Effect.catchTags({
     PreprintIsNotFound: () => HavingProblemsPage,
