@@ -16,5 +16,6 @@ export const CategorizeReviewRequest = Effect.fn('Workflows.CategorizeReviewRequ
       reviewRequestId,
     })
   },
+  Effect.catchTag('ReviewRequestCannotBeCategorized', () => Effect.void),
   Effect.catch(error => new Errors.FailedToCategorizeReviewRequest({ cause: error })),
 )

@@ -1,4 +1,4 @@
-import { Array, Effect, Layer } from 'effect'
+import { Array, Effect, Layer, Option } from 'effect'
 import { DatasetIsNotFound, DatasetIsUnavailable, Datasets } from '../../../../src/Domain/Datasets/index.ts'
 import { PreprintIsNotFound, PreprintIsUnavailable, Preprints } from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/GetFiveMostRecent/Enrich.ts'
@@ -29,12 +29,14 @@ it.effect.prop(
       const actual = yield* _.Enrich(reviewRequest)
 
       expect(actual).toStrictEqual(
-        new RecentPreprintReviewRequest({
-          published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
-          preprint,
-          fields: Array.dedupe(Array.map(reviewRequest.topics, getTopicField)),
-          subfields: Array.dedupe(Array.map(reviewRequest.topics, getTopicSubfield)),
-        }),
+        Option.some(
+          new RecentPreprintReviewRequest({
+            published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
+            preprint,
+            fields: Array.dedupe(Array.map(reviewRequest.topics, getTopicField)),
+            subfields: Array.dedupe(Array.map(reviewRequest.topics, getTopicSubfield)),
+          }),
+        ),
       )
     }).pipe(
       Effect.provide([
@@ -62,12 +64,14 @@ it.effect.prop(
       const actual = yield* _.Enrich(reviewRequest)
 
       expect(actual).toStrictEqual(
-        new RecentDatasetReviewRequest({
-          published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
-          dataset,
-          fields: Array.dedupe(Array.map(reviewRequest.topics, getTopicField)),
-          subfields: Array.dedupe(Array.map(reviewRequest.topics, getTopicSubfield)),
-        }),
+        Option.some(
+          new RecentDatasetReviewRequest({
+            published: reviewRequest.published.toZonedDateTimeISO('UTC').toPlainDate(),
+            dataset,
+            fields: Array.dedupe(Array.map(reviewRequest.topics, getTopicField)),
+            subfields: Array.dedupe(Array.map(reviewRequest.topics, getTopicSubfield)),
+          }),
+        ),
       )
     }).pipe(
       Effect.provide([
@@ -123,4 +127,30 @@ it.effect.prop(
 
       expect(actual).toStrictEqual(error)
     }).pipe(Effect.provide([Layer.mock(Datasets, { getDatasetTitle: () => error }), Layer.mock(Preprints, {})])),
+)
+
+it.effect.prop(
+  'leaves out a request for a preprint that has been withdrawn',
+  [
+    fc
+      .record({
+        id: fc.uuid(),
+        published: fc.instant(),
+        topics: fc.array(fc.topicId()),
+        preprintId: fc.indeterminatePreprintId(),
+      })
+      .map(ListedReviewRequest.PreprintReviewRequest),
+    fc.withdrawnPreprintTitle(),
+  ],
+  ([reviewRequest, preprint]) =>
+    Effect.gen(function* () {
+      const actual = yield* _.Enrich(reviewRequest)
+
+      expect(actual).toStrictEqual(Option.none())
+    }).pipe(
+      Effect.provide([
+        Layer.mock(Datasets, {}),
+        Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
+      ]),
+    ),
 )

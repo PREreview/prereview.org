@@ -1,4 +1,4 @@
-import { Array, Context, Effect, pipe, Scope, Tuple } from 'effect'
+import { Array, Context, Effect, flow, pipe, Scope, Tuple } from 'effect'
 import type { Datasets } from '../../Datasets/index.ts'
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
@@ -20,7 +20,7 @@ export const GetFiveMostRecent: Effect.Effect<
   return pipe(
     listRecentReviewRequests(),
     Effect.andThen(Effect.partition(Enrich, { concurrency: 'unbounded' })),
-    Effect.map(Tuple.get(0)),
+    Effect.map(flow(Tuple.get(0), Array.getSomes)),
     Effect.orElseSucceed(Array.empty),
     Effect.provideContext(context),
     Effect.withSpan('ReviewRequests.getFiveMostRecent'),

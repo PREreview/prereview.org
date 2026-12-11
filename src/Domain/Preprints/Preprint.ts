@@ -1,4 +1,4 @@
-import { type Array, Data, Effect, Match, pipe, Schema, UndefinedOr } from 'effect'
+import { type Array, Data, Effect, pipe, Schema } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { Html } from '../../html.ts'
 import type { PartialDate } from '../../time.ts'
@@ -82,16 +82,3 @@ export const requireNotWithdrawn = (
         Effect.annotateLogs({ preprint: preprint.id }),
         Effect.andThen(new PreprintIsUnavailable({ cause: preprint })),
       )
-
-// For uses that need a preprint's title: a withdrawn preprint's title if it survived, otherwise it's unavailable.
-export const requirePreprintTitle: (
-  title: PreprintTitle | WithdrawnPreprintTitle,
-) => Effect.Effect<PreprintTitle, PreprintIsUnavailable> = Match.valueTags({
-  PreprintTitle: title => Effect.succeed(title),
-  WithdrawnPreprintTitle: withdrawnTitle =>
-    UndefinedOr.match(withdrawnTitle.title, {
-      onUndefined: () => new PreprintIsUnavailable({ cause: withdrawnTitle }),
-      onDefined: title =>
-        Effect.succeed(PreprintTitle({ id: withdrawnTitle.id, language: title.language, title: title.text })),
-    }),
-})

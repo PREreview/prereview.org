@@ -1,4 +1,4 @@
-import { Context, Effect, pipe, Scope } from 'effect'
+import { Array, Context, Effect, pipe, Scope } from 'effect'
 import type { OrcidId } from '../../../types/index.ts'
 import type { Datasets } from '../../Datasets/index.ts'
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
@@ -25,6 +25,7 @@ export const ListForPrereviewer: Effect.Effect<
     pipe(
       listPublishedReviewRequests({ requesterId }),
       Effect.andThen(Effect.forEach(Enrich, { concurrency: 'unbounded' })),
+      Effect.map(Array.getSomes),
       Effect.catchTag(
         ['UnableToQuery', 'DatasetIsNotFound', 'DatasetIsUnavailable', 'PreprintIsNotFound', 'PreprintIsUnavailable'],
         error => new ReviewRequestsAreUnavailable({ cause: error }),

@@ -1,6 +1,7 @@
-import { Effect, Match } from 'effect'
+import { Effect, Match, UndefinedOr } from 'effect'
 import { Datasets } from '../../Datasets/index.ts'
-import { Preprints, requirePreprintTitle } from '../../Preprints/index.ts'
+import { Preprints, PreprintTitle } from '../../Preprints/index.ts'
+import { ReviewRequestCannotBeAcknowledged } from '../Errors.ts'
 import type { ReviewRequestToAcknowledgeDetails } from './Query.ts'
 import type { ReviewRequestToAcknowledge } from './Types.ts'
 
@@ -12,7 +13,20 @@ export const Enrich = Effect.fn('ReviewRequests.getReviewRequestToAcknowledge.En
 
   const subject = yield* Match.valueTags(details, {
     ReviewRequestForAPreprintToAcknowledge: details =>
-      Effect.flatMap(preprints.getPreprintTitle(details.preprintId), requirePreprintTitle),
+      Effect.flatMap(
+        preprints.getPreprintTitle(details.preprintId),
+        Match.valueTags({
+          PreprintTitle: Effect.succeed,
+          WithdrawnPreprintTitle: withdrawnPreprint =>
+            UndefinedOr.match(withdrawnPreprint.title, {
+              onUndefined: () => new ReviewRequestCannotBeAcknowledged({ cause: withdrawnPreprint }),
+              onDefined: title =>
+                Effect.succeed(
+                  PreprintTitle({ id: withdrawnPreprint.id, language: title.language, title: title.text }),
+                ),
+            }),
+        }),
+      ),
     ReviewRequestForADatasetToAcknowledge: details => datasets.getDatasetTitle(details.datasetId),
   })
 

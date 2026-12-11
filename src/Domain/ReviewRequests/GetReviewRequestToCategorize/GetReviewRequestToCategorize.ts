@@ -4,6 +4,7 @@ import type { Datasets } from '../../Datasets/index.ts'
 import { type EventStore, Queries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
 import {
+  type ReviewRequestCannotBeCategorized,
   ReviewRequestsAreUnavailable,
   type ReviewRequestSubjectHasNotBeenRecognized,
   type UnknownReviewRequest,
@@ -16,7 +17,10 @@ export type GetReviewRequestToCategorize = (
   reviewRequestId: Uuid.Uuid,
 ) => Effect.Effect<
   ReviewRequestToCategorize,
-  ReviewRequestSubjectHasNotBeenRecognized | UnknownReviewRequest | ReviewRequestsAreUnavailable
+  | ReviewRequestCannotBeCategorized
+  | ReviewRequestSubjectHasNotBeenRecognized
+  | UnknownReviewRequest
+  | ReviewRequestsAreUnavailable
 >
 
 export const GetReviewRequestToCategorize: Effect.Effect<

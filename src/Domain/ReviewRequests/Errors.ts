@@ -33,6 +33,10 @@ export class ReviewRequestWasAlreadyCategorized extends Schema.TaggedError<Revie
   { cause: Schema.optional(Schema.Defect()) },
 ) {}
 
+export class ReviewRequestCannotBeCategorized extends Data.TaggedError('ReviewRequestCannotBeCategorized')<{
+  cause?: unknown
+}> {}
+
 export class ReviewRequestCannotBeAcknowledged extends Data.TaggedError('ReviewRequestCannotBeAcknowledged')<{
   cause?: unknown
 }> {}

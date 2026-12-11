@@ -5,7 +5,13 @@ import {
   DatasetIsUnavailable,
   Datasets,
 } from '../../../../src/Domain/Datasets/index.ts'
-import { PreprintIsNotFound, PreprintIsUnavailable, Preprints } from '../../../../src/Domain/Preprints/index.ts'
+import {
+  PreprintIsNotFound,
+  PreprintIsUnavailable,
+  Preprints,
+  PreprintTitle,
+  WithdrawnPreprintTitle,
+} from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/ReviewRequests/GetReviewRequestToCategorize/Enrich.ts'
 import * as fc from '../../../fc.ts'
 import { expect, it } from '../../../vitest.ts'
@@ -75,6 +81,44 @@ it.effect.prop(
       Effect.provide([
         Layer.mock(Datasets, { getDatasetTitle: datasetId => Effect.fail(makeError(datasetId)) }),
         Layer.mock(Preprints, {}),
+      ]),
+    ),
+)
+
+it.effect.prop(
+  'uses the title that survives of a withdrawn preprint',
+  [fc.indeterminatePreprintId(), fc.preprintId(), fc.record({ language: fc.languageCode(), text: fc.html() })],
+  ([details, id, title]) =>
+    Effect.gen(function* () {
+      const preprint = WithdrawnPreprintTitle({ id, title })
+
+      const actual = yield* _.Enrich({ _tag: 'ReviewRequestForAPreprintToCategorize', preprintId: details })
+
+      expect(actual).toStrictEqual({
+        subject: PreprintTitle({ id: preprint.id, language: title.language, title: title.text }),
+      })
+    }).pipe(
+      Effect.provide([
+        Layer.mock(Datasets, {}),
+        Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(WithdrawnPreprintTitle({ id, title })) }),
+      ]),
+    ),
+)
+
+it.effect.prop(
+  "when a withdrawn preprint's title hasn't survived",
+  [fc.indeterminatePreprintId(), fc.preprintId()],
+  ([details, id]) =>
+    Effect.gen(function* () {
+      const actual = yield* Effect.flip(
+        _.Enrich({ _tag: 'ReviewRequestForAPreprintToCategorize', preprintId: details }),
+      )
+
+      expect(actual._tag).toStrictEqual('ReviewRequestCannotBeCategorized')
+    }).pipe(
+      Effect.provide([
+        Layer.mock(Datasets, {}),
+        Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(WithdrawnPreprintTitle({ id })) }),
       ]),
     ),
 )

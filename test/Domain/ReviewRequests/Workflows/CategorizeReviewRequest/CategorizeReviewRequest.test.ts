@@ -1,6 +1,7 @@
 import { Effect, Layer, pipe, Result } from 'effect'
 import {
   FailedToCategorizeReviewRequest,
+  ReviewRequestCannotBeCategorized,
   ReviewRequests,
   ReviewRequestsAreUnavailable,
   ReviewRequestWasAlreadyCategorized,
@@ -99,6 +100,22 @@ describe('CategorizeReviewRequest', () => {
         Effect.provide([
           Layer.mock(OpenAlexWorks.OpenAlexWorks, { getCategoriesForAReviewRequest: () => error }),
           Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => Effect.succeed(reviewRequest) }),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
+    "when the review request can't be categorized",
+    [fc.uuid(), fc.anything().map(cause => new ReviewRequestCannotBeCategorized({ cause }))],
+    ([reviewRequestId, error]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.CategorizeReviewRequest(reviewRequestId)
+
+        expect(actual).toStrictEqual(undefined)
+      }).pipe(
+        Effect.provide([
+          Layer.mock(OpenAlexWorks.OpenAlexWorks, {}),
+          Layer.mock(ReviewRequests, { getReviewRequestToCategorize: () => error }),
         ]),
       ),
   )
