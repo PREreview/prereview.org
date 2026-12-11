@@ -2,6 +2,7 @@ import postcssGlobalData from '@csstools/postcss-global-data'
 import postcssPurgecss from '@fullhuman/postcss-purgecss'
 import { globSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import type { AtRule, Plugin as PostcssPlugin } from 'postcss'
 import postcssFontDisplay from 'postcss-font-display'
 import postcssPresetEnv from 'postcss-preset-env'
 import postcssRtlCss from 'postcss-rtlcss'
@@ -70,6 +71,7 @@ export default defineConfig(({ mode }) => ({
           safelist: ['contenteditable', /^crowdin_/, 'dir', /^jipt-/],
           variables: true,
         }),
+        postcssUsedFontFaces(),
       ],
     },
   },
@@ -102,6 +104,61 @@ export default defineConfig(({ mode }) => ({
     }),
   ],
 }))
+
+// Drops @font-face rules for weights the stylesheet never uses, and WOFF sources, as every browser we support has WOFF2.
+// Fonts that are no longer referenced aren't included in the build.
+function postcssUsedFontFaces(): PostcssPlugin {
+  const keywordWeights: Record<string, string> = { normal: '400', bold: '700' }
+  const ignoredValues = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer'])
+
+  return {
+    postcssPlugin: 'used-font-faces',
+    OnceExit(root) {
+      const fontFaces: Array<AtRule> = []
+      const declaredWeights: Array<string> = []
+
+      root.walkAtRules('font-face', fontFace => {
+        fontFaces.push(fontFace)
+      })
+
+      root.walkDecls('font-weight', decl => {
+        if (decl.parent?.type === 'atrule' && (decl.parent as AtRule).name === 'font-face') {
+          return
+        }
+
+        const value = decl.value.trim().toLowerCase()
+
+        if (!ignoredValues.has(value)) {
+          declaredWeights.push(keywordWeights[value] ?? value)
+        }
+      })
+
+      const hasUnknownWeight = declaredWeights.some(weight => !/^\d+$/.test(weight))
+      // Browsers use 400 and 700 by default, for text and for elements like headings and <strong>.
+      const usedWeights = new Set(['400', '700', ...declaredWeights])
+
+      for (const fontFace of fontFaces) {
+        const weight = fontFace.nodes?.find(node => node.type === 'decl' && node.prop === 'font-weight')
+
+        if (
+          !hasUnknownWeight &&
+          weight?.type === 'decl' &&
+          !usedWeights.has(keywordWeights[weight.value] ?? weight.value)
+        ) {
+          fontFace.remove()
+          continue
+        }
+
+        fontFace.walkDecls('src', src => {
+          src.value = src.value
+            .split(/,(?![^(]*\))/)
+            .filter(source => !/format\(\s*["']?woff["']?\s*\)/i.test(source))
+            .join(',')
+        })
+      }
+    },
+  }
+}
 
 // https://github.com/vitejs/vite/issues/22381#issuecomment-4368183658
 function cssCharsetPlugin(): Plugin {
