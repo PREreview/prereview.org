@@ -31,7 +31,7 @@ export const recordToPreprint: (
 
   const recordLanguage = Iso639.isIso6391(record.language) ? record.language : undefined
 
-  const withdrawnTitle = getWithdrawnTitle(record.titles)
+  const withdrawnTitle = getWithdrawnTitle(record)
 
   if (withdrawnTitle !== undefined) {
     return Preprints.WithdrawnPreprint({
@@ -128,20 +128,33 @@ const ensureIsAPreprint = (
 const withdrawnTitlePrefix =
   /^\s*(?:\[(?:WITHDRAWN|Withdrawn)\]\s*|(?:WITHDRAWN|Withdrawn|REMOVED|RETRACTED)\s*(?::\s*|$))/
 
-const getWithdrawnTitle = (titles: Datacite.Record['titles']): { title: string | undefined } | undefined => {
-  const title = titles[0].title
+// arXiv records a withdrawal as a new version, with a "Withdrawn" date naming it (e.g. "v2; <reason>").
+const hasBeenWithdrawnAtItsCurrentVersion = (record: Datacite.Record): boolean =>
+  record.version !== undefined &&
+  Array.some(
+    record.dates,
+    ({ dateType, dateInformation }) =>
+      dateType === 'Withdrawn' && dateInformation?.match(/^v(\d+)\b/)?.[1] === record.version,
+  )
 
-  if (!withdrawnTitlePrefix.test(title)) {
-    return undefined
+const getWithdrawnTitle = (record: Datacite.Record): { title: string | undefined } | undefined => {
+  const title = record.titles[0].title
+
+  if (withdrawnTitlePrefix.test(title)) {
+    return {
+      title: pipe(
+        title.replace(withdrawnTitlePrefix, '').trim(),
+        Option.liftPredicate(String.isNonEmpty),
+        Option.getOrUndefined,
+      ),
+    }
   }
 
-  return {
-    title: pipe(
-      title.replace(withdrawnTitlePrefix, '').trim(),
-      Option.liftPredicate(String.isNonEmpty),
-      Option.getOrUndefined,
-    ),
+  if (hasBeenWithdrawnAtItsCurrentVersion(record)) {
+    return { title }
   }
+
+  return undefined
 }
 
 const getPostedDate = (

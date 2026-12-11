@@ -513,6 +513,24 @@ it.effect.each([
       },
     }),
   },
+  {
+    response: 'arxiv-withdrawn',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          "<p>We consider conservation of momentum in AQUAL, a field-theoretic extension to Modified Newtonian Dynamics (MOND). We show that while there is a sense in which momentum is conserved, it is only if momentum is attributed to the gravitational field, and thus Newton's third law fails as usually understood. We contrast this situation with that of Newtonian gravitation on a field theoretic formulation. We then briefly discuss the situation in TeVeS, a relativistic theory that has AQUAL as a classical limit.</p>",
+        ),
+      },
+      authors: [
+        { name: Name('Clara Bradley'), orcid: undefined },
+        { name: Name('James Owen Weatherall'), orcid: undefined },
+      ],
+      id: new ArxivPreprintId({ value: Doi('10.48550/arxiv.2401.12516') }),
+      posted: Temporal.PlainDate.from({ year: 2024, month: 1, day: 23 }),
+      title: { language: 'en', text: rawHtml('Conservation Principles in AQUAL') },
+    }),
+  },
 ])('can parse a DataCite record ($response)', ({ response, expected }) =>
   Effect.gen(function* () {
     const actual = yield* pipe(
@@ -523,6 +541,20 @@ it.effect.each([
     )
 
     expect(actual).toStrictEqual(expected)
+  }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
+)
+
+it.effect("doesn't treat a preprint as withdrawn when a later version has replaced the withdrawn one", () =>
+  Effect.gen(function* () {
+    const record = yield* pipe(
+      FileSystem.FileSystem,
+      Effect.andThen(fs => fs.readFileString('test/ExternalApis/Datacite/RecordSamples/arxiv-withdrawn.json')),
+      Effect.andThen(Schema.decodeUnknownEffect(Schema.fromJsonString(Datacite.RecordResponseSchema))),
+    )
+
+    const actual = yield* recordToPreprint(new Datacite.Record({ ...record, version: '3' }))
+
+    expect(actual._tag).toStrictEqual('Preprint')
   }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
 )
 
