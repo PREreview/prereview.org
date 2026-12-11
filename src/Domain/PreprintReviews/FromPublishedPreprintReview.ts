@@ -10,20 +10,12 @@ import {
 import { Temporal } from '../../types/index.ts'
 import type { NonEmptyString } from '../../types/NonEmptyString.ts'
 import { matchPersona } from '../Prereviewers/index.ts'
-import { NoLongerAvailablePreprint, type PublishedPreprintReview } from './GetPublishedPreprintReview/index.ts'
+import type { PublishedPreprintReview } from './GetPublishedPreprintReview/index.ts'
 import { type PreprintPrereview, Prereview } from './Prereview.ts'
 
 type StructuredQuestions = Extract<PublishedPreprintReview['content'], { _tag: 'Structured' }>['questions']
 
-export type PublishedPreprintReviewWithAvailablePreprint = PublishedPreprintReview & {
-  preprint: Exclude<PublishedPreprintReview['preprint'], NoLongerAvailablePreprint>
-}
-
-export const hasAvailablePreprint = (
-  review: PublishedPreprintReview,
-): review is PublishedPreprintReviewWithAvailablePreprint => !(review.preprint instanceof NoLongerAvailablePreprint)
-
-export const fromPublishedPreprintReview = (review: PublishedPreprintReviewWithAvailablePreprint): Prereview => {
+export const fromPublishedPreprintReview = (review: PublishedPreprintReview): Prereview => {
   const locale =
     review.language !== undefined && isUserSelectableLanguage(review.language)
       ? getLocaleForLanguage(review.language)
@@ -62,7 +54,7 @@ export const fromPublishedPreprintReview = (review: PublishedPreprintReviewWithA
   })
 }
 
-export const toPreprintPrereview: (review: PublishedPreprintReviewWithAvailablePreprint) => PreprintPrereview = flow(
+export const toPreprintPrereview: (review: PublishedPreprintReview) => PreprintPrereview = flow(
   fromPublishedPreprintReview,
   Struct.pick(['authors', 'club', 'id', 'language', 'text']),
 )

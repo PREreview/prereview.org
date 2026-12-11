@@ -1,7 +1,7 @@
 import { Array, flow, identity, Match, Option, pipe, Struct } from 'effect'
 import { format } from 'fp-ts-routing'
 import type { PublishedCommentWithAuthor } from '../../Domain/Comments/index.ts'
-import type { Prereview } from '../../Domain/PreprintReviews/index.ts'
+import type { PrereviewOfAnAvailablePreprint } from '../../Domain/PreprintReviews/index.ts'
 import { matchPersona } from '../../Domain/Prereviewers/index.ts'
 import { fixHeadingLevels, type Html, html, plainText, rawHtml } from '../../html.ts'
 import { languageAttributesFor } from '../../Locales.ts'
@@ -24,7 +24,7 @@ export const createPreprintReviewPage = ({
 }: {
   id: number
   locale: SupportedLocale
-  review: Prereview
+  review: PrereviewOfAnAvailablePreprint
   comments: ReadonlyArray<PublishedCommentWithAuthor>
 }) => {
   const t = translate(locale, 'review-page')

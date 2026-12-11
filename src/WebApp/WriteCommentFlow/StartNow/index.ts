@@ -26,7 +26,10 @@ export const StartNow: (input: {
   function* ({ id }) {
     const user = yield* EnsureUserIsLoggedIn
 
-    const prereview = yield* PreprintReviews.getPreprintReview(id)
+    const prereview = yield* Effect.flatMap(
+      PreprintReviews.getPreprintReview(id),
+      PreprintReviews.requireAvailablePreprint,
+    )
 
     const getNextExpectedCommandForUser = yield* Comments.GetNextExpectedCommandForUser
 

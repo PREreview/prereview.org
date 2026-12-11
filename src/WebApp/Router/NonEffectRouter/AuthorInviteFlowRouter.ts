@@ -137,6 +137,7 @@ export const AuthorInviteFlowRouter = pipe(
         getPrereview: EffectToFpts.toTaskEitherK(
           flow(
             PreprintReviews.getPreprintReview,
+            Effect.flatMap(PreprintReviews.requireAvailablePreprint),
             Effect.catchTag(['PrereviewIsNotFound', 'PrereviewIsUnavailable', 'PrereviewWasRemoved'], () =>
               Effect.fail('unavailable' as const),
             ),

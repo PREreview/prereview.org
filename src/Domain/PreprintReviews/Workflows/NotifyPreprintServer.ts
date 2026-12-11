@@ -7,6 +7,7 @@ import { Doi, Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 import * as PreprintReviews from '../PreprintReviews.ts'
+import { requireAvailablePreprint } from '../Prereview.ts'
 
 export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintServer')(
   function* (reviewId: number) {
@@ -16,7 +17,7 @@ export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintSer
       return
     }
 
-    const prereview = yield* PreprintReviews.getPreprintReview(reviewId)
+    const prereview = yield* Effect.flatMap(PreprintReviews.getPreprintReview(reviewId), requireAvailablePreprint)
 
     const target = pipe(
       Match.value(sendCoarNotifyMessages),

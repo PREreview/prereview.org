@@ -1,11 +1,15 @@
 import { Array, Console, Effect, Option, pipe, Schema } from 'effect'
 import { Command, Prompt } from 'effect/cli'
 import { Clubs } from '../Domain/Clubs/index.ts'
-import { PreprintReviews, type Prereview } from '../Domain/PreprintReviews/index.ts'
+import {
+  PreprintReviews,
+  requireAvailablePreprint,
+  type PrereviewOfAnAvailablePreprint,
+} from '../Domain/PreprintReviews/index.ts'
 import { plainText } from '../html.ts'
 import * as Doi from '../types/Doi.ts'
 
-const describePrereview = (prereview: Prereview): string => {
+const describePrereview = (prereview: PrereviewOfAnAvailablePreprint): string => {
   const authors = Array.map(prereview.authors.named, author => author.name)
   const anonymous = prereview.authors.anonymous > 0 ? [`${prereview.authors.anonymous} anonymous`] : []
 
@@ -69,6 +73,7 @@ const program = Effect.fnUntraced(function* () {
 
     yield* pipe(
       preprintReviews.getPreprintReview(preprintReviewId.value),
+      Effect.flatMap(requireAvailablePreprint),
       Effect.tap(prereview => Console.log(`\n${describePrereview(prereview)}\n`)),
       Effect.tap(() => Effect.sync(() => preprintReviewIds.push(preprintReviewId.value))),
       Effect.catchTags({

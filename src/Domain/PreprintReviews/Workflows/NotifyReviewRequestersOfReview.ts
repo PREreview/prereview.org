@@ -5,10 +5,11 @@ import * as Prereviewers from '../../Prereviewers/index.ts'
 import { ReviewRequests } from '../../ReviewRequests/index.ts'
 import * as Errors from '../Errors.ts'
 import * as PreprintReviews from '../PreprintReviews.ts'
+import { requireAvailablePreprint } from '../Prereview.ts'
 
 export const NotifyReviewRequestersOfReview = Effect.fn('PreprintReviews.notifyReviewRequestersOfReview')(
   function* (reviewId: number) {
-    const prereview = yield* PreprintReviews.getPreprintReview(reviewId)
+    const prereview = yield* Effect.flatMap(PreprintReviews.getPreprintReview(reviewId), requireAvailablePreprint)
 
     const requestersNeedingNotification = yield* pipe(
       ReviewRequests.listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications(prereview.preprint.id),

@@ -10,7 +10,7 @@ import {
   getAuthorInvite,
   saveAuthorInvite,
 } from '../../../author-invite.ts'
-import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
+import type { PrereviewOfAnAvailablePreprint as Prereview } from '../../../Domain/PreprintReviews/index.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { authorInviteDeclineMatch } from '../../../routes.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
@@ -24,7 +24,7 @@ import {
 import { declinePage } from './decline-page.ts'
 import { inviteDeclinedPage } from './invite-declined-page.ts'
 
-export type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
+export type { PrereviewOfAnAvailablePreprint as Prereview } from '../../../Domain/PreprintReviews/index.ts'
 
 export interface GetPrereviewEnv {
   getPrereview: (id: number) => TE.TaskEither<'unavailable', Prereview>

@@ -1,5 +1,5 @@
 import { Array, Boolean, flow, Match, pipe } from 'effect'
-import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
+import type { PrereviewOfAnAvailablePreprint } from '../../../Domain/PreprintReviews/index.ts'
 import { fixHeadingLevels, type Html, html, plainText, rawHtml } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
@@ -12,7 +12,7 @@ export const WriteCommentPage = ({
   locale,
   isLoggedIn,
 }: {
-  prereview: Prereview
+  prereview: PrereviewOfAnAvailablePreprint
   locale: SupportedLocale
   isLoggedIn: boolean
 }) => {

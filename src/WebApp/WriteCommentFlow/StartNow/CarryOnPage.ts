@@ -1,4 +1,4 @@
-import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
+import type { PrereviewOfAnAvailablePreprint } from '../../../Domain/PreprintReviews/index.ts'
 import { html, plainText } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
@@ -14,7 +14,7 @@ export const CarryOnPage = ({
 }: {
   commentId: Uuid.Uuid
   nextPage: Routes.Route<{ commentId: Uuid.Uuid }>
-  prereview: Prereview
+  prereview: PrereviewOfAnAvailablePreprint
   locale: SupportedLocale
 }) =>
   PageResponse({

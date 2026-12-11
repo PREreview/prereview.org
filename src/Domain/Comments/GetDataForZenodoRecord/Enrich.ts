@@ -14,7 +14,10 @@ export const Enrich = Effect.fn('Comments.getDataForZenodoRecord.Enrich')(functi
   const { author, prereview, language } = yield* Effect.all(
     {
       author: Prereviewers.getPersona({ orcidId: details.authorId, persona: details.persona }),
-      prereview: PreprintReviews.getPreprintReview(details.prereviewId),
+      prereview: Effect.flatMap(
+        PreprintReviews.getPreprintReview(details.prereviewId),
+        PreprintReviews.requireAvailablePreprint,
+      ),
       language: Effect.option(LanguageDetection.detectLanguageFrom([...UserSelectableLanguages], details.comment)),
     },
     { concurrency: 'unbounded' },

@@ -1,4 +1,4 @@
-import { flow, Option } from 'effect'
+import { Option } from 'effect'
 import * as _ from '../../../src/Domain/PreprintReviews/FromPublishedPreprintReview.ts'
 import { PublishedPreprintReview } from '../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/index.ts'
 import { Prereview } from '../../../src/Domain/PreprintReviews/index.ts'
@@ -12,13 +12,6 @@ import { NonEmptyString } from '../../../src/types/NonEmptyString.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
 import { Pseudonym } from '../../../src/types/Pseudonym.ts'
 import { expect, test } from '../../vitest.ts'
-
-const preprint = {
-  id: new BiorxivPreprintId({ value: Doi('10.1101/abcde') }),
-  language: 'en' as const,
-  title: html`A preprint`,
-  url: new URL('https://www.biorxiv.org/content/10.1101/abcde'),
-}
 
 const review = new PublishedPreprintReview({
   addendum: html`<p>An addendum</p>`,
@@ -36,7 +29,12 @@ const review = new PublishedPreprintReview({
   language: 'en',
   license: 'CC-BY-4.0',
   live: false,
-  preprint,
+  preprint: {
+    id: new BiorxivPreprintId({ value: Doi('10.1101/abcde') }),
+    language: 'en',
+    title: html`A preprint`,
+    url: new URL('https://www.biorxiv.org/content/10.1101/abcde'),
+  },
   published: Temporal.PlainDate.from('2026-11-10'),
   requested: false,
   topics: ['11251', '12030'],
@@ -44,7 +42,7 @@ const review = new PublishedPreprintReview({
 })
 
 test('converts a full review', () => {
-  const actual = fromPublishedPreprintReview(review)
+  const actual = _.fromPublishedPreprintReview(review)
 
   expect(actual).toStrictEqual(
     new Prereview({
@@ -62,7 +60,7 @@ test('converts a full review', () => {
       language: review.language,
       license: review.license,
       live: review.live,
-      preprint,
+      preprint: review.preprint,
       published: Temporal.PlainDate.from('2026-11-10'),
       requested: review.requested,
       structured: false,
@@ -73,7 +71,7 @@ test('converts a full review', () => {
 })
 
 test('converts when a review was published to a date', () => {
-  const actual = fromPublishedPreprintReview(
+  const actual = _.fromPublishedPreprintReview(
     new PublishedPreprintReview({ ...review, published: Temporal.Instant.from('2026-11-10T23:30:00-02:00') }),
   )
 
@@ -99,7 +97,7 @@ const structuredReview = new PublishedPreprintReview({
 })
 
 test('converts a structured review', () => {
-  const actual = fromPublishedPreprintReview(structuredReview)
+  const actual = _.fromPublishedPreprintReview(structuredReview)
 
   expect(actual.structured).toBe(true)
   expect(actual.text.toString()).toContain(translate('en-US', 'write-review', 'doesIntroductionExplain')())
@@ -108,19 +106,21 @@ test('converts a structured review', () => {
 })
 
 test("uses the review's language for a structured review's labels", () => {
-  const actual = fromPublishedPreprintReview(new PublishedPreprintReview({ ...structuredReview, language: 'pt' }))
+  const actual = _.fromPublishedPreprintReview(new PublishedPreprintReview({ ...structuredReview, language: 'pt' }))
 
   expect(actual.text.toString()).toContain(translate('pt-BR', 'write-review', 'doesIntroductionExplain')())
 })
 
 test("falls back to the default locale when a structured review's language isn't known", () => {
-  const actual = fromPublishedPreprintReview(new PublishedPreprintReview({ ...structuredReview, language: undefined }))
+  const actual = _.fromPublishedPreprintReview(
+    new PublishedPreprintReview({ ...structuredReview, language: undefined }),
+  )
 
   expect(actual.text.toString()).toContain(translate('en-US', 'write-review', 'doesIntroductionExplain')())
 })
 
 test('adds competing interests and use of AI', () => {
-  const actual = fromPublishedPreprintReview(
+  const actual = _.fromPublishedPreprintReview(
     new PublishedPreprintReview({
       ...review,
       competingInterests: { _tag: 'Yes', comment: NonEmptyString('A competing interest') },
@@ -136,7 +136,7 @@ test('adds competing interests and use of AI', () => {
 })
 
 test('says when there are no competing interests or use of AI for several authors', () => {
-  const actual = fromPublishedPreprintReview(
+  const actual = _.fromPublishedPreprintReview(
     new PublishedPreprintReview({ ...review, competingInterests: { _tag: 'No' }, useOfAi: { _tag: 'No' } }),
   )
 
@@ -145,7 +145,7 @@ test('says when there are no competing interests or use of AI for several author
 })
 
 test('says when there are no competing interests or use of AI for a single author', () => {
-  const actual = fromPublishedPreprintReview(
+  const actual = _.fromPublishedPreprintReview(
     new PublishedPreprintReview({
       ...review,
       authors: { named: [review.authors.named[0]], anonymous: 0 },
@@ -159,7 +159,7 @@ test('says when there are no competing interests or use of AI for a single autho
 })
 
 test('converts a review for a list of reviews of a preprint', () => {
-  const actual = toPreprintPrereview(review)
+  const actual = _.toPreprintPrereview(review)
 
   expect(actual).toStrictEqual({
     authors: {
@@ -175,15 +175,3 @@ test('converts a review for a list of reviews of a preprint', () => {
     text: html`<p>Hello</p>`,
   })
 })
-
-const withAvailablePreprint = (review: PublishedPreprintReview) => {
-  if (!_.hasAvailablePreprint(review)) {
-    throw new Error('Expected a review of an available preprint')
-  }
-
-  return review
-}
-
-const fromPublishedPreprintReview = flow(withAvailablePreprint, _.fromPublishedPreprintReview)
-
-const toPreprintPrereview = flow(withAvailablePreprint, _.toPreprintPrereview)

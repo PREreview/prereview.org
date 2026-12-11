@@ -45,7 +45,11 @@ import {
 import type * as DatasetReviews from '../src/Domain/DatasetReviews/index.ts'
 import * as Datasets from '../src/Domain/Datasets/index.ts'
 import * as Events from '../src/Domain/Events/Events.ts'
-import { Prereview } from '../src/Domain/PreprintReviews/index.ts'
+import {
+  Prereview,
+  type PrereviewOfAnAvailablePreprint,
+  hasAvailablePreprint,
+} from '../src/Domain/PreprintReviews/index.ts'
 import {
   AdvancePreprintId,
   AfricarxivFigsharePreprintId,
@@ -1831,8 +1835,8 @@ export const datasetTitle = (): fc.Arbitrary<Datasets.DatasetTitle> =>
 export const prereview = ({
   preprintId: _preprintId,
 }: {
-  preprintId?: fc.Arbitrary<Prereview['preprint']['id']>
-} = {}): fc.Arbitrary<Prereview> =>
+  preprintId?: fc.Arbitrary<PrereviewOfAnAvailablePreprint['preprint']['id']>
+} = {}): fc.Arbitrary<PrereviewOfAnAvailablePreprint> =>
   fc
     .record({
       authors: fc.record({
@@ -1856,6 +1860,7 @@ export const prereview = ({
       text: html(),
     })
     .map(args => new Prereview(args))
+    .filter(hasAvailablePreprint)
 
 export const publishedDatasetReview = ({
   author,

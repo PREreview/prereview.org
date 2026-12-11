@@ -11,7 +11,10 @@ export const PreprintReviewPage = Effect.fn('PreprintReviewPage')(
   function* ({ id }: { id: number }) {
     const locale = yield* Locale
 
-    const review = yield* PreprintReviews.getPreprintReview(id)
+    const review = yield* Effect.flatMap(
+      PreprintReviews.getPreprintReview(id),
+      PreprintReviews.requireAvailablePreprint,
+    )
     const comments = yield* Comments.getPublishedCommentsForAPrereview(review.id)
 
     return createPreprintReviewPage({ id, locale, review, comments })
