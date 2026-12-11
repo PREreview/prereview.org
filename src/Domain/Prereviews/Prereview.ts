@@ -28,7 +28,7 @@ export class RecentPreprintPrereview extends Data.TaggedClass('RecentPreprintPre
   published: Temporal.PlainDate
   fields: ReadonlyArray<FieldId>
   subfields: ReadonlyArray<SubfieldId>
-  preprint: PreprintReviews.AvailablePreprint
+  preprint: PreprintReviews.AvailablePreprint | PreprintReviews.NoLongerAvailablePreprint
 }> {}
 
 export class RecentDatasetPrereview extends Data.TaggedClass('RecentDatasetPrereview')<{

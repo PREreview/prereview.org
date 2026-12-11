@@ -62,31 +62,52 @@ export const toResponse = (
               <li>
                 <article>
                   <a href="${Routes.Review.href({ id: prereview.id })}">
-                    ${translate(
-                      locale,
-                      'reviews-list',
-                      'reviewText',
-                    )({
-                      numberOfReviewers: prereview.reviewers.named.length + prereview.reviewers.anonymous,
-                      reviewers: pipe(
-                        prereview.reviewers.named,
-                        Array.appendAll(
-                          prereview.reviewers.anonymous > 0
-                            ? [
-                                translate(
-                                  locale,
-                                  'reviews-list',
-                                  'otherAuthors',
-                                )({ number: prereview.reviewers.anonymous }),
-                              ]
-                            : [],
-                        ),
-                        Array.map(name => html`<b dir="auto">${name}</b>`),
-                        formatList(locale),
-                      ),
-                      preprint: html`<cite ${languageAttributesFor(prereview.preprint.language)}
-                        >${prereview.preprint.title}</cite
-                      >`,
+                    ${Match.valueTags(prereview.preprint, {
+                      AvailablePreprint: preprint =>
+                        translate(
+                          locale,
+                          'reviews-list',
+                          'reviewText',
+                        )({
+                          numberOfReviewers: prereview.reviewers.named.length + prereview.reviewers.anonymous,
+                          reviewers: pipe(
+                            prereview.reviewers.named,
+                            Array.appendAll(
+                              prereview.reviewers.anonymous > 0
+                                ? [
+                                    translate(
+                                      locale,
+                                      'reviews-list',
+                                      'otherAuthors',
+                                    )({ number: prereview.reviewers.anonymous }),
+                                  ]
+                                : [],
+                            ),
+                            Array.map(name => html`<b dir="auto">${name}</b>`),
+                            formatList(locale),
+                          ),
+                          preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
+                        }),
+                      NoLongerAvailablePreprint: () =>
+                        html`<span ${languageAttributesFor('en')}
+                          >${pipe(
+                            prereview.reviewers.named,
+                            Array.appendAll(
+                              prereview.reviewers.anonymous > 0
+                                ? [
+                                    translate(
+                                      locale,
+                                      'reviews-list',
+                                      'otherAuthors',
+                                    )({ number: prereview.reviewers.anonymous }),
+                                  ]
+                                : [],
+                            ),
+                            Array.map(name => html`<b dir="auto">${name}</b>`),
+                            formatList(locale),
+                          )}
+                          reviewed a preprint that’s no longer available</span
+                        >`,
                     })}
                   </a>
 
@@ -103,8 +124,13 @@ export const toResponse = (
                   <dl>
                     <dt>${translate(locale, 'reviews-list', 'reviewPublished')()}</dt>
                     <dd>${renderDate(locale)(prereview.published)}</dd>
-                    <dt>${translate(locale, 'reviews-list', 'reviewServer')()}</dt>
-                    <dd>${Preprints.getServerName(prereview.preprint.id)}</dd>
+                    ${Match.valueTags(prereview.preprint, {
+                      AvailablePreprint: preprint => html`
+                        <dt>${translate(locale, 'reviews-list', 'reviewServer')()}</dt>
+                        <dd>${Preprints.getServerName(preprint.id)}</dd>
+                      `,
+                      NoLongerAvailablePreprint: () => '',
+                    })}
                   </dl>
                 </article>
               </li>

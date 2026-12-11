@@ -4,12 +4,7 @@ import { getTopicField, getTopicSubfield } from '../../../types/Topic.ts'
 import { DatasetReviewQueries } from '../../DatasetReviews/index.ts'
 import * as Datasets from '../../Datasets/index.ts'
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
-import {
-  getPreprintReview,
-  type PreprintReviews,
-  type PrereviewOfAnAvailablePreprint,
-  requireAvailablePreprint,
-} from '../../PreprintReviews/index.ts'
+import { getPreprintReview, type PreprintReviews, type Prereview } from '../../PreprintReviews/index.ts'
 import { RecentDatasetPrereview, RecentPreprintPrereview } from '../Prereview.ts'
 import { ListPrereviewerPrereviewIds, PrereviewerPrereviewId } from './ListPrereviewerPrereviewIds.ts'
 import { PrereviewsAreUnavailable } from './Types.ts'
@@ -60,9 +55,8 @@ export const GetPrereviewsForPrereviewer: Effect.Effect<
 
 const getRecentPreprintPrereview = flow(
   getPreprintReview,
-  Effect.flatMap(requireAvailablePreprint),
   Effect.map(
-    (prereview: PrereviewOfAnAvailablePreprint) =>
+    (prereview: Prereview) =>
       new RecentPreprintPrereview({
         id: prereview.id,
         club: prereview.club,

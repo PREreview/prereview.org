@@ -1,7 +1,12 @@
 import { Option } from 'effect'
 import * as Datasets from '../../src/Domain/Datasets/index.ts'
-import { AvailablePreprint } from '../../src/Domain/PreprintReviews/index.ts'
-import { ArxivPreprintId, EdarxivPreprintId, ScieloPreprintId } from '../../src/Domain/Preprints/index.ts'
+import { AvailablePreprint, NoLongerAvailablePreprint } from '../../src/Domain/PreprintReviews/index.ts'
+import {
+  ArxivPreprintId,
+  EdarxivPreprintId,
+  ScieloPreprintId,
+  ZenodoOrAfricarxivPreprintId,
+} from '../../src/Domain/Preprints/index.ts'
 import * as Prereviewers from '../../src/Domain/Prereviewers/index.ts'
 import * as Prereviews from '../../src/Domain/Prereviews/index.ts'
 import { rawHtml } from '../../src/html.ts'
@@ -19,6 +24,26 @@ test('content looks right', async ({ showPage }) => {
   const response = _.toResponse(
     _.ListOfPrereviews({
       prereviews: [prereview1, prereview2, prereview3, prereview4, prereview5],
+      publicPersona: new Prereviewers.PublicPersona({
+        name: Option.some(Name('Josiah Carberry')),
+        orcidId: OrcidId('0000-0002-1825-0097'),
+      }),
+      pseudonymPersona: new Prereviewers.PseudonymPersona({
+        pseudonym: Pseudonym('Orange Panda'),
+      }),
+    }),
+    DefaultLocale,
+  )
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right with a preprint that’s no longer available', async ({ showPage }) => {
+  const response = _.toResponse(
+    _.ListOfPrereviews({
+      prereviews: [prereviewOfAPreprintThatIsNoLongerAvailable, prereviewInAClubOfAPreprintThatIsNoLongerAvailable],
       publicPersona: new Prereviewers.PublicPersona({
         name: Option.some(Name('Josiah Carberry')),
         orcidId: OrcidId('0000-0002-1825-0097'),
@@ -169,4 +194,19 @@ const prereview5 = new Prereviews.RecentDatasetPrereview({
       'Data for: Reversão das recomendações emitidas pela Comissão Nacional de Incorporação de Tecnologias no SUS após Consultas Públicas',
     ),
   }),
+})
+
+const preprintThatIsNoLongerAvailable = new NoLongerAvailablePreprint({
+  id: new ZenodoOrAfricarxivPreprintId({ value: Doi('10.5281/zenodo.23105722') }),
+})
+
+const prereviewOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprintPrereview({
+  ...prereview1,
+  club: undefined,
+  preprint: preprintThatIsNoLongerAvailable,
+})
+
+const prereviewInAClubOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprintPrereview({
+  ...prereview2,
+  preprint: preprintThatIsNoLongerAvailable,
 })

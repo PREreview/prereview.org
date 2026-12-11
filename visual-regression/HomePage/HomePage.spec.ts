@@ -1,11 +1,12 @@
 import { Option } from 'effect'
 import * as Datasets from '../../src/Domain/Datasets/index.ts'
-import { AvailablePreprint } from '../../src/Domain/PreprintReviews/index.ts'
+import { AvailablePreprint, NoLongerAvailablePreprint } from '../../src/Domain/PreprintReviews/index.ts'
 import {
   ArxivPreprintId,
   BiorxivPreprintId,
   EdarxivPreprintId,
   ScieloPreprintId,
+  ZenodoOrAfricarxivPreprintId,
 } from '../../src/Domain/Preprints/index.ts'
 import * as Prereviewers from '../../src/Domain/Prereviewers/index.ts'
 import * as Prereviews from '../../src/Domain/Prereviews/index.ts'
@@ -20,6 +21,26 @@ import { expect, test } from '../base.ts'
 test('content looks right', async ({ showPage, baseURL }) => {
   const response = createPage({
     recentPrereviews: [recentPrereview1, recentPrereview2, recentPrereview3, recentPrereview4, recentPrereview5],
+    recentReviewRequests: [
+      recentReviewRequest1,
+      recentReviewRequest2,
+      recentReviewRequest3,
+      recentReviewRequest4,
+      recentReviewRequest5,
+    ],
+    statistics,
+    locale: DefaultLocale,
+    publicUrl: new URL(baseURL),
+  })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right with a preprint that’s no longer available', async ({ showPage, baseURL }) => {
+  const response = createPage({
+    recentPrereviews: [prereviewOfAPreprintThatIsNoLongerAvailable, prereviewInAClubOfAPreprintThatIsNoLongerAvailable],
     recentReviewRequests: [
       recentReviewRequest1,
       recentReviewRequest2,
@@ -246,3 +267,18 @@ const recentReviewRequest5 = new ReviewRequests.RecentDatasetReviewRequest({
 })
 
 const statistics = { prereviews: 887, servers: 22, users: 2736 }
+
+const preprintThatIsNoLongerAvailable = new NoLongerAvailablePreprint({
+  id: new ZenodoOrAfricarxivPreprintId({ value: Doi('10.5281/zenodo.23105722') }),
+})
+
+const prereviewOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprintPrereview({
+  ...recentPrereview1,
+  club: undefined,
+  preprint: preprintThatIsNoLongerAvailable,
+})
+
+const prereviewInAClubOfAPreprintThatIsNoLongerAvailable = new Prereviews.RecentPreprintPrereview({
+  ...recentPrereview2,
+  preprint: preprintThatIsNoLongerAvailable,
+})
