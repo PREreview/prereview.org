@@ -66,6 +66,19 @@ describe('workToPreprint', () => {
     }).pipe(Effect.provide(LanguageDetection.layerCld)),
   )
 
+  it.effect('a title that starts with "Withdrawn" without being withdrawn', () =>
+    Effect.gen(function* () {
+      const work = new Crossref.Work({
+        ...stubWork,
+        title: ['Withdrawn from the world: social isolation in later life'],
+      })
+
+      const actual = yield* _.workToPreprint(work)
+
+      expect(actual._tag).toStrictEqual('Preprint')
+    }).pipe(Effect.provide(LanguageDetection.layerCld)),
+  )
+
   it.effect('no title', () =>
     Effect.gen(function* () {
       const work = new Crossref.Work({

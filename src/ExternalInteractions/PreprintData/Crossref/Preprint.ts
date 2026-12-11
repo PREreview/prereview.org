@@ -1,4 +1,4 @@
-import { Array, Effect, flow, Match, pipe, Result } from 'effect'
+import { Array, Effect, flow, Match, Option, pipe, Result, String, UndefinedOr } from 'effect'
 import { Url } from 'effect/http'
 import { decode } from 'html-entities'
 import type { LanguageCode } from 'iso-639-1'
@@ -67,7 +67,7 @@ const determineCrossrefPreprintId = (
 export const workToPreprint: (
   work: Crossref.Work,
 ) => Effect.Effect<
-  Preprints.Preprint,
+  Preprints.Preprint | Preprints.WithdrawnPreprint,
   Preprints.NotAPreprint | Preprints.PreprintIsUnavailable,
   LanguageDetection.LanguageDetection
 > = Effect.fn('Crossref.workToPreprint')(function* (work) {
@@ -76,6 +76,21 @@ export const workToPreprint: (
   const id = yield* Effect.fromResult(determineCrossrefPreprintId(work))
 
   const workLanguage = Iso639.isIso6391(work.language) ? work.language : undefined
+
+  const withdrawnTitle = getWithdrawnTitle(work.title)
+
+  if (withdrawnTitle !== undefined) {
+    return Preprints.WithdrawnPreprint({
+      authors: Result.getOrUndefined(getAuthors(work.author)),
+      id,
+      posted: work.published,
+      title: yield* UndefinedOr.match(withdrawnTitle.title, {
+        onUndefined: () => Effect.undefined,
+        onDefined: title => getTitle([title], id, workLanguage),
+      }),
+      abstract: yield* getAbstract(work.abstract, id, workLanguage),
+    })
+  }
 
   const authors = yield* Effect.fromResult(getAuthors(work.author))
 
@@ -92,6 +107,23 @@ export const workToPreprint: (
     url: Url.setProtocol(work.resource.primary.URL, 'https'),
   })
 })
+
+// Some servers mark withdrawn preprints by prefixing their title, sometimes leaving nothing else.
+const withdrawnTitlePrefix = /^\s*(?:WITHDRAWN|Withdrawn)\s*(?::\s*|$)/
+
+const getWithdrawnTitle = (title: Crossref.Work['title']): { title: string | undefined } | undefined =>
+  pipe(
+    Array.head(title),
+    Option.filter(title => withdrawnTitlePrefix.test(title)),
+    Option.map(title => ({
+      title: pipe(
+        title.replace(withdrawnTitlePrefix, '').trim(),
+        Option.liftPredicate(String.isNonEmpty),
+        Option.getOrUndefined,
+      ),
+    })),
+    Option.getOrUndefined,
+  )
 
 const ensureIsAPreprint = (work: Crossref.Work): Result.Result<void, Preprints.NotAPreprint> =>
   work.type === 'posted-content' && work.subtype === 'preprint'

@@ -28,6 +28,7 @@ import {
   TechrxivPreprintId,
   UmsidaPreprintId,
   VerixivPreprintId,
+  WithdrawnPreprint,
 } from '../../../../src/Domain/Preprints/index.ts'
 import { Crossref } from '../../../../src/ExternalApis/index.ts'
 import { LanguageDetection } from '../../../../src/ExternalInteractions/index.ts'
@@ -994,6 +995,117 @@ it.effect.each([
         ),
       },
       url: new URL('https://lifecycle-flax.fly.dev/journal/articles//69/index.html'),
+    }),
+  },
+  {
+    response: 'biorxiv-withdrawn.json',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          '<h4>Withdrawal Statement</h4>\n\n<p>The authors have withdrawn this manuscript because this preprint was merged with the preprint BIORXIV/2025/658355. Therefore, the authors do not wish this work to be cited as reference for the project. If you have any questions, please contact the corresponding author. The correct preprint can be found at <a href="https://doi.org/10.1101/2025.06.06.658355">https://doi.org/10.1101/2025.06.06.658355</a></p>',
+        ),
+      },
+      authors: [
+        { name: Name('Chloe M. Murrell'), orcid: OrcidId('0000-0002-2864-6079') },
+        { name: Name('Ximena A. Olarte-Castillo'), orcid: OrcidId('0000-0001-5310-9622') },
+        { name: Name('Xiyu Wang'), orcid: OrcidId('0009-0007-1673-6046') },
+        { name: Name('Aiman Sabaawy'), orcid: OrcidId('0009-0002-0254-3394') },
+        { name: Name('Laura W. Alexander'), orcid: OrcidId('0009-0009-9857-5817') },
+        { name: Name('Grace E. Gonzalez'), orcid: OrcidId('0009-0001-7814-3445') },
+        { name: Name('Joel J. Brown'), orcid: OrcidId('0000-0002-3608-6745') },
+        { name: Name('Kristina Ceres'), orcid: OrcidId('0000-0002-6682-0031') },
+        { name: Name('Massimiliano S. Tagliamonte'), orcid: OrcidId('0000-0003-2699-7331') },
+        { name: Name('Nagi Hashimoto') },
+        { name: Name('Yining Sun'), orcid: OrcidId('0009-0004-7806-4992') },
+        { name: Name('Jordan D. Zehr') },
+        { name: Name('Gayatri Anil'), orcid: OrcidId('0000-0002-0956-7279') },
+        { name: Name('Aine Lehane'), orcid: OrcidId('0000-0002-3045-3858') },
+        { name: Name('Emily M. Mader'), orcid: OrcidId('0000-0003-2590-3540') },
+        { name: Name('Natalie Bailey'), orcid: OrcidId('0009-0008-4667-9094') },
+        { name: Name('Marie V. Lilly'), orcid: OrcidId('0000-0001-9471-4108') },
+        { name: Name('Laura D. Plimpton'), orcid: OrcidId('0000-0002-2632-9272') },
+        { name: Name('Ursula E. A. Bergwerff') },
+        { name: Name('Guillaume Reboul') },
+        { name: Name('Cameron Yi-Jun Guan'), orcid: OrcidId('0009-0008-7133-9032') },
+        { name: Name('Kelly L. Sams'), orcid: OrcidId('0000-0002-1404-0885') },
+        { name: Name('Sita Sahithi Mullapudi') },
+        { name: Name('Lauren Singh') },
+        { name: Name('Ethan Seiz') },
+        { name: Name('Nisha Khatri'), orcid: OrcidId('0009-0006-6261-3883') },
+        { name: Name('Braxton Sizemore'), orcid: OrcidId('0009-0002-9200-2101') },
+        { name: Name('Sebastian Llanos-Soto'), orcid: OrcidId('0000-0003-0110-041X') },
+        { name: Name('Rebecca Tallmadge'), orcid: OrcidId('0000-0002-7466-5449') },
+        { name: Name('Patrick K. Mitchell'), orcid: OrcidId('0000-0001-6848-0846') },
+        { name: Name('Renee Anderson') },
+        { name: Name('Ellie Bourgikos'), orcid: OrcidId('0009-0005-2777-2101') },
+        { name: Name('Chantal B.F. Vogels'), orcid: OrcidId('0000-0003-0027-6480') },
+        { name: Name('Alexander T. Ciota'), orcid: OrcidId('0000-0001-6589-4728') },
+        { name: Name('Victoria Schnurr') },
+        { name: Name('Jennifer Grenier'), orcid: OrcidId('0000-0002-0928-7971') },
+        { name: Name('Xavier Berthet') },
+        { name: Name('Joellen M. Lampman') },
+        { name: Name('Stephen G. Ladd-Wilson'), orcid: OrcidId('0000-0002-9082-9474') },
+        { name: Name('Ana I. Bento'), orcid: OrcidId('0000-0001-7728-007X') },
+        { name: Name('Laura C. Harrington'), orcid: OrcidId('0000-0002-2143-2051') },
+        { name: Name('Maria Diuk-Wasser'), orcid: OrcidId('0000-0001-8809-3050') },
+        { name: Name('Carla Mavian'), orcid: OrcidId('0000-0003-3819-5520') },
+        { name: Name('Laura B. Goodman'), orcid: OrcidId('0000-0002-8327-3092') },
+      ],
+      id: new BiorxivPreprintId({ value: Doi('10.1101/2025.06.08.658352') }),
+      posted: Temporal.PlainDate.from({ year: 2025, month: 6, day: 8 }),
+      title: {
+        language: 'en',
+        text: rawHtml(
+          'A Comprehensive Hybrid Capture Sequencing Platform for Tick-borne Disease Detection Reveals Zoonotic Emerging Pathogens in a Weather and Vector Transition Zone',
+        ),
+      },
+    }),
+  },
+  {
+    response: 'chemrxiv-withdrawn.json',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          "<p>This preprint was retracted at the authors' request because it included an author that did not meet authorship criteria.</p>",
+        ),
+      },
+      id: new ChemrxivPreprintId({ value: Doi('10.26434/chemrxiv-2024-k207c') }),
+      posted: Temporal.PlainDate.from({ year: 2024, month: 6, day: 2 }),
+    }),
+  },
+  {
+    response: 'preprintsorg-withdrawn.json',
+    expected: WithdrawnPreprint({
+      authors: [
+        { name: Name('Saadallah EL Darazi'), orcid: OrcidId('0009-0002-3877-0134') },
+        { name: Name('Khaled Kaja') },
+        { name: Name('Lanson Burrows Jones Jr.') },
+        { name: Name('Ryan Duarte') },
+      ],
+      id: new PreprintsorgPreprintId({ value: Doi('10.20944/preprints202508.0958.v1') }),
+      posted: Temporal.PlainDate.from({ year: 2025, month: 8, day: 14 }),
+      title: {
+        language: 'en',
+        text: rawHtml('The Electron as a Möbius-Wrapped Photon: A Node-Based Reconstruction of Atomic Structure'),
+      },
+    }),
+  },
+  {
+    response: 'preprintsorg-withdrawn-encoded-html.json',
+    expected: WithdrawnPreprint({
+      authors: [{ name: Name('Felipe Leal Valentim'), orcid: OrcidId('0000-0002-9740-2940') }],
+      id: new PreprintsorgPreprintId({ value: Doi('10.20944/preprints202511.1114.v1') }),
+      posted: Temporal.PlainDate.from({ year: 2025, month: 11, day: 17 }),
+      title: { language: 'en', text: rawHtml('Identification of Molecular Signature for Heart Ischemia Diagnosis') },
+    }),
+  },
+  {
+    response: 'psyarxiv-withdrawn.json',
+    expected: WithdrawnPreprint({
+      id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }),
+      posted: Temporal.PlainDate.from({ year: 2025, month: 8, day: 1 }),
     }),
   },
 ])('turns a Crossref work response into a preprint ($response)', ({ response, expected }) =>

@@ -1,4 +1,4 @@
-import { Array, Context, Effect, Layer, Match, pipe, Scope, Struct } from 'effect'
+import { Array, Context, Effect, Layer, Match, pipe, Scope, Struct, UndefinedOr } from 'effect'
 import * as Preprints from '../../Domain/Preprints/index.ts'
 import type { Crossref, Datacite, JapanLinkCenter, OpenAlex, Philsci } from '../../ExternalApis/index.ts'
 import type * as LanguageDetection from '../LanguageDetection/index.ts'
@@ -54,11 +54,12 @@ export const layer = Layer.effect(
       getPreprintTitle: id =>
         pipe(
           getPreprintFromSource(id),
-          Effect.map(preprint => ({
-            id: preprint.id,
-            language: preprint.title.language,
-            title: preprint.title.text,
-          })),
+          Effect.flatMap(preprint =>
+            UndefinedOr.match(preprint.title, {
+              onUndefined: () => new Preprints.PreprintIsUnavailable({ cause: preprint }),
+              onDefined: title => Effect.succeed({ id: preprint.id, language: title.language, title: title.text }),
+            }),
+          ),
           Effect.catchTag('NotAPreprint', error => new Preprints.PreprintIsNotFound({ cause: error })),
           Effect.provide(context),
           Effect.withSpan('Preprints.getPreprintTitle', { attributes: { id } }),

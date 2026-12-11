@@ -10,7 +10,7 @@ export { isCrossrefPreprintId } from './PreprintId.ts'
 export const getPreprintFromCrossref = (
   id: IndeterminateCrossrefPreprintId,
 ): Effect.Effect<
-  Preprints.Preprint,
+  Preprints.Preprint | Preprints.WithdrawnPreprint,
   Preprints.NotAPreprint | Preprints.PreprintIsNotFound | Preprints.PreprintIsUnavailable,
   Crossref.Crossref | LanguageDetection.LanguageDetection
 > =>

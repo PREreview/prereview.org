@@ -1,0 +1,49 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+    "indexed": {
+      "date-parts": [[2025, 9, 11]],
+      "date-time": "2025-09-11T19:35:05Z",
+      "timestamp": 1757619305729,
+      "version": "3.44.0"
+    },
+    "posted": { "date-parts": [[2025, 8, 1]] },
+    "group-title": "PsyArXiv",
+    "reference-count": 0,
+    "publisher": "Center for Open Science",
+    "license": [
+      {
+        "start": { "date-parts": [[2025, 8, 1]], "date-time": "2025-08-01T00:00:00Z", "timestamp": 1754006400000 },
+        "content-version": "unspecified",
+        "delay-in-days": 0,
+        "URL": "https:\/\/creativecommons.org\/licenses\/by\/4.0\/legalcode"
+      }
+    ],
+    "content-domain": { "domain": [], "crossmark-restriction": false },
+    "short-container-title": [],
+    "DOI": "10.31234\/osf.io\/ghfzw_v1",
+    "type": "posted-content",
+    "created": { "date-parts": [[2025, 8, 1]], "date-time": "2025-08-01T01:23:28Z", "timestamp": 1754011408000 },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": ["WITHDRAWN"],
+    "prefix": "10.31234",
+    "member": "15934",
+    "container-title": [],
+    "original-title": [],
+    "deposited": { "date-parts": [[2025, 9, 7]], "date-time": "2025-09-07T16:56:07Z", "timestamp": 1757264167000 },
+    "score": 1,
+    "resource": { "primary": { "URL": "https:\/\/osf.io\/ghfzw_v1" } },
+    "subtitle": [],
+    "short-title": [],
+    "issued": { "date-parts": [[2025, 8, 1]] },
+    "references-count": 0,
+    "URL": "https:\/\/doi.org\/10.31234\/osf.io\/ghfzw_v1",
+    "relation": {},
+    "subject": [],
+    "published": { "date-parts": [[2025, 8, 1]] },
+    "subtype": "preprint"
+  }
+}
