@@ -115,9 +115,21 @@ export class Record extends Schema.Class<Record>('Record')({
     Schema.Struct({
       date: Schema.Union([DateSchema, DateRangeSchema]),
       dateType: Schema.String.pipe(Schema.decodeTo(Schema.NonEmptyString, SchemaTransformation.trim())),
+      dateInformation: Schema.optional(Schema.NullOr(Schema.String)).pipe(
+        Schema.decodeTo(Schema.optional(Schema.String), {
+          decode: SchemaGetter.transformOptional(Option.filter(Predicate.isNotNull)),
+          encode: SchemaGetter.passthroughSubtype(),
+        }),
+      ),
     }),
   ),
   language: Schema.optional(Schema.NullOr(Schema.String)).pipe(
+    Schema.decodeTo(Schema.optional(Schema.String), {
+      decode: SchemaGetter.transformOptional(Option.filter(Predicate.isNotNull)),
+      encode: SchemaGetter.passthroughSubtype(),
+    }),
+  ),
+  version: Schema.optional(Schema.NullOr(Schema.String)).pipe(
     Schema.decodeTo(Schema.optional(Schema.String), {
       decode: SchemaGetter.transformOptional(Option.filter(Predicate.isNotNull)),
       encode: SchemaGetter.passthroughSubtype(),

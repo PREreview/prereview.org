@@ -1,0 +1,127 @@
+{
+  "data": {
+    "id": "10.48550/arxiv.2401.12516",
+    "type": "dois",
+    "attributes": {
+      "doi": "10.48550/arxiv.2401.12516",
+      "prefix": "10.48550",
+      "suffix": "arxiv.2401.12516",
+      "identifiers": [{ "identifier": "2401.12516", "identifierType": "arXiv" }],
+      "alternateIdentifiers": [{ "alternateIdentifierType": "arXiv", "alternateIdentifier": "2401.12516" }],
+      "creators": [
+        {
+          "name": "Bradley, Clara",
+          "nameType": "Personal",
+          "givenName": "Clara",
+          "familyName": "Bradley",
+          "affiliation": [],
+          "nameIdentifiers": []
+        },
+        {
+          "name": "Weatherall, James Owen",
+          "nameType": "Personal",
+          "givenName": "James Owen",
+          "familyName": "Weatherall",
+          "affiliation": [],
+          "nameIdentifiers": []
+        }
+      ],
+      "titles": [{ "title": "Conservation Principles in AQUAL" }],
+      "publisher": "arXiv",
+      "container": {},
+      "publicationYear": 2024,
+      "subjects": [
+        { "lang": "en", "subject": "History and Philosophy of Physics (physics.hist-ph)", "subjectScheme": "arXiv" },
+        { "lang": "en", "subject": "Astrophysics of Galaxies (astro-ph.GA)", "subjectScheme": "arXiv" },
+        { "lang": "en", "subject": "General Relativity and Quantum Cosmology (gr-qc)", "subjectScheme": "arXiv" },
+        { "lang": "en", "subject": "Classical Physics (physics.class-ph)", "subjectScheme": "arXiv" },
+        { "subject": "FOS: Physical sciences", "subjectScheme": "Fields of Science and Technology (FOS)" },
+        {
+          "subject": "FOS: Physical sciences",
+          "schemeUri": "http://www.oecd.org/science/inno/38235147.pdf",
+          "subjectScheme": "Fields of Science and Technology (FOS)"
+        }
+      ],
+      "contributors": [],
+      "dates": [
+        { "date": "2024-01-23T06:18:43Z", "dateType": "Submitted", "dateInformation": "v1" },
+        { "date": "2024-01-24T01:15:27Z", "dateType": "Updated", "dateInformation": "v1" },
+        {
+          "date": "2024-01-30T03:54:19Z",
+          "dateType": "Withdrawn",
+          "dateInformation": "v2; We have become aware of a serious error in the arguments of section III.B. This error is such that the main claim of that section does not follow. Since these arguments are integral to the thesis of the manuscript, we withdraw the manuscript at this time while working on corrections. The authors are grateful to Moti Milgrom for kindly pointing out the error"
+        },
+        { "date": "2024-01-31T01:07:32Z", "dateType": "Updated", "dateInformation": "v2" },
+        { "date": "2024-01", "dateType": "Available", "dateInformation": "v1" },
+        { "date": "2024", "dateType": "Issued" }
+      ],
+      "language": null,
+      "types": {
+        "ris": "GEN",
+        "bibtex": "misc",
+        "citeproc": "article",
+        "schemaOrg": "CreativeWork",
+        "resourceType": "Article",
+        "resourceTypeGeneral": "Preprint"
+      },
+      "relatedIdentifiers": [],
+      "relatedItems": [],
+      "sizes": [],
+      "formats": [],
+      "version": "2",
+      "rightsList": [
+        {
+          "rights": "arXiv.org perpetual, non-exclusive license",
+          "rightsUri": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+        }
+      ],
+      "descriptions": [
+        {
+          "description": "We consider conservation of momentum in AQUAL, a field-theoretic extension to Modified Newtonian Dynamics (MOND). We show that while there is a sense in which momentum is conserved, it is only if momentum is attributed to the gravitational field, and thus Newton's third law fails as usually understood. We contrast this situation with that of Newtonian gravitation on a field theoretic formulation. We then briefly discuss the situation in TeVeS, a relativistic theory that has AQUAL as a classical limit.",
+          "descriptionType": "Abstract"
+        },
+        {
+          "description": "We have become aware of a serious error in the arguments of section III.B. This error is such that the main claim of that section does not follow. Since these arguments are integral to the thesis of the manuscript, we withdraw the manuscript at this time while working on corrections. The authors are grateful to Moti Milgrom for kindly pointing out the error",
+          "descriptionType": "Other"
+        }
+      ],
+      "geoLocations": [],
+      "fundingReferences": [],
+      "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHJlc291cmNlIHhtbG5zPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCIgeG1sbnM6eHNpPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYS1pbnN0YW5jZSIgeHNpOnNjaGVtYUxvY2F0aW9uPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCBodHRwOi8vc2NoZW1hLmRhdGFjaXRlLm9yZy9tZXRhL2tlcm5lbC00LjMvbWV0YWRhdGEueHNkIj4KICA8aWRlbnRpZmllciBpZGVudGlmaWVyVHlwZT0iRE9JIj4xMC40ODU1MC9BUlhJVi4yNDAxLjEyNTE2PC9pZGVudGlmaWVyPgogIDxhbHRlcm5hdGVJZGVudGlmaWVycz4KICAgIDxhbHRlcm5hdGVJZGVudGlmaWVyIGFsdGVybmF0ZUlkZW50aWZpZXJUeXBlPSJhclhpdiI+MjQwMS4xMjUxNjwvYWx0ZXJuYXRlSWRlbnRpZmllcj4KICA8L2FsdGVybmF0ZUlkZW50aWZpZXJzPgogIDxjcmVhdG9ycz4KICAgIDxjcmVhdG9yPgogICAgICA8Y3JlYXRvck5hbWUgbmFtZVR5cGU9IlBlcnNvbmFsIj5CcmFkbGV5LCBDbGFyYTwvY3JlYXRvck5hbWU+CiAgICAgIDxnaXZlbk5hbWU+Q2xhcmE8L2dpdmVuTmFtZT4KICAgICAgPGZhbWlseU5hbWU+QnJhZGxleTwvZmFtaWx5TmFtZT4KICAgIDwvY3JlYXRvcj4KICAgIDxjcmVhdG9yPgogICAgICA8Y3JlYXRvck5hbWUgbmFtZVR5cGU9IlBlcnNvbmFsIj5XZWF0aGVyYWxsLCBKYW1lcyBPd2VuPC9jcmVhdG9yTmFtZT4KICAgICAgPGdpdmVuTmFtZT5KYW1lcyBPd2VuPC9naXZlbk5hbWU+CiAgICAgIDxmYW1pbHlOYW1lPldlYXRoZXJhbGw8L2ZhbWlseU5hbWU+CiAgICA8L2NyZWF0b3I+CiAgPC9jcmVhdG9ycz4KICA8dGl0bGVzPgogICAgPHRpdGxlPkNvbnNlcnZhdGlvbiBQcmluY2lwbGVzIGluIEFRVUFMPC90aXRsZT4KICA8L3RpdGxlcz4KICA8cHVibGlzaGVyPmFyWGl2PC9wdWJsaXNoZXI+CiAgPHB1YmxpY2F0aW9uWWVhcj4yMDI0PC9wdWJsaWNhdGlvblllYXI+CiAgPHN1YmplY3RzPgogICAgPHN1YmplY3QgeG1sOmxhbmc9ImVuIiBzdWJqZWN0U2NoZW1lPSJhclhpdiI+SGlzdG9yeSBhbmQgUGhpbG9zb3BoeSBvZiBQaHlzaWNzIChwaHlzaWNzLmhpc3QtcGgpPC9zdWJqZWN0PgogICAgPHN1YmplY3QgeG1sOmxhbmc9ImVuIiBzdWJqZWN0U2NoZW1lPSJhclhpdiI+QXN0cm9waHlzaWNzIG9mIEdhbGF4aWVzIChhc3Ryby1waC5HQSk8L3N1YmplY3Q+CiAgICA8c3ViamVjdCB4bWw6bGFuZz0iZW4iIHN1YmplY3RTY2hlbWU9ImFyWGl2Ij5HZW5lcmFsIFJlbGF0aXZpdHkgYW5kIFF1YW50dW0gQ29zbW9sb2d5IChnci1xYyk8L3N1YmplY3Q+CiAgICA8c3ViamVjdCB4bWw6bGFuZz0iZW4iIHN1YmplY3RTY2hlbWU9ImFyWGl2Ij5DbGFzc2ljYWwgUGh5c2ljcyAocGh5c2ljcy5jbGFzcy1waCk8L3N1YmplY3Q+CiAgICA8c3ViamVjdCBzdWJqZWN0U2NoZW1lPSJGaWVsZHMgb2YgU2NpZW5jZSBhbmQgVGVjaG5vbG9neSAoRk9TKSI+Rk9TOiBQaHlzaWNhbCBzY2llbmNlczwvc3ViamVjdD4KICA8L3N1YmplY3RzPgogIDxkYXRlcz4KICAgIDxkYXRlIGRhdGVUeXBlPSJTdWJtaXR0ZWQiIGRhdGVJbmZvcm1hdGlvbj0idjEiPjIwMjQtMDEtMjNUMDY6MTg6NDNaPC9kYXRlPgogICAgPGRhdGUgZGF0ZVR5cGU9IlVwZGF0ZWQiIGRhdGVJbmZvcm1hdGlvbj0idjEiPjIwMjQtMDEtMjRUMDE6MTU6MjdaPC9kYXRlPgogICAgPGRhdGUgZGF0ZVR5cGU9IldpdGhkcmF3biIgZGF0ZUluZm9ybWF0aW9uPSJ2MjsgV2UgaGF2ZSBiZWNvbWUgYXdhcmUgb2YgYSBzZXJpb3VzIGVycm9yIGluIHRoZSBhcmd1bWVudHMgb2Ygc2VjdGlvbiBJSUkuQi4gVGhpcyBlcnJvciBpcyBzdWNoIHRoYXQgdGhlIG1haW4gY2xhaW0gb2YgdGhhdCBzZWN0aW9uIGRvZXMgbm90IGZvbGxvdy4gU2luY2UgdGhlc2UgYXJndW1lbnRzIGFyZSBpbnRlZ3JhbCB0byB0aGUgdGhlc2lzIG9mIHRoZSBtYW51c2NyaXB0LCB3ZSB3aXRoZHJhdyB0aGUgbWFudXNjcmlwdCBhdCB0aGlzIHRpbWUgd2hpbGUgd29ya2luZyBvbiBjb3JyZWN0aW9ucy4gVGhlIGF1dGhvcnMgYXJlIGdyYXRlZnVsIHRvIE1vdGkgTWlsZ3JvbSBmb3Iga2luZGx5IHBvaW50aW5nIG91dCB0aGUgZXJyb3IiPjIwMjQtMDEtMzBUMDM6NTQ6MTlaPC9kYXRlPgogICAgPGRhdGUgZGF0ZVR5cGU9IlVwZGF0ZWQiIGRhdGVJbmZvcm1hdGlvbj0idjIiPjIwMjQtMDEtMzFUMDE6MDc6MzJaPC9kYXRlPgogICAgPGRhdGUgZGF0ZVR5cGU9IkF2YWlsYWJsZSIgZGF0ZUluZm9ybWF0aW9uPSJ2MSI+MjAyNC0wMTwvZGF0ZT4KICA8L2RhdGVzPgogIDxyZXNvdXJjZVR5cGUgcmVzb3VyY2VUeXBlR2VuZXJhbD0iUHJlcHJpbnQiPkFydGljbGU8L3Jlc291cmNlVHlwZT4KICA8dmVyc2lvbj4yPC92ZXJzaW9uPgogIDxyaWdodHNMaXN0PgogICAgPHJpZ2h0cyByaWdodHNVUkk9Imh0dHA6Ly9hcnhpdi5vcmcvbGljZW5zZXMvbm9uZXhjbHVzaXZlLWRpc3RyaWIvMS4wLyI+YXJYaXYub3JnIHBlcnBldHVhbCwgbm9uLWV4Y2x1c2l2ZSBsaWNlbnNlPC9yaWdodHM+CiAgPC9yaWdodHNMaXN0PgogIDxkZXNjcmlwdGlvbnM+CiAgICA8ZGVzY3JpcHRpb24gZGVzY3JpcHRpb25UeXBlPSJBYnN0cmFjdCI+V2UgY29uc2lkZXIgY29uc2VydmF0aW9uIG9mIG1vbWVudHVtIGluIEFRVUFMLCBhIGZpZWxkLXRoZW9yZXRpYyBleHRlbnNpb24gdG8gTW9kaWZpZWQgTmV3dG9uaWFuIER5bmFtaWNzIChNT05EKS4gV2Ugc2hvdyB0aGF0IHdoaWxlIHRoZXJlIGlzIGEgc2Vuc2UgaW4gd2hpY2ggbW9tZW50dW0gaXMgY29uc2VydmVkLCBpdCBpcyBvbmx5IGlmIG1vbWVudHVtIGlzIGF0dHJpYnV0ZWQgdG8gdGhlIGdyYXZpdGF0aW9uYWwgZmllbGQsIGFuZCB0aHVzIE5ld3RvbidzIHRoaXJkIGxhdyBmYWlscyBhcyB1c3VhbGx5IHVuZGVyc3Rvb2QuIFdlIGNvbnRyYXN0IHRoaXMgc2l0dWF0aW9uIHdpdGggdGhhdCBvZiBOZXd0b25pYW4gZ3Jhdml0YXRpb24gb24gYSBmaWVsZCB0aGVvcmV0aWMgZm9ybXVsYXRpb24uIFdlIHRoZW4gYnJpZWZseSBkaXNjdXNzIHRoZSBzaXR1YXRpb24gaW4gVGVWZVMsIGEgcmVsYXRpdmlzdGljIHRoZW9yeSB0aGF0IGhhcyBBUVVBTCBhcyBhIGNsYXNzaWNhbCBsaW1pdC48L2Rlc2NyaXB0aW9uPgogICAgPGRlc2NyaXB0aW9uIGRlc2NyaXB0aW9uVHlwZT0iT3RoZXIiPldlIGhhdmUgYmVjb21lIGF3YXJlIG9mIGEgc2VyaW91cyBlcnJvciBpbiB0aGUgYXJndW1lbnRzIG9mIHNlY3Rpb24gSUlJLkIuIFRoaXMgZXJyb3IgaXMgc3VjaCB0aGF0IHRoZSBtYWluIGNsYWltIG9mIHRoYXQgc2VjdGlvbiBkb2VzIG5vdCBmb2xsb3cuIFNpbmNlIHRoZXNlIGFyZ3VtZW50cyBhcmUgaW50ZWdyYWwgdG8gdGhlIHRoZXNpcyBvZiB0aGUgbWFudXNjcmlwdCwgd2Ugd2l0aGRyYXcgdGhlIG1hbnVzY3JpcHQgYXQgdGhpcyB0aW1lIHdoaWxlIHdvcmtpbmcgb24gY29ycmVjdGlvbnMuIFRoZSBhdXRob3JzIGFyZSBncmF0ZWZ1bCB0byBNb3RpIE1pbGdyb20gZm9yIGtpbmRseSBwb2ludGluZyBvdXQgdGhlIGVycm9yPC9kZXNjcmlwdGlvbj4KICA8L2Rlc2NyaXB0aW9ucz4KPC9yZXNvdXJjZT4=",
+      "url": "https://arxiv.org/abs/2401.12516",
+      "contentUrl": null,
+      "metadataVersion": 1,
+      "schemaVersion": "http://datacite.org/schema/kernel-4",
+      "source": "mds",
+      "isActive": true,
+      "state": "findable",
+      "reason": null,
+      "viewCount": 0,
+      "viewsOverTime": [],
+      "downloadCount": 0,
+      "downloadsOverTime": [],
+      "referenceCount": 0,
+      "citationCount": 0,
+      "citationsOverTime": [],
+      "partCount": 0,
+      "partOfCount": 0,
+      "versionCount": 0,
+      "versionOfCount": 0,
+      "created": "2024-01-24T02:38:52.000Z",
+      "registered": "2024-01-24T02:38:53.000Z",
+      "published": "2024",
+      "updated": "2024-01-31T02:36:53.000Z"
+    },
+    "relationships": {
+      "client": { "data": { "id": "arxiv.content", "type": "clients" } },
+      "provider": { "data": { "id": "arxiv", "type": "providers" } },
+      "media": { "data": { "id": "10.48550/arxiv.2401.12516", "type": "media" } },
+      "references": { "data": [] },
+      "citations": { "data": [] },
+      "parts": { "data": [] },
+      "partOf": { "data": [] },
+      "versions": { "data": [] },
+      "versionOf": { "data": [] }
+    }
+  }
+}
