@@ -1,6 +1,12 @@
 import { Option } from 'effect'
 import type { PreprintPrereview, RapidPrereview } from '../../src/Domain/PreprintReviews/index.ts'
-import { BiorxivPreprintId, Preprint, ZenodoOrAfricarxivPreprintId } from '../../src/Domain/Preprints/index.ts'
+import {
+  BiorxivPreprintId,
+  Preprint,
+  PsyarxivPreprintId,
+  WithdrawnPreprint,
+  ZenodoOrAfricarxivPreprintId,
+} from '../../src/Domain/Preprints/index.ts'
 import { PublicPersona } from '../../src/Domain/Prereviewers/index.ts'
 import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
@@ -12,6 +18,7 @@ import { Uuid } from '../../src/types/Uuid.ts'
 import {
   createPreprintReviewsPage,
   createPreprintReviewsPageForAPreprintThatIsNoLongerAvailable,
+  createPreprintReviewsPageForAWithdrawnPreprint,
 } from '../../src/WebApp/PreprintReviewsPage/PreprintReviewsPage.ts'
 import { expect, test } from '../base.ts'
 
@@ -63,6 +70,40 @@ test('content looks right when the preprint is no longer available', async ({ sh
     locale: DefaultLocale,
     reviews: [prereview1, prereview2],
     rapidPrereviews: [rapidPrereview1],
+  })
+
+  const [content, aside] = await showTwoUpPage(response)
+
+  await expect(content).toHaveScreenshot()
+  await expect(aside).toHaveScreenshot()
+})
+
+test('content looks right when the preprint has been withdrawn', async ({ showTwoUpPage }) => {
+  const response = createPreprintReviewsPageForAWithdrawnPreprint({
+    locale: DefaultLocale,
+    preprint: WithdrawnPreprint({
+      abstract: preprint.abstract,
+      authors: preprint.authors,
+      id: preprint.id,
+      posted: preprint.posted,
+      title: preprint.title,
+    }),
+    reviews: [prereview1, prereview2],
+    rapidPrereviews: [rapidPrereview1],
+  })
+
+  const [content, aside] = await showTwoUpPage(response)
+
+  await expect(content).toHaveScreenshot()
+  await expect(aside).toHaveScreenshot()
+})
+
+test('content looks right when the preprint has been withdrawn and its details removed', async ({ showTwoUpPage }) => {
+  const response = createPreprintReviewsPageForAWithdrawnPreprint({
+    locale: DefaultLocale,
+    preprint: WithdrawnPreprint({ id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }) }),
+    reviews: [prereview1],
+    rapidPrereviews: [],
   })
 
   const [content, aside] = await showTwoUpPage(response)

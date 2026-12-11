@@ -98,6 +98,7 @@ import {
   TechrxivPreprintId,
   UmsidaPreprintId,
   VerixivPreprintId,
+  WithdrawnPreprint,
   ZenodoOrAfricarxivPreprintId,
   ZenodoPreprintId,
   isPreprintDoi,
@@ -1790,6 +1791,34 @@ export const preprint = ({ authors }: { authors?: Arbitrary<Preprint['authors']>
       { requiredKeys: ['authors', 'id', 'posted', 'title', 'url'] },
     )
     .map(args => Preprint(args))
+
+export const withdrawnPreprint = (): fc.Arbitrary<WithdrawnPreprint> =>
+  fc
+    .record(
+      {
+        abstract: fc.record({
+          language: languageCode(),
+          text: html(),
+        }),
+        authors: nonEmptyArray(
+          fc.record(
+            {
+              name: name(),
+              orcid: orcidId(),
+            },
+            { requiredKeys: ['name'] },
+          ),
+        ),
+        id: preprintId(),
+        posted: plainDate(),
+        title: fc.record({
+          language: languageCode(),
+          text: html(),
+        }),
+      },
+      { requiredKeys: ['id'] },
+    )
+    .map(args => WithdrawnPreprint(args))
 
 export const preprintTitle = ({ id }: { id?: fc.Arbitrary<PreprintId> } = {}): fc.Arbitrary<PreprintTitle> =>
   fc.record({

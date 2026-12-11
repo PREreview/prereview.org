@@ -100,6 +100,35 @@ describe('PreprintReviewsPage', () => {
   )
 
   it.effect.prop(
+    'when the preprint has been withdrawn',
+    [fc.supportedLocale(), fc.withdrawnPreprint(), fc.array(preprintPrereview), fc.array(rapidPrereview)],
+    ([locale, preprint, prereviews, rapidPrereviews]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.PreprintReviewsPage({ id: preprint.id })
+
+        expect(actual).toStrictEqual({
+          _tag: 'TwoUpPageResponse',
+          canonical: Routes.PreprintReviews.href({ id: preprint.id }),
+          title: expect.anything(),
+          description: expect.anything(),
+          h1: expect.anything(),
+          aside: expect.anything(),
+          main: expect.anything(),
+          type: 'preprint',
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Preprints, { getPreprint: () => Effect.succeed(preprint) }),
+          Layer.mock(PreprintReviews.PreprintReviews, {
+            getForPreprint: () => Effect.succeed(prereviews),
+            getRapidPrereviewsForAPreprint: () => Effect.succeed(rapidPrereviews),
+          }),
+          Layer.succeed(Locale, locale),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
     'when the preprint is not found and has no reviews',
     [fc.supportedLocale(), fc.indeterminatePreprintId()],
     ([locale, preprintId]) =>

@@ -1,5 +1,5 @@
 import textClipper from '@arendjr/text-clipper'
-import { Array, flow, identity, pipe, String, Struct } from 'effect'
+import { Array, flow, identity, pipe, String, Struct, UndefinedOr } from 'effect'
 import { format } from 'fp-ts-routing'
 import { match, P, P as p } from 'ts-pattern'
 import type { PreprintPrereview, RapidPrereview } from '../../Domain/PreprintReviews/index.ts'
@@ -205,6 +205,150 @@ export const createPreprintReviewsPageForAPreprintThatIsNoLongerAvailable = ({
       })}
     `,
     canonical: Routes.PreprintReviews.href({ id }),
+    type: 'preprint',
+  })
+
+export const createPreprintReviewsPageForAWithdrawnPreprint = ({
+  locale,
+  preprint,
+  reviews,
+  rapidPrereviews,
+}: {
+  locale: SupportedLocale
+  preprint: Preprints.WithdrawnPreprint
+  reviews: ReadonlyArray<PreprintPrereview>
+  rapidPrereviews: ReadonlyArray<RapidPrereview>
+}) =>
+  TwoUpPageResponse({
+    title: plainText(
+      UndefinedOr.match(preprint.title, {
+        onUndefined: () => 'PREreviews of a withdrawn preprint',
+        onDefined: title => translate(locale, 'preprint-reviews', 'prereviewsOf')({ preprint: title.text }),
+      }),
+    ),
+    description: plainText`This preprint has been withdrawn.
+    ${UndefinedOr.match(preprint.authors, {
+      onUndefined: () => '',
+      onDefined: authors =>
+        translate(
+          locale,
+          'preprint-reviews',
+          'authoredBy',
+        )({ authors: pipe(authors, Array.map(displayAuthor), formatList(locale)), visuallyHidden: identity }),
+    })}
+    ${UndefinedOr.match(preprint.abstract, {
+      onUndefined: () => '',
+      onDefined: abstract => plainText`
+        ${translate(locale, 'preprint-reviews', 'abstractHeading')()}
+
+        ${abstract.text}
+      `,
+    })}
+    `,
+    h1: UndefinedOr.match(preprint.title, {
+      onUndefined: () => html`<span ${languageAttributesFor('en')}>PREreviews of a withdrawn preprint</span>`,
+      onDefined: title =>
+        translate(
+          locale,
+          'preprint-reviews',
+          'prereviewsOf',
+        )({
+          preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+        }),
+    }),
+    aside: html`
+      <article aria-labelledby="preprint-title">
+        <header>
+          ${UndefinedOr.match(preprint.title, {
+            onUndefined: () => html`<h2 ${languageAttributesFor('en')} id="preprint-title">A withdrawn preprint</h2>`,
+            onDefined: title =>
+              html`<h2 ${languageAttributesFor(title.language)} id="preprint-title">${title.text}</h2>`,
+          })}
+          ${UndefinedOr.match(preprint.authors, {
+            onUndefined: () => '',
+            onDefined: authors => html`
+              <div class="byline">
+                ${translate(
+                  locale,
+                  'preprint-reviews',
+                  'authoredBy',
+                )({
+                  authors: pipe(authors, Array.map(displayAuthor), formatList(locale)),
+                  visuallyHidden,
+                })}
+              </div>
+            `,
+          })}
+
+          <dl>
+            ${UndefinedOr.match(preprint.posted, {
+              onUndefined: () => '',
+              onDefined: posted => html`
+                <div>
+                  <dt>${translate(locale, 'preprint-reviews', 'posted')()}</dt>
+                  <dd>${renderDate(locale)(posted)}</dd>
+                </div>
+              `,
+            })}
+            <div>
+              <dt>${translate(locale, 'preprint-reviews', 'server')()}</dt>
+              <dd>${Preprints.getServerName(preprint.id)}</dd>
+            </div>
+            ${match(preprint.id)
+              .with(
+                { _tag: 'PhilsciPreprintId' },
+                id => html`
+                  <div>
+                    <dt>${translate(locale, 'preprint-reviews', 'itemId')()}</dt>
+                    <dd>${id.value}</dd>
+                  </div>
+                `,
+              )
+              .with(
+                { value: p.when(isDoi) },
+                id => html`
+                  <div>
+                    <dt translate="no">DOI</dt>
+                    <dd><a href="${toUrl(id.value).href}" class="doi" dir="auto" translate="no">${id.value}</a></dd>
+                  </div>
+                `,
+              )
+              .exhaustive()}
+          </dl>
+        </header>
+
+        <div class="inset" ${languageAttributesFor('en')}>
+          <p>This preprint has been withdrawn.</p>
+        </div>
+
+        ${UndefinedOr.match(preprint.abstract, {
+          onUndefined: () => '',
+          onDefined: abstract => html`
+            <h3>${translate(locale, 'preprint-reviews', 'abstractHeading')()}</h3>
+
+            <div ${languageAttributesFor(abstract.language)}>${fixHeadingLevels(3, abstract.text)}</div>
+          `,
+        })}
+      </article>
+    `,
+    main: html`
+      ${Array.match(rapidPrereviews, {
+        onEmpty: () => '',
+        onNonEmpty: rapidPrereviews => showRapidPrereviews(rapidPrereviews, locale),
+      })}
+
+      <h2>${translate(locale, 'preprint-reviews', 'prereviews')({ number: reviews.length })}</h2>
+
+      ${Array.match(reviews, {
+        onEmpty: () => '',
+        onNonEmpty: reviews => html`
+          <ol class="cards">
+            ${reviews.map(review => showReview(review, locale))}
+          </ol>
+        `,
+      })}
+    `,
+    canonical: Routes.PreprintReviews.href({ id: preprint.id }),
     type: 'preprint',
   })
 
