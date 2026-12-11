@@ -129,8 +129,9 @@ const wholeTitleWithdrawalStamp =
   /^\s*[[(]?(?:withdrawn?|removed|withdrawn preprint|removed due to policy violations?)[\])]?\.?\s*$/i
 const withdrawnTitleStamps = [
   /^\s*[[(](?:withdrawn|retracted|removed)[\])]\s*(?:[:\-–—]\s*)?/i,
-  // Only capitals for "REMOVED", as "Removed: …" can be a real title.
-  /^\s*(?:WITHDRAWN|Withdrawn|withdrawn|RETRACTED|Retracted|REMOVED)\s*(?:[:\-–—]\s*|$)/,
+  // Only capitals for "REMOVED", as "Removed: …" can be a real title. A hyphen needs a space before it, as
+  // "Withdrawn-state …" can be a real title too.
+  /^\s*(?:WITHDRAWN|Withdrawn|withdrawn|RETRACTED|Retracted|REMOVED)(?:\s*[:–—]\s*|\s+-\s*|\s*$)/,
 ]
 
 const removeWithdrawalStamp = (title: string): { title: string | undefined } | undefined => {

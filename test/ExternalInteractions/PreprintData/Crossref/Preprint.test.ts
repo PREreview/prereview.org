@@ -119,6 +119,7 @@ describe('workToPreprint', () => {
     ['withdrawn: The title', 'The title'],
     ['WITHDRAWN — The title', 'The title'],
     ['WITHDRAWN – The title', 'The title'],
+    ['WITHDRAWN—The title', 'The title'],
     ['Withdrawn - The title', 'The title'],
     ['[WITHDRAWN] The title', 'The title'],
     ['[withdrawn] The title', 'The title'],
@@ -153,6 +154,9 @@ describe('workToPreprint', () => {
     ['Retraction notice for an article'],
     ['Removing barriers to open science'],
     ['WITHDRAWNESS'],
+    ['Withdrawn-state behaviour in mice'],
+    ['Retracted-and-replaced articles in the literature'],
+    ['REMOVED-tumour margins'],
   ] as const)('a title that looks withdrawn but is not (%s)', ([title]) =>
     Effect.gen(function* () {
       const work = new Crossref.Work({ ...stubWork, title: [title] })

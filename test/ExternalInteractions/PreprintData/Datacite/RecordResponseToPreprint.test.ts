@@ -591,6 +591,7 @@ it.effect.each([
   ['withdrawn: The title', 'The title'],
   ['WITHDRAWN — The title', 'The title'],
   ['WITHDRAWN – The title', 'The title'],
+  ['WITHDRAWN—The title', 'The title'],
   ['Withdrawn - The title', 'The title'],
   ['[WITHDRAWN] The title', 'The title'],
   ['[withdrawn] The title', 'The title'],
@@ -629,6 +630,9 @@ it.effect.each([
   ['Retraction notice for an article'],
   ['Removing barriers to open science'],
   ['WITHDRAWNESS'],
+  ['Withdrawn-state behaviour in mice'],
+  ['Retracted-and-replaced articles in the literature'],
+  ['REMOVED-tumour margins'],
 ] as const)("doesn't recognize a title that looks withdrawn but is not (%s)", ([title]) =>
   Effect.gen(function* () {
     const record = yield* pipe(
