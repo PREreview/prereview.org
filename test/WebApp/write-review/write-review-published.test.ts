@@ -109,6 +109,29 @@ describe('writeReviewPublished', () => {
   )
 
   it.effect.prop(
+    'when the preprint has been withdrawn',
+    [fc.withdrawnPreprintTitle(), fc.indeterminatePreprintId(), fc.user(), fc.supportedLocale()],
+    ([withdrawnPreprint, preprintId, user, locale]) =>
+      Effect.gen(function* () {
+        const runtime = yield* Effect.context<Preprints>()
+
+        const actual = yield* Effect.promise(
+          _.writeReviewPublished({ id: preprintId, locale, user })({
+            popFromSession: shouldNotBeCalled,
+            publicUrl: new URL('http://example.com'),
+            runtime,
+          }),
+        )
+
+        expect(actual).toStrictEqual({
+          _tag: 'RedirectResponse',
+          status: StatusCodes.SeeOther,
+          location: format(writeReviewMatch.formatter, { id: withdrawnPreprint.id }),
+        })
+      }).pipe(Effect.provide(Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(withdrawnPreprint) }))),
+  )
+
+  it.effect.prop(
     'when the preprint cannot be found',
     [fc.indeterminatePreprintId(), fc.user(), fc.supportedLocale()],
     ([preprintId, user, locale]) =>

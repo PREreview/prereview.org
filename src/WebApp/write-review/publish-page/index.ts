@@ -28,7 +28,6 @@ import {
   type PreprintTitle,
   type Preprints,
   getPreprintTitle,
-  requirePreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import type { LanguageDetection } from '../../../ExternalInteractions/index.ts'
@@ -42,8 +41,9 @@ import { writeReviewEnterEmailAddressMatch, writeReviewMatch, writeReviewPublish
 import { Temporal } from '../../../types/index.ts'
 import type { User } from '../../../user.ts'
 import { havingProblemsPage, pageNotFound } from '../../http-error.ts'
-import { RedirectResponse, type Response } from '../../Response/index.ts'
+import { type PageResponse, RedirectResponse, type Response } from '../../Response/index.ts'
 import type { AddToSessionEnv } from '../../session.ts'
+import { ensurePreprintTitleIsNotWithdrawn } from '../preprint-has-been-withdrawn.ts'
 import { storeInformationForWriteReviewPublishedPage } from '../published-review.ts'
 import { failureMessage } from './failure-message.ts'
 import { publishForm } from './publish-form.ts'
@@ -76,10 +76,14 @@ export const writeReviewPublish = ({
   Response
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), ensurePreprintTitleIsNotWithdrawn)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),
+        PreprintHasBeenWithdrawn: ({ id }) =>
+          RT.of<unknown, PageResponse | RedirectResponse>(
+            RedirectResponse({ location: format(writeReviewMatch.formatter, { id }) }),
+          ),
         PreprintIsUnavailable: () => RT.of(havingProblemsPage(locale)),
       }),
       preprint =>

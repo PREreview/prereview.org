@@ -99,6 +99,7 @@ import {
   UmsidaPreprintId,
   VerixivPreprintId,
   WithdrawnPreprint,
+  WithdrawnPreprintTitle,
   ZenodoOrAfricarxivPreprintId,
   ZenodoPreprintId,
   isPreprintDoi,
@@ -1828,6 +1829,22 @@ export const preprintTitle = ({ id }: { id?: fc.Arbitrary<PreprintId> } = {}): f
       title: html(),
     })
     .map(args => PreprintTitle(args))
+
+export const withdrawnPreprintTitle = ({
+  id,
+}: { id?: fc.Arbitrary<PreprintId> } = {}): fc.Arbitrary<WithdrawnPreprintTitle> =>
+  fc
+    .record(
+      {
+        id: id ?? preprintId(),
+        title: fc.record({
+          language: languageCode(),
+          text: html(),
+        }),
+      },
+      { requiredKeys: ['id'] },
+    )
+    .map(args => WithdrawnPreprintTitle(args))
 
 export const availablePreprint = (): fc.Arbitrary<AvailablePreprint> =>
   fc

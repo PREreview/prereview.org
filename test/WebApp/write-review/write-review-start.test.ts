@@ -2,7 +2,7 @@ import { Effect, Layer } from 'effect'
 import { format } from 'fp-ts-routing'
 import { FormC, formKey, FormStore } from '../../../src/Domain/PreprintReviews/index.ts'
 import { PreprintIsNotFound, PreprintIsUnavailable, Preprints } from '../../../src/Domain/Preprints/index.ts'
-import { writeReviewReviewTypeMatch, writeReviewStartMatch } from '../../../src/routes.ts'
+import { writeReviewMatch, writeReviewReviewTypeMatch, writeReviewStartMatch } from '../../../src/routes.ts'
 import * as StatusCodes from '../../../src/StatusCodes.ts'
 import * as _ from '../../../src/WebApp/write-review/index.ts'
 import { describe, expect, it } from '../../vitest.ts'
@@ -172,14 +172,9 @@ describe('writeReviewStart', () => {
         const actual = yield* Effect.promise(_.writeReviewStart({ id: preprintId, locale, user })({ runtime }))
 
         expect(actual).toStrictEqual({
-          _tag: 'PageResponse',
-          canonical: format(writeReviewStartMatch.formatter, { id: preprint.id }),
-          status: StatusCodes.Gone,
-          title: expect.anything(),
-          nav: expect.anything(),
-          main: expect.anything(),
-          skipToLabel: 'main',
-          js: [],
+          _tag: 'RedirectResponse',
+          status: StatusCodes.SeeOther,
+          location: format(writeReviewMatch.formatter, { id: preprint.id }),
         })
       }).pipe(
         Effect.provide([

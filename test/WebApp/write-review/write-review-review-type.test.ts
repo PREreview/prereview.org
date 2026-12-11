@@ -275,14 +275,9 @@ describe('writeReviewReviewType', () => {
         )
 
         expect(actual).toStrictEqual({
-          _tag: 'PageResponse',
-          canonical: format(writeReviewReviewTypeMatch.formatter, { id: preprint.id }),
-          status: StatusCodes.Gone,
-          title: expect.anything(),
-          nav: expect.anything(),
-          main: expect.anything(),
-          skipToLabel: 'main',
-          js: [],
+          _tag: 'RedirectResponse',
+          status: StatusCodes.SeeOther,
+          location: format(writeReviewMatch.formatter, { id: preprint.id }),
         })
       }).pipe(
         Effect.provide([

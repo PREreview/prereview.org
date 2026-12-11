@@ -217,6 +217,35 @@ describe('writeReviewAddAuthors', () => {
   )
 
   it.effect.prop(
+    'when the preprint has been withdrawn',
+    [fc.withdrawnPreprintTitle(), fc.indeterminatePreprintId(), fc.string(), fc.user(), fc.supportedLocale()],
+    ([withdrawnPreprint, preprintId, method, user, locale]) =>
+      Effect.gen(function* () {
+        const getPreprintTitle = vi.fn<(typeof Preprints.Service)['getPreprintTitle']>(() =>
+          Effect.succeed(withdrawnPreprint),
+        )
+
+        const runtime = yield* Effect.provide(
+          Effect.context<FormStore.Store | Preprints>(),
+          Layer.mock(Preprints, { getPreprintTitle }),
+        )
+
+        const actual = yield* Effect.promise(
+          _.writeReviewAddAuthors({ id: preprintId, locale, method, user })({
+            runtime,
+          }),
+        )
+
+        expect(actual).toStrictEqual({
+          _tag: 'RedirectResponse',
+          status: StatusCodes.SeeOther,
+          location: format(writeReviewMatch.formatter, { id: withdrawnPreprint.id }),
+        })
+        expect(getPreprintTitle).toHaveBeenCalledWith(preprintId)
+      }).pipe(Effect.provide(FormStore.layerInMemory)),
+  )
+
+  it.effect.prop(
     'when the preprint cannot be found',
     [fc.indeterminatePreprintId(), fc.string(), fc.user(), fc.supportedLocale()],
     ([preprintId, method, user, locale]) =>

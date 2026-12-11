@@ -5,7 +5,6 @@ import * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import {
   getPreprintTitle,
-  requirePreprintTitle,
   type IndeterminatePreprintId,
   type Preprints,
   type PreprintTitle,
@@ -17,8 +16,9 @@ import * as Routes from '../../../routes.ts'
 import { writeReviewMatch } from '../../../routes.ts'
 import type { User } from '../../../user.ts'
 import { havingProblemsPage, pageNotFound } from '../../http-error.ts'
-import { RedirectResponse, type Response } from '../../Response/index.ts'
+import { RedirectResponse, type PageResponse, type Response } from '../../Response/index.ts'
 import type { PopFromSessionEnv } from '../../session.ts'
+import { ensurePreprintTitleIsNotWithdrawn } from '../preprint-has-been-withdrawn.ts'
 import { popPublishedReview, type PublishedReview } from '../published-review.ts'
 import { publishedPage } from './published-page.ts'
 
@@ -32,10 +32,14 @@ export const writeReviewPublished = ({
   user?: User
 }): RT.ReaderTask<EffectToFpts.EffectEnv<Preprints> & PopFromSessionEnv & PublicUrlEnv, Response> =>
   pipe(
-    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), ensurePreprintTitleIsNotWithdrawn)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),
+        PreprintHasBeenWithdrawn: ({ id }) =>
+          RT.of<unknown, PageResponse | RedirectResponse>(
+            RedirectResponse({ location: format(writeReviewMatch.formatter, { id }) }),
+          ),
         PreprintIsUnavailable: () => RT.of(havingProblemsPage(locale)),
       }),
       preprint =>

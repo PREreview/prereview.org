@@ -560,6 +560,53 @@ describe('writeReviewPublish', () => {
   )
 
   it.effect.prop(
+    'when the preprint has been withdrawn',
+    [fc.withdrawnPreprintTitle(), fc.indeterminatePreprintId(), fc.string(), fc.user(), fc.supportedLocale()],
+    ([withdrawnPreprint, preprintId, method, user, locale]) =>
+      Effect.gen(function* () {
+        const runtime = yield* Effect.context<
+          | FormStore.Store
+          | Clubs
+          | ContactEmailAddresses
+          | FeatureFlags.FeatureFlags
+          | LanguageDetection.LanguageDetection
+          | Locale
+          | Prereviewers.Prereviewers
+          | Preprints
+          | PreprintReviews
+          | OpenAlexWorks.OpenAlexWorks
+        >()
+
+        const actual = yield* Effect.promise(() =>
+          _.writeReviewPublish({ id: preprintId, locale, method, user })({
+            addToSession: shouldNotBeCalled,
+            publishPrereview: shouldNotBeCalled,
+            runtime,
+          })(),
+        )
+
+        expect(actual).toStrictEqual({
+          _tag: 'RedirectResponse',
+          status: StatusCodes.SeeOther,
+          location: format(writeReviewMatch.formatter, { id: withdrawnPreprint.id }),
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Clubs, {}),
+          Layer.mock(ContactEmailAddresses, {}),
+          FeatureFlags.layer({}),
+          LanguageDetection.layerCld,
+          Layer.succeed(Locale, locale),
+          Layer.mock(Prereviewers.Prereviewers, {}),
+          Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(withdrawnPreprint) }),
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(OpenAlexWorks.OpenAlexWorks, {}),
+          FormStore.layerInMemory,
+        ]),
+      ),
+  )
+
+  it.effect.prop(
     'when the preprint cannot be found',
     [fc.indeterminatePreprintId(), fc.string(), fc.user(), fc.supportedLocale()],
     ([preprintId, method, user, locale]) =>

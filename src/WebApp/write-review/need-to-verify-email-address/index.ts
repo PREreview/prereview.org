@@ -11,7 +11,6 @@ import {
   type IndeterminatePreprintId,
   type Preprints,
   type PreprintTitle,
-  requirePreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
@@ -31,6 +30,7 @@ import {
   RedirectResponse,
   type StreamlinePageResponse,
 } from '../../Response/index.ts'
+import { ensurePreprintTitleIsNotWithdrawn } from '../preprint-has-been-withdrawn.ts'
 import { needToVerifyEmailAddressMessage } from './need-to-verify-email-address-message.ts'
 
 export const writeReviewNeedToVerifyEmailAddress = ({
@@ -48,10 +48,14 @@ export const writeReviewNeedToVerifyEmailAddress = ({
   PageResponse | RedirectResponse | FlashMessageResponse | StreamlinePageResponse
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), ensurePreprintTitleIsNotWithdrawn)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),
+        PreprintHasBeenWithdrawn: ({ id }) =>
+          RT.of<unknown, PageResponse | RedirectResponse>(
+            RedirectResponse({ location: format(writeReviewMatch.formatter, { id }) }),
+          ),
         PreprintIsUnavailable: () => RT.of(havingProblemsPage(locale)),
       }),
       preprint =>

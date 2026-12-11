@@ -19,7 +19,6 @@ import {
   type PreprintTitle,
   type Preprints,
   getPreprintTitle,
-  requirePreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import { type FieldDecoders, type ValidFields, decodeFields, optionalDecoder, requiredDecoder } from '../../../form.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
@@ -29,6 +28,7 @@ import { NonEmptyStringC } from '../../../types/NonEmptyString.ts'
 import type { User } from '../../../user.ts'
 import { havingProblemsPage, pageNotFound } from '../../http-error.ts'
 import { type PageResponse, RedirectResponse, type StreamlinePageResponse } from '../../Response/index.ts'
+import { ensurePreprintTitleIsNotWithdrawn } from '../preprint-has-been-withdrawn.ts'
 import { type ReadyFullReviewForm, readyFullReviewForm } from './ready-full-review-form.ts'
 
 export const writeReviewReadyFullReview = ({
@@ -48,10 +48,14 @@ export const writeReviewReadyFullReview = ({
   PageResponse | RedirectResponse | StreamlinePageResponse
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), requirePreprintTitle)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprintTitle(id), ensurePreprintTitleIsNotWithdrawn)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),
+        PreprintHasBeenWithdrawn: ({ id }) =>
+          RT.of<unknown, PageResponse | RedirectResponse>(
+            RedirectResponse({ location: format(writeReviewMatch.formatter, { id }) }),
+          ),
         PreprintIsUnavailable: () => RT.of(havingProblemsPage(locale)),
       }),
       preprint =>

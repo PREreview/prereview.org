@@ -9,6 +9,7 @@ import {
   PreprintIsUnavailable,
   Preprints,
   PreprintTitle,
+  WithdrawnPreprintTitle,
 } from '../../../../src/Domain/Preprints/index.ts'
 import { UnableToHandleCommand } from '../../../../src/EventSourcing/Commands.ts'
 import { UnableToQuery } from '../../../../src/EventSourcing/Queries.ts'
@@ -59,6 +60,7 @@ describe('UseOfAiPage', () => {
     [string, Layer.Layer<Preprints | PreprintReviews.PreprintReviews>, Effect.Effect<Response, never, Locale>]
   >([
     ['preprint not found', services({ getPreprintTitle: () => new PreprintIsNotFound({}) }, {}), PageNotFound],
+    ['preprint withdrawn', services(withdrawnPreprint, {}), redirectToStart],
     [
       'preprint unavailable',
       services({ getPreprintTitle: () => new PreprintIsUnavailable({}) }, {}),
@@ -182,6 +184,7 @@ describe('UseOfAiSubmission', () => {
       services({ getPreprintTitle: () => new PreprintIsNotFound({}) }, {}),
       PageNotFound,
     ],
+    ['preprint withdrawn', validBody, services(withdrawnPreprint, {}), redirectToStart],
     [
       'preprint unavailable',
       validBody,
@@ -245,6 +248,8 @@ const user = { orcid: OrcidId('0000-0002-1825-0097') }
 const validBody = UrlParams.fromInput({ generativeAiIdeas: 'yes' })
 
 const foundPreprint = { getPreprintTitle: () => Effect.succeed(preprint) }
+
+const withdrawnPreprint = { getPreprintTitle: () => Effect.succeed(WithdrawnPreprintTitle({ id: preprint.id })) }
 
 const redirectToStart = Effect.succeed(
   RedirectResponse({ location: format(Routes.writeReviewMatch.formatter, { id: preprint.id }) }),

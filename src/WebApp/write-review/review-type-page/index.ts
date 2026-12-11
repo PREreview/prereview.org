@@ -1,4 +1,4 @@
-import { Match, Struct, flow, pipe } from 'effect'
+import { Effect, Match, Struct, flow, pipe } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as E from 'fp-ts/lib/Either.js'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
@@ -33,8 +33,8 @@ import {
   type StreamlinePageResponse,
 } from '../../Response/index.ts'
 import { ownPreprintPage } from '../own-preprint-page.ts'
+import { ensurePreprintIsNotWithdrawn } from '../preprint-has-been-withdrawn.ts'
 import { ensureUserIsNotAnAuthor } from '../user-is-author.ts'
-import { withdrawnPreprintPage } from '../withdrawn-preprint-page.ts'
 import { reviewTypeForm } from './review-type-form.ts'
 
 export const writeReviewReviewType = ({
@@ -54,68 +54,68 @@ export const writeReviewReviewType = ({
   PageResponse | StreamlinePageResponse | RedirectResponse | LogInResponse
 > =>
   pipe(
-    EffectToFpts.toReaderTaskEither(getPreprint(id)),
+    EffectToFpts.toReaderTaskEither(Effect.flatMap(getPreprint(id), ensurePreprintIsNotWithdrawn)),
     RTE.matchEW(
       Match.valueTags({
         PreprintIsNotFound: () => RT.of(pageNotFound(locale)),
+        PreprintHasBeenWithdrawn: ({ id }) =>
+          RT.of<unknown, PageResponse | RedirectResponse>(
+            RedirectResponse({ location: format(writeReviewMatch.formatter, { id }) }),
+          ),
         PreprintIsUnavailable: () => RT.of(havingProblemsPage(locale)),
       }),
-      Match.valueTags({
-        WithdrawnPreprint: preprint =>
-          RT.of(withdrawnPreprintPage(preprint.id, writeReviewReviewTypeMatch.formatter, locale)),
-        Preprint: preprint =>
-          pipe(
-            RTE.Do,
-            RTE.let('preprint', () =>
-              PreprintTitle({
-                id: preprint.id,
-                title: preprint.title.text,
-                language: preprint.title.language,
-              }),
-            ),
-            RTE.apS(
-              'user',
-              pipe(
-                RTE.fromNullable('no-session' as const)(user),
-                RTE.chainEitherKW(flow(ensureUserIsNotAnAuthor(preprint), EffectToFpts.either)),
-              ),
-            ),
-            RTE.bindW(
-              'form',
-              flow(
-                ({ user }) => getForm(user.orcid, preprint.id),
-                RTE.orElse(() => RTE.of(createForm())),
-              ),
-            ),
-            RTE.let('body', () => body),
-            RTE.let('method', () => method),
-            RTE.let('locale', () => locale),
-            RTE.matchEW(
-              error =>
-                RT.of(
-                  Match.value(error).pipe(
-                    Match.tag('IsAuthor', () =>
-                      ownPreprintPage(preprint.id, writeReviewReviewTypeMatch.formatter, locale),
-                    ),
-                    Match.literalsExhaustive({
-                      'no-session': () =>
-                        LogInResponse({ location: format(writeReviewMatch.formatter, { id: preprint.id }) }),
-                    }),
-                  ),
-                ),
-              state =>
-                match(state)
-                  .returnType<
-                    RT.ReaderTask<
-                      EffectToFpts.EffectEnv<FormStore.Store>,
-                      PageResponse | StreamlinePageResponse | RedirectResponse
-                    >
-                  >()
-                  .with({ method: 'POST' }, handleReviewTypeForm)
-                  .otherwise(state => RT.of(showReviewTypeForm(state))),
+      preprint =>
+        pipe(
+          RTE.Do,
+          RTE.let('preprint', () =>
+            PreprintTitle({
+              id: preprint.id,
+              title: preprint.title.text,
+              language: preprint.title.language,
+            }),
+          ),
+          RTE.apS(
+            'user',
+            pipe(
+              RTE.fromNullable('no-session' as const)(user),
+              RTE.chainEitherKW(flow(ensureUserIsNotAnAuthor(preprint), EffectToFpts.either)),
             ),
           ),
-      }),
+          RTE.bindW(
+            'form',
+            flow(
+              ({ user }) => getForm(user.orcid, preprint.id),
+              RTE.orElse(() => RTE.of(createForm())),
+            ),
+          ),
+          RTE.let('body', () => body),
+          RTE.let('method', () => method),
+          RTE.let('locale', () => locale),
+          RTE.matchEW(
+            error =>
+              RT.of(
+                Match.value(error).pipe(
+                  Match.tag('IsAuthor', () =>
+                    ownPreprintPage(preprint.id, writeReviewReviewTypeMatch.formatter, locale),
+                  ),
+                  Match.literalsExhaustive({
+                    'no-session': () =>
+                      LogInResponse({ location: format(writeReviewMatch.formatter, { id: preprint.id }) }),
+                  }),
+                ),
+              ),
+            state =>
+              match(state)
+                .returnType<
+                  RT.ReaderTask<
+                    EffectToFpts.EffectEnv<FormStore.Store>,
+                    PageResponse | StreamlinePageResponse | RedirectResponse
+                  >
+                >()
+                .with({ method: 'POST' }, handleReviewTypeForm)
+                .otherwise(state => RT.of(showReviewTypeForm(state))),
+          ),
+        ),
     ),
   )
 

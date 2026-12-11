@@ -236,6 +236,34 @@ describe('writeReviewNeedToVerifyEmailAddress', () => {
   )
 
   it.effect.prop(
+    'when the preprint has been withdrawn',
+    [fc.withdrawnPreprintTitle(), fc.indeterminatePreprintId(), fc.string(), fc.user(), fc.supportedLocale()],
+    ([withdrawnPreprint, preprintId, method, user, locale]) =>
+      Effect.gen(function* () {
+        const runtime = yield* Effect.context<FormStore.Store | ContactEmailAddresses | Locale | Preprints>()
+
+        const actual = yield* Effect.promise(
+          _.writeReviewNeedToVerifyEmailAddress({ id: preprintId, locale, method, user })({
+            runtime,
+          }),
+        )
+
+        expect(actual).toStrictEqual({
+          _tag: 'RedirectResponse',
+          status: StatusCodes.SeeOther,
+          location: format(writeReviewMatch.formatter, { id: withdrawnPreprint.id }),
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(ContactEmailAddresses, {}),
+          Layer.succeed(Locale, locale),
+          Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(withdrawnPreprint) }),
+          FormStore.layerInMemory,
+        ]),
+      ),
+  )
+
+  it.effect.prop(
     'when the preprint cannot be found',
     [fc.indeterminatePreprintId(), fc.string(), fc.user(), fc.supportedLocale()],
     ([preprintId, method, user, locale]) =>
