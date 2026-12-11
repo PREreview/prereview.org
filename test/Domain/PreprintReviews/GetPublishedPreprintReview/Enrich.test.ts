@@ -1,4 +1,4 @@
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Struct } from 'effect'
 import { ClubNotFound, Clubs } from '../../../../src/Domain/Clubs/index.ts'
 import * as _ from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Enrich.ts'
 import type { PublishedPreprintReviewDetails } from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Query.ts'
@@ -12,12 +12,13 @@ import {
   PreprintIsNotFound,
   PreprintIsUnavailable,
   Preprints,
+  WithdrawnPreprint,
 } from '../../../../src/Domain/Preprints/index.ts'
 import { Prereviewers, UnableToGetPersona } from '../../../../src/Domain/Prereviewers/index.ts'
 import { html } from '../../../../src/html.ts'
 import { Doi, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import * as fc from '../../../fc.ts'
-import { expect, it, vi } from '../../../vitest.ts'
+import { describe, expect, it, vi } from '../../../vitest.ts'
 
 const details = {
   authors: { named: [{ orcidId: OrcidId.OrcidId('0000-0002-1825-0097'), persona: 'public' }], anonymous: 1 },
@@ -129,6 +130,50 @@ it.effect.prop("when the preprint can't be found", [fc.publicPersona()], ([perso
     ]),
   ),
 )
+
+describe('when the preprint has been withdrawn', () => {
+  it.effect.prop(
+    'with a title',
+    [
+      fc
+        .tuple(fc.withdrawnPreprint(), fc.record({ language: fc.languageCode(), text: fc.html() }))
+        .map(([preprint, title]) => WithdrawnPreprint({ ...Struct.omit(preprint, ['_tag']), title })),
+      fc.publicPersona(),
+    ],
+    ([preprint, persona]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.Enrich(() => Effect.succeed(false))(details)
+
+        expect(actual.preprint).toStrictEqual(new NoLongerAvailablePreprint({ id: preprint.id }))
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Clubs, {}),
+          Layer.mock(Preprints, { getPreprint: () => Effect.succeed(preprint) }),
+          Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
+    'without a title',
+    [
+      fc.withdrawnPreprint().map(preprint => WithdrawnPreprint(Struct.omit(preprint, ['_tag', 'title']))),
+      fc.publicPersona(),
+    ],
+    ([preprint, persona]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.Enrich(() => Effect.succeed(false))(details)
+
+        expect(actual.preprint).toStrictEqual(new NoLongerAvailablePreprint({ id: preprint.id }))
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Clubs, {}),
+          Layer.mock(Preprints, { getPreprint: () => Effect.succeed(preprint) }),
+          Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
+        ]),
+      ),
+  )
+})
 
 it.effect.prop('when the preprint is unavailable', [fc.publicPersona()], ([persona]) =>
   Effect.gen(function* () {
