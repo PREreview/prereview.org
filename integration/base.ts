@@ -416,6 +416,7 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
         cited_by_percentile_year: { min: 90, max: 96 },
         biblio: { volume: null, issue: null, first_page: null, last_page: null },
         is_retracted: false,
+        is_pulled: false,
         is_paratext: false,
         is_xpac: false,
         primary_topic: {
@@ -1521,6 +1522,7 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
         cited_by_percentile_year: null,
         biblio: { volume: null, issue: null, first_page: null, last_page: null },
         is_retracted: false,
+        is_pulled: false,
         is_paratext: false,
         is_xpac: false,
         primary_topic: {
@@ -2026,6 +2028,7 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
         language: 'en',
         primary_location: { landing_page_url: 'https://zenodo.org/record/7045882', source: null },
         abstract_inverted_index: null,
+        is_pulled: false,
         authorships: [],
         keywords: [],
         topics: [
@@ -2267,6 +2270,7 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
         language: 'en',
         primary_location: { landing_page_url: 'https://zenodo.org/record/7045882', source: null },
         abstract_inverted_index: null,
+        is_pulled: false,
         authorships: [],
         keywords: [],
         topics: [
