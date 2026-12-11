@@ -29,6 +29,9 @@ export const GetFiveMostRecentPrereviews: Effect.Effect<
       ),
     ),
     Effect.map(Tuple.get(0)),
+    Effect.tapErrorTag('UnableToQuery', error =>
+      Effect.annotateLogs(Effect.logError('Unable to get the five most recent PREreviews'), { error }),
+    ),
     Effect.catchTag('UnableToQuery', () => Effect.succeed(Array.empty())),
     Effect.provideContext(context),
     Effect.withSpan('Prereviews.getFiveMostRecentPrereviews'),

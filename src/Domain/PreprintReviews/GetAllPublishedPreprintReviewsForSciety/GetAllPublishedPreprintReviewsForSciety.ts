@@ -32,6 +32,9 @@ export const GetAllPublishedPreprintReviewsForSciety: Effect.Effect<
       ),
     ),
     Effect.catchTag(['UnableToGetPersona', 'UnableToQuery'], error => new PrereviewsAreUnavailable({ cause: error })),
+    Effect.tapErrorTag('PrereviewsAreUnavailable', ({ cause }) =>
+      Effect.annotateLogs(Effect.logError('Unable to get published preprint reviews for Sciety'), { error: cause }),
+    ),
     Effect.provideContext(context),
     Effect.withSpan('PreprintReviews.getAllPublishedPreprintReviewsForSciety'),
   )

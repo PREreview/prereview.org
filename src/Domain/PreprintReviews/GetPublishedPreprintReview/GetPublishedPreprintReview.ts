@@ -35,6 +35,9 @@ export const GetPublishedPreprintReview: Effect.Effect<
         ['ClubNotFound', 'UnableToQuery', 'UnableToGetPersona', 'PreprintIsNotFound', 'PreprintIsUnavailable'],
         error => new PrereviewIsUnavailable({ cause: error }),
       ),
+      Effect.tapErrorTag('PrereviewIsUnavailable', ({ cause }) =>
+        Effect.annotateLogs(Effect.logError('Unable to get a published preprint review'), { error: cause }),
+      ),
       Effect.provideContext(context),
       Effect.withSpan('PreprintReviews.getPublishedPreprintReview', { attributes: { preprintReviewId: id } }),
     )

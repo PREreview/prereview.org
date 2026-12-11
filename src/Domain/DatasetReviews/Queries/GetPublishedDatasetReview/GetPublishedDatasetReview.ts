@@ -33,6 +33,9 @@ export const GetPublishedDatasetReview: Effect.Effect<
         ['UnableToQuery', 'UnableToGetPersona', 'DatasetIsNotFound', 'DatasetIsUnavailable', 'ClubNotFound'],
         error => new DatasetReviewIsUnavailable({ cause: error }),
       ),
+      Effect.tapErrorTag('DatasetReviewIsUnavailable', ({ cause }) =>
+        Effect.annotateLogs(Effect.logError('Unable to get a published dataset review'), { error: cause }),
+      ),
       Effect.provideContext(context),
       Effect.withSpan('DatasetReviews.getPublishedDatasetReview', { attributes: { datasetReviewId } }),
     )

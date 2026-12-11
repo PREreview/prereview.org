@@ -23,6 +23,9 @@ export const GetPublishedPreprintReviewsForAPreprint = (
           ['PrereviewIsNotFound', 'PrereviewIsUnavailable', 'PrereviewWasRemoved', 'UnableToQuery'],
           error => new PrereviewsAreUnavailable({ cause: error }),
         ),
+        Effect.tapErrorTag('PrereviewsAreUnavailable', ({ cause }) =>
+          Effect.annotateLogs(Effect.logError('Unable to get the published reviews of a preprint'), { error: cause }),
+        ),
         Effect.withSpan('PreprintReviews.getPublishedPreprintReviewsForAPreprint', {
           attributes: { preprintId: Schema.encodeSync(IndeterminatePreprintIdFromStringSchema)(preprintId) },
         }),

@@ -56,6 +56,9 @@ export const SearchPrereviews: Effect.Effect<
         ],
         error => new PrereviewsAreUnavailable({ cause: error }),
       ),
+      Effect.tapErrorTag('PrereviewsAreUnavailable', ({ cause }) =>
+        Effect.annotateLogs(Effect.logError('Unable to search PREreviews'), { error: cause }),
+      ),
       Effect.catchTag('PageNotFound', error => new PrereviewsPageNotFound({ cause: error })),
       Effect.provideContext(context),
       Effect.withSpan('Prereviews.searchPrereviews'),

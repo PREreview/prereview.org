@@ -55,6 +55,9 @@ export const GetPrereviewsForProfile: Effect.Effect<
         ],
         error => new PrereviewsAreUnavailable({ cause: error }),
       ),
+      Effect.tapErrorTag('PrereviewsAreUnavailable', ({ cause }) =>
+        Effect.annotateLogs(Effect.logError('Unable to get PREreviews for a profile'), { error: cause }),
+      ),
       Effect.provideContext(context),
       Effect.withSpan('Prereviews.getPrereviewsForProfile', { attributes: { profile } }),
     )

@@ -75,6 +75,11 @@ export const GetAllPublishedPreprintReviewsForReviewsData: Effect.Effect<
       ['PreprintIsUnavailable', 'UnableToQuery', 'UnknownPrereviewer'],
       error => new PrereviewsAreUnavailable({ cause: error }),
     ),
+    Effect.tapErrorTag('PrereviewsAreUnavailable', ({ cause }) =>
+      Effect.annotateLogs(Effect.logError('Unable to get published preprint reviews for reviews data'), {
+        error: cause,
+      }),
+    ),
     Effect.provideContext(context),
     Effect.withSpan('PreprintReviews.getAllPublishedPreprintReviewsForReviewsData'),
   )
