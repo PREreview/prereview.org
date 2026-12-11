@@ -259,6 +259,12 @@ export const ClubProfile = Route({
   schema: Schema.Struct({ slug: SlugSchema }),
 })
 
+export const PreprintReviews = Route({
+  path: '/preprints/:id',
+  href: params => `/preprints/${encodeURIComponent(Schema.encodeSync(PreprintIdSchema)(params.id))}`,
+  schema: Schema.Struct({ id: PreprintIdSchema }),
+})
+
 export const DatasetReviews = Route({
   path: '/datasets/:datasetId',
   href: params => `/datasets/${Schema.encodeSync(DatasetIdSchema)(params.datasetId)}`,

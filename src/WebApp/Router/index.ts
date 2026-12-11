@@ -28,6 +28,7 @@ import type { Page } from '../page.ts'
 import { PageNotFound } from '../PageNotFound/index.ts'
 import { PartnersPage } from '../PartnersPage/index.ts'
 import { PreprintReviewPage } from '../PreprintReviewPage/index.ts'
+import { PreprintReviewsPage } from '../PreprintReviewsPage/index.ts'
 import * as RequestAReviewFlow from '../RequestAReviewFlow/index.ts'
 import { RequestsData } from '../RequestsData.ts'
 import * as Response from '../Response/index.ts'
@@ -497,6 +498,7 @@ const AuthorInviteFlowRouter = [
 ]
 
 const ReviewPages = [
+  MakeRoute('GET', Routes.PreprintReviews, PreprintReviewsPage),
   MakeRoute('GET', Routes.DatasetReviews, DatasetReviewsPage),
   MakeRoute(
     'GET',
