@@ -46,6 +46,7 @@ import type * as DatasetReviews from '../src/Domain/DatasetReviews/index.ts'
 import * as Datasets from '../src/Domain/Datasets/index.ts'
 import * as Events from '../src/Domain/Events/Events.ts'
 import {
+  AvailablePreprint,
   Prereview,
   type PrereviewOfAnAvailablePreprint,
   hasAvailablePreprint,
@@ -1849,12 +1850,14 @@ export const prereview = ({
       license: constantFrom('CC-BY-4.0', 'CC0-1.0'),
       live: fc.boolean(),
       published: plainDate(),
-      preprint: fc.record({
-        id: _preprintId ?? preprintId(),
-        language: languageCode(),
-        title: html(),
-        url: url(),
-      }),
+      preprint: fc
+        .record({
+          id: _preprintId ?? preprintId(),
+          language: languageCode(),
+          title: html(),
+          url: url(),
+        })
+        .map(args => new AvailablePreprint(args)),
       requested: fc.boolean(),
       structured: fc.boolean(),
       text: html(),

@@ -1,7 +1,7 @@
 import { Option } from 'effect'
 import * as _ from '../../../src/Domain/PreprintReviews/FromPublishedPreprintReview.ts'
 import { PublishedPreprintReview } from '../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/index.ts'
-import { Prereview } from '../../../src/Domain/PreprintReviews/index.ts'
+import { AvailablePreprint, Prereview } from '../../../src/Domain/PreprintReviews/index.ts'
 import { BiorxivPreprintId } from '../../../src/Domain/Preprints/index.ts'
 import { PseudonymPersona, PublicPersona } from '../../../src/Domain/Prereviewers/index.ts'
 import { html } from '../../../src/html.ts'
@@ -29,12 +29,12 @@ const review = new PublishedPreprintReview({
   language: 'en',
   license: 'CC-BY-4.0',
   live: false,
-  preprint: {
+  preprint: new AvailablePreprint({
     id: new BiorxivPreprintId({ value: Doi('10.1101/abcde') }),
     language: 'en',
     title: html`A preprint`,
     url: new URL('https://www.biorxiv.org/content/10.1101/abcde'),
-  },
+  }),
   published: Temporal.PlainDate.from('2026-11-10'),
   requested: false,
   topics: ['11251', '12030'],

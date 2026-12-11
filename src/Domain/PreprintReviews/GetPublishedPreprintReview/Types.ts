@@ -24,18 +24,18 @@ export class PublishedPreprintReview extends Data.TaggedClass('PublishedPreprint
   language?: LanguageCode
   license: 'CC0-1.0' | 'CC-BY-4.0'
   published: Temporal.Instant | Temporal.PlainDate
-  preprint:
-    | {
-        id: PreprintId
-        language: LanguageCode
-        title: Html
-        url: URL
-      }
-    | NoLongerAvailablePreprint
+  preprint: AvailablePreprint | NoLongerAvailablePreprint
   live: boolean
   requested: boolean
   topics: ReadonlyArray<TopicId>
   useOfAi: (typeof Events.PreprintReviewImported.Type)['useOfAi']
+}> {}
+
+export class AvailablePreprint extends Data.TaggedClass('AvailablePreprint')<{
+  id: PreprintId
+  language: LanguageCode
+  title: Html
+  url: URL
 }> {}
 
 export class NoLongerAvailablePreprint extends Data.TaggedClass('NoLongerAvailablePreprint')<{

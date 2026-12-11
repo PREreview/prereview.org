@@ -3,6 +3,7 @@ import { ClubNotFound, Clubs } from '../../../../src/Domain/Clubs/index.ts'
 import * as _ from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Enrich.ts'
 import type { PublishedPreprintReviewDetails } from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Query.ts'
 import {
+  AvailablePreprint,
   NoLongerAvailablePreprint,
   PublishedPreprintReview,
 } from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReview/Types.ts'
@@ -60,12 +61,12 @@ it.effect.prop(
           language: details.language,
           license: details.license,
           live: details.live,
-          preprint: {
+          preprint: new AvailablePreprint({
             id: preprint.id,
             language: preprint.title.language,
             title: preprint.title.text,
             url: preprint.url,
-          },
+          }),
           published: details.published,
           requested,
           topics: details.topics,

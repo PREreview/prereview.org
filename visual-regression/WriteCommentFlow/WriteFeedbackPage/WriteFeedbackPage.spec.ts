@@ -48,12 +48,12 @@ const prereview = Option.getOrThrow(
       license: 'CC-BY-4.0',
       live: false,
       published: Temporal.PlainDate.from('2024-03-04'),
-      preprint: {
+      preprint: new PreprintReviews.AvailablePreprint({
         id: new BiorxivPreprintId({ value: Doi('10.1101/2023.12.21.572824') }),
         title: html`Virion morphology and on-virus spike protein structures of diverse SARS-CoV-2 variants`,
         language: 'en',
         url: new URL('https://biorxiv.org/lookup/doi/10.1101/2023.12.21.572824'),
-      },
+      }),
       requested: false,
       structured: false,
       text: html`<p>

@@ -1,6 +1,6 @@
 import { Option } from 'effect'
 import type { PublishedCommentWithAuthor } from '../../src/Domain/Comments/index.ts'
-import { hasAvailablePreprint, Prereview } from '../../src/Domain/PreprintReviews/index.ts'
+import { AvailablePreprint, hasAvailablePreprint, Prereview } from '../../src/Domain/PreprintReviews/index.ts'
 import { BiorxivPreprintId, EdarxivPreprintId } from '../../src/Domain/Preprints/index.ts'
 import { PseudonymPersona, PublicPersona } from '../../src/Domain/Prereviewers/index.ts'
 import { html } from '../../src/html.ts'
@@ -196,12 +196,12 @@ const review = Option.getOrThrow(
       license: 'CC-BY-4.0',
       live: false,
       published: Temporal.PlainDate.from('2024-03-04'),
-      preprint: {
+      preprint: new AvailablePreprint({
         id: new BiorxivPreprintId({ value: Doi('10.1101/2023.12.21.572824') }),
         title: html`Virion morphology and on-virus spike protein structures of diverse SARS-CoV-2 variants`,
         language: 'en',
         url: new URL('https://biorxiv.org/lookup/doi/10.1101/2023.12.21.572824'),
-      },
+      }),
       requested: false,
       structured: false,
       text: html`
@@ -297,12 +297,12 @@ const structuredReview = Option.getOrThrow(
       license: 'CC-BY-4.0',
       live: false,
       published: Temporal.PlainDate.from('2024-03-03'),
-      preprint: {
+      preprint: new AvailablePreprint({
         id: new EdarxivPreprintId({ value: Doi('10.35542/osf.io/hsnke') }),
         title: html`A population perspective on international students in Australian universities`,
         language: 'fr',
         url: new URL('https://osf.io/hsnke'),
-      },
+      }),
       requested: false,
       structured: true,
       text: html`

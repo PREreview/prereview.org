@@ -3,6 +3,7 @@ export * as FormStore from './FormStore.ts'
 export type { PublishedPreprintReviewForReviewsData } from './GetAllPublishedPreprintReviewsForReviewsData/index.ts'
 export type { PublishedPreprintReviewForSciety } from './GetAllPublishedPreprintReviewsForSciety/index.ts'
 export {
+  AvailablePreprint,
   NoLongerAvailablePreprint,
   PrereviewIsNotFound,
   PrereviewIsUnavailable,

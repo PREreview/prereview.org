@@ -6,8 +6,11 @@ import type { Name } from '../../types/Name.ts'
 import type { OrcidId } from '../../types/OrcidId.ts'
 import type { TopicId } from '../../types/Topic.ts'
 import type { ClubName } from '../Clubs/index.ts'
-import type { PreprintId } from '../Preprints/index.ts'
-import { NoLongerAvailablePreprint, PrereviewIsUnavailable } from './GetPublishedPreprintReview/index.ts'
+import {
+  PrereviewIsUnavailable,
+  type AvailablePreprint,
+  type NoLongerAvailablePreprint,
+} from './GetPublishedPreprintReview/index.ts'
 
 export class Prereview extends Data.TaggedClass('Prereview')<{
   addendum?: Html
@@ -21,14 +24,7 @@ export class Prereview extends Data.TaggedClass('Prereview')<{
   language?: LanguageCode
   license: 'CC0-1.0' | 'CC-BY-4.0'
   published: Temporal.PlainDate
-  preprint:
-    | {
-        id: PreprintId
-        language: LanguageCode
-        title: Html
-        url: URL
-      }
-    | NoLongerAvailablePreprint
+  preprint: AvailablePreprint | NoLongerAvailablePreprint
   live: boolean
   requested: boolean
   structured: boolean
@@ -47,12 +43,10 @@ export interface PreprintPrereview {
   text: Html
 }
 
-export type PrereviewOfAnAvailablePreprint = Prereview & {
-  preprint: Exclude<Prereview['preprint'], NoLongerAvailablePreprint>
-}
+export type PrereviewOfAnAvailablePreprint = Prereview & { preprint: AvailablePreprint }
 
 export const hasAvailablePreprint = (prereview: Prereview): prereview is PrereviewOfAnAvailablePreprint =>
-  !(prereview.preprint instanceof NoLongerAvailablePreprint)
+  prereview.preprint._tag === 'AvailablePreprint'
 
 // For uses that can't do without the preprint's details: they fail as if the review were unavailable.
 export const requireAvailablePreprint = (
