@@ -19,7 +19,7 @@ import { MakeDeprecatedLoggerEnv } from '../../../DeprecatedServices.ts'
 import type { AuthorInvites } from '../../../Domain/AuthorInvites/index.ts'
 import type { Clubs } from '../../../Domain/Clubs/index.ts'
 import type { ContactEmailAddresses } from '../../../Domain/ContactEmailAddresses/index.ts'
-import * as PreprintReviews from '../../../Domain/PreprintReviews/index.ts'
+import type * as PreprintReviews from '../../../Domain/PreprintReviews/index.ts'
 import type * as Preprints from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import * as Prereviews from '../../../Domain/Prereviews/index.ts'
@@ -46,7 +46,6 @@ import type { GenerateUuid } from '../../../types/Uuid.ts'
 import { LoggedInUser, SessionId, type User } from '../../../user.ts'
 import type * as UserOnboardingStore from '../../../UserOnboardingStore.ts'
 import { myPrereviews } from '../../my-prereviews-page/index.ts'
-import { preprintReviews } from '../../preprint-reviews-page/index.ts'
 import { profile } from '../../profile-page/index.ts'
 import * as Response from '../../Response/index.ts'
 import { reviewAPreprint } from '../../review-a-preprint-page/index.ts'
@@ -213,30 +212,6 @@ const routerWithoutHyperTs = pipe(
             ),
             runtime: env.runtime,
           }),
-      ),
-    ),
-    pipe(
-      Routes.preprintReviewsMatch.parser,
-      P.map(
-        ({ id }) =>
-          (env: Env) =>
-            preprintReviews({ id, locale: env.locale })({
-              getPrereviews: EffectToFpts.toTaskEitherK(
-                flow(
-                  PreprintReviews.getForPreprint,
-                  Effect.catchTag('PrereviewsAreUnavailable', () => Effect.fail('unavailable' as const)),
-                ),
-                env.runtime,
-              ),
-              getRapidPrereviews: EffectToFpts.toTaskEitherK(
-                flow(
-                  PreprintReviews.getRapidPrereviewsForAPreprint,
-                  Effect.catchTag('UnableToQuery', () => Effect.fail('unavailable' as const)),
-                ),
-                env.runtime,
-              ),
-              runtime: env.runtime,
-            }),
       ),
     ),
     pipe(
