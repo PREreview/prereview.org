@@ -1,0 +1,111 @@
+{
+  "data": {
+    "id": "10.5281/zenodo.17632987",
+    "type": "dois",
+    "attributes": {
+      "doi": "10.5281/zenodo.17632987",
+      "prefix": "10.5281",
+      "suffix": "zenodo.17632987",
+      "identifiers": [],
+      "alternateIdentifiers": [],
+      "creators": [
+        {
+          "name": "Hartmann, Christoph",
+          "nameType": "Personal",
+          "givenName": "Christoph",
+          "familyName": "Hartmann",
+          "affiliation": ["Independent Researcher"],
+          "nameIdentifiers": [{ "nameIdentifier": "0009-0007-8357-1229", "nameIdentifierScheme": "ORCID" }]
+        }
+      ],
+      "titles": [
+        {
+          "title": "[WITHDRAWN] The Hartmann Time Source Density Operator: A Generalized Framework for Temporal Information Extraction"
+        }
+      ],
+      "publisher": "Zenodo",
+      "container": {},
+      "publicationYear": 2025,
+      "subjects": [],
+      "contributors": [],
+      "dates": [
+        { "date": "2025-11-17", "dateType": "Issued" },
+        { "date": "2025-11-16", "dateType": "Created" }
+      ],
+      "language": "en",
+      "types": {
+        "ris": "GEN",
+        "bibtex": "misc",
+        "citeproc": "article",
+        "schemaOrg": "CreativeWork",
+        "resourceType": "",
+        "resourceTypeGeneral": "Preprint"
+      },
+      "relatedIdentifiers": [
+        {
+          "relationType": "IsObsoletedBy",
+          "relatedIdentifier": "10.5281/zenodo.22967633",
+          "resourceTypeGeneral": "Preprint",
+          "relatedIdentifierType": "DOI"
+        },
+        { "relationType": "HasVersion", "relatedIdentifier": "10.5281/zenodo.17632988", "relatedIdentifierType": "DOI" }
+      ],
+      "relatedItems": [],
+      "sizes": [],
+      "formats": [],
+      "version": "1.0",
+      "rightsList": [
+        {
+          "rights": "Creative Commons Attribution Share Alike 4.0 International",
+          "rightsUri": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+          "schemeUri": "https://spdx.org/licenses/",
+          "rightsIdentifier": "cc-by-sa-4.0",
+          "rightsIdentifierScheme": "SPDX"
+        }
+      ],
+      "descriptions": [
+        {
+          "description": "Withdrawn by the author. This document was produced in an exploratory project with AI language models (2025–2026). An independent check in September 2026 found that it contains mathematical errors and novelty claims that cannot be upheld. Its correct mathematical content is either standard theory or is covered, with complete proofs, in:C. Hartmann, Second-order generators with quadratic Leibniz defect on M_n: a self-contained study of ½[H,[H,·]] + [K,·], Zenodo (2026), DOI: [https://doi.org/10.5281/zenodo.22967633].Please cite that text instead. This version is kept for the record only.",
+          "descriptionType": "Abstract"
+        }
+      ],
+      "geoLocations": [],
+      "fundingReferences": [],
+      "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHJlc291cmNlIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCIgeHNpOnNjaGVtYUxvY2F0aW9uPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCBodHRwOi8vc2NoZW1hLmRhdGFjaXRlLm9yZy9tZXRhL2tlcm5lbC00L21ldGFkYXRhLnhzZCI+CiAgPGlkZW50aWZpZXIgaWRlbnRpZmllclR5cGU9IkRPSSI+MTAuNTI4MS9aRU5PRE8uMTc2MzI5ODc8L2lkZW50aWZpZXI+CiAgPGNyZWF0b3JzPgogICAgPGNyZWF0b3I+CiAgICAgIDxjcmVhdG9yTmFtZSBuYW1lVHlwZT0iUGVyc29uYWwiPkhhcnRtYW5uLCBDaHJpc3RvcGg8L2NyZWF0b3JOYW1lPgogICAgICA8Z2l2ZW5OYW1lPkNocmlzdG9waDwvZ2l2ZW5OYW1lPgogICAgICA8ZmFtaWx5TmFtZT5IYXJ0bWFubjwvZmFtaWx5TmFtZT4KICAgICAgPG5hbWVJZGVudGlmaWVyIG5hbWVJZGVudGlmaWVyU2NoZW1lPSJPUkNJRCIgc2NoZW1lVVJJPSIiPjAwMDktMDAwNy04MzU3LTEyMjk8L25hbWVJZGVudGlmaWVyPgogICAgICA8YWZmaWxpYXRpb24+SW5kZXBlbmRlbnQgUmVzZWFyY2hlcjwvYWZmaWxpYXRpb24+CiAgICA8L2NyZWF0b3I+CiAgPC9jcmVhdG9ycz4KICA8dGl0bGVzPgogICAgPHRpdGxlPltXSVRIRFJBV05dIFRoZSBIYXJ0bWFubiBUaW1lIFNvdXJjZSBEZW5zaXR5IE9wZXJhdG9yOiBBIEdlbmVyYWxpemVkIEZyYW1ld29yayBmb3IgVGVtcG9yYWwgSW5mb3JtYXRpb24gRXh0cmFjdGlvbjwvdGl0bGU+CiAgPC90aXRsZXM+CiAgPHB1Ymxpc2hlcj5aZW5vZG88L3B1Ymxpc2hlcj4KICA8cHVibGljYXRpb25ZZWFyPjIwMjU8L3B1YmxpY2F0aW9uWWVhcj4KICA8cmVzb3VyY2VUeXBlIHJlc291cmNlVHlwZUdlbmVyYWw9IlByZXByaW50Ii8+CiAgPGRhdGVzPgogICAgPGRhdGUgZGF0ZVR5cGU9Iklzc3VlZCI+MjAyNS0xMS0xNzwvZGF0ZT4KICAgIDxkYXRlIGRhdGVUeXBlPSJDcmVhdGVkIj4yMDI1LTExLTE2PC9kYXRlPgogIDwvZGF0ZXM+CiAgPGxhbmd1YWdlPmVuPC9sYW5ndWFnZT4KICA8cmVsYXRlZElkZW50aWZpZXJzPgogICAgPHJlbGF0ZWRJZGVudGlmaWVyIHJlbGF0ZWRJZGVudGlmaWVyVHlwZT0iRE9JIiByZWxhdGlvblR5cGU9IklzT2Jzb2xldGVkQnkiIHJlc291cmNlVHlwZUdlbmVyYWw9IlByZXByaW50Ij4xMC41MjgxL3plbm9kby4yMjk2NzYzMzwvcmVsYXRlZElkZW50aWZpZXI+CiAgICA8cmVsYXRlZElkZW50aWZpZXIgcmVsYXRlZElkZW50aWZpZXJUeXBlPSJET0kiIHJlbGF0aW9uVHlwZT0iSGFzVmVyc2lvbiI+MTAuNTI4MS96ZW5vZG8uMTc2MzI5ODg8L3JlbGF0ZWRJZGVudGlmaWVyPgogIDwvcmVsYXRlZElkZW50aWZpZXJzPgogIDxzaXplcy8+CiAgPGZvcm1hdHMvPgogIDx2ZXJzaW9uPjEuMDwvdmVyc2lvbj4KICA8cmlnaHRzTGlzdD4KICAgIDxyaWdodHMgcmlnaHRzVVJJPSJodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wL2xlZ2FsY29kZSIgcmlnaHRzSWRlbnRpZmllcj0iY2MtYnktc2EtNC4wIiByaWdodHNJZGVudGlmaWVyU2NoZW1lPSJTUERYIiBzY2hlbWVVUkk9Imh0dHBzOi8vc3BkeC5vcmcvbGljZW5zZXMvIj5DcmVhdGl2ZSBDb21tb25zIEF0dHJpYnV0aW9uIFNoYXJlIEFsaWtlIDQuMCBJbnRlcm5hdGlvbmFsPC9yaWdodHM+CiAgPC9yaWdodHNMaXN0PgogIDxkZXNjcmlwdGlvbnM+CiAgICA8ZGVzY3JpcHRpb24gZGVzY3JpcHRpb25UeXBlPSJBYnN0cmFjdCI+V2l0aGRyYXduIGJ5IHRoZSBhdXRob3IuIFRoaXMgZG9jdW1lbnQgd2FzIHByb2R1Y2VkIGluIGFuIGV4cGxvcmF0b3J5IHByb2plY3Qgd2l0aCBBSSBsYW5ndWFnZSBtb2RlbHMgKDIwMjXigJMyMDI2KS4gQW4gaW5kZXBlbmRlbnQgY2hlY2sgaW4gU2VwdGVtYmVyIDIwMjYgZm91bmQgdGhhdCBpdCBjb250YWlucyBtYXRoZW1hdGljYWwgZXJyb3JzIGFuZCBub3ZlbHR5IGNsYWltcyB0aGF0IGNhbm5vdCBiZSB1cGhlbGQuIEl0cyBjb3JyZWN0IG1hdGhlbWF0aWNhbCBjb250ZW50IGlzIGVpdGhlciBzdGFuZGFyZCB0aGVvcnkgb3IgaXMgY292ZXJlZCwgd2l0aCBjb21wbGV0ZSBwcm9vZnMsIGluOkMuIEhhcnRtYW5uLCBTZWNvbmQtb3JkZXIgZ2VuZXJhdG9ycyB3aXRoIHF1YWRyYXRpYyBMZWlibml6IGRlZmVjdCBvbiBNX246IGEgc2VsZi1jb250YWluZWQgc3R1ZHkgb2Ygwr1bSCxbSCzCt11dICsgW0sswrddLCBaZW5vZG8gKDIwMjYpLCBET0k6IFtodHRwczovL2RvaS5vcmcvMTAuNTI4MS96ZW5vZG8uMjI5Njc2MzNdLlBsZWFzZSBjaXRlIHRoYXQgdGV4dCBpbnN0ZWFkLiBUaGlzIHZlcnNpb24gaXMga2VwdCBmb3IgdGhlIHJlY29yZCBvbmx5LjwvZGVzY3JpcHRpb24+CiAgPC9kZXNjcmlwdGlvbnM+CjwvcmVzb3VyY2U+Cg==",
+      "url": "https://zenodo.org/doi/10.5281/zenodo.17632987",
+      "contentUrl": null,
+      "metadataVersion": 2,
+      "schemaVersion": "http://datacite.org/schema/kernel-4",
+      "source": "api",
+      "isActive": true,
+      "state": "findable",
+      "reason": null,
+      "viewCount": 0,
+      "viewsOverTime": [],
+      "downloadCount": 0,
+      "downloadsOverTime": [],
+      "referenceCount": 0,
+      "citationCount": 0,
+      "citationsOverTime": [],
+      "partCount": 0,
+      "partOfCount": 0,
+      "versionCount": 1,
+      "versionOfCount": 0,
+      "created": "2025-11-17T16:10:02.000Z",
+      "registered": "2025-11-17T16:10:03.000Z",
+      "published": "2025",
+      "updated": "2026-09-25T22:26:50.000Z"
+    },
+    "relationships": {
+      "client": { "data": { "id": "cern.zenodo", "type": "clients" } },
+      "provider": { "data": { "id": "cern", "type": "providers" } },
+      "media": { "data": { "id": "10.5281/zenodo.17632987", "type": "media" } },
+      "references": { "data": [] },
+      "citations": { "data": [] },
+      "parts": { "data": [] },
+      "partOf": { "data": [] },
+      "versions": { "data": [{ "id": "10.5281/zenodo.17632988", "type": "dois" }] },
+      "versionOf": { "data": [] }
+    }
+  }
+}

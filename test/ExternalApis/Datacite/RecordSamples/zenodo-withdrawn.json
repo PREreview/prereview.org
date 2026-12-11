@@ -1,0 +1,94 @@
+{
+  "data": {
+    "id": "10.5281/zenodo.21540880",
+    "type": "dois",
+    "attributes": {
+      "doi": "10.5281/zenodo.21540880",
+      "prefix": "10.5281",
+      "suffix": "zenodo.21540880",
+      "identifiers": [],
+      "alternateIdentifiers": [],
+      "creators": [{ "name": "Phronesis", "nameType": "Organizational", "nameIdentifiers": [], "affiliation": [] }],
+      "titles": [{ "title": "Withdrawn" }],
+      "publisher": "Zenodo",
+      "container": {},
+      "publicationYear": 2026,
+      "subjects": [],
+      "contributors": [],
+      "dates": [{ "date": "2026-07-24", "dateType": "Issued" }],
+      "language": null,
+      "types": {
+        "ris": "GEN",
+        "bibtex": "misc",
+        "citeproc": "article",
+        "schemaOrg": "CreativeWork",
+        "resourceType": "",
+        "resourceTypeGeneral": "Preprint"
+      },
+      "relatedIdentifiers": [
+        { "relationType": "HasVersion", "relatedIdentifier": "10.5281/zenodo.21540881", "relatedIdentifierType": "DOI" }
+      ],
+      "relatedItems": [],
+      "sizes": [],
+      "formats": [],
+      "version": null,
+      "rightsList": [
+        {
+          "rights": "Creative Commons Attribution 4.0 International",
+          "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+          "schemeUri": "https://spdx.org/licenses/",
+          "rightsIdentifier": "cc-by-4.0",
+          "rightsIdentifierScheme": "SPDX"
+        }
+      ],
+      "descriptions": [
+        {
+          "description": "A lettuce leaf wants a little dry air while it is growing and saturated air the moment it is cut, and the flip is not a change in the leaf. Alive, transpiration is doing work — the water leaving the leaf is what pulls the next water, and its dissolved calcium, up to the tips. Cut, that same water leaving is pure loss, because nothing is drawing the replacement. Harvest does not touch the leaf's water physics. It removes the root. And the root was the return path.",
+          "descriptionType": "Abstract"
+        }
+      ],
+      "geoLocations": [],
+      "fundingReferences": [],
+      "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHJlc291cmNlIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCIgeHNpOnNjaGVtYUxvY2F0aW9uPSJodHRwOi8vZGF0YWNpdGUub3JnL3NjaGVtYS9rZXJuZWwtNCBodHRwOi8vc2NoZW1hLmRhdGFjaXRlLm9yZy9tZXRhL2tlcm5lbC00L21ldGFkYXRhLnhzZCI+CiAgPGlkZW50aWZpZXIgaWRlbnRpZmllclR5cGU9IkRPSSI+MTAuNTI4MS9aRU5PRE8uMjE1NDA4ODA8L2lkZW50aWZpZXI+CiAgPGNyZWF0b3JzPgogICAgPGNyZWF0b3I+CiAgICAgIDxjcmVhdG9yTmFtZSBuYW1lVHlwZT0iT3JnYW5pemF0aW9uYWwiPlBocm9uZXNpczwvY3JlYXRvck5hbWU+CiAgICA8L2NyZWF0b3I+CiAgPC9jcmVhdG9ycz4KICA8dGl0bGVzPgogICAgPHRpdGxlPldpdGhkcmF3bjwvdGl0bGU+CiAgPC90aXRsZXM+CiAgPHB1Ymxpc2hlcj5aZW5vZG88L3B1Ymxpc2hlcj4KICA8cHVibGljYXRpb25ZZWFyPjIwMjY8L3B1YmxpY2F0aW9uWWVhcj4KICA8cmVzb3VyY2VUeXBlIHJlc291cmNlVHlwZUdlbmVyYWw9IlByZXByaW50Ii8+CiAgPGRhdGVzPgogICAgPGRhdGUgZGF0ZVR5cGU9Iklzc3VlZCI+MjAyNi0wNy0yNDwvZGF0ZT4KICA8L2RhdGVzPgogIDxyZWxhdGVkSWRlbnRpZmllcnM+CiAgICA8cmVsYXRlZElkZW50aWZpZXIgcmVsYXRlZElkZW50aWZpZXJUeXBlPSJET0kiIHJlbGF0aW9uVHlwZT0iSGFzVmVyc2lvbiI+MTAuNTI4MS96ZW5vZG8uMjE1NDA4ODE8L3JlbGF0ZWRJZGVudGlmaWVyPgogIDwvcmVsYXRlZElkZW50aWZpZXJzPgogIDxzaXplcy8+CiAgPGZvcm1hdHMvPgogIDx2ZXJzaW9uLz4KICA8cmlnaHRzTGlzdD4KICAgIDxyaWdodHMgcmlnaHRzVVJJPSJodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnkvNC4wL2xlZ2FsY29kZSIgcmlnaHRzSWRlbnRpZmllcj0iY2MtYnktNC4wIiByaWdodHNJZGVudGlmaWVyU2NoZW1lPSJTUERYIiBzY2hlbWVVUkk9Imh0dHBzOi8vc3BkeC5vcmcvbGljZW5zZXMvIj5DcmVhdGl2ZSBDb21tb25zIEF0dHJpYnV0aW9uIDQuMCBJbnRlcm5hdGlvbmFsPC9yaWdodHM+CiAgPC9yaWdodHNMaXN0PgogIDxkZXNjcmlwdGlvbnM+CiAgICA8ZGVzY3JpcHRpb24gZGVzY3JpcHRpb25UeXBlPSJBYnN0cmFjdCI+QSBsZXR0dWNlIGxlYWYgd2FudHMgYSBsaXR0bGUgZHJ5IGFpciB3aGlsZSBpdCBpcyBncm93aW5nIGFuZCBzYXR1cmF0ZWQgYWlyIHRoZSBtb21lbnQgaXQgaXMgY3V0LCBhbmQgdGhlIGZsaXAgaXMgbm90IGEgY2hhbmdlIGluIHRoZSBsZWFmLiBBbGl2ZSwgdHJhbnNwaXJhdGlvbiBpcyBkb2luZyB3b3JrIOKAlCB0aGUgd2F0ZXIgbGVhdmluZyB0aGUgbGVhZiBpcyB3aGF0IHB1bGxzIHRoZSBuZXh0IHdhdGVyLCBhbmQgaXRzIGRpc3NvbHZlZCBjYWxjaXVtLCB1cCB0byB0aGUgdGlwcy4gQ3V0LCB0aGF0IHNhbWUgd2F0ZXIgbGVhdmluZyBpcyBwdXJlIGxvc3MsIGJlY2F1c2Ugbm90aGluZyBpcyBkcmF3aW5nIHRoZSByZXBsYWNlbWVudC4gSGFydmVzdCBkb2VzIG5vdCB0b3VjaCB0aGUgbGVhZidzIHdhdGVyIHBoeXNpY3MuIEl0IHJlbW92ZXMgdGhlIHJvb3QuIEFuZCB0aGUgcm9vdCB3YXMgdGhlIHJldHVybiBwYXRoLjwvZGVzY3JpcHRpb24+CiAgPC9kZXNjcmlwdGlvbnM+CjwvcmVzb3VyY2U+Cg==",
+      "url": "https://zenodo.org/doi/10.5281/zenodo.21540880",
+      "contentUrl": null,
+      "metadataVersion": 2,
+      "schemaVersion": "http://datacite.org/schema/kernel-4",
+      "source": "api",
+      "isActive": true,
+      "state": "findable",
+      "reason": null,
+      "viewCount": 0,
+      "viewsOverTime": [],
+      "downloadCount": 0,
+      "downloadsOverTime": [],
+      "referenceCount": 0,
+      "citationCount": 0,
+      "citationsOverTime": [{ "year": "2026", "total": 1 }],
+      "partCount": 0,
+      "partOfCount": 0,
+      "versionCount": 2,
+      "versionOfCount": 1,
+      "created": "2026-07-24T21:58:15.000Z",
+      "registered": "2026-07-24T21:58:15.000Z",
+      "published": "2026",
+      "updated": "2026-09-30T12:37:20.000Z"
+    },
+    "relationships": {
+      "client": { "data": { "id": "cern.zenodo", "type": "clients" } },
+      "provider": { "data": { "id": "cern", "type": "providers" } },
+      "media": { "data": { "id": "10.5281/zenodo.21540880", "type": "media" } },
+      "references": { "data": [] },
+      "citations": { "data": [] },
+      "parts": { "data": [] },
+      "partOf": { "data": [] },
+      "versions": {
+        "data": [
+          { "id": "10.5281/zenodo.21540881", "type": "dois" },
+          { "id": "10.5281/zenodo.21540880", "type": "dois" }
+        ]
+      },
+      "versionOf": { "data": [{ "id": "10.5281/zenodo.21540880", "type": "dois" }] }
+    }
+  }
+}

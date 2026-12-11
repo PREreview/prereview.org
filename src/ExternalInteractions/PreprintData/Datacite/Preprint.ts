@@ -1,4 +1,4 @@
-import { Array, Effect, flow, Match, Option, pipe, Result, Struct } from 'effect'
+import { Array, Effect, flow, Match, Option, pipe, Result, String, Struct, UndefinedOr } from 'effect'
 import { Url } from 'effect/http'
 import { encode } from 'html-entities'
 import type { LanguageCode } from 'iso-639-1'
@@ -21,7 +21,7 @@ import { type DatacitePreprintId, isDoiFromSupportedPublisher } from './Preprint
 export const recordToPreprint: (
   record: Datacite.Record,
 ) => Effect.Effect<
-  Preprints.Preprint,
+  Preprints.Preprint | Preprints.WithdrawnPreprint,
   Preprints.NotAPreprint | Preprints.PreprintIsUnavailable,
   LanguageDetection.LanguageDetection
 > = Effect.fn('Datacite.recordToPreprint')(function* (record) {
@@ -30,6 +30,21 @@ export const recordToPreprint: (
   yield* Effect.fromResult(ensureIsAPreprint(record.types, id))
 
   const recordLanguage = Iso639.isIso6391(record.language) ? record.language : undefined
+
+  const withdrawnTitle = getWithdrawnTitle(record.titles)
+
+  if (withdrawnTitle !== undefined) {
+    return Preprints.WithdrawnPreprint({
+      abstract: yield* getAbstract(record.descriptions, id, recordLanguage),
+      authors: Result.getOrUndefined(getAuthors(record.creators)),
+      id,
+      posted: Result.getOrUndefined(getPostedDate(record.dates)),
+      title: yield* UndefinedOr.match(withdrawnTitle.title, {
+        onUndefined: () => Effect.undefined,
+        onDefined: title => getTitle([{ title }], id, recordLanguage),
+      }),
+    })
+  }
 
   const authors = yield* Effect.fromResult(getAuthors(record.creators))
 
@@ -108,6 +123,26 @@ const ensureIsAPreprint = (
   (id._tag === 'ZenodoPreprintId' && types.resourceTypeGeneral?.toLowerCase() === 'conferencepaper')
     ? Result.void
     : Result.fail(new Preprints.NotAPreprint({ cause: types }))
+
+// Some servers mark withdrawn preprints by prefixing their title, sometimes leaving nothing else.
+const withdrawnTitlePrefix =
+  /^\s*(?:\[(?:WITHDRAWN|Withdrawn)\]\s*|(?:WITHDRAWN|Withdrawn|REMOVED|RETRACTED)\s*(?::\s*|$))/
+
+const getWithdrawnTitle = (titles: Datacite.Record['titles']): { title: string | undefined } | undefined => {
+  const title = titles[0].title
+
+  if (!withdrawnTitlePrefix.test(title)) {
+    return undefined
+  }
+
+  return {
+    title: pipe(
+      title.replace(withdrawnTitlePrefix, '').trim(),
+      Option.liftPredicate(String.isNonEmpty),
+      Option.getOrUndefined,
+    ),
+  }
+}
 
 const getPostedDate = (
   dates: Datacite.Record['dates'],

@@ -10,7 +10,7 @@ export { isDatacitePreprintId } from './PreprintId.ts'
 export const getPreprintFromDatacite = (
   id: IndeterminateDatacitePreprintId,
 ): Effect.Effect<
-  Preprints.Preprint,
+  Preprints.Preprint | Preprints.WithdrawnPreprint,
   Preprints.NotAPreprint | Preprints.PreprintIsNotFound | Preprints.PreprintIsUnavailable,
   Datacite.Datacite | LanguageDetection.LanguageDetection
 > =>

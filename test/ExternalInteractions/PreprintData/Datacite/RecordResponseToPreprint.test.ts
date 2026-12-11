@@ -11,6 +11,7 @@ import {
   Preprint,
   PsychArchivesPreprintId,
   RadialPreprintId,
+  WithdrawnPreprint,
   ZenodoPreprintId,
 } from '../../../../src/Domain/Preprints/index.ts'
 import { Datacite } from '../../../../src/ExternalApis/index.ts'
@@ -476,6 +477,40 @@ it.effect.each([
         text: rawHtml('Recovering Conformational Heterogeneity from the Protein Data Bank at Scale'),
       },
       url: new URL('https://thestacks.org/publications/qfit-at-scale'),
+    }),
+  },
+  {
+    response: 'zenodo-withdrawn',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          "<p>A lettuce leaf wants a little dry air while it is growing and saturated air the moment it is cut, and the flip is not a change in the leaf. Alive, transpiration is doing work — the water leaving the leaf is what pulls the next water, and its dissolved calcium, up to the tips. Cut, that same water leaving is pure loss, because nothing is drawing the replacement. Harvest does not touch the leaf's water physics. It removes the root. And the root was the return path.</p>",
+        ),
+      },
+      authors: [{ name: Name('Phronesis') }],
+      id: new ZenodoPreprintId({ value: Doi('10.5281/zenodo.21540880') }),
+      posted: Temporal.PlainDate.from({ year: 2026, month: 7, day: 24 }),
+    }),
+  },
+  {
+    response: 'zenodo-withdrawn-brackets',
+    expected: WithdrawnPreprint({
+      abstract: {
+        language: 'en',
+        text: rawHtml(
+          '<p>Withdrawn by the author. This document was produced in an exploratory project with AI language models (2025–2026). An independent check in September 2026 found that it contains mathematical errors and novelty claims that cannot be upheld. Its correct mathematical content is either standard theory or is covered, with complete proofs, in:C. Hartmann, Second-order generators with quadratic Leibniz defect on M_n: a self-contained study of ½[H,[H,·]] + [K,·], Zenodo (2026), DOI: [https://doi.org/10.5281/zenodo.22967633].Please cite that text instead. This version is kept for the record only.</p>',
+        ),
+      },
+      authors: [{ name: Name('Christoph Hartmann'), orcid: OrcidId('0009-0007-8357-1229') }],
+      id: new ZenodoPreprintId({ value: Doi('10.5281/zenodo.17632987') }),
+      posted: Temporal.PlainDate.from({ year: 2025, month: 11, day: 16 }),
+      title: {
+        language: 'en',
+        text: rawHtml(
+          'The Hartmann Time Source Density Operator: A Generalized Framework for Temporal Information Extraction',
+        ),
+      },
     }),
   },
 ])('can parse a DataCite record ($response)', ({ response, expected }) =>
