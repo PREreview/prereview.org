@@ -100,7 +100,7 @@ describe('PreprintReviewsPage', () => {
   )
 
   it.effect.prop(
-    'when the preprint is not found',
+    'when the preprint is not found and has no reviews',
     [fc.supportedLocale(), fc.indeterminatePreprintId()],
     ([locale, preprintId]) =>
       Effect.gen(function* () {
@@ -117,7 +117,93 @@ describe('PreprintReviewsPage', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(Preprints, { getPreprint: () => new PreprintIsNotFound({}) }),
-          Layer.mock(PreprintReviews.PreprintReviews, {}),
+          Layer.mock(PreprintReviews.PreprintReviews, {
+            getForPreprint: () => Effect.succeed([]),
+            getRapidPrereviewsForAPreprint: () => Effect.succeed([]),
+          }),
+          Layer.succeed(Locale, locale),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
+    'when the preprint is not found but has reviews',
+    [fc.supportedLocale(), fc.indeterminatePreprintId(), fc.nonEmptyArray(preprintPrereview), fc.array(rapidPrereview)],
+    ([locale, preprintId, prereviews, rapidPrereviews]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.PreprintReviewsPage({ id: preprintId })
+
+        expect(actual).toStrictEqual({
+          _tag: 'TwoUpPageResponse',
+          canonical: Routes.PreprintReviews.href({ id: preprintId }),
+          title: expect.anything(),
+          h1: expect.anything(),
+          aside: expect.anything(),
+          main: expect.anything(),
+          type: 'preprint',
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Preprints, { getPreprint: () => new PreprintIsNotFound({}) }),
+          Layer.mock(PreprintReviews.PreprintReviews, {
+            getForPreprint: () => Effect.succeed(prereviews),
+            getRapidPrereviewsForAPreprint: () => Effect.succeed(rapidPrereviews),
+          }),
+          Layer.succeed(Locale, locale),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
+    'when the preprint is not found but has rapid PREreviews',
+    [fc.supportedLocale(), fc.indeterminatePreprintId(), fc.nonEmptyArray(rapidPrereview)],
+    ([locale, preprintId, rapidPrereviews]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.PreprintReviewsPage({ id: preprintId })
+
+        expect(actual).toStrictEqual({
+          _tag: 'TwoUpPageResponse',
+          canonical: Routes.PreprintReviews.href({ id: preprintId }),
+          title: expect.anything(),
+          h1: expect.anything(),
+          aside: expect.anything(),
+          main: expect.anything(),
+          type: 'preprint',
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Preprints, { getPreprint: () => new PreprintIsNotFound({}) }),
+          Layer.mock(PreprintReviews.PreprintReviews, {
+            getForPreprint: () => Effect.succeed([]),
+            getRapidPrereviewsForAPreprint: () => Effect.succeed(rapidPrereviews),
+          }),
+          Layer.succeed(Locale, locale),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
+    "when the preprint is not found and its reviews can't be loaded",
+    [fc.supportedLocale(), fc.indeterminatePreprintId(), fc.array(rapidPrereview)],
+    ([locale, preprintId, rapidPrereviews]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.PreprintReviewsPage({ id: preprintId })
+
+        expect(actual).toStrictEqual({
+          _tag: 'PageResponse',
+          status: StatusCodes.ServiceUnavailable,
+          title: expect.anything(),
+          main: expect.anything(),
+          skipToLabel: 'main',
+          js: [],
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Preprints, { getPreprint: () => new PreprintIsNotFound({}) }),
+          Layer.mock(PreprintReviews.PreprintReviews, {
+            getForPreprint: () => new PreprintReviews.PrereviewsAreUnavailable(),
+            getRapidPrereviewsForAPreprint: () => Effect.succeed(rapidPrereviews),
+          }),
           Layer.succeed(Locale, locale),
         ]),
       ),

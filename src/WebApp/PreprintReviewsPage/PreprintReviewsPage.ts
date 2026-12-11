@@ -115,7 +115,7 @@ export const createPreprintReviewsPage = ({
     main: html`
       ${Array.match(rapidPrereviews, {
         onEmpty: () => '',
-        onNonEmpty: rapidPrereviews => showRapidPrereviews(rapidPrereviews, preprint, locale),
+        onNonEmpty: rapidPrereviews => showRapidPrereviews(rapidPrereviews, locale, preprint.id),
       })}
 
       <h2>${translate(locale, 'preprint-reviews', 'prereviews')({ number: reviews.length })}</h2>
@@ -140,6 +140,71 @@ export const createPreprintReviewsPage = ({
       })}
     `,
     canonical: Routes.PreprintReviews.href({ id: preprint.id }),
+    type: 'preprint',
+  })
+
+export const createPreprintReviewsPageForAPreprintThatIsNoLongerAvailable = ({
+  id,
+  locale,
+  reviews,
+  rapidPrereviews,
+}: {
+  id: Preprints.IndeterminatePreprintId
+  locale: SupportedLocale
+  reviews: ReadonlyArray<PreprintPrereview>
+  rapidPrereviews: ReadonlyArray<RapidPrereview>
+}) =>
+  TwoUpPageResponse({
+    title: plainText('PREreviews of a preprint that’s no longer available'),
+    h1: html`<span ${languageAttributesFor('en')}>PREreviews of a preprint that’s no longer available</span>`,
+    aside: html`
+      <article aria-labelledby="preprint-title">
+        <header>
+          <h2 ${languageAttributesFor('en')} id="preprint-title">A preprint that’s no longer available</h2>
+
+          <dl>
+            ${match(id)
+              .with(
+                { _tag: 'PhilsciPreprintId' },
+                id => html`
+                  <div>
+                    <dt>${translate(locale, 'preprint-reviews', 'itemId')()}</dt>
+                    <dd>${id.value}</dd>
+                  </div>
+                `,
+              )
+              .with(
+                { value: p.when(isDoi) },
+                id => html`
+                  <div>
+                    <dt translate="no">DOI</dt>
+                    <dd><a href="${toUrl(id.value).href}" class="doi" dir="auto" translate="no">${id.value}</a></dd>
+                  </div>
+                `,
+              )
+              .exhaustive()}
+          </dl>
+        </header>
+      </article>
+    `,
+    main: html`
+      ${Array.match(rapidPrereviews, {
+        onEmpty: () => '',
+        onNonEmpty: rapidPrereviews => showRapidPrereviews(rapidPrereviews, locale),
+      })}
+
+      <h2>${translate(locale, 'preprint-reviews', 'prereviews')({ number: reviews.length })}</h2>
+
+      ${Array.match(reviews, {
+        onEmpty: () => '',
+        onNonEmpty: reviews => html`
+          <ol class="cards">
+            ${reviews.map(review => showReview(review, locale))}
+          </ol>
+        `,
+      })}
+    `,
+    canonical: Routes.PreprintReviews.href({ id }),
     type: 'preprint',
   })
 
@@ -238,8 +303,8 @@ function showReview(review: PreprintPrereview, locale: SupportedLocale) {
 
 function showRapidPrereviews(
   rapidPrereviews: Array.NonEmptyReadonlyArray<RapidPrereview>,
-  preprint: Preprints.Preprint,
   locale: SupportedLocale,
+  preprintToReview?: Preprints.PreprintId,
 ): Html {
   const t = translate(locale, 'preprint-reviews')
 
@@ -266,11 +331,18 @@ function showRapidPrereviews(
           })}
         </p>
 
-        <p>
-          ${t('writeStructuredPrereview')({
-            link: text => html`<a href="${format(writeReviewMatch.formatter, { id: preprint.id })}">${text}</a>`,
-          })}
-        </p>
+        ${
+          preprintToReview === undefined
+            ? ''
+            : html`
+                <p>
+                  ${t('writeStructuredPrereview')({
+                    link: text =>
+                      html`<a href="${format(writeReviewMatch.formatter, { id: preprintToReview })}">${text}</a>`,
+                  })}
+                </p>
+              `
+        }
 
         <p>${t('updatingRapidPrereviews')()}</p>
       </div>

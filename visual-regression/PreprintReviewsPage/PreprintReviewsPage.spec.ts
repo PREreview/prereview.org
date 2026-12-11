@@ -1,6 +1,6 @@
 import { Option } from 'effect'
 import type { PreprintPrereview, RapidPrereview } from '../../src/Domain/PreprintReviews/index.ts'
-import { BiorxivPreprintId, Preprint } from '../../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId, Preprint, ZenodoOrAfricarxivPreprintId } from '../../src/Domain/Preprints/index.ts'
 import { PublicPersona } from '../../src/Domain/Prereviewers/index.ts'
 import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
@@ -9,7 +9,10 @@ import { Name } from '../../src/types/Name.ts'
 import { OrcidId } from '../../src/types/OrcidId.ts'
 import { Slug } from '../../src/types/Slug.ts'
 import { Uuid } from '../../src/types/Uuid.ts'
-import { createPreprintReviewsPage } from '../../src/WebApp/PreprintReviewsPage/PreprintReviewsPage.ts'
+import {
+  createPreprintReviewsPage,
+  createPreprintReviewsPageForAPreprintThatIsNoLongerAvailable,
+} from '../../src/WebApp/PreprintReviewsPage/PreprintReviewsPage.ts'
 import { expect, test } from '../base.ts'
 
 test('content looks right', async ({ showTwoUpPage }) => {
@@ -45,6 +48,20 @@ test('content looks right with rapid PREreviews', async ({ showTwoUpPage }) => {
     locale: DefaultLocale,
     preprint,
     reviews: [prereview1],
+    rapidPrereviews: [rapidPrereview1],
+  })
+
+  const [content, aside] = await showTwoUpPage(response)
+
+  await expect(content).toHaveScreenshot()
+  await expect(aside).toHaveScreenshot()
+})
+
+test('content looks right when the preprint is no longer available', async ({ showTwoUpPage }) => {
+  const response = createPreprintReviewsPageForAPreprintThatIsNoLongerAvailable({
+    id: new ZenodoOrAfricarxivPreprintId({ value: Doi('10.5281/zenodo.23105722') }),
+    locale: DefaultLocale,
+    reviews: [prereview1, prereview2],
     rapidPrereviews: [rapidPrereview1],
   })
 
