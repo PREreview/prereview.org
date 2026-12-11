@@ -38,6 +38,35 @@ describe('requestReview', () => {
   )
 
   it.effect.prop(
+    'when the preprint has been withdrawn',
+    [
+      fc.indeterminatePreprintId(),
+      fc.option(fc.user(), { nil: undefined }),
+      fc.withdrawnPreprintTitle(),
+      fc.supportedLocale(),
+    ],
+    ([preprintId, user, preprint, locale]) =>
+      Effect.gen(function* () {
+        const actual = yield* Effect.provide(
+          _.RequestAReviewOfThisPreprintPage({ preprintId }),
+          Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
+        )
+
+        expect(actual).toStrictEqual({
+          _tag: 'PageResponse',
+          canonical: Routes.RequestAReviewOfThisPreprint.href({ preprintId: preprint.id }),
+          status: StatusCodes.Gone,
+          title: expect.anything(),
+          nav: expect.anything(),
+          main: expect.anything(),
+          skipToLabel: 'main',
+          js: [],
+          allowRobots: false,
+        })
+      }).pipe(Effect.provide([user ? Layer.succeed(LoggedInUser, user) : Layer.empty, Layer.succeed(Locale, locale)])),
+  )
+
+  it.effect.prop(
     "when the preprint doesn't exist",
     [fc.indeterminatePreprintId(), fc.option(fc.user(), { nil: undefined }), fc.supportedLocale()],
     ([preprintId, user, locale]) =>

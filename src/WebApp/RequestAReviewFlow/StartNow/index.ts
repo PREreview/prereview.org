@@ -25,7 +25,11 @@ export const StartNow: ({
     const user = yield* EnsureUserIsLoggedIn
     const locale = yield* Locale
 
-    const preprint = yield* Effect.flatMap(Preprints.getPreprintTitle(preprintId), Preprints.requirePreprintTitle)
+    const preprint = yield* Preprints.getPreprintTitle(preprintId)
+
+    if (preprint._tag === 'WithdrawnPreprintTitle') {
+      return RedirectResponse({ location: Routes.RequestAReviewOfThisPreprint.href({ preprintId: preprint.id }) })
+    }
 
     const reviewRequestId = yield* ReviewRequests.findReviewRequestByAPrereviewer({
       requesterId: user.orcid,

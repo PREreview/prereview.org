@@ -184,6 +184,29 @@ describe('requestReviewStart', () => {
   })
 
   it.effect.prop(
+    'when the preprint has been withdrawn',
+    [fc.indeterminatePreprintId(), fc.user(), fc.withdrawnPreprintTitle(), fc.supportedLocale()],
+    ([preprintId, user, preprint, locale]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.StartNow({ preprintId })
+
+        expect(actual).toStrictEqual({
+          _tag: 'RedirectResponse',
+          status: StatusCodes.SeeOther,
+          location: Routes.RequestAReviewOfThisPreprint.href({ preprintId: preprint.id }),
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.succeed(Locale, locale),
+          Layer.succeed(LoggedInUser, user),
+          Layer.mock(Preprints.Preprints, { getPreprintTitle: () => Effect.succeed(preprint) }),
+          Layer.mock(ReviewRequests, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
     'when the user is not logged in',
     [fc.indeterminatePreprintId(), fc.supportedLocale()],
     ([preprintId, locale]) =>
