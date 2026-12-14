@@ -1,4 +1,4 @@
-import { Effect, Option } from 'effect'
+import { Effect, Match, Option, UndefinedOr } from 'effect'
 import { LanguageDetection } from '../../../ExternalInteractions/index.ts'
 import { isUserSelectableLanguage, UserSelectableLanguages } from '../../../locales/index.ts'
 import * as PublicUrl from '../../../public-url.ts'
@@ -14,10 +14,7 @@ export const Enrich = Effect.fn('Comments.getDataForZenodoRecord.Enrich')(functi
   const { author, prereview, language } = yield* Effect.all(
     {
       author: Prereviewers.getPersona({ orcidId: details.authorId, persona: details.persona }),
-      prereview: Effect.flatMap(
-        PreprintReviews.getPreprintReview(details.prereviewId),
-        PreprintReviews.requireAvailablePreprint,
-      ),
+      prereview: PreprintReviews.getPreprintReview(details.prereviewId),
       language: Effect.option(LanguageDetection.detectLanguageFrom([...UserSelectableLanguages], details.comment)),
     },
     { concurrency: 'unbounded' },
@@ -33,7 +30,15 @@ export const Enrich = Effect.fn('Comments.getDataForZenodoRecord.Enrich')(functi
     prereview: {
       doi: prereview.doi,
       url,
-      preprint: { id: prereview.preprint.id, title: prereview.preprint.title },
+      preprint: Match.valueTags(prereview.preprint, {
+        AvailablePreprint: preprint => ({ id: preprint.id, title: preprint.title }),
+        NoLongerAvailablePreprint: preprint => ({ id: preprint.id }),
+        WithdrawnPreprint: preprint =>
+          UndefinedOr.match(preprint.title, {
+            onUndefined: () => ({ id: preprint.id }),
+            onDefined: title => ({ id: preprint.id, title: title.text }),
+          }),
+      }),
     },
   } satisfies DataForZenodoRecord
 })

@@ -2,10 +2,13 @@ import { Effect, Layer, Option } from 'effect'
 import * as _ from '../../../../src/Domain/Comments/GetDataForZenodoRecord/Enrich.ts'
 import type { DataForZenodoRecordDetails } from '../../../../src/Domain/Comments/GetDataForZenodoRecord/Query.ts'
 import {
+  NoLongerAvailablePreprint,
   PreprintReviews,
+  Prereview,
   PrereviewIsNotFound,
   PrereviewIsUnavailable,
   PrereviewWasRemoved,
+  WithdrawnPreprint,
 } from '../../../../src/Domain/PreprintReviews/index.ts'
 import { Prereviewers, UnableToGetPersona } from '../../../../src/Domain/Prereviewers/index.ts'
 import { LanguageDetection } from '../../../../src/ExternalInteractions/index.ts'
@@ -62,6 +65,59 @@ it.effect.prop('enriches the details', [fc.publicPersona(), fc.prereview()], ([p
       details.comment,
     )
   }),
+)
+
+it.effect.prop(
+  'when the preprint has been withdrawn',
+  [fc.publicPersona(), fc.prereview(), fc.preprintId(), fc.languageCode(), fc.html()],
+  ([persona, prereview, preprintId, language, title]) =>
+    Effect.gen(function* () {
+      const actual = yield* _.Enrich(details).pipe(
+        Effect.provide([
+          Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
+          Layer.mock(PreprintReviews, {
+            getPreprintReview: () =>
+              Effect.succeed(
+                new Prereview({
+                  ...prereview,
+                  preprint: new WithdrawnPreprint({ id: preprintId, title: { language, text: title } }),
+                }),
+              ),
+          }),
+          Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom: () => Effect.succeed('en') }),
+          Layer.succeed(PublicUrl, new URL('http://example.com')),
+        ]),
+      )
+
+      expect(actual.prereview.preprint).toStrictEqual({ id: preprintId, title })
+    }),
+)
+
+it.effect.prop(
+  "when the preprint's title isn't known",
+  [
+    fc.publicPersona(),
+    fc.prereview(),
+    fc.oneof(
+      fc.preprintId().map(id => new WithdrawnPreprint({ id })),
+      fc.indeterminatePreprintId().map(id => new NoLongerAvailablePreprint({ id })),
+    ),
+  ],
+  ([persona, prereview, preprint]) =>
+    Effect.gen(function* () {
+      const actual = yield* _.Enrich(details).pipe(
+        Effect.provide([
+          Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
+          Layer.mock(PreprintReviews, {
+            getPreprintReview: () => Effect.succeed(new Prereview({ ...prereview, preprint })),
+          }),
+          Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom: () => Effect.succeed('en') }),
+          Layer.succeed(PublicUrl, new URL('http://example.com')),
+        ]),
+      )
+
+      expect(actual.prereview.preprint).toStrictEqual({ id: preprint.id })
+    }),
 )
 
 it.effect.prop("when the persona can't be found", [fc.prereview()], ([prereview]) =>

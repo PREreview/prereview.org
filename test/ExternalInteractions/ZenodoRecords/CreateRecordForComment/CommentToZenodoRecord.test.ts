@@ -159,3 +159,29 @@ test('with a pseudonymous author and a PhilSci preprint', () => {
     },
   ])
 })
+
+test("when the preprint's title isn't known", () => {
+  const { draft } = _.CommentToZenodoRecord({
+    ...comment,
+    prereview: {
+      ...comment.prereview,
+      preprint: { id: new Preprints.ZenodoOrAfricarxivPreprintId({ value: Doi.Doi('10.5281/zenodo.23105722') }) },
+    },
+  })
+
+  expect(draft.metadata.title).toStrictEqual('Comment on a PREreview')
+  expect(draft.metadata['related_identifiers']).toStrictEqual([
+    {
+      identifier: '10.5281/zenodo.23105722',
+      scheme: 'doi',
+      relation_type: { id: 'references' },
+      resource_type: { id: 'publication-preprint' },
+    },
+    {
+      identifier: '10.5281/zenodo.24540607',
+      scheme: 'doi',
+      relation_type: { id: 'references' },
+      resource_type: { id: 'publication-peerreview' },
+    },
+  ])
+})

@@ -1,4 +1,4 @@
-import { Match, Option } from 'effect'
+import { Match, Option, UndefinedOr } from 'effect'
 import type * as Preprints from '../../../Domain/Preprints/index.ts'
 import type * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import type { Zenodo } from '../../../ExternalApis/index.ts'
@@ -22,7 +22,7 @@ export interface Comment {
     readonly url: URL
     readonly preprint: {
       readonly id: Preprints.IndeterminatePreprintId
-      readonly title: Html
+      readonly title?: Html
     }
   }
   readonly publicationDate: Temporal.PlainDate
@@ -57,7 +57,10 @@ const CommentToNewDraft = ({
   files: { enabled: true },
   metadata: {
     resource_type: { id: 'publication-other' },
-    title: plainText`Comment on a PREreview of “${prereview.preprint.title}”`.toString(),
+    title: UndefinedOr.match(prereview.preprint.title, {
+      onUndefined: () => 'Comment on a PREreview',
+      onDefined: title => plainText`Comment on a PREreview of “${title}”`.toString(),
+    }),
     creators: [
       Match.valueTags(author, {
         PublicPersona: author => ({

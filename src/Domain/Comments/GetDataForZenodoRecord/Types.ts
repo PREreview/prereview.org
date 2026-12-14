@@ -2,7 +2,7 @@ import { Data, type Option } from 'effect'
 import type { Html } from '../../../html.ts'
 import type { UserSelectableLanguage } from '../../../locales/index.ts'
 import type { Doi, NonEmptyString } from '../../../types/index.ts'
-import type { PreprintId } from '../../Preprints/index.ts'
+import type { IndeterminatePreprintId } from '../../Preprints/index.ts'
 import type { Persona } from '../../Prereviewers/index.ts'
 
 export interface DataForZenodoRecord {
@@ -14,8 +14,8 @@ export interface DataForZenodoRecord {
     readonly doi: Doi.Doi
     readonly url: URL
     readonly preprint: {
-      readonly id: PreprintId
-      readonly title: Html
+      readonly id: IndeterminatePreprintId
+      readonly title?: Html
     }
   }
 }
