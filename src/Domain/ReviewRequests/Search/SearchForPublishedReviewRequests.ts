@@ -279,7 +279,7 @@ const query = (state: State, input: Input): Result =>
         input.field === undefined || Array.contains(reviewRequest.fields, input.field),
         input.doiRegistrants === undefined ||
           (reviewRequest.subject._tag === 'Preprint' &&
-            typeof reviewRequest.subject.preprintId.value === 'string' &&
+            Preprints.hasDoi(reviewRequest.subject.preprintId) &&
             Array.contains(input.doiRegistrants, getRegistrant(reviewRequest.subject.preprintId.value))),
       ]),
     )

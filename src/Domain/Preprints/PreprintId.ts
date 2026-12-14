@@ -280,6 +280,9 @@ export class MultipleIndeterminatePreprintIds extends Data.TaggedClass('Multiple
   ids: Array.NonEmptyArray<IndeterminatePreprintId>
 }> {}
 
+export const hasDoi = (id: IndeterminatePreprintId): id is IndeterminatePreprintIdWithDoi =>
+  id._tag !== 'PhilsciPreprintId'
+
 export const PreprintIdEquivalence: Equivalence.Equivalence<IndeterminatePreprintId> = (a, b) => {
   if (a._tag === 'PhilsciPreprintId' || b._tag === 'PhilsciPreprintId') {
     return a.value === b.value

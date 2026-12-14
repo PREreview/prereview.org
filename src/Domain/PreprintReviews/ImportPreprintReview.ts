@@ -51,7 +51,7 @@ export const ImportPreprintReview = Commands.Command({
 })
 
 const toIndeterminatePreprintId = (id: Preprints.IndeterminatePreprintId): Preprints.IndeterminatePreprintId =>
-  id._tag === 'PhilsciPreprintId' ? id : Preprints.fromPreprintDoi(id.value)
+  Preprints.hasDoi(id) ? Preprints.fromPreprintDoi(id.value) : id
 
 const findDifference = (
   previous: Events.PreprintReviewImported,

@@ -1,7 +1,8 @@
-import type {
-  IndeterminatePreprintId,
-  LifecycleJournalPreprintId,
-  PreprintId,
+import {
+  hasDoi,
+  type IndeterminatePreprintId,
+  type LifecycleJournalPreprintId,
+  type PreprintId,
 } from '../../../Domain/Preprints/index.ts'
 import { Doi } from '../../../types/index.ts'
 
@@ -20,6 +21,6 @@ export type IndeterminateDatacitePreprintId =
   Extract<IndeterminatePreprintId, { value: Doi.Doi<DataciteDoiPrefix> }> | DataciteLifecycleJournalPreprintId
 
 export const isDatacitePreprintId = (id: IndeterminatePreprintId): id is IndeterminateDatacitePreprintId =>
-  id._tag !== 'PhilsciPreprintId' && isDoiFromSupportedPublisher(id.value)
+  hasDoi(id) && isDoiFromSupportedPublisher(id.value)
 
 export const isDoiFromSupportedPublisher = Doi.hasRegistrant(...dataciteDoiPrefixes)

@@ -69,6 +69,16 @@ describe('PreprintIdEquivalence', () => {
   )
 })
 
+describe('hasDoi', () => {
+  it.prop('with a preprint ID with a DOI', [fc.indeterminatePreprintIdWithDoi()], ([id]) => {
+    expect(_.hasDoi(id)).toBe(true)
+  })
+
+  it.prop('with a preprint ID without a DOI', [fc.philsciPreprintId()], ([id]) => {
+    expect(_.hasDoi(id)).toBe(false)
+  })
+})
+
 describe('isPreprintDoi', () => {
   it.prop('with a preprint DOI', [fc.preprintDoi()], ([doi]) => {
     expect(_.isPreprintDoi(doi)).toBe(true)

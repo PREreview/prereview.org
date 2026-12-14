@@ -3,11 +3,10 @@ import * as P from 'fp-ts-routing'
 import type { Json } from 'fp-ts/lib/Json.js'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
 import type * as T from 'fp-ts/lib/Task.js'
-import { match } from 'ts-pattern'
 import type { OpenAuthorInvite } from '../../../author-invite.ts'
 import * as AuthorInviteStore from '../../../AuthorInviteStore.ts'
 import { publishPrereview } from '../../../Domain/PreprintReviews/index.ts'
-import type { PreprintId } from '../../../Domain/Preprints/index.ts'
+import { hasDoi, type PreprintId } from '../../../Domain/Preprints/index.ts'
 import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
 import { OpenAlexWorks } from '../../../ExternalInteractions/index.ts'
 import { withEnv } from '../../../Fpts.ts'
@@ -417,9 +416,7 @@ export const WriteReviewRouter = pipe(
           getPreprintSubjects: EffectToFpts.toTaskK(
             (id: PreprintId) =>
               pipe(
-                match(id)
-                  .with({ _tag: 'PhilsciPreprintId' }, () => Effect.succeed([]))
-                  .otherwise(id => OpenAlexWorks.getCategories(id)),
+                hasDoi(id) ? OpenAlexWorks.getCategories(id) : Effect.succeed([]),
                 Effect.match({
                   onFailure: () => [],
                   onSuccess: Array.map(category => ({ id: category.id, name: category.display_name })),
