@@ -57,6 +57,11 @@ export const ServerNames: Array.NonEmptyReadonlyArray<NonEmptyString> = Array.de
 export const getCoarNotifyTarget = (preprintId: PreprintId) => Record.get(coarNotifyTargets, preprintId._tag as never)
 
 const coarNotifyTargets = {
+  KtisisPreprintId: {
+    id: new URL('https://ktisis.cut.ac.cy/'),
+    inbox: new URL('https://ktisis.cut.ac.cy/server/ldn/inbox'),
+    type: 'Service',
+  },
   PreprintsorgPreprintId: {
     id: new URL('https://www.preprints.org/'),
     inbox: new URL('https://www.preprints.org/inbox'),

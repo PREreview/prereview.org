@@ -1287,7 +1287,8 @@ export const orcidId = (): fc.Arbitrary<OrcidId> =>
 export const sciProfilesId = (): fc.Arbitrary<SciProfilesId.SciProfilesId> =>
   fc.integer({ min: 1 }).map(String).map(SciProfilesId.SciProfilesId)
 
-export const coarNotifyTargetPreprintId = (): fc.Arbitrary<CoarNotifyTargetPreprintId> => preprintsorgPreprintId()
+export const coarNotifyTargetPreprintId = (): fc.Arbitrary<CoarNotifyTargetPreprintId> =>
+  fc.oneof(ktisisPreprintId(), preprintsorgPreprintId())
 
 export const notACoarNotifyTargetPreprintId = (): fc.Arbitrary<Exclude<PreprintId, CoarNotifyTargetPreprintId>> =>
   fc.oneof(
@@ -1299,7 +1300,6 @@ export const notACoarNotifyTargetPreprintId = (): fc.Arbitrary<Exclude<PreprintI
     curvenotePreprintId(),
     jmirPreprintId(),
     jxivPreprintId(),
-    ktisisPreprintId(),
     philsciPreprintId(),
     psychArchivesPreprintId(),
     scienceOpenPreprintId(),

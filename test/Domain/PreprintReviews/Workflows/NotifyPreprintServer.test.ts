@@ -5,7 +5,7 @@ import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import { CoarNotify } from '../../../../src/ExternalApis/index.ts'
 import * as FeatureFlags from '../../../../src/FeatureFlags.ts'
 import * as PublicUrl from '../../../../src/public-url.ts'
-import { Uuid } from '../../../../src/types/index.ts'
+import { Handle, Uuid } from '../../../../src/types/index.ts'
 import * as fc from '../../../fc.ts'
 import { describe, expect, it, vi } from '../../../vitest.ts'
 
@@ -52,6 +52,50 @@ describe('NotifyPreprintServer', () => {
                 type: ['Page', 'sorg:Review'],
               },
             })
+          }).pipe(
+            Effect.provide([
+              FeatureFlags.layer({ sendCoarNotifyMessages: true }),
+              Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(review) }),
+              Layer.succeed(PublicUrl.PublicUrl, publicUrl),
+              Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
+            ]),
+          ),
+      )
+
+      it.effect.prop(
+        'announces a review of a Ktisis preprint to Ktisis',
+        [
+          fc.origin(),
+          fc.integer(),
+          fc
+            .ktisisPreprintId()
+            .chain(preprintId =>
+              fc.tuple(fc.constant(preprintId), fc.prereview({ preprintId: fc.constant(preprintId) })),
+            ),
+          fc.uuid(),
+        ],
+        ([publicUrl, reviewId, [preprintId, review], uuid]) =>
+          Effect.gen(function* () {
+            const sendMessage = vi.fn<(typeof CoarNotify.CoarNotify.Service)['sendMessage']>(() => Effect.void)
+
+            yield* pipe(
+              _.NotifyPreprintServer(reviewId),
+              Effect.provide(Layer.mock(CoarNotify.CoarNotify, { sendMessage })),
+            )
+
+            expect(sendMessage).toHaveBeenCalledWith(
+              expect.objectContaining({
+                target: {
+                  id: new URL('https://ktisis.cut.ac.cy/'),
+                  inbox: new URL('https://ktisis.cut.ac.cy/server/ldn/inbox'),
+                  type: 'Service',
+                },
+                context: {
+                  id: Handle.toUrl(preprintId.value),
+                  'ietf:cite-as': Handle.toUrl(preprintId.value),
+                },
+              }),
+            )
           }).pipe(
             Effect.provide([
               FeatureFlags.layer({ sendCoarNotifyMessages: true }),
