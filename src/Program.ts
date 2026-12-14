@@ -87,7 +87,12 @@ const ExternalApis = Layer.mergeAll(
     Layer.provide(CachingHttpClient.layer('1 day', '10 seconds')),
     Layer.provide(Crossref.layerRateLimitedHttpClient),
   ),
-  Layer.provide(Datacite.layer, CachingHttpClient.layer('1 day')),
+  pipe(
+    Datacite.layer,
+    Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
+    Layer.provide(CachingHttpClient.layer('1 day', '10 seconds')),
+    Layer.provide(Datacite.layerRateLimitedHttpClient),
+  ),
   Layer.provide(Ghost.layer, CachingHttpClient.layer('10 seconds')),
   Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer('1 day')),
   pipe(

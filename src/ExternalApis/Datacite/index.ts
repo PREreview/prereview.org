@@ -1,5 +1,6 @@
 import { Context, Effect, flow, Layer, Scope } from 'effect'
-import type { HttpClient } from 'effect/http'
+import { HttpClient } from 'effect/http'
+import { RateLimiter } from 'effect/persistence'
 import { GetRecord } from './GetRecord/index.ts'
 
 export { Record, RecordResponseSchema } from './Record.ts'
@@ -25,3 +26,24 @@ const make: Effect.Effect<typeof Datacite.Service, never, HttpClient.HttpClient>
 })
 
 export const layer = Layer.effect(Datacite, make)
+
+export const layerRateLimitedHttpClient = Layer.effect(
+  HttpClient.HttpClient,
+  Effect.gen(function* () {
+    const httpClient = yield* HttpClient.HttpClient
+    const limiter = yield* RateLimiter.RateLimiter
+
+    return httpClient.pipe(
+      HttpClient.timeout('2 seconds'),
+      HttpClient.withRateLimiter({
+        limiter,
+        key: 'datacite',
+        algorithm: 'token-bucket',
+        limit: 1000,
+        window: '5 minutes',
+        times: 3,
+        failsWith: 'HttpClientError',
+      }),
+    )
+  }),
+)
