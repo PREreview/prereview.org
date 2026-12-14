@@ -1,8 +1,7 @@
-import { Effect, flow, pipe } from 'effect'
+import { Effect } from 'effect'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import { Philsci } from '../../../ExternalApis/index.ts'
-import * as StatusCodes from '../../../StatusCodes.ts'
-import { EprintToPreprint } from './EprintToPreprint.ts'
+import { RecordToPreprint } from './RecordToPreprint.ts'
 
 export const getPreprintFromPhilsci = (
   id: Preprints.PhilsciPreprintId,
@@ -11,17 +10,20 @@ export const getPreprintFromPhilsci = (
   Preprints.NotAPreprint | Preprints.PreprintIsNotFound | Preprints.PreprintIsUnavailable,
   Philsci.Philsci
 > =>
-  pipe(
-    Philsci.getEprint(id.value),
-    Effect.andThen(flow(EprintToPreprint, Effect.fromResult)),
-    Effect.catchIf(
-      error =>
-        error._tag === 'HttpClientError' &&
-        error.reason._tag === 'StatusCodeError' &&
-        error.reason.response.status === StatusCodes.NotFound,
-      error => new Preprints.PreprintIsNotFound({ cause: error }),
+  Effect.gen(function* () {
+    const record = yield* Philsci.getRecord(id.value)
+
+    if (record._tag === 'DeletedRecord') {
+      return yield* new Preprints.PreprintIsNotFound({ cause: record })
+    }
+
+    return yield* Effect.fromResult(RecordToPreprint(id, record))
+  }).pipe(
+    Effect.catchTag('IdDoesNotExist', error => new Preprints.PreprintIsNotFound({ cause: error })),
+    Effect.catchTag(
+      ['HttpClientError', 'OaiPmhError', 'SchemaError', 'XmlError'],
+      error => new Preprints.PreprintIsUnavailable({ cause: error }),
     ),
-    Effect.catchTag(['SchemaError', 'HttpClientError'], error => new Preprints.PreprintIsUnavailable({ cause: error })),
     Effect.tapErrorTag('PreprintIsUnavailable', error =>
       Effect.logError('Failed to get preprint from PhilSci-Archive').pipe(Effect.annotateLogs({ error })),
     ),
