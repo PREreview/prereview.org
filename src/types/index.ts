@@ -1,6 +1,7 @@
 export * as Doi from './Doi.ts'
 export * as EmailAddress from './EmailAddress.ts'
 export * as Field from './field.ts'
+export * as Handle from './Handle.ts'
 export * as Iso639 from './iso639.ts'
 export * as Name from './Name.ts'
 export * as NonEmptyString from './NonEmptyString.ts'

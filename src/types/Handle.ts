@@ -1,0 +1,70 @@
+import {
+  type Array,
+  Effect,
+  type Equivalence,
+  Option,
+  pipe,
+  type Predicate,
+  Schema,
+  SchemaGetter,
+  SchemaIssue,
+  SchemaTransformation,
+  Tuple,
+} from 'effect'
+
+export type Handle<P extends string = string> = `${P}/${string}` & HandleBrand
+
+interface HandleBrand {
+  readonly Handle: unique symbol
+}
+
+export const isHandle: Predicate.Refinement<unknown, Handle> = (value): value is Handle =>
+  typeof value === 'string' && /^[^\s/]+\/\S+$/u.test(value)
+
+export const getPrefix = <P extends string>(handle: Handle<P>): P => handle.slice(0, handle.indexOf('/')) as P
+
+export const hasPrefix =
+  <P extends string>(...prefixes: Array.NonEmptyReadonlyArray<P>): Predicate.Refinement<Handle, Handle<P>> =>
+  (handle): handle is Handle<P> =>
+    prefixes.includes(getPrefix(handle) as P)
+
+export const toUrl = (handle: Handle): URL =>
+  new URL(`https://hdl.handle.net/${handle.split('/').map(encodeURIComponent).join('/')}`)
+
+export const HandleSchema: Schema.Codec<Handle, string> = pipe(Schema.String, Schema.refine(isHandle))
+
+export type PrefixHandleSchema<P extends string> = Schema.Codec<Handle<P>, string> & {
+  readonly prefixes: Array.NonEmptyReadonlyArray<P>
+}
+
+export const PrefixHandleSchema = <P extends string>(
+  ...prefixes: Array.NonEmptyReadonlyArray<P>
+): PrefixHandleSchema<P> => Object.assign(pipe(HandleSchema, Schema.refine(hasPrefix(...prefixes))), { prefixes })
+
+export const HandleFromPrefixedStringSchema: Schema.Codec<Handle, `hdl:${string}`> = Schema.TemplateLiteralParser([
+  'hdl:',
+  HandleSchema,
+]).pipe(
+  Schema.decodeTo(
+    Schema.toType(HandleSchema),
+    SchemaTransformation.transform({ decode: Tuple.get(1), encode: handle => ['hdl:', handle] as const }),
+  ),
+)
+
+export const HandleFromUrlSchema: Schema.Codec<Handle, string> = Schema.URLFromString.pipe(
+  Schema.decodeTo(Schema.toType(HandleSchema), {
+    decode: SchemaGetter.transformEffect(url =>
+      Effect.fromOption(fromUrl(url), () => new SchemaIssue.InvalidValue(undefined, url)),
+    ),
+    encode: SchemaGetter.transformEffect(handle => Effect.succeed(toUrl(handle))),
+  }),
+)
+
+const fromUrl = (url: URL): Option.Option<Handle> =>
+  url.hostname === 'hdl.handle.net'
+    ? Option.liftPredicate(decodeURIComponent(url.pathname.slice(1)), isHandle)
+    : Option.none()
+
+// Prefixes are case-insensitive in the Global Handle Registry, but suffixes are case-sensitive by default (RFC 3651).
+export const HandleEquivalence: Equivalence.Equivalence<Handle> = (a, b) =>
+  getPrefix(a).toLowerCase() === getPrefix(b).toLowerCase() && a.slice(a.indexOf('/')) === b.slice(b.indexOf('/'))

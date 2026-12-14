@@ -138,6 +138,7 @@ import * as StatusCodes from '../src/StatusCodes.ts'
 import { Doi, hasRegistrant, isDoi } from '../src/types/Doi.ts'
 import { EmailAddress } from '../src/types/EmailAddress.ts'
 import { type FieldId, fieldIds } from '../src/types/field.ts'
+import { type Handle, isHandle } from '../src/types/Handle.ts'
 import { OrcidLocale, ProfileId, SciProfilesId } from '../src/types/index.ts'
 import { type Name, NameSchema } from '../src/types/Name.ts'
 import { type NonEmptyString, isNonEmptyString } from '../src/types/NonEmptyString.ts'
@@ -728,6 +729,15 @@ export const doi = <R extends string>(withRegistrant?: fc.Arbitrary<R>): fc.Arbi
     .tuple(withRegistrant ?? doiRegistrant(), fc.string({ unit: 'grapheme', minLength: 1 }))
     .map(([prefix, suffix]) => `10.${prefix}/${suffix}`)
     .filter(isDoi as Predicate.Refinement<unknown, Doi<R>>)
+
+export const handlePrefix = (): fc.Arbitrary<string> =>
+  fc.array(fc.integer({ min: 0, max: 99999 }), { minLength: 1, maxLength: 3 }).map(parts => parts.join('.'))
+
+export const handle = <P extends string>(withPrefix?: fc.Arbitrary<P>): fc.Arbitrary<Handle<P>> =>
+  fc
+    .tuple(withPrefix ?? handlePrefix(), fc.string({ unit: 'grapheme', minLength: 1 }))
+    .map(([prefix, suffix]) => `${prefix}/${suffix}`)
+    .filter(isHandle as Predicate.Refinement<unknown, Handle<P>>)
 
 export const nonPreprintDoi = (): fc.Arbitrary<Doi> => doi().filter(Predicate.not(isPreprintDoi))
 
