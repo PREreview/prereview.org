@@ -1,5 +1,6 @@
 import { Schema } from 'effect'
-import { OrcidId, Temporal, Uuid } from '../../types/index.ts'
+import { SensitiveData } from '../../EventSourcing/index.ts'
+import { EmailAddress, OrcidId, Temporal, Uuid } from '../../types/index.ts'
 
 export class EmailToInviteAuthorSent extends Schema.TaggedClass<EmailToInviteAuthorSent>()('EmailToInviteAuthorSent', {
   invitationId: Uuid.UuidSchema,
@@ -38,10 +39,29 @@ export class AuthorChoicesForAReviewImported extends Schema.TaggedClass<AuthorCh
   },
 ) {}
 
+export class AuthorInviteForAPreprintReviewImported extends Schema.TaggedClass<AuthorInviteForAPreprintReviewImported>()(
+  'AuthorInviteForAPreprintReviewImported',
+  {
+    invitationId: Uuid.UuidSchema,
+    preprintReviewId: Schema.Int,
+    status: Schema.TaggedUnion({
+      Open: { emailAddress: SensitiveData.SensitiveData(EmailAddress.EmailAddressSchema) },
+      Declined: {},
+      Assigned: {
+        emailAddress: SensitiveData.SensitiveData(EmailAddress.EmailAddressSchema),
+        orcidId: OrcidId.OrcidIdSchema,
+        persona: Schema.optional(Schema.Literals(['public', 'pseudonym'])),
+      },
+      Completed: { orcidId: OrcidId.OrcidIdSchema },
+    }),
+  },
+) {}
+
 export const AuthorInviteEvent = Schema.Union([
   EmailToInviteAuthorSent,
   AuthorInviteAccepted,
   PersonaForAReviewChosen,
   AuthorChoicesForAReviewImported,
   AuthorChoicesForAReviewConfirmed,
+  AuthorInviteForAPreprintReviewImported,
 ])

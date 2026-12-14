@@ -3067,11 +3067,34 @@ export const AuthorChoicesForAReviewImported = (): fc.Arbitrary<Events.AuthorCho
     })
     .map(args => new Events.AuthorChoicesForAReviewImported(args))
 
+export const authorInviteForAPreprintReviewImported = (): fc.Arbitrary<Events.AuthorInviteForAPreprintReviewImported> =>
+  fc
+    .record({
+      invitationId: uuid(),
+      preprintReviewId: fc.integer({ min: 1 }),
+      status: fc.oneof(
+        fc.record({ _tag: constant('Open'), emailAddress: some(emailAddress()) }),
+        fc.record({ _tag: constant('Declined') }),
+        fc.record(
+          {
+            _tag: constant('Assigned'),
+            emailAddress: some(emailAddress()),
+            orcidId: orcidId(),
+            persona: constantFrom('public', 'pseudonym'),
+          },
+          { requiredKeys: ['_tag', 'emailAddress', 'orcidId'] },
+        ),
+        fc.record({ _tag: constant('Completed'), orcidId: orcidId() }),
+      ),
+    })
+    .map(args => new Events.AuthorInviteForAPreprintReviewImported(args))
+
 export const event = (): fc.Arbitrary<Events.Event> =>
   fc.oneof(
     emailToInviteAuthorSent(),
     authorInviteAccepted(),
     AuthorChoicesForAReviewConfirmed(),
+    authorInviteForAPreprintReviewImported(),
     commentEvent(),
     datasetReviewEvent(),
     reviewRequestEvent(),
