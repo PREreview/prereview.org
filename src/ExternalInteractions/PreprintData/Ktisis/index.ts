@@ -17,6 +17,7 @@ export const getPreprintFromKtisis = (
     Effect.catchTags({
       ItemIsNotFound: error => new Preprints.PreprintIsNotFound({ cause: error }),
       ItemIsUnavailable: error => new Preprints.PreprintIsUnavailable({ cause: error }),
+      NotAnItem: error => new Preprints.NotAPreprint({ cause: error }),
     }),
     Effect.tapErrorTag('PreprintIsUnavailable', error =>
       Effect.logError('Failed to get preprint from Ktisis').pipe(Effect.annotateLogs({ error })),

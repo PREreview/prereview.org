@@ -3,7 +3,7 @@ import type { HttpClient } from 'effect/http'
 import { FindItemByHandle } from './FindItemByHandle/index.ts'
 import { GetItem } from './GetItem/index.ts'
 
-export { Item, ItemIsNotFound, ItemIsUnavailable } from './Item.ts'
+export { Item, ItemIsNotFound, ItemIsUnavailable, NotAnItem } from './Item.ts'
 
 export class Ktisis extends Context.Service<
   Ktisis,

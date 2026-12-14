@@ -1,0 +1,96 @@
+{
+  "id": "e14c4894-36aa-4847-a242-105600b7d364",
+  "uuid": "e14c4894-36aa-4847-a242-105600b7d364",
+  "name": "Communication Datasets",
+  "handle": "20.500.14279/19515",
+  "metadata": {
+    "dc.description.abstract": [
+      {
+        "value": "",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.identifier.uri": [
+      {
+        "value": "https://hdl.handle.net/20.500.14279/19515",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.title": [
+      {
+        "value": "Communication Datasets",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dspace.entity.type": [
+      {
+        "value": "Publication",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ]
+  },
+  "archivedItemsCount": -1,
+  "type": "collection",
+  "uniqueType": "core.collection",
+  "_links": {
+    "harvester": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/harvester"
+    },
+    "itemtemplate": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/itemtemplate"
+    },
+    "license": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/license"
+    },
+    "logo": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/logo"
+    },
+    "mappedItems": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/mappedItems"
+    },
+    "parentCommunity": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/parentCommunity"
+    },
+    "adminGroup": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/adminGroup"
+    },
+    "submittersGroup": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/submittersGroup"
+    },
+    "itemReadGroup": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/itemReadGroup"
+    },
+    "bitstreamReadGroup": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/bitstreamReadGroup"
+    },
+    "self": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364"
+    },
+    "workflowGroups": [
+      {
+        "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/workflowGroups/reviewer",
+        "name": "reviewer"
+      },
+      {
+        "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/workflowGroups/editor",
+        "name": "editor"
+      },
+      {
+        "href": "https://ktisis.cut.ac.cy/server/api/core/collections/e14c4894-36aa-4847-a242-105600b7d364/workflowGroups/finaleditor",
+        "name": "finaleditor"
+      }
+    ]
+  }
+}

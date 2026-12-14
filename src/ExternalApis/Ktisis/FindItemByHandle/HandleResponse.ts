@@ -1,11 +1,11 @@
-import { Effect, Equal, flow, Match } from 'effect'
+import { Effect, Equal, flow, Match, Schema } from 'effect'
 import { HttpClientResponse } from 'effect/http'
 import * as StatusCodes from '../../../StatusCodes.ts'
-import { Item, ItemIsNotFound, ItemIsUnavailable } from '../Item.ts'
+import { Item, ItemIsNotFound, ItemIsUnavailable, NotAnItem, NotAnItemSchema } from '../Item.ts'
 
 export const HandleResponse = flow(
   HttpClientResponse.filterStatus(Equal.equals(StatusCodes.OK)),
-  Effect.andThen(HttpClientResponse.schemaBodyJson(Item)),
+  Effect.andThen(HttpClientResponse.schemaBodyJson(Schema.Union([Item, NotAnItemSchema]))),
   Effect.mapError(
     flow(
       Match.value,
@@ -13,4 +13,5 @@ export const HandleResponse = flow(
       Match.orElse(error => new ItemIsUnavailable({ cause: error })),
     ),
   ),
+  Effect.andThen(object => (object.type === 'item' ? Effect.succeed(object) : new NotAnItem({ type: object.type }))),
 )

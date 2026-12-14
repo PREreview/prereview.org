@@ -1,0 +1,58 @@
+{
+  "id": "a9ccafaf-5321-4eb2-a718-82ed69626f54",
+  "uuid": "a9ccafaf-5321-4eb2-a718-82ed69626f54",
+  "name": "Scientific Publications Dataset",
+  "handle": "20.500.14279/22184",
+  "metadata": {
+    "dc.description.abstract": [
+      {
+        "value": "",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.identifier.uri": [
+      {
+        "value": "https://hdl.handle.net/20.500.14279/22184",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.title": [
+      {
+        "value": "Scientific Publications Dataset",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ]
+  },
+  "archivedItemsCount": -1,
+  "type": "community",
+  "uniqueType": "core.community",
+  "_links": {
+    "collections": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/communities/a9ccafaf-5321-4eb2-a718-82ed69626f54/collections"
+    },
+    "logo": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/communities/a9ccafaf-5321-4eb2-a718-82ed69626f54/logo"
+    },
+    "subcommunities": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/communities/a9ccafaf-5321-4eb2-a718-82ed69626f54/subcommunities"
+    },
+    "parentCommunity": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/communities/a9ccafaf-5321-4eb2-a718-82ed69626f54/parentCommunity"
+    },
+    "adminGroup": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/communities/a9ccafaf-5321-4eb2-a718-82ed69626f54/adminGroup"
+    },
+    "self": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/communities/a9ccafaf-5321-4eb2-a718-82ed69626f54"
+    }
+  }
+}

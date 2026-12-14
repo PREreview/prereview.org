@@ -2,6 +2,7 @@ import { Effect, Result } from 'effect'
 import { HttpClientRequest, HttpClientResponse } from 'effect/http'
 import * as fs from 'node:fs'
 import * as _ from '../../../../src/ExternalApis/Ktisis/FindItemByHandle/HandleResponse.ts'
+import { NotAnItem } from '../../../../src/ExternalApis/Ktisis/Item.ts'
 import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import * as fc from '../../../fc.ts'
 import { describe, expect, it } from '../../../vitest.ts'
@@ -49,6 +50,14 @@ describe('HandleResponse', () => {
           { value: '0000-0001-7730-940X' },
         ])
         expect(actual.metadata['dc.description.abstract']).toStrictEqual([])
+      }),
+    )
+
+    it.effect.each(['collection', 'community'] as const)('with a %s', type =>
+      Effect.gen(function* () {
+        const actual = yield* Effect.flip(_.HandleResponse(notItemSample(type)))
+
+        expect(actual).toStrictEqual(new NotAnItem({ type }))
       }),
     )
 
@@ -114,4 +123,10 @@ const sample = (name: string) =>
   HttpClientResponse.fromWeb(
     HttpClientRequest.get('https://ktisis.cut.ac.cy/server/api/pid/find?id=hdl%3A20.500.14279%2F94959'),
     new Response(fs.readFileSync(`test/ExternalApis/Ktisis/ItemSamples/${name}.json`), { status: StatusCodes.OK }),
+  )
+
+const notItemSample = (name: string) =>
+  HttpClientResponse.fromWeb(
+    HttpClientRequest.get('https://ktisis.cut.ac.cy/server/api/pid/find?id=hdl%3A20.500.14279%2F19515'),
+    new Response(fs.readFileSync(`test/ExternalApis/Ktisis/NotItemSamples/${name}.json`), { status: StatusCodes.OK }),
   )
