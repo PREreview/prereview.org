@@ -102,7 +102,7 @@ const ExternalApis = Layer.mergeAll(
   ),
   Layer.provide(Ghost.layer, CachingHttpClient.layer({ timeToStale: '10 seconds' })),
   Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
-  Layer.provide(Ktisis.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
+  Layer.provide(Ktisis.layer, CachingHttpClient.layer({ timeToStale: '1 day', timeToStaleWhenRedirected: '1 day' })),
   pipe(
     OpenAlex.layer,
     Layer.provide(CachingHttpClient.layer({ timeToStale: '10 minutes' })),

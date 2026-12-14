@@ -34,6 +34,7 @@ export class RevalidationQueue extends Context.Service<
     request: HttpClientRequest.HttpClientRequest
     timeToStale: Duration.Input
     timeToStaleWhenNotFound: Option.Option<Duration.Input>
+    timeToStaleWhenRedirected: Option.Option<Duration.Input>
     httpClient: HttpClient.HttpClient
     requestedBy: Option.Option<Tracer.AnySpan>
   }>
@@ -42,12 +43,25 @@ export class RevalidationQueue extends Context.Service<
 const isNotFound = (response: HttpClientResponse.HttpClientResponse) =>
   response.status === StatusCodes.NotFound || response.status === StatusCodes.Gone
 
+const isRedirect = (response: HttpClientResponse.HttpClientResponse) =>
+  response.status === StatusCodes.MovedPermanently ||
+  response.status === StatusCodes.Found ||
+  response.status === StatusCodes.SeeOther ||
+  response.status === StatusCodes.TemporaryRedirect ||
+  response.status === StatusCodes.PermanentRedirect
+
 export const CachingHttpClient: (options: {
   readonly timeToStale: Duration.Input
   readonly requestTimeout?: Duration.Input
   readonly timeToStaleWhenNotFound?: Duration.Input
+  readonly timeToStaleWhenRedirected?: Duration.Input
 }) => Effect.Effect<HttpClient.HttpClient, never, HttpCache.HttpCache | HttpClient.HttpClient | RevalidationQueue> =
-  Effect.fnUntraced(function* ({ timeToStale, requestTimeout = '2 seconds', timeToStaleWhenNotFound }) {
+  Effect.fnUntraced(function* ({
+    timeToStale,
+    requestTimeout = '2 seconds',
+    timeToStaleWhenNotFound,
+    timeToStaleWhenRedirected,
+  }) {
     const httpClient = yield* HttpClient.HttpClient
     const cache = yield* HttpCache.HttpCache
     const revalidationQueue = yield* RevalidationQueue
@@ -93,6 +107,7 @@ export const CachingHttpClient: (options: {
           request: req,
           timeToStale,
           timeToStaleWhenNotFound: Option.fromUndefinedOr(timeToStaleWhenNotFound),
+          timeToStaleWhenRedirected: Option.fromUndefinedOr(timeToStaleWhenRedirected),
           httpClient,
           requestedBy: yield* Effect.serviceOption(Tracer.ParentSpan),
         })
@@ -132,6 +147,10 @@ export const CachingHttpClient: (options: {
             return cacheResponse(response, timeToStaleWhenNotFound)
           }
 
+          if (isRedirect(response) && timeToStaleWhenRedirected !== undefined) {
+            return cacheResponse(response, timeToStaleWhenRedirected)
+          }
+
           return Effect.void
         }),
         Effect.forkDetach,
@@ -154,11 +173,13 @@ const revalidationWorker = Effect.gen(function* () {
       request,
       timeToStale,
       timeToStaleWhenNotFound,
+      timeToStaleWhenRedirected,
       httpClient,
     }: {
       request: HttpClientRequest.HttpClientRequest
       timeToStale: Duration.Input
       timeToStaleWhenNotFound: Option.Option<Duration.Input>
+      timeToStaleWhenRedirected: Option.Option<Duration.Input>
       httpClient: HttpClient.HttpClient
     }) {
       yield* Effect.logDebug('Cache revalidating request').pipe(
@@ -174,6 +195,10 @@ const revalidationWorker = Effect.gen(function* () {
 
       if (isNotFound(response) && Option.isSome(timeToStaleWhenNotFound)) {
         return yield* cache.set(response, DateTime.addDuration(timestamp, timeToStaleWhenNotFound.value))
+      }
+
+      if (isRedirect(response) && Option.isSome(timeToStaleWhenRedirected)) {
+        return yield* cache.set(response, DateTime.addDuration(timestamp, timeToStaleWhenRedirected.value))
       }
 
       if (isNotFound(response)) {
@@ -215,6 +240,7 @@ export const layerRevalidationQueue = Layer.effect(
         request: HttpClientRequest.HttpClientRequest
         timeToStale: Duration.Input
         timeToStaleWhenNotFound: Option.Option<Duration.Input>
+        timeToStaleWhenRedirected: Option.Option<Duration.Input>
         httpClient: HttpClient.HttpClient
         requestedBy: Option.Option<Tracer.AnySpan>
       }>(100),

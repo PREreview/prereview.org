@@ -28,6 +28,14 @@ const shouldNotBeCalledHttpClient: HttpClient.HttpClient.With<HttpClientError.Ht
   Effect.succeed,
 )
 
+const redirectStatuses = [
+  StatusCodes.MovedPermanently,
+  StatusCodes.Found,
+  StatusCodes.SeeOther,
+  StatusCodes.TemporaryRedirect,
+  StatusCodes.PermanentRedirect,
+] as const
+
 const emptyQueue = Layer.effect(_.RevalidationQueue, Queue.bounded(0))
 
 describe('there is no cache entry', () => {
@@ -165,6 +173,59 @@ describe('there is no cache entry', () => {
         fc.httpClientResponse({
           request: fc.httpClientRequest({ method: fc.constant('GET') }),
           status: fc.constantFrom(StatusCodes.NotFound, StatusCodes.Gone),
+        }),
+        fc.durationInput(),
+      ],
+      ([response, timeToStale]) =>
+        Effect.gen(function* () {
+          const cache = new Map()
+          const client = yield* pipe(
+            _.CachingHttpClient({ timeToStale }),
+            Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
+            Effect.provide(_.layerInMemory(cache)),
+          )
+
+          const actualResponse = yield* client.execute(response.request)
+          yield* Effect.yieldNow
+          expect(actualResponse).toStrictEqual(response)
+          expect(cache.size).toBe(0)
+        }).pipe(Effect.provide(emptyQueue)),
+    )
+  })
+
+  describe('the request is redirected', () => {
+    it.effect.prop(
+      'when asked to, it caches it',
+      [
+        fc.httpClientResponse({
+          request: fc.httpClientRequest({ method: fc.constant('GET') }),
+          status: fc.constantFrom(...redirectStatuses),
+        }),
+        fc.durationInput(),
+        fc.durationInput(),
+      ],
+      ([response, timeToStale, timeToStaleWhenRedirected]) =>
+        Effect.gen(function* () {
+          const cache = new Map()
+          const client = yield* pipe(
+            _.CachingHttpClient({ timeToStale, timeToStaleWhenRedirected }),
+            Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
+            Effect.provide(_.layerInMemory(cache)),
+          )
+
+          const actualResponse = yield* client.execute(response.request)
+          yield* Effect.yieldNow
+          expect(actualResponse).toStrictEqual(response)
+          expect(cache.size).toBe(1)
+        }).pipe(Effect.provide(emptyQueue)),
+    )
+
+    it.effect.prop(
+      "when not asked to, it doesn't cache it",
+      [
+        fc.httpClientResponse({
+          request: fc.httpClientRequest({ method: fc.constant('GET') }),
+          status: fc.constantFrom(...redirectStatuses),
         }),
         fc.durationInput(),
       ],
@@ -422,6 +483,39 @@ describe('there is a cache entry', { concurrent: false }, () => {
             expect(responseFromCache.status).toStrictEqual(status)
             expect(yield* responseFromCache.text).toStrictEqual('not found')
           }).pipe(Effect.provide(_.layerRevalidationQueue)),
+      )
+    })
+
+    describe('cached response is now redirected', () => {
+      it.effect.each(redirectStatuses)('when asked to, it caches the redirect (%i)', status =>
+        Effect.gen(function* () {
+          const redirectResponse = HttpClientResponse.fromWeb(
+            HttpClientRequest.get(url),
+            new Response(null, { status, headers: { Location: 'http://example.com/elsewhere' } }),
+          )
+
+          yield* pipe(Layer.launch(_.layerRevalidationWorker), Effect.provide(_.layerInMemory(cache)), Effect.forkChild)
+
+          const client = yield* pipe(
+            _.CachingHttpClient({ timeToStale, timeToStaleWhenRedirected: '1 hour' }),
+            Effect.provideService(HttpClient.HttpClient, stubbedClient(redirectResponse)),
+            Effect.provide(_.layerInMemory(cache)),
+          )
+
+          yield* TestClock.adjust(Duration.sum(Duration.fromInputUnsafe(timeToStale), Duration.seconds(2)))
+          yield* client.execute(HttpClientRequest.get(url))
+          yield* TestClock.adjust('1 seconds')
+
+          const clientWithoutRequests = yield* pipe(
+            _.CachingHttpClient({ timeToStale, timeToStaleWhenRedirected: '1 hour' }),
+            Effect.provideService(HttpClient.HttpClient, shouldNotBeCalledHttpClient),
+            Effect.provide(_.layerInMemory(cache)),
+          )
+          const responseFromCache = yield* clientWithoutRequests.get(url)
+
+          expect(responseFromCache.status).toStrictEqual(status)
+          expect(responseFromCache.headers['location']).toStrictEqual('http://example.com/elsewhere')
+        }).pipe(Effect.provide(_.layerRevalidationQueue)),
       )
     })
 
