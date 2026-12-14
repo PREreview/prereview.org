@@ -1,18 +1,13 @@
 import { Array, Context, Effect, Layer, Match, pipe, Scope, Struct } from 'effect'
 import * as Preprints from '../../Domain/Preprints/index.ts'
-import type { Crossref, Datacite, JapanLinkCenter, OpenAlex, Philsci } from '../../ExternalApis/index.ts'
+import type { Crossref, Datacite, JapanLinkCenter, Ktisis, OpenAlex, Philsci } from '../../ExternalApis/index.ts'
 import type * as LanguageDetection from '../LanguageDetection/index.ts'
 import { getPreprintFromCrossref, isCrossrefPreprintId } from './Crossref/index.ts'
 import { getPreprintFromDatacite, isDatacitePreprintId } from './Datacite/index.ts'
 import { getPreprintFromJapanLinkCenter, isJapanLinkCenterPreprintId } from './JapanLinkCenter/index.ts'
+import { getPreprintFromKtisis } from './Ktisis/index.ts'
 import { getPreprintFromOpenAlex } from './OpenAlex/index.ts'
 import { getPreprintFromPhilsci } from './Philsci/index.ts'
-
-// Ktisis preprints can't be read yet.
-const getPreprintFromKtisis = (
-  id: Preprints.KtisisPreprintId,
-): Effect.Effect<Preprints.Preprint | Preprints.WithdrawnPreprint, Preprints.PreprintIsUnavailable> =>
-  new Preprints.PreprintIsUnavailable({ cause: id })
 
 export const layer = Layer.effect(
   Preprints.Preprints,
@@ -22,6 +17,7 @@ export const layer = Layer.effect(
         | Crossref.Crossref
         | Datacite.Datacite
         | JapanLinkCenter.JapanLinkCenter
+        | Ktisis.Ktisis
         | OpenAlex.OpenAlex
         | Philsci.Philsci
         | LanguageDetection.LanguageDetection

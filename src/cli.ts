@@ -17,7 +17,7 @@ import * as Prereviewers from './Domain/Prereviewers/index.ts'
 import * as ReviewRequest from './Domain/ReviewRequests/index.ts'
 import { embeddingsLayer } from './Embeddings/index.ts'
 import { SqlSensitiveDataStore } from './EventSourcing/index.ts'
-import { Crossref, Datacite, JapanLinkCenter, OpenAlex, Orcid, Philsci, Zenodo } from './ExternalApis/index.ts'
+import { Crossref, Datacite, JapanLinkCenter, Ktisis, OpenAlex, Orcid, Philsci, Zenodo } from './ExternalApis/index.ts'
 import {
   DatasetData,
   Email,
@@ -103,6 +103,7 @@ pipe(
           Layer.provide(Datacite.layerRateLimitedHttpClient),
         ),
         Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
+        Layer.provide(Ktisis.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
         pipe(
           OpenAlex.layer,
           Layer.provide(CachingHttpClient.layer({ timeToStale: '10 minutes' })),
