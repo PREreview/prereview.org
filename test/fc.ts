@@ -2158,7 +2158,7 @@ export const receivedReviewRequest = ({
 } = {}): fc.Arbitrary<ReviewRequests.ReceivedReviewRequest> =>
   fc.record({
     id: uuid(),
-    subject: subject ?? doi(),
+    subject: subject ?? fc.oneof(doi(), handle()),
   })
 
 export const reviewRequestForAPreprintToAcknowledgeDetails = (): fc.Arbitrary<
@@ -2828,7 +2828,7 @@ export const reviewRequestWasReceived = ({
     .record({
       receivedAt: instant(),
       receivedFrom: url(),
-      subject: doi(),
+      subject: fc.oneof(doi(), handle()),
       reviewRequestId: reviewRequestId ?? uuid(),
       requester:
         requester ??

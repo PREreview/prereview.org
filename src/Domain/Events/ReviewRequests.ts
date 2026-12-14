@@ -1,7 +1,7 @@
 import { Array, Schema } from 'effect'
 import { SensitiveData } from '../../EventSourcing/index.ts'
 import { Slack } from '../../ExternalApis/index.ts'
-import { Doi, EmailAddress, Iso639, Name, OrcidId, SciProfilesId, Temporal, Uuid } from '../../types/index.ts'
+import { Doi, EmailAddress, Handle, Iso639, Name, OrcidId, SciProfilesId, Temporal, Uuid } from '../../types/index.ts'
 import { TopicIdSchema } from '../../types/Topic.ts'
 import * as Datasets from '../Datasets/index.ts'
 import * as Preprints from '../Preprints/index.ts'
@@ -69,7 +69,7 @@ export class ReviewRequestWasReceived extends Schema.TaggedClass<ReviewRequestWa
   {
     receivedAt: Temporal.InstantSchema,
     receivedFrom: Schema.URLFromString,
-    subject: Doi.DoiFromPrefixedStringSchema,
+    subject: Schema.Union([Doi.DoiFromPrefixedStringSchema, Handle.HandleFromPrefixedStringSchema]),
     reviewRequestId: Uuid.UuidSchema,
     requester: SensitiveData.SensitiveData(
       Schema.Struct({

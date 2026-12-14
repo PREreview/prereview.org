@@ -1,5 +1,5 @@
 import { Data, Effect, Option, pipe } from 'effect'
-import { type Doi, Temporal, type Uuid } from '../../../../types/index.ts'
+import { Doi, type Handle, Temporal, type Uuid } from '../../../../types/index.ts'
 import * as Datasets from '../../../Datasets/index.ts'
 import type * as Events from '../../../Events/index.ts'
 import * as Preprints from '../../../Preprints/index.ts'
@@ -49,6 +49,32 @@ class UnsupportedWork extends Data.TaggedError('UnsupportedWork') {}
 type Subject = Events.ReviewRequestSubjectWasRecognized['subject']
 
 const recognizeWork = (
+  subject: Doi.Doi | Handle.Handle,
+): Effect.Effect<
+  Subject,
+  UnsupportedWork | Errors.WorkIsNotFound | Preprints.PreprintIsUnavailable | Datasets.DatasetIsUnavailable,
+  Preprints.Preprints | Datasets.Datasets
+> => (Doi.isDoi(subject) ? recognizeWorkWithADoi(subject) : recognizeWorkWithAHandle(subject))
+
+const recognizeWorkWithAHandle = (
+  handle: Handle.Handle,
+): Effect.Effect<
+  Subject,
+  UnsupportedWork | Errors.WorkIsNotFound | Preprints.PreprintIsUnavailable,
+  Preprints.Preprints
+> =>
+  Option.match(Preprints.parsePreprintHandle(handle), {
+    onNone: () => Effect.fail(new UnsupportedWork()),
+    onSome: preprintId =>
+      pipe(
+        Preprints.resolvePreprintId(preprintId),
+        Effect.as({ type: 'preprint' as const, id: preprintId }),
+        Effect.catchTag('NotAPreprint', () => new UnsupportedWork()),
+        Effect.catchTag('PreprintIsNotFound', () => new Errors.WorkIsNotFound({})),
+      ),
+  })
+
+const recognizeWorkWithADoi = (
   doi: Doi.Doi,
 ): Effect.Effect<
   Subject,

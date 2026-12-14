@@ -1,12 +1,12 @@
 import { Array, Data, Match, Option, Result } from 'effect'
-import type { Doi, EmailAddress, Name, OrcidId, SciProfilesId, Uuid } from '../../../types/index.ts'
+import type { Doi, EmailAddress, Handle, Name, OrcidId, SciProfilesId, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
 
 export interface Input {
   readonly receivedAt: Temporal.Instant
   readonly receivedFrom: URL
-  readonly subject: Doi.Doi
+  readonly subject: Doi.Doi | Handle.Handle
   readonly reviewRequestId: Uuid.Uuid
   readonly requester: {
     readonly name: Name.Name

@@ -16,6 +16,8 @@ import {
 } from '../../../../../src/Domain/ReviewRequests/index.ts'
 import * as _ from '../../../../../src/Domain/ReviewRequests/Workflows/ProcessReceivedReviewRequest/ProcessReceivedReviewRequest.ts'
 import { UnableToHandleCommand } from '../../../../../src/EventSourcing/Commands.ts'
+import { isDoi } from '../../../../../src/types/Doi.ts'
+import * as Handle from '../../../../../src/types/Handle.ts'
 import * as fc from '../../../../fc.ts'
 import { describe, expect, it, vi } from '../../../../vitest.ts'
 
@@ -56,6 +58,103 @@ describe('ProcessReceivedReviewRequest', () => {
           Layer.mock(Preprints.Preprints, { resolvePreprintId: () => Effect.succeed(preprint) }),
         ]),
       ),
+  )
+
+  it.effect.prop(
+    'when it is a Ktisis preprint',
+    [
+      fc.uuid(),
+      fc
+        .ktisisPreprintId()
+        .chain(id => fc.tuple(fc.receivedReviewRequest({ subject: fc.constant(id.value) }), fc.constant(id))),
+      fc.instant(),
+      fc.preprintId(),
+    ],
+    ([reviewRequestId, [reviewRequest, preprintId], acceptedAt, preprint]) =>
+      Effect.gen(function* () {
+        const recognizeReviewRequestSubject = vi.fn<(typeof ReviewRequests.Service)['recognizeReviewRequestSubject']>(
+          () => Effect.void,
+        )
+        const acceptReviewRequest = vi.fn<(typeof ReviewRequests.Service)['acceptReviewRequest']>(() => Effect.void)
+
+        yield* TestClock.setTime(acceptedAt.epochMilliseconds)
+
+        const actual = yield* pipe(
+          _.ProcessReceivedReviewRequest(reviewRequestId),
+          Effect.provide([
+            Layer.mock(ReviewRequests, {
+              recognizeReviewRequestSubject,
+              acceptReviewRequest,
+              getReceivedReviewRequest: () => Effect.succeed(reviewRequest),
+            }),
+          ]),
+          Effect.result,
+        )
+
+        expect(actual).toStrictEqual(Result.void)
+        expect(recognizeReviewRequestSubject).toHaveBeenCalledWith({
+          reviewRequestId: reviewRequest.id,
+          subject: { type: 'preprint', id: preprintId },
+        })
+        expect(acceptReviewRequest).toHaveBeenCalledWith({ acceptedAt, reviewRequestId: reviewRequest.id })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Datasets.Datasets, {}),
+          Layer.mock(Preprints.Preprints, { resolvePreprintId: () => Effect.succeed(preprint) }),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
+    "when a Ktisis preprint can't be found",
+    [fc.uuid(), fc.receivedReviewRequest({ subject: fc.ktisisPreprintId().map(id => id.value) })],
+    ([reviewRequestId, reviewRequest]) =>
+      Effect.gen(function* () {
+        const actual = yield* pipe(_.ProcessReceivedReviewRequest(reviewRequestId), Effect.result)
+
+        expect(actual).toStrictEqual(Result.fail(new WorkIsNotFound({})))
+      }).pipe(
+        Effect.provide([
+          Layer.mock(Datasets.Datasets, {}),
+          Layer.mock(Preprints.Preprints, { resolvePreprintId: () => new Preprints.PreprintIsNotFound({}) }),
+          Layer.mock(ReviewRequests, { getReceivedReviewRequest: () => Effect.succeed(reviewRequest) }),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
+    'when it is a handle from another repository',
+    [
+      fc.uuid(),
+      fc.receivedReviewRequest({
+        subject: fc.handle().filter(handle => !Handle.hasPrefix('20.500.14279')(handle) && !isDoi(handle)),
+      }),
+      fc.instant(),
+    ],
+    ([reviewRequestId, reviewRequest, rejectedAt]) =>
+      Effect.gen(function* () {
+        const rejectReviewRequest = vi.fn<(typeof ReviewRequests.Service)['rejectReviewRequest']>(() => Effect.void)
+
+        yield* TestClock.setTime(rejectedAt.epochMilliseconds)
+
+        const actual = yield* pipe(
+          _.ProcessReceivedReviewRequest(reviewRequestId),
+          Effect.provide(
+            Layer.mock(ReviewRequests, {
+              rejectReviewRequest,
+              getReceivedReviewRequest: () => Effect.succeed(reviewRequest),
+            }),
+          ),
+          Effect.result,
+        )
+
+        expect(actual).toStrictEqual(Result.void)
+        expect(rejectReviewRequest).toHaveBeenCalledWith({
+          rejectedAt,
+          reviewRequestId: reviewRequest.id,
+          reason: 'unsupported-work',
+        })
+      }).pipe(Effect.provide([Layer.mock(Datasets.Datasets, {}), Layer.mock(Preprints.Preprints, {})])),
   )
 
   it.effect.prop(

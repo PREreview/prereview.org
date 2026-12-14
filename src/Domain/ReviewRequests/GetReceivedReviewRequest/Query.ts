@@ -1,12 +1,12 @@
 import { Array, Match, Result, Schema, type Types } from 'effect'
-import { type Doi, Uuid } from '../../../types/index.ts'
+import { type Doi, type Handle, Uuid } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import * as Errors from '../Errors.ts'
 
 export interface ReceivedReviewRequest {
   readonly id: Uuid.Uuid
-  readonly subject: Doi.Doi
+  readonly subject: Doi.Doi | Handle.Handle
 }
 
 export type Input = typeof Input.Type
