@@ -74,6 +74,7 @@ import {
   type IndeterminatePreprintIdWithDoi,
   JmirPreprintId,
   JxivPreprintId,
+  KtisisPreprintId,
   LifecycleJournalPreprintId,
   MedrxivPreprintId,
   MetaarxivPreprintId,
@@ -1048,6 +1049,14 @@ export const osfPreprintsPreprintUrl = (): fc.Arbitrary<
       ),
   )
 
+export const ktisisPreprintId = (): fc.Arbitrary<KtisisPreprintId> =>
+  fc.tuple(fc.integer({ min: 1 }), fc.option(fc.integer({ min: 1 }), { nil: undefined })).map(
+    ([item, version]) =>
+      new KtisisPreprintId({
+        value: `20.500.14279/${item}${version === undefined ? '' : `.${version}`}` as Handle<'20.500.14279'>,
+      }),
+  )
+
 export const philsciPreprintId = (): fc.Arbitrary<PhilsciPreprintId> =>
   fc.integer({ min: 1 }).map(id => new PhilsciPreprintId({ value: id }))
 
@@ -1170,7 +1179,8 @@ export const osfOrLifecycleJournalPreprintId = (): fc.Arbitrary<OsfOrLifecycleJo
 export const zenodoOrAfricarxivPreprintId = (): fc.Arbitrary<ZenodoOrAfricarxivPreprintId> =>
   doi(constant('5281')).map(doi => new ZenodoOrAfricarxivPreprintId({ value: doi }))
 
-export const preprintId = (): fc.Arbitrary<PreprintId> => fc.oneof(philsciPreprintId(), preprintIdWithDoi())
+export const preprintId = (): fc.Arbitrary<PreprintId> =>
+  fc.oneof(ktisisPreprintId(), philsciPreprintId(), preprintIdWithDoi())
 
 export const preprintIdWithDoi = (): fc.Arbitrary<PreprintIdWithDoi> =>
   fc.oneof(
@@ -1210,7 +1220,7 @@ export const preprintIdWithDoi = (): fc.Arbitrary<PreprintIdWithDoi> =>
   )
 
 export const indeterminatePreprintId = (): fc.Arbitrary<IndeterminatePreprintId> =>
-  fc.oneof(philsciPreprintId(), indeterminatePreprintIdWithDoi())
+  fc.oneof(ktisisPreprintId(), philsciPreprintId(), indeterminatePreprintIdWithDoi())
 
 export const indeterminatePreprintIdWithDoi = (): fc.Arbitrary<IndeterminatePreprintIdWithDoi> =>
   fc.oneof(
@@ -1289,6 +1299,7 @@ export const notACoarNotifyTargetPreprintId = (): fc.Arbitrary<Exclude<PreprintI
     curvenotePreprintId(),
     jmirPreprintId(),
     jxivPreprintId(),
+    ktisisPreprintId(),
     philsciPreprintId(),
     psychArchivesPreprintId(),
     scienceOpenPreprintId(),

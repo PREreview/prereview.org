@@ -61,7 +61,11 @@ const PhilsciPreprintIdSchema = Schema.TemplateLiteralParser([
   ),
 )
 
-const PreprintIdSchema = Schema.Union([PreprintIdWithDoiSchema, PhilsciPreprintIdSchema])
+const PreprintIdSchema = Schema.Union([
+  PreprintIdWithDoiSchema,
+  Preprints.KtisisPreprintIdFromStringSchema,
+  PhilsciPreprintIdSchema,
+])
 
 const PrereviewSchema = Schema.Struct({
   preprint: PreprintIdSchema,

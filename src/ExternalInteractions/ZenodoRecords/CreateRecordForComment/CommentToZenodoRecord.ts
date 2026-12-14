@@ -106,6 +106,7 @@ const CommentToNewDraft = ({
 
 const toExternalIdentifier = pipe(
   Match.type<Preprints.IndeterminatePreprintId>(),
+  Match.tag('KtisisPreprintId', preprint => ({ scheme: 'handle', identifier: preprint.value })),
   Match.tag('PhilsciPreprintId', preprint => ({
     scheme: 'url',
     identifier: `https://philsci-archive.pitt.edu/${preprint.value}/`,

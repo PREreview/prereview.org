@@ -185,3 +185,28 @@ test("when the preprint's title isn't known", () => {
     },
   ])
 })
+
+test('with a Ktisis preprint', () => {
+  const { draft } = _.CommentToZenodoRecord({
+    ...comment,
+    prereview: {
+      ...comment.prereview,
+      preprint: { id: new Preprints.KtisisPreprintId({ value: '20.500.14279/94959' }), title: html`A preprint title` },
+    },
+  })
+
+  expect(draft.metadata['related_identifiers']).toStrictEqual([
+    {
+      identifier: '20.500.14279/94959',
+      scheme: 'handle',
+      relation_type: { id: 'references' },
+      resource_type: { id: 'publication-preprint' },
+    },
+    {
+      identifier: '10.5281/zenodo.24540607',
+      scheme: 'doi',
+      relation_type: { id: 'references' },
+      resource_type: { id: 'publication-peerreview' },
+    },
+  ])
+})

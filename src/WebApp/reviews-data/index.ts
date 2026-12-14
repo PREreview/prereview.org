@@ -70,7 +70,11 @@ const PhilsciPreprintIdSchema = Schema.TemplateLiteralParser([
   ),
 )
 
-const PreprintIdSchema = Schema.Union([PreprintIdWithDoiSchema, PhilsciPreprintIdSchema])
+const PreprintIdSchema = Schema.Union([
+  PreprintIdWithDoiSchema,
+  Preprints.KtisisPreprintIdFromStringSchema,
+  PhilsciPreprintIdSchema,
+])
 
 const ServerSchema = Schema.Literals([
   'advance',
@@ -87,6 +91,7 @@ const ServerSchema = Schema.Literals([
   'engrxiv',
   'jmir-preprints',
   'jxiv',
+  'ktisis',
   'lifecycle-journal',
   'medrxiv',
   'metaarxiv',
@@ -161,6 +166,7 @@ const preprintIdToServer = Match.typeTags<PreprintId, Server>()({
   EngrxivPreprintId: () => 'engrxiv',
   JmirPreprintId: () => 'jmir-preprints',
   JxivPreprintId: () => 'jxiv',
+  KtisisPreprintId: () => 'ktisis',
   LifecycleJournalPreprintId: () => 'lifecycle-journal',
   MedrxivPreprintId: () => 'medrxiv',
   MetaarxivPreprintId: () => 'metaarxiv',

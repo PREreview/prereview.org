@@ -149,6 +149,7 @@ const PreprintIdSchema = Schema.String.pipe(
   Schema.decodeTo(
     Schema.Union([
       Schema.TemplateLiteralParser(['doi-', pipe(Schema.NonEmptyString, Schema.check(Schema.isLowercased()))]),
+      Schema.TemplateLiteralParser(['hdl-', Schema.NonEmptyString]),
       Schema.TemplateLiteralParser(['philsci-', Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))]),
     ]),
   ),
@@ -160,6 +161,8 @@ const PreprintIdSchema = Schema.String.pipe(
         switch (parts[0]) {
           case 'doi-':
             return `doi:${parts[1].replaceAll('-', '/').replaceAll('+', '-')}` as const
+          case 'hdl-':
+            return `hdl:${parts[1].replaceAll('-', '/').replaceAll('+', '-')}` as const
           case 'philsci-':
             return `https://philsci-archive.pitt.edu/${parts[1]}/` as const
         }
@@ -169,6 +172,10 @@ const PreprintIdSchema = Schema.String.pipe(
         Match.when(
           stringStartsWith('doi:'),
           id => ['doi-', id.slice(4).toLowerCase().replaceAll('-', '+').replaceAll('/', '-')] as const,
+        ),
+        Match.when(
+          stringStartsWith('hdl:'),
+          id => ['hdl-', id.slice(4).replaceAll('-', '+').replaceAll('/', '-')] as const,
         ),
         Match.when(
           stringStartsWith('https://philsci-archive.pitt.edu/'),
@@ -721,11 +728,35 @@ const PreprintPhilsciC = C.make(
   },
 )
 
+const PreprintKtisisC = C.make(
+  pipe(
+    D.string,
+    D.parse(s => {
+      const [, match] = /^hdl-(.+)$/.exec(s) ?? []
+
+      if (typeof match === 'string') {
+        return Option.match(
+          Schema.decodeUnknownOption(Preprints.KtisisPreprintIdFromStringSchema)(
+            `hdl:${match.replaceAll('-', '/').replaceAll('+', '-')}`,
+          ),
+          { onNone: () => D.failure(s, 'ID'), onSome: D.success },
+        )
+      }
+
+      return D.failure(s, 'ID')
+    }),
+  ),
+  {
+    encode: id => `hdl-${id.value.replaceAll('-', '+').replaceAll('/', '-')}`,
+  },
+)
+
 // Unfortunately, there's no way to describe a union encoder, so we must implement it ourselves.
 // Refs https://github.com/gcanti/io-ts/issues/625#issuecomment-1007478009
-const PreprintIdC = C.make(D.union(PreprintDoiC, PreprintPhilsciC), {
+const PreprintIdC = C.make(D.union(PreprintDoiC, PreprintKtisisC, PreprintPhilsciC), {
   encode: id =>
     match(id)
+      .with({ _tag: 'KtisisPreprintId' }, PreprintKtisisC.encode)
       .with({ _tag: 'PhilsciPreprintId' }, PreprintPhilsciC.encode)
       .with({ value: p.when(isDoi) }, PreprintDoiC.encode)
       .exhaustive(),

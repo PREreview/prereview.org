@@ -53,6 +53,15 @@ export const startPage = (preprint: Preprint, locale: SupportedLocale, isLoggedI
             </div>
             ${match(preprint.id)
               .with(
+                { _tag: 'KtisisPreprintId' },
+                id => html`
+                  <div>
+                    <dt translate="no">Handle</dt>
+                    <dd class="handle" dir="auto" translate="no">${id.value}</dd>
+                  </div>
+                `,
+              )
+              .with(
                 { _tag: 'PhilsciPreprintId' },
                 id => html`
                   <div>

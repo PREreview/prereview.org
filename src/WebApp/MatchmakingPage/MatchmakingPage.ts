@@ -7,7 +7,7 @@ import { languageAttributesFor } from '../../Locales.ts'
 import * as Routes from '../../routes.ts'
 import { renderDate } from '../../time.ts'
 import { isDoi, toUrl, type Doi } from '../../types/Doi.ts'
-import { ProfileId } from '../../types/index.ts'
+import { Handle, ProfileId } from '../../types/index.ts'
 import type { Name } from '../../types/Name.ts'
 import type { OrcidId } from '../../types/OrcidId.ts'
 import type { PlainDate } from '../../types/Temporal.ts'
@@ -136,6 +136,19 @@ export const createMatchmakingPage = (input: Option.Option<Doi>, matchedWorks: R
                           <dd>${getServerName(work.id)}</dd>
                         </div>
                         ${match(work.id)
+                          .with(
+                            { _tag: 'KtisisPreprintId' },
+                            id => html`
+                              <div>
+                                <dt translate="no">Handle</dt>
+                                <dd>
+                                  <a href="${Handle.toUrl(id.value).href}" class="handle" dir="auto" translate="no"
+                                    >${id.value}</a
+                                  >
+                                </dd>
+                              </div>
+                            `,
+                          )
                           .with(
                             { _tag: 'PhilsciPreprintId' },
                             id => html`

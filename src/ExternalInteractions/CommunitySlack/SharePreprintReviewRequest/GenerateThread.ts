@@ -3,7 +3,7 @@ import { LanguageModel } from 'effect/ai'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
 import { renderDateString } from '../../../time.ts'
 
-import { Doi, type NonEmptyString } from '../../../types/index.ts'
+import { Doi, Handle, type NonEmptyString } from '../../../types/index.ts'
 
 export interface PreprintReviewRequest {
   readonly author: Option.Option<NonEmptyString.NonEmptyString>
@@ -96,6 +96,12 @@ Preprint server: """${Preprints.getServerName(preprint.id)}"""
 
 ${pipe(
   Match.value(preprint.id),
+  Match.tag(
+    'KtisisPreprintId',
+    id => `
+Handle: """${Handle.toUrl(id.value).href}"""
+`,
+  ),
   Match.tag(
     'PhilsciPreprintId',
     id => `

@@ -1323,6 +1323,13 @@ describe('toExternalIdentifier', () => {
     })
   })
 
+  it.prop('with a Ktisis preprint ID', [fc.ktisisPreprintId()], ([preprintId]) => {
+    expect(_.toExternalIdentifier(preprintId)).toStrictEqual({
+      scheme: 'handle',
+      identifier: preprintId.value,
+    })
+  })
+
   it.prop('with a PhilSci preprint ID', [fc.philsciPreprintId()], ([preprintId]) => {
     expect(_.toExternalIdentifier(preprintId)).toStrictEqual({
       scheme: 'url',

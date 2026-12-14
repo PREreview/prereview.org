@@ -16,7 +16,7 @@ export class CategoriesAreNotAvailable extends Data.TaggedError('CategoriesAreNo
 export const GetCategoriesForAReviewRequest = (id: Preprints.IndeterminatePreprintId | Datasets.DatasetId) =>
   pipe(
     Match.value(id),
-    Match.tag('PhilsciPreprintId', () => Effect.fail('no DOI available')),
+    Match.tag('KtisisPreprintId', 'PhilsciPreprintId', () => Effect.fail('no DOI available')),
     Match.orElse(id =>
       pipe(
         OpenAlex.getWork(id.value),

@@ -22,6 +22,7 @@ const serverNames: Record<PreprintId['_tag'], NonEmptyString> = Record.map(
     EngrxivPreprintId: 'engrXiv',
     JmirPreprintId: 'JMIR Preprints',
     JxivPreprintId: 'Jxiv',
+    KtisisPreprintId: 'Ktisis',
     LifecycleJournalPreprintId: 'Lifecycle Journal',
     MedrxivPreprintId: 'medRxiv',
     MetaarxivPreprintId: 'MetaArXiv',

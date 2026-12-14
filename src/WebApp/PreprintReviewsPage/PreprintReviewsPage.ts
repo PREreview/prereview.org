@@ -12,7 +12,7 @@ import * as Routes from '../../routes.ts'
 import { profileMatch, writeReviewMatch } from '../../routes.ts'
 import { renderDate } from '../../time.ts'
 import { isDoi, toUrl } from '../../types/Doi.ts'
-import { ProfileId } from '../../types/index.ts'
+import { Handle, ProfileId } from '../../types/index.ts'
 import type { Name } from '../../types/Name.ts'
 import type { OrcidId } from '../../types/OrcidId.ts'
 import { isPseudonym } from '../../types/Pseudonym.ts'
@@ -75,6 +75,17 @@ export const createPreprintReviewsPage = ({
               <dd>${Preprints.getServerName(preprint.id)}</dd>
             </div>
             ${match(preprint.id)
+              .with(
+                { _tag: 'KtisisPreprintId' },
+                id => html`
+                  <div>
+                    <dt translate="no">Handle</dt>
+                    <dd>
+                      <a href="${Handle.toUrl(id.value).href}" class="handle" dir="auto" translate="no">${id.value}</a>
+                    </dd>
+                  </div>
+                `,
+              )
               .with(
                 { _tag: 'PhilsciPreprintId' },
                 id => html`
@@ -164,6 +175,17 @@ export const createPreprintReviewsPageForAPreprintThatIsNoLongerAvailable = ({
 
           <dl>
             ${match(id)
+              .with(
+                { _tag: 'KtisisPreprintId' },
+                id => html`
+                  <div>
+                    <dt translate="no">Handle</dt>
+                    <dd>
+                      <a href="${Handle.toUrl(id.value).href}" class="handle" dir="auto" translate="no">${id.value}</a>
+                    </dd>
+                  </div>
+                `,
+              )
               .with(
                 { _tag: 'PhilsciPreprintId' },
                 id => html`
@@ -295,6 +317,17 @@ export const createPreprintReviewsPageForAWithdrawnPreprint = ({
               <dd>${Preprints.getServerName(preprint.id)}</dd>
             </div>
             ${match(preprint.id)
+              .with(
+                { _tag: 'KtisisPreprintId' },
+                id => html`
+                  <div>
+                    <dt translate="no">Handle</dt>
+                    <dd>
+                      <a href="${Handle.toUrl(id.value).href}" class="handle" dir="auto" translate="no">${id.value}</a>
+                    </dd>
+                  </div>
+                `,
+              )
               .with(
                 { _tag: 'PhilsciPreprintId' },
                 id => html`

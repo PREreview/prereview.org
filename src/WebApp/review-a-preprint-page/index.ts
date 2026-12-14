@@ -16,6 +16,7 @@ import { type PageResponse, RedirectResponse } from '../Response/index.ts'
 import { failureMessage } from './failure-message.ts'
 import { notAPreprintPage } from './not-a-preprint-page.ts'
 import { createPage } from './review-a-preprint.ts'
+import { createUnknownKtisisPreprintPage } from './unknown-ktisis-preprint-page.ts'
 import { createUnknownPhilsciPreprintPage } from './unknown-philsci-preprint-page.ts'
 import { createUnknownPreprintWithDoiPage } from './unknown-preprint-with-doi-page.ts'
 import { unsupportedDoiPage } from './unsupported-doi-page.ts'
@@ -148,6 +149,7 @@ const unsupportedUrlE = (actual: URL): UnsupportedUrlE => ({
 
 function createUnknownPreprintPage(preprint: IndeterminatePreprintId, locale: SupportedLocale) {
   return match(preprint)
+    .with({ _tag: 'KtisisPreprintId' }, preprint => createUnknownKtisisPreprintPage(preprint, locale))
     .with({ _tag: 'PhilsciPreprintId' }, preprint => createUnknownPhilsciPreprintPage(preprint, locale))
     .with({ value: P.when(isDoi) }, preprint => createUnknownPreprintWithDoiPage(preprint, locale))
     .exhaustive()

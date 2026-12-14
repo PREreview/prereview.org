@@ -2374,6 +2374,11 @@ single-use-form {
   user-select: all;
 }
 
+.handle {
+  font-family: var(--font-monospace);
+  user-select: all;
+}
+
 .back {
   display: inline-flex;
   align-items: baseline;

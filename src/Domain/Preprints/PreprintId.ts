@@ -19,7 +19,7 @@ import {
 import { Url, UrlParams } from 'effect/http'
 import * as D from 'io-ts/lib/Decoder.js'
 import { P, match } from 'ts-pattern'
-import { Doi } from '../../types/index.ts'
+import { Doi, Handle } from '../../types/index.ts'
 
 const NumberFromStringSchema = Schema.String.pipe(
   Schema.decodeTo(Schema.Number, {
@@ -149,6 +149,10 @@ export class NeurolibrePreprintId extends Schema.TaggedClass<NeurolibrePreprintI
   value: Doi.RegistrantDoiSchema('55458'),
 }) {}
 
+export class KtisisPreprintId extends Schema.TaggedClass<KtisisPreprintId>()('KtisisPreprintId', {
+  value: Handle.PrefixHandleSchema('20.500.14279'),
+}) {}
+
 export class OsfPreprintId extends Schema.TaggedClass<OsfPreprintId>()('OsfPreprintId', {
   value: Doi.RegistrantDoiSchema('17605'),
 }) {}
@@ -265,7 +269,7 @@ export const PreprintIdWithDoi = Schema.Union([
   ZenodoPreprintId,
 ])
 
-export const PreprintId = Schema.Union([PreprintIdWithDoi, PhilsciPreprintId])
+export const PreprintId = Schema.Union([PreprintIdWithDoi, KtisisPreprintId, PhilsciPreprintId])
 
 export const IndeterminatePreprintIdWithDoi = Schema.Union([
   PreprintIdWithDoi,
@@ -274,16 +278,24 @@ export const IndeterminatePreprintIdWithDoi = Schema.Union([
   ZenodoOrAfricarxivPreprintId,
 ])
 
-export const IndeterminatePreprintId = Schema.Union([IndeterminatePreprintIdWithDoi, PhilsciPreprintId])
+export const IndeterminatePreprintId = Schema.Union([
+  IndeterminatePreprintIdWithDoi,
+  KtisisPreprintId,
+  PhilsciPreprintId,
+])
 
 export class MultipleIndeterminatePreprintIds extends Data.TaggedClass('MultipleIndeterminatePreprintIds')<{
   ids: Array.NonEmptyArray<IndeterminatePreprintId>
 }> {}
 
 export const hasDoi = (id: IndeterminatePreprintId): id is IndeterminatePreprintIdWithDoi =>
-  id._tag !== 'PhilsciPreprintId'
+  id._tag !== 'KtisisPreprintId' && id._tag !== 'PhilsciPreprintId'
 
 export const PreprintIdEquivalence: Equivalence.Equivalence<IndeterminatePreprintId> = (a, b) => {
+  if (a._tag === 'KtisisPreprintId' || b._tag === 'KtisisPreprintId') {
+    return a._tag === 'KtisisPreprintId' && b._tag === 'KtisisPreprintId' && Handle.HandleEquivalence(a.value, b.value)
+  }
+
   if (a._tag === 'PhilsciPreprintId' || b._tag === 'PhilsciPreprintId') {
     return a.value === b.value
   }
@@ -345,10 +357,27 @@ export const PhilsciPreprintIdFromStringSchema = Schema.TemplateLiteralParser([
   ),
 )
 
+export const KtisisPreprintIdFromStringSchema = Schema.TemplateLiteralParser([
+  'hdl:',
+  Handle.PrefixHandleSchema('20.500.14279'),
+]).pipe(
+  Schema.decodeTo(
+    Schema.toType(KtisisPreprintId),
+    SchemaTransformation.transform({
+      decode: ([, value]) => new KtisisPreprintId({ value }),
+      encode: id => ['hdl:', id.value] as const,
+    }),
+  ),
+)
+
 export const IndeterminatePreprintIdFromStringSchema: Schema.Codec<
   IndeterminatePreprintId,
-  `doi:${string}` | `https://philsci-archive.pitt.edu/${number}/`
-> = Schema.Union([IndeterminatePreprintIdWithDoiFromStringSchema, PhilsciPreprintIdFromStringSchema])
+  `doi:${string}` | `hdl:${string}` | `https://philsci-archive.pitt.edu/${number}/`
+> = Schema.Union([
+  IndeterminatePreprintIdWithDoiFromStringSchema,
+  KtisisPreprintIdFromStringSchema,
+  PhilsciPreprintIdFromStringSchema,
+])
 
 export const PreprintDoiD: D.Decoder<unknown, IndeterminatePreprintIdWithDoi['value']> = pipe(
   Doi.DoiC,

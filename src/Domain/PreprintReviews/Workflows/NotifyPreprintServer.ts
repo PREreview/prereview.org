@@ -3,7 +3,7 @@ import { CoarNotify } from '../../../ExternalApis/index.ts'
 import * as FeatureFlags from '../../../FeatureFlags.ts'
 import * as PublicUrl from '../../../public-url.ts'
 import * as Routes from '../../../routes.ts'
-import { Doi, Uuid } from '../../../types/index.ts'
+import { Doi, Handle, Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 import * as PreprintReviews from '../PreprintReviews.ts'
@@ -44,6 +44,10 @@ export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintSer
 
     const context: CoarNotify.AnnounceReview['context'] = pipe(
       Match.value(preprint.id),
+      Match.tag('KtisisPreprintId', id => ({
+        id: Handle.toUrl(id.value),
+        'ietf:cite-as': Handle.toUrl(id.value),
+      })),
       Match.tag('PhilsciPreprintId', id => ({
         id: new URL(`https://philsci-archive.pitt.edu/${id.value}/`),
         'ietf:cite-as': new URL(`https://philsci-archive.pitt.edu/${id.value}/`),

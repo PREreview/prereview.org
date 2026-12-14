@@ -1,3 +1,4 @@
+import { Result, Schema } from 'effect'
 import * as _ from '../../../src/Domain/Preprints/PreprintId.ts'
 import { Doi, toUrl } from '../../../src/types/Doi.ts'
 import * as fc from '../../fc.ts'
@@ -34,6 +35,12 @@ describe('PreprintIdEquivalence', () => {
           [[new _.PhilsciPreprintId({ value: 1 }), new _.PhilsciPreprintId({ value: 1 })]],
           [
             [
+              new _.KtisisPreprintId({ value: '20.500.14279/94959' }),
+              new _.KtisisPreprintId({ value: '20.500.14279/94959' }),
+            ],
+          ],
+          [
+            [
               new _.BiorxivPreprintId({ value: Doi('10.1101/abc123') }),
               new _.BiorxivPreprintId({ value: Doi('10.1101/Abc123') }),
             ],
@@ -63,6 +70,12 @@ describe('PreprintIdEquivalence', () => {
             ],
           ],
           [[new _.PhilsciPreprintId({ value: 1 }), new _.PhilsciPreprintId({ value: 2 })]],
+          [
+            [
+              new _.KtisisPreprintId({ value: '20.500.14279/92388' }),
+              new _.KtisisPreprintId({ value: '20.500.14279/92388.2' }),
+            ],
+          ],
         ],
       },
     },
@@ -74,8 +87,29 @@ describe('hasDoi', () => {
     expect(_.hasDoi(id)).toBe(true)
   })
 
-  it.prop('with a preprint ID without a DOI', [fc.philsciPreprintId()], ([id]) => {
+  it.prop('with a preprint ID without a DOI', [fc.oneof(fc.ktisisPreprintId(), fc.philsciPreprintId())], ([id]) => {
     expect(_.hasDoi(id)).toBe(false)
+  })
+})
+
+describe('IndeterminatePreprintIdFromStringSchema', () => {
+  it('decodes a Ktisis handle', () => {
+    const actual = Schema.decodeUnknownSync(_.IndeterminatePreprintIdFromStringSchema)('hdl:20.500.14279/92388.2')
+
+    expect(actual).toStrictEqual(new _.KtisisPreprintId({ value: '20.500.14279/92388.2' }))
+  })
+
+  it.prop('round-trips a Ktisis preprint ID', [fc.ktisisPreprintId()], ([id]) => {
+    const encoded = Schema.encodeSync(_.IndeterminatePreprintIdFromStringSchema)(id)
+
+    expect(encoded).toStrictEqual(`hdl:${id.value}`)
+    expect(Schema.decodeUnknownSync(_.IndeterminatePreprintIdFromStringSchema)(encoded)).toStrictEqual(id)
+  })
+
+  it('rejects a handle from another repository', () => {
+    const actual = Schema.decodeUnknownResult(_.IndeterminatePreprintIdFromStringSchema)('hdl:1721.1/94959')
+
+    expect(Result.isFailure(actual)).toBe(true)
   })
 })
 

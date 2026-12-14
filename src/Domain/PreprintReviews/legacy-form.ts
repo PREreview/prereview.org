@@ -46,6 +46,7 @@ export interface FormStorage {
 
 export function formKey(user: OrcidId, preprint: PreprintId) {
   return match(preprint)
+    .with({ _tag: 'KtisisPreprintId' }, preprint => `${user}_hdl_${preprint.value}`)
     .with({ _tag: 'PhilsciPreprintId' }, preprint => `${user}_philsci_${preprint.value}`)
     .with({ value: P.when(isDoi) }, preprint => `${user}_${preprint.value}`)
     .exhaustive()

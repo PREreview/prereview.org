@@ -8,6 +8,12 @@ import { getPreprintFromJapanLinkCenter, isJapanLinkCenterPreprintId } from './J
 import { getPreprintFromOpenAlex } from './OpenAlex/index.ts'
 import { getPreprintFromPhilsci } from './Philsci/index.ts'
 
+// Ktisis preprints can't be read yet.
+const getPreprintFromKtisis = (
+  id: Preprints.KtisisPreprintId,
+): Effect.Effect<Preprints.Preprint | Preprints.WithdrawnPreprint, Preprints.PreprintIsUnavailable> =>
+  new Preprints.PreprintIsUnavailable({ cause: id })
+
 export const layer = Layer.effect(
   Preprints.Preprints,
   Effect.gen(function* () {
@@ -25,6 +31,7 @@ export const layer = Layer.effect(
 
     const getPreprintFromSource = pipe(
       Match.type<Preprints.IndeterminatePreprintId>(),
+      Match.tag('KtisisPreprintId', getPreprintFromKtisis),
       Match.tag('PhilsciPreprintId', getPreprintFromPhilsci),
       Match.when(isCrossrefPreprintId, getPreprintFromCrossref),
       Match.when(isDatacitePreprintId, id =>
