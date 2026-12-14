@@ -8,12 +8,24 @@ describe('isHandle', () => {
     expect(_.isHandle(handle)).toBe(true)
   })
 
-  it.each(['20.500.14279', '/94959', '20.500.14279/', '20.500 14279/94959', '20.500.14279/949 59', 123])(
-    'with a non-handle (%s)',
-    value => {
-      expect(_.isHandle(value)).toBe(false)
-    },
-  )
+  it.each(['1721.1/.a', '1721.1/..a', '1721.1/./a', '1721.1/../a'])('with a handle containing dots (%s)', value => {
+    expect(_.isHandle(value)).toBe(true)
+  })
+
+  it.each([
+    '20.500.14279',
+    '/94959',
+    '20.500.14279/',
+    '20.500 14279/94959',
+    '20.500.14279/949 59',
+    123,
+    '1721.1/.',
+    '1721.1/..',
+    './94959',
+    '../94959',
+  ])('with a non-handle (%s)', value => {
+    expect(_.isHandle(value)).toBe(false)
+  })
 })
 
 describe('getPrefix', () => {
@@ -57,6 +69,13 @@ describe('toUrl', () => {
     expect(_.toUrl('20.500.14279/92388.2' as _.Handle)).toStrictEqual(
       new URL('https://hdl.handle.net/20.500.14279/92388.2'),
     )
+  })
+
+  it.each([
+    ['1721.1/./a', 'https://hdl.handle.net/1721.1/.%2Fa'],
+    ['1721.1/../a', 'https://hdl.handle.net/1721.1/..%2Fa'],
+  ])('encodes the slash after a dot segment (%s)', (handle, url) => {
+    expect(_.toUrl(handle as _.Handle).href).toStrictEqual(url)
   })
 
   it('encodes characters that are special in URLs', () => {
