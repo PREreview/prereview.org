@@ -39,11 +39,6 @@ export class Item extends Schema.Class<Item>('Item')({
   }),
 }) {}
 
-// Handles can also identify communities, collections and the site itself.
-export const NotAnItemSchema = Schema.Struct({ type: Schema.Literals(['collection', 'community', 'site']) })
-
-export class NotAnItem extends Data.TaggedError('NotAnItem')<typeof NotAnItemSchema.Type> {}
-
 export class ItemIsNotFound extends Data.TaggedError('ItemIsNotFound')<{ cause?: unknown }> {}
 
 export class ItemIsUnavailable extends Data.TaggedError('ItemIsUnavailable')<{ cause?: unknown }> {}
