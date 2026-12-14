@@ -1,6 +1,7 @@
-import { Array, flow, pipe } from 'effect'
+import { Array, flow, Match, pipe, UndefinedOr } from 'effect'
 import { format } from 'fp-ts-routing'
 import { match } from 'ts-pattern'
+import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
 import { fixHeadingLevels, type Html, html, plainText, rawHtml } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
@@ -14,7 +15,6 @@ import type { OrcidId } from '../../../types/OrcidId.ts'
 import { isPseudonym } from '../../../types/Pseudonym.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
 import { PageResponse } from '../../Response/index.ts'
-import type { Prereview } from './index.ts'
 
 export const declinePage = ({
   inviteId,
@@ -35,14 +35,38 @@ export const declinePage = ({
         <article class="preview" tabindex="0" aria-labelledby="prereview-title">
           <header>
             <h2 id="prereview-title">
-              ${translate(
-                locale,
-                'review-page',
-                review.structured ? 'structuredReviewTitle' : 'reviewTitle',
-              )({
-                preprint: html`<cite ${languageAttributesFor(review.preprint.language)}
-                  >${review.preprint.title}</cite
-                >`,
+              ${Match.valueTags(review.preprint, {
+                AvailablePreprint: preprint =>
+                  translate(
+                    locale,
+                    'review-page',
+                    review.structured ? 'structuredReviewTitle' : 'reviewTitle',
+                  )({
+                    preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
+                  }),
+                NoLongerAvailablePreprint: () =>
+                  review.structured
+                    ? html`<span ${languageAttributesFor('en')}
+                        >Structured PREreview of a preprint that’s no longer available</span
+                      >`
+                    : html`<span ${languageAttributesFor('en')}
+                        >PREreview of a preprint that’s no longer available</span
+                      >`,
+                WithdrawnPreprint: preprint =>
+                  UndefinedOr.match(preprint.title, {
+                    onUndefined: () =>
+                      review.structured
+                        ? html`<span ${languageAttributesFor('en')}>Structured PREreview of a withdrawn preprint</span>`
+                        : html`<span ${languageAttributesFor('en')}>PREreview of a withdrawn preprint</span>`,
+                    onDefined: title =>
+                      translate(
+                        locale,
+                        'review-page',
+                        review.structured ? 'structuredReviewTitle' : 'reviewTitle',
+                      )({
+                        preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                      }),
+                  }),
               })}
             </h2>
 

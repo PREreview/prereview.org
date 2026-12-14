@@ -24,7 +24,7 @@ describe('authorInvite', () => {
       fc.constant(undefined),
       fc.supportedLocale(),
       fc.authorInvite().filter(invite => invite.status !== 'declined'),
-      fc.prereview(),
+      fc.prereviewOfAnyPreprint(),
     ],
     ([inviteId, user, locale, invite, prereview]) =>
       Effect.gen(function* () {
@@ -56,7 +56,7 @@ describe('authorInvite', () => {
   describe('when the user is logged in', () => {
     it.effect.prop(
       'when the invite is open',
-      [fc.uuid(), fc.user(), fc.supportedLocale(), fc.openAuthorInvite(), fc.prereview()],
+      [fc.uuid(), fc.user(), fc.supportedLocale(), fc.openAuthorInvite(), fc.prereviewOfAnyPreprint()],
       ([inviteId, user, locale, invite, prereview]) =>
         Effect.gen(function* () {
           const getAuthorInvite = vi.fn<GetAuthorInviteEnv['getAuthorInvite']>(() => TE.right(invite))

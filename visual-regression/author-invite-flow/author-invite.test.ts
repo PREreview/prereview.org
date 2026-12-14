@@ -1,7 +1,12 @@
 import { Option } from 'effect'
 import * as TE from 'fp-ts/lib/TaskEither.js'
-import { AvailablePreprint, hasAvailablePreprint, Prereview } from '../../src/Domain/PreprintReviews/index.ts'
-import { BiorxivPreprintId } from '../../src/Domain/Preprints/index.ts'
+import {
+  AvailablePreprint,
+  hasAvailablePreprint,
+  Prereview,
+  WithdrawnPreprint,
+} from '../../src/Domain/PreprintReviews/index.ts'
+import { BiorxivPreprintId, PsyarxivPreprintId } from '../../src/Domain/Preprints/index.ts'
 import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
 import { Doi } from '../../src/types/Doi.ts'
@@ -126,6 +131,44 @@ test('content looks right when logged in', async ({ showPage }) => {
             hasAvailablePreprint,
           ),
         ),
+      ),
+  })()
+
+  if (response._tag !== 'PageResponse') {
+    throw new Error('incorrect page response')
+  }
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right when the preprint has been withdrawn', async ({ showPage }) => {
+  const response = await authorInvite({ id: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'), locale: DefaultLocale })({
+    getAuthorInvite: () =>
+      TE.right({ status: 'open', emailAddress: EmailAddress('jcarberry@example.com'), review: 1234 }),
+    getPrereview: () =>
+      TE.right(
+        new Prereview({
+          authors: {
+            named: [
+              { name: Name('Jingfang Hao'), orcid: OrcidId('0000-0003-4436-3420') },
+              { name: Name('Pierrick Bru'), orcid: OrcidId('0000-0001-5854-0905') },
+            ],
+            anonymous: 0,
+          },
+          doi: Doi('10.5072/zenodo.1061864'),
+          id: 1061864,
+          license: 'CC-BY-4.0',
+          live: false,
+          preprint: new WithdrawnPreprint({
+            id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }),
+          }),
+          published: Temporal.PlainDate.from('2022-07-05'),
+          requested: false,
+          structured: false,
+          text: html`<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>`,
+        }),
       ),
   })()
 

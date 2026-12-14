@@ -119,7 +119,7 @@ describe('authorInviteDecline', () => {
       fc.uuid(),
       fc.string().filter(method => method !== 'POST'),
       fc.openAuthorInvite(),
-      fc.prereview(),
+      fc.prereviewOfAnyPreprint(),
       fc.supportedLocale(),
     ],
     ([inviteId, method, invite, review, locale]) =>
