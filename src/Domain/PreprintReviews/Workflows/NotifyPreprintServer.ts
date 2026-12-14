@@ -7,7 +7,6 @@ import { Doi, Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
 import * as PreprintReviews from '../PreprintReviews.ts'
-import { requireAvailablePreprint } from '../Prereview.ts'
 
 export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintServer')(
   function* (reviewId: number) {
@@ -17,7 +16,13 @@ export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintSer
       return
     }
 
-    const prereview = yield* Effect.flatMap(PreprintReviews.getPreprintReview(reviewId), requireAvailablePreprint)
+    const prereview = yield* PreprintReviews.getPreprintReview(reviewId)
+
+    const preprint = prereview.preprint
+
+    if (preprint._tag !== 'AvailablePreprint') {
+      return
+    }
 
     const target = pipe(
       Match.value(sendCoarNotifyMessages),
@@ -29,7 +34,7 @@ export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintSer
           type: 'Service',
         }),
       ),
-      Match.when(true, () => Preprints.getCoarNotifyTarget(prereview.preprint.id)),
+      Match.when(true, () => Preprints.getCoarNotifyTarget(preprint.id)),
       Match.exhaustive,
     )
 
@@ -38,7 +43,7 @@ export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintSer
     }
 
     const context: CoarNotify.AnnounceReview['context'] = pipe(
-      Match.value(prereview.preprint.id),
+      Match.value(preprint.id),
       Match.tag('PhilsciPreprintId', id => ({
         id: new URL(`https://philsci-archive.pitt.edu/${id.value}/`),
         'ietf:cite-as': new URL(`https://philsci-archive.pitt.edu/${id.value}/`),

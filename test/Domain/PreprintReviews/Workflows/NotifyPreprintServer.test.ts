@@ -148,6 +148,30 @@ describe('NotifyPreprintServer', () => {
   })
 
   it.effect.prop(
+    'when the preprint has been withdrawn or is no longer available',
+    [
+      fc.origin(),
+      fc.constantFrom(true, 'sandbox'),
+      fc.integer(),
+      fc.prereviewOfAnyPreprint().filter(review => review.preprint._tag !== 'AvailablePreprint'),
+    ],
+    ([publicUrl, sendCoarNotifyMessages, reviewId, review]) =>
+      Effect.gen(function* () {
+        const actual = yield* pipe(_.NotifyPreprintServer(reviewId), Effect.result)
+
+        expect(actual).toStrictEqual(Result.void)
+      }).pipe(
+        Effect.provide([
+          Layer.mock(CoarNotify.CoarNotify, {}),
+          FeatureFlags.layer({ sendCoarNotifyMessages }),
+          Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(review) }),
+          Layer.succeed(PublicUrl.PublicUrl, publicUrl),
+          Layer.mock(Uuid.GenerateUuid, {}),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
     "when the review can't be loaded",
     [
       fc.origin(),
