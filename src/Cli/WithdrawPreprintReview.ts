@@ -1,20 +1,23 @@
-import { Array, Console, Effect, Option, pipe, Schema } from 'effect'
+import { Array, Console, Effect, Match, Option, pipe, Schema } from 'effect'
 import { Command, Prompt } from 'effect/cli'
-import {
-  PreprintReviews,
-  requireAvailablePreprint,
-  type PrereviewOfAnAvailablePreprint,
-} from '../Domain/PreprintReviews/index.ts'
+import { PreprintReviews, type Prereview } from '../Domain/PreprintReviews/index.ts'
 import { plainText } from '../html.ts'
 import * as Doi from '../types/Doi.ts'
 import { Temporal } from '../types/index.ts'
 
-const describePrereview = (prereview: PrereviewOfAnAvailablePreprint): string => {
+const describePreprint = Match.typeTags<Prereview['preprint'], string>()({
+  AvailablePreprint: preprint => plainText(preprint.title).toString(),
+  NoLongerAvailablePreprint: preprint => `${preprint.id.value} (no longer available)`,
+  WithdrawnPreprint: preprint =>
+    `${preprint.title === undefined ? preprint.id.value : plainText(preprint.title.text).toString()} (withdrawn)`,
+})
+
+const describePrereview = (prereview: Prereview): string => {
   const authors = Array.map(prereview.authors.named, author => author.name)
   const anonymous = prereview.authors.anonymous > 0 ? [`${prereview.authors.anonymous} anonymous`] : []
 
   return [
-    `Preprint:  ${plainText(prereview.preprint.title).toString()}`,
+    `Preprint:  ${describePreprint(prereview.preprint)}`,
     `Authors:   ${[...authors, ...anonymous].join(', ')}`,
     `Published: ${prereview.published.toString()}`,
     `DOI:       ${prereview.doi}`,
@@ -72,7 +75,6 @@ const program = Effect.fnUntraced(function* () {
 
     yield* pipe(
       preprintReviews.getPreprintReview(preprintReviewId.value),
-      Effect.flatMap(requireAvailablePreprint),
       Effect.tap(prereview => Console.log(`\n${describePrereview(prereview)}\n`)),
       Effect.tap(() => Effect.sync(() => preprintReviewIds.push(preprintReviewId.value))),
       Effect.catchTags({
