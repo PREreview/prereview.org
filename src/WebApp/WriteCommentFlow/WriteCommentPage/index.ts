@@ -17,10 +17,7 @@ export const WriteCommentPage: (input: {
 
     const locale = yield* Locale
 
-    const prereview = yield* Effect.flatMap(
-      PreprintReviews.getPreprintReview(id),
-      PreprintReviews.requireAvailablePreprint,
-    )
+    const prereview = yield* PreprintReviews.getPreprintReview(id)
 
     return MakeResponse({ prereview, locale, isLoggedIn: Option.isSome(user) })
   },

@@ -23,7 +23,7 @@ describe('StartNow', () => {
           fc.integer(),
           fc.supportedLocale(),
           fc.user(),
-          fc.prereview(),
+          fc.prereviewOfAnyPreprint(),
           fc.uuid(),
           fc.expectedCommandForUser().filter(nextCommand => nextCommand._tag !== 'ExpectedToStartAComment'),
         ],
@@ -71,7 +71,7 @@ describe('StartNow', () => {
           fc.integer(),
           fc.supportedLocale(),
           fc.user(),
-          fc.prereview(),
+          fc.prereviewOfAnyPreprint(),
           fc.uuid(),
           fc.oneof(fc.constant(new UnableToHandleCommand({})), fc.commentError()),
         ],
@@ -105,7 +105,7 @@ describe('StartNow', () => {
 
     it.effect.prop(
       'when they have started a comment',
-      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereview(), fc.uuid()],
+      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereviewOfAnyPreprint(), fc.uuid()],
       ([id, locale, user, prereview, commentId]) =>
         Effect.gen(function* () {
           const actual = yield* _.StartNow({ id })
@@ -167,7 +167,7 @@ describe('StartNow', () => {
 
     it.effect.prop(
       "when the comment can't be loaded",
-      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereview()],
+      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereviewOfAnyPreprint()],
       ([id, locale, user, prereview]) =>
         Effect.gen(function* () {
           const actual = yield* _.StartNow({ id })

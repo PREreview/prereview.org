@@ -12,7 +12,7 @@ describe('WriteCommentPage', () => {
   describe('when the data can be loaded', () => {
     it.effect.prop(
       'when the user is logged in',
-      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereview()],
+      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereviewOfAnyPreprint()],
       ([id, locale, user, prereview]) =>
         Effect.gen(function* () {
           const actual = yield* _.WriteCommentPage({ id })
@@ -38,7 +38,7 @@ describe('WriteCommentPage', () => {
 
     it.effect.prop(
       "when the user isn't logged in",
-      [fc.integer(), fc.supportedLocale(), fc.prereview()],
+      [fc.integer(), fc.supportedLocale(), fc.prereviewOfAnyPreprint()],
       ([id, locale, prereview]) =>
         Effect.gen(function* () {
           const actual = yield* _.WriteCommentPage({ id })
