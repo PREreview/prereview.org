@@ -899,6 +899,78 @@ describe('fromUrl', () => {
   )
 
   it.prop(
+    'with a hdl.handle.net URL',
+    [fc.ktisisPreprintId().map(id => [new URL(`https://hdl.handle.net/${id.value}`), id] as const)],
+    ([[url, id]]) => {
+      expect(_.fromUrl(url)).toStrictEqual(Array.of(id))
+    },
+    {
+      fastCheck: {
+        examples: [
+          [
+            [
+              new URL('https://hdl.handle.net/20.500.14279/94959'),
+              new _.KtisisPreprintId({ value: '20.500.14279/94959' }),
+            ],
+          ],
+          [
+            [
+              new URL('http://hdl.handle.net/20.500.14279/94959'),
+              new _.KtisisPreprintId({ value: '20.500.14279/94959' }),
+            ],
+          ], // http
+          [
+            [
+              new URL('https://hdl.handle.net/20.500.14279/92388.2'), // version
+              new _.KtisisPreprintId({ value: '20.500.14279/92388.2' }),
+            ],
+          ],
+          [
+            [
+              new URL('https://hdl.handle.net/20.500.14279/94959/'),
+              new _.KtisisPreprintId({ value: '20.500.14279/94959' }),
+            ],
+          ], // trailing slash
+        ],
+      },
+    },
+  )
+
+  it.prop(
+    'with a ktisis.cut.ac.cy handle URL',
+    [fc.ktisisPreprintId().map(id => [new URL(`https://ktisis.cut.ac.cy/handle/${id.value}`), id] as const)],
+    ([[url, id]]) => {
+      expect(_.fromUrl(url)).toStrictEqual(Array.of(id))
+    },
+    {
+      fastCheck: {
+        examples: [
+          [
+            [
+              new URL('https://ktisis.cut.ac.cy/handle/20.500.14279/94959'),
+              new _.KtisisPreprintId({ value: '20.500.14279/94959' }),
+            ],
+          ],
+          [
+            [
+              new URL('http://www.ktisis.cut.ac.cy/handle/20.500.14279/94959/'), // http, www, trailing slash
+              new _.KtisisPreprintId({ value: '20.500.14279/94959' }),
+            ],
+          ],
+        ],
+      },
+    },
+  )
+
+  it.each([
+    'https://hdl.handle.net/1721.1/12345', // another repository
+    'https://hdl.handle.net/20.500.14279', // no suffix
+    'https://ktisis.cut.ac.cy/entities/publication/248c1631-2416-4bcd-9052-6ee27d935824', // needs a lookup
+  ])('with a URL that is not a Ktisis handle (%s)', url => {
+    expect(_.fromUrl(new URL(url))).toStrictEqual([])
+  })
+
+  it.prop(
     'with a philsci-archive.pitt.edu URL',
     [fc.philsciPreprintUrl().map(([url, id]) => [url, id.value] as const)],
     ([[url, id]]) => {

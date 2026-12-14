@@ -446,6 +446,8 @@ export function fromUrl(url: URL): ReadonlyArray<IndeterminatePreprintId> {
     .with(['medrxiv.org', P.select()], extractFromBiorxivMedrxivPath('medrxiv'))
     .with([P.union('neurolibre.org', 'preprint.neurolibre.org'), P.select()], extractFromNeurolibrePath)
     .with(['osf.io', P.select()], extractFromOsfPath)
+    .with(['hdl.handle.net', P.select()], extractFromKtisisPath)
+    .with(['ktisis.cut.ac.cy', P.select()], path => extractFromKtisisPath(path.replace(/^handle\//, '')))
     .with(['philsci-archive.pitt.edu', P.select()], extractFromPhilsciPath)
     .with(['preprints.jmir.org', P.select()], extractFromJmirPath)
     .with(['preprints.org', P.select()], extractFromPreprintsorgPath)
@@ -576,6 +578,13 @@ const makeOsfDois = (prefix: string, id: string, version: string | undefined) =>
   typeof version === 'string'
     ? [`10.${prefix}/osf.io/${id}_v${version}`, `10.${prefix}/osf.io/${id}`]
     : Array.of(`10.${prefix}/osf.io/${id}`)
+
+const extractFromKtisisPath: (path: string) => ReadonlyArray<IndeterminatePreprintId> = flow(
+  Option.liftNullishOr(s => /^(20\.500\.14279\/[^/]+)/.exec(s)?.[1]),
+  Option.andThen(Schema.decodeOption(KtisisPreprintId.fields.value)),
+  Option.andThen(value => new KtisisPreprintId({ value })),
+  Array.fromOption,
+)
 
 const extractFromPhilsciPath: (path: string) => ReadonlyArray<IndeterminatePreprintId> = flow(
   Option.liftNullishOr(s => /^(?:id\/eprint\/|cgi\/export\/)?([1-9][0-9]*)(?:\/|$)/.exec(s)?.[1]),
