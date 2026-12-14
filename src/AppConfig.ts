@@ -39,11 +39,16 @@ export const layer = Layer.mergeAll(
     canLogInAsDemoUser: Config.withDefault(Config.Boolean('CAN_LOG_IN_AS_DEMO_USER'), false),
     canPreviewContentFromContentful: Config.withDefault(Config.Boolean('CAN_PREVIEW_CONTENT_FROM_CONTENTFUL'), false),
     canUseMatchmaking: pipe(
-      Config.Boolean('CAN_USE_MATCHMAKING'),
-      Config.map(canUseMatchmaking => {
-        return (user?: User) => canUseMatchmaking && isPrereviewTeam(user)
+      Config.all({
+        canUseMatchmaking: Config.withDefault(Config.Boolean('CAN_USE_MATCHMAKING'), false),
+        matchmakingUsers: Config.withDefault(Config.Array(OrcidId.OrcidIdSchema, 'MATCHMAKING_USERS'), []),
       }),
-      Config.withDefault(() => false),
+      Config.map(
+        ({ canUseMatchmaking, matchmakingUsers }) =>
+          (user?: User) =>
+            canUseMatchmaking &&
+            (isPrereviewTeam(user) || (user !== undefined && Array.contains(matchmakingUsers, user.orcid))),
+      ),
     ),
     loadBlogFromContentful: Config.withDefault(Config.Boolean('LOAD_BLOG_FROM_CONTENTFUL'), false),
     loadPagesFromContentful: Config.withDefault(Config.Boolean('LOAD_PAGES_FROM_CONTENTFUL'), false),
