@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { Doi, Name } from '../../types/index.ts'
+import { Doi, Handle, Name } from '../../types/index.ts'
 
 export type RequestReview = Schema.Schema.Type<typeof RequestReviewSchema>
 
@@ -25,7 +25,7 @@ export const RequestReviewSchema = Schema.Struct({
   }),
   object: Schema.Struct({
     id: Schema.String,
-    'ietf:cite-as': Doi.DoiFromUrlSchema,
+    'ietf:cite-as': Schema.Union([Doi.DoiFromUrlSchema, Handle.HandleFromUrlSchema]),
   }),
   actor: Schema.Struct({
     id: Schema.URLFromString,
