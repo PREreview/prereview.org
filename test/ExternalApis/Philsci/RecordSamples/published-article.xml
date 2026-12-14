@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<?xml-stylesheet type='text/xsl' href='/oai2.xsl' ?>
+<OAI-PMH
+  xmlns="http://www.openarchives.org/OAI/2.0/"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd"
+>
+  <responseDate>2026-12-14T10:42:16Z</responseDate>
+  <request
+    verb="GetRecord"
+    metadataPrefix="mets"
+    identifier="oai:philsci-archive.pitt.edu:8339"
+  >https://philsci-archive.pitt.edu/cgi/oai2</request>
+  <GetRecord>
+    <record>
+    <header>
+      <identifier>oai:philsci-archive.pitt.edu:8339</identifier>
+      <datestamp>2010-10-16T15:07:55Z</datestamp>
+      <setSpec>7375626A656374733D73706563:70687973696373:636F6E64656E7365642D6D6174746572</setSpec>
+      <setSpec>7375626A656374733D73706563:70687973696373:7175616E74756D2D6669656C642D7468656F7279</setSpec>
+      <setSpec
+        >7375626A656374733D73706563:70687973696373:737461746973746963616C2D6D656368616E6963732D746865726D6F64796E616D696373</setSpec>
+      <setSpec>74797065733D7075626C69736865645F61727469636C65</setSpec></header>
+    <metadata>
+      <mets:mets
+          xmlns:mets="http://www.loc.gov/METS/"
+          xmlns:mods="http://www.loc.gov/mods/v3"
+          xmlns:xlink="http://www.w3.org/1999/xlink"
+          OBJID="eprint_8339"
+          LABEL="Eprints Item"
+          xsi:schemaLocation="http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/mets.xsd http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd"
+        ><mets:metsHdr CREATEDATE="2026-12-14T10:42:16Z"><mets:agent ROLE="CUSTODIAN" TYPE="ORGANIZATION"><mets:name
+              >PhilSci-Archive</mets:name></mets:agent></mets:metsHdr><mets:dmdSec
+            ID="DMD_eprint_8339_mods"
+          ><mets:mdWrap MDTYPE="MODS"><mets:xmlData><mods:titleInfo><mods:title
+                  >Is More Different?  Emergent Properties in Physics</mods:title></mods:titleInfo><mods:name
+                  type="personal"
+                ><mods:namePart type="given">Paul</mods:namePart><mods:namePart
+                    type="family"
+                  >Mainwood</mods:namePart><mods:role><mods:roleTerm
+                      type="text"
+                    >author</mods:roleTerm></mods:role></mods:name><mods:abstract
+                >This thesis gives a philosophical assessment of a contemporary movement, influential amongst physicists, about the status of microscopic and macroscopic properties.  The fountainhead for the movement was a short 1972 paper `More is Different', written by the condensed-matter physicist, Philip Anderson.  Each of the chapters is concerned with themes mentioned in that paper, or subsequently expounded by Anderson and his followers.&#13;
+&#13;
+In Chapter 1, I aim to locate Anderson's existence claims for `emergent properties' within the metaphysical, epistemological and methodological doctrines that identify themselves as `emergentist'.  I argue, against the commentators' consensus, that the New Emergentists make claims about the metaphysical status of physical properties, and should not be read as concerned only with matters of research methodology for physics.&#13;
+&#13;
+In Chapter 2, I look at the physical examples that the New Emergentists appeal to, and propose a way of formulating their main claims within modern analytic metaphysics.  I argue that it is possible to view their thesis as an updated version of `British Emergentism' a movement popular in the early years of the twentieth century.  I support this contention by comparing examples of emergent properties put forward by the British and the New Emergentists.&#13;
+&#13;
+Chapter 3 is a discussion of the significance of renormalisation techniques.  I attack a set of claims by Robert Batterman, who presents renormalisation as an explanatory strategy unrecognised by the philosophy of science.  I separate several different methods of renormalisation analysis, and argue that he has conflated them.  &#13;
+&#13;
+In Chapter 4, I discuss the theoretical representation of phase transitions in condensed matter physics; in particular, their appeal to the limit of an infinite system.  I examine and refute various claims to the effect that the ineliminability of this limit in modelling phase transitions is of great metaphysical significance.  I suggest a definition of phase transitions for finite systems that dissolves this illusion, and gives us reason to trust the results of the theories that only apply in the infinite limit.  %I then comment on the significance of these results for a suggestion of Laura Ruetsche, that quantum statistical mechanics should be used as a guide to the interpretation of quantum field theory.&#13;
+&#13;
+Chapter 5 revisits the doctrines of the New Emergentists in order to place their views within some wider philosophical debates.  I look at how their doctrines bear on issues in the interpretation of quantum mechanics, in the philosophy of mind and the philosophy of science.  I close by returning to the context within physics, in which the New Emergentists originally made their presence felt: the controversy over whether elementary particle physics should enjoy greater status than other areas. </mods:abstract><mods:classification
+                  authority="lcc"
+                >Condensed Matter</mods:classification><mods:classification
+                  authority="lcc"
+                >Quantum Field Theory</mods:classification><mods:classification
+                  authority="lcc"
+                >Statistical Mechanics/Thermodynamics</mods:classification><mods:originInfo><mods:dateIssued
+                    encoding="iso8601"
+                  >2006</mods:dateIssued></mods:originInfo><mods:genre
+                >Published Article or Volume</mods:genre></mets:xmlData></mets:mdWrap></mets:dmdSec><mets:amdSec
+            ID="TMD_eprint_8339"
+          ><mets:rightsMD ID="rights_eprint_8339_mods"><mets:mdWrap MDTYPE="MODS"><mets:xmlData><mods:useAndReproduction
+                  >
+<p xmlns="http://www.w3.org/1999/xhtml"><strong>For work being deposited by its own author:</strong><br />
+I grant the University of Pittsburgh and its agents the license to archive, make public, and make accessible this collection of files and associated bibliographic metadata (the Preprint) on PhilSci-Archive, until I request that it be removed.</p>
+
+<p
+                      xmlns="http://www.w3.org/1999/xhtml"
+                    >I understand that this license is non-exclusive, meaning that I may enter into separate, additional contractual arrangements for the distribution of the Preprint, so long as they do not conflict with any Creative Commons License that I selected when submitting the Preprint.</p>
+
+<p
+                      xmlns="http://www.w3.org/1999/xhtml"
+                    >I confirm that (a) the Preprint is my original work; (b) I possess all right and authority to grant a non-exclusive license for the University of Pittsburgh to post the Preprint on the preprint server PhilSci-Archive; (c) I have not transferred exclusive rights in the Preprint to any third party that would exclude it being made public on the preprint server PhilSci-Archive; (d) the Preprint contains no infringement of anyone else's work or property; and (e) the Preprint contains no illegal libel, invasion of privacy, or other unlawful material.</p>
+
+<p
+                      xmlns="http://www.w3.org/1999/xhtml"
+                    >If the Preprint contains someone else's material that requires permission or consent before use, I agree to promptly furnish to the University of Pittsburgh with written evidence of that permission or consent upon request.</p>
+
+<p xmlns="http://www.w3.org/1999/xhtml"><strong>For work being deposited by someone other than its author:</strong><br
+                      />
+I certify that that the collection of files and associated bibliographic metadata (the Preprint) that I am archiving in the Repository is in the public domain, or that I have been designated as a proxy by the Author or copyright owner, who has authorized me to deposit this Preprint.</p>
+
+<p xmlns="http://www.w3.org/1999/xhtml"><strong
+                      >For work being deposited in a Conferences and Volumes section:</strong><br />
+I grant the University of Pittsburgh the right to include this Preprint in a single digital volume containing some or all of the Preprints drawn from the same section. The archive's use of the single volume is limited to offering it for free public download from the same section of PhilSci-Archive, or a separate section collecting such volumes.</p>
+
+<p xmlns="http://www.w3.org/1999/xhtml">Clicking on the deposit button indicates your agreement to these
+terms.</p>
+    </mods:useAndReproduction></mets:xmlData></mets:mdWrap></mets:rightsMD></mets:amdSec><mets:fileSec><mets:fileGrp
+              USE="reference"
+            ><mets:file
+                ID="eprint_8339_7432_1"
+                SIZE="1843369"
+                OWNERID="https://philsci-archive.pitt.edu/id/eprint/8339/1/Is_more_different_2006.pdf"
+                MIMETYPE="application/pdf"
+              ><mets:FLocat
+                  LOCTYPE="URL"
+                  xlink:type="simple"
+                  xlink:href="https://philsci-archive.pitt.edu/id/eprint/8339/1/Is_more_different_2006.pdf"
+                /></mets:file></mets:fileGrp></mets:fileSec><mets:structMap><mets:div
+              DMDID="DMD_eprint_8339_mods"
+              ADMID="TMD_eprint_8339"
+            ><mets:fptr
+                FILEID="eprint_8339_document_7432_1"
+              /></mets:div></mets:structMap></mets:mets></metadata></record>
+  </GetRecord>
+</OAI-PMH>

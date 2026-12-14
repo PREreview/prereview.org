@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<?xml-stylesheet type='text/xsl' href='/oai2.xsl' ?>
+<OAI-PMH
+  xmlns="http://www.openarchives.org/OAI/2.0/"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd"
+>
+  <responseDate>2026-12-14T10:42:18Z</responseDate>
+  <request
+    verb="GetRecord"
+    metadataPrefix="mets"
+    identifier="oai:philsci-archive.pitt.edu:8598"
+  >https://philsci-archive.pitt.edu/cgi/oai2</request>
+  <GetRecord>
+    <record>
+    <header status="deleted">
+      <identifier>oai:philsci-archive.pitt.edu:8598</identifier>
+      <datestamp>2026-06-10T14:40:23Z</datestamp></header></record>
+  </GetRecord>
+</OAI-PMH>

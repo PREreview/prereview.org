@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<?xml-stylesheet type='text/xsl' href='/oai2.xsl' ?>
+<OAI-PMH
+  xmlns="http://www.openarchives.org/OAI/2.0/"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd"
+>
+  <responseDate>2026-12-14T10:42:15Z</responseDate>
+  <request
+    verb="GetRecord"
+    metadataPrefix="mets"
+    identifier="oai:philsci-archive.pitt.edu:23254"
+  >https://philsci-archive.pitt.edu/cgi/oai2</request>
+  <GetRecord>
+    <record>
+    <header>
+      <identifier>oai:philsci-archive.pitt.edu:23254</identifier>
+      <datestamp>2024-04-05T06:43:17Z</datestamp>
+      <setSpec>7375626A656374733D73706563:62696F6C6F6779</setSpec>
+      <setSpec>7375626A656374733D73706563:65617274682D736369656E636573</setSpec>
+      <setSpec>7375626A656374733D67656E:6574686963616C2D697373756573</setSpec>
+      <setSpec>7375626A656374733D67656E:6578706572696D656E746174696F6E</setSpec>
+      <setSpec>7375626A656374733D73706563:6D617468656D6174696373</setSpec>
+      <setSpec>7375626A656374733D67656E:6D6F64656C732D616E642D696465616C697A6174696F6E</setSpec>
+      <setSpec>7375626A656374733D73706563:70687973696373</setSpec>
+      <setSpec>7375626A656374733D67656E:736369656E63652D656475636174696F6E</setSpec>
+      <setSpec>7375626A656374733D67656E:736F6369616C2D6570697374656D6F6C6F67792D6F662D736369656E6365</setSpec>
+      <setSpec>7375626A656374733D73706563:736F63696F6C6F6779</setSpec>
+      <setSpec>7375626A656374733D67656E:74686F756768742D6578706572696D656E7473</setSpec>
+      <setSpec>74797065733D706974747072657072696E74</setSpec></header>
+    <metadata>
+      <mets:mets
+          xmlns:mets="http://www.loc.gov/METS/"
+          xmlns:mods="http://www.loc.gov/mods/v3"
+          xmlns:xlink="http://www.w3.org/1999/xlink"
+          OBJID="eprint_23254"
+          LABEL="Eprints Item"
+          xsi:schemaLocation="http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/mets.xsd http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-3.xsd"
+        ><mets:metsHdr CREATEDATE="2026-12-14T10:42:15Z"><mets:agent ROLE="CUSTODIAN" TYPE="ORGANIZATION"><mets:name
+              >PhilSci-Archive</mets:name></mets:agent></mets:metsHdr><mets:dmdSec
+            ID="DMD_eprint_23254_mods"
+          ><mets:mdWrap MDTYPE="MODS"><mets:xmlData><mods:titleInfo><mods:title
+                  >The Qualitative Study of Scientific Imagination</mods:title></mods:titleInfo><mods:name
+                  type="personal"
+                ><mods:namePart type="given">Michael T.</mods:namePart><mods:namePart
+                    type="family"
+                  >Stuart</mods:namePart><mods:role><mods:roleTerm
+                      type="text"
+                    >author</mods:roleTerm></mods:role></mods:name><mods:abstract
+                >Imagination is extremely important for science, yet very little is known about how scientists actually use it. Are scientists taught to imagine? What do they value imagination for? How do social and disciplinary factors shape it? How is the labor of imagining distributed? These questions should be high priority for anyone who studies or practices science, and this paper argues that the best methods for addressing them are qualitative. I summarize a few preliminary findings derived from recent interview-based and observational qualitative studies that I have performed. These finding include: (i) imagination is only valued for use in addressing maximally specific problems, and only when all else fails; (ii) younger scientists and scientists who are members of underrepresented groups express less positive views about imagination in general, and have less confidence in their own imaginations; (iii) while scientists seem to employ various epistemological frameworks to evaluate imaginings, overall they appear to be epistemic consequentialists about imagination, and this holds also for their evaluations of the tools they use to extend the power of their imaginations. I close by discussing the epistemic and ethical consequences of these findings, and then suggesting a few research avenues that could be explored next as we move forward in the study of scientific imagination.</mods:abstract><mods:classification
+                  authority="lcc"
+                >Biology</mods:classification><mods:classification
+                  authority="lcc"
+                >Earth Sciences</mods:classification><mods:classification
+                  authority="lcc"
+                >Ethical Issues</mods:classification><mods:classification
+                  authority="lcc"
+                >Experimentation</mods:classification><mods:classification
+                  authority="lcc"
+                >Mathematics</mods:classification><mods:classification
+                  authority="lcc"
+                >Models and Idealization</mods:classification><mods:classification
+                  authority="lcc"
+                >Physics</mods:classification><mods:classification
+                  authority="lcc"
+                >Science Education</mods:classification><mods:classification
+                  authority="lcc"
+                >Social Epistemology of Science</mods:classification><mods:classification
+                  authority="lcc"
+                >Sociology</mods:classification><mods:classification
+                  authority="lcc"
+                >Thought Experiments</mods:classification><mods:originInfo><mods:dateIssued
+                    encoding="iso8601"
+                  >2024</mods:dateIssued></mods:originInfo><mods:genre
+                >Preprint</mods:genre></mets:xmlData></mets:mdWrap></mets:dmdSec><mets:amdSec
+            ID="TMD_eprint_23254"
+          ><mets:rightsMD ID="rights_eprint_23254_mods"><mets:mdWrap MDTYPE="MODS"><mets:xmlData
+                ><mods:useAndReproduction>
+<p xmlns="http://www.w3.org/1999/xhtml"><strong>For work being deposited by its own author:</strong><br />
+I grant the University of Pittsburgh and its agents the license to archive, make public, and make accessible this collection of files and associated bibliographic metadata (the Preprint) on PhilSci-Archive, until I request that it be removed.</p>
+
+<p
+                      xmlns="http://www.w3.org/1999/xhtml"
+                    >I understand that this license is non-exclusive, meaning that I may enter into separate, additional contractual arrangements for the distribution of the Preprint, so long as they do not conflict with any Creative Commons License that I selected when submitting the Preprint.</p>
+
+<p
+                      xmlns="http://www.w3.org/1999/xhtml"
+                    >I confirm that (a) the Preprint is my original work; (b) I possess all right and authority to grant a non-exclusive license for the University of Pittsburgh to post the Preprint on the preprint server PhilSci-Archive; (c) I have not transferred exclusive rights in the Preprint to any third party that would exclude it being made public on the preprint server PhilSci-Archive; (d) the Preprint contains no infringement of anyone else's work or property; and (e) the Preprint contains no illegal libel, invasion of privacy, or other unlawful material.</p>
+
+<p
+                      xmlns="http://www.w3.org/1999/xhtml"
+                    >If the Preprint contains someone else's material that requires permission or consent before use, I agree to promptly furnish to the University of Pittsburgh with written evidence of that permission or consent upon request.</p>
+
+<p xmlns="http://www.w3.org/1999/xhtml"><strong>For work being deposited by someone other than its author:</strong><br
+                      />
+I certify that that the collection of files and associated bibliographic metadata (the Preprint) that I am archiving in the Repository is in the public domain, or that I have been designated as a proxy by the Author or copyright owner, who has authorized me to deposit this Preprint.</p>
+
+<p xmlns="http://www.w3.org/1999/xhtml"><strong
+                      >For work being deposited in a Conferences and Volumes section:</strong><br />
+I grant the University of Pittsburgh the right to include this Preprint in a single digital volume containing some or all of the Preprints drawn from the same section. The archive's use of the single volume is limited to offering it for free public download from the same section of PhilSci-Archive, or a separate section collecting such volumes.</p>
+
+<p xmlns="http://www.w3.org/1999/xhtml">Clicking on the deposit button indicates your agreement to these
+terms.</p>
+    </mods:useAndReproduction></mets:xmlData></mets:mdWrap></mets:rightsMD></mets:amdSec><mets:fileSec><mets:fileGrp
+              USE="reference"
+            ><mets:file
+                ID="eprint_23254_80655_1"
+                SIZE="386692"
+                OWNERID="https://philsci-archive.pitt.edu/id/eprint/23254/1/Final%20Preprint%20Qualitative%20Study%20of%20Scientific%20Imagination.pdf"
+                MIMETYPE="application/pdf"
+              ><mets:FLocat
+                  LOCTYPE="URL"
+                  xlink:type="simple"
+                  xlink:href="https://philsci-archive.pitt.edu/id/eprint/23254/1/Final%20Preprint%20Qualitative%20Study%20of%20Scientific%20Imagination.pdf"
+                /></mets:file></mets:fileGrp></mets:fileSec><mets:structMap><mets:div
+              DMDID="DMD_eprint_23254_mods"
+              ADMID="TMD_eprint_23254"
+            ><mets:fptr
+                FILEID="eprint_23254_document_80655_1"
+              /></mets:div></mets:structMap></mets:mets></metadata></record>
+  </GetRecord>
+</OAI-PMH>
