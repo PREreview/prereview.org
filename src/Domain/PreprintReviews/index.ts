@@ -15,11 +15,6 @@ export * from './legacy-form.ts'
 export * from './legacy-publish-review.ts'
 export * from './NextExpectedCommand.ts'
 export * from './PreprintReviews.ts'
-export {
-  Prereview,
-  hasAvailablePreprint,
-  type PreprintPrereview,
-  type PrereviewOfAnAvailablePreprint,
-} from './Prereview.ts'
+export { Prereview, type PreprintPrereview } from './Prereview.ts'
 export * from './Reactions.ts'
 export * from './Workflows/index.ts'

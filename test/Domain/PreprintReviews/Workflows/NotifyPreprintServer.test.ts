@@ -14,8 +14,17 @@ describe('NotifyPreprintServer', () => {
     describe('when the message can be sent', () => {
       it.effect.prop(
         'when the feature is enabled',
-        [fc.origin(), fc.integer(), fc.prereview({ preprintId: fc.coarNotifyTargetPreprintId() }), fc.uuid()],
-        ([publicUrl, reviewId, review, uuid]) =>
+        [
+          fc.origin(),
+          fc.integer(),
+          fc
+            .coarNotifyTargetPreprintId()
+            .chain(preprintId =>
+              fc.tuple(fc.constant(preprintId), fc.prereview({ preprintId: fc.constant(preprintId) })),
+            ),
+          fc.uuid(),
+        ],
+        ([publicUrl, reviewId, [preprintId, review], uuid]) =>
           Effect.gen(function* () {
             const sendMessage = vi.fn<(typeof CoarNotify.CoarNotify.Service)['sendMessage']>(() => Effect.void)
 
@@ -35,7 +44,7 @@ describe('NotifyPreprintServer', () => {
                 inbox: new URL(`${publicUrl.origin}/inbox`),
                 type: 'Service',
               },
-              target: Option.getOrThrow(Preprints.getCoarNotifyTarget(review.preprint.id)),
+              target: Option.getOrThrow(Preprints.getCoarNotifyTarget(preprintId)),
               context: expect.anything(),
               object: {
                 id: new URL(`${publicUrl.origin}/reviews/${review.id}`),

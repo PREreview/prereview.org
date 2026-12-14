@@ -42,8 +42,3 @@ export interface PreprintPrereview {
   language?: LanguageCode
   text: Html
 }
-
-export type PrereviewOfAnAvailablePreprint = Prereview & { preprint: AvailablePreprint }
-
-export const hasAvailablePreprint = (prereview: Prereview): prereview is PrereviewOfAnAvailablePreprint =>
-  prereview.preprint._tag === 'AvailablePreprint'

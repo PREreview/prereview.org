@@ -26,45 +26,48 @@ const details = {
   competingInterests: Option.some(NonEmptyString.NonEmptyString('Some competing interests')),
 } satisfies DataForZenodoRecordDetails
 
-it.effect.prop('enriches the details', [fc.publicPersona(), fc.prereview()], ([persona, prereview]) =>
-  Effect.gen(function* () {
-    const getPublicPersona = vi.fn<(typeof Prereviewers.Service)['getPublicPersona']>(() => Effect.succeed(persona))
-    const getPreprintReview = vi.fn<(typeof PreprintReviews.Service)['getPreprintReview']>(() =>
-      Effect.succeed(prereview),
-    )
-    const detectLanguageFrom = vi.fn<(typeof LanguageDetection.LanguageDetection.Service)['detectLanguageFrom']>(() =>
-      Effect.succeed('es'),
-    )
+it.effect.prop(
+  'enriches the details',
+  [fc.publicPersona(), fc.prereview(), fc.availablePreprint()],
+  ([persona, prereview, preprint]) =>
+    Effect.gen(function* () {
+      const getPublicPersona = vi.fn<(typeof Prereviewers.Service)['getPublicPersona']>(() => Effect.succeed(persona))
+      const getPreprintReview = vi.fn<(typeof PreprintReviews.Service)['getPreprintReview']>(() =>
+        Effect.succeed(new Prereview({ ...prereview, preprint })),
+      )
+      const detectLanguageFrom = vi.fn<(typeof LanguageDetection.LanguageDetection.Service)['detectLanguageFrom']>(() =>
+        Effect.succeed('es'),
+      )
 
-    const actual = yield* _.Enrich(details).pipe(
-      Effect.provide([
-        Layer.mock(Prereviewers, { getPublicPersona }),
-        Layer.mock(PreprintReviews, { getPreprintReview }),
-        Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom }),
-        Layer.succeed(PublicUrl, new URL('http://example.com')),
-      ]),
-    )
+      const actual = yield* _.Enrich(details).pipe(
+        Effect.provide([
+          Layer.mock(Prereviewers, { getPublicPersona }),
+          Layer.mock(PreprintReviews, { getPreprintReview }),
+          Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom }),
+          Layer.succeed(PublicUrl, new URL('http://example.com')),
+        ]),
+      )
 
-    expect(actual).toStrictEqual({
-      author: persona,
-      comment: details.comment,
-      competingInterests: details.competingInterests,
-      language: Option.some('es'),
-      prereview: {
-        doi: prereview.doi,
-        url: new URL(`http://example.com/reviews/${prereview.id}`),
-        preprint: { id: prereview.preprint.id, title: prereview.preprint.title },
-      },
-    })
-    expect(getPublicPersona).toHaveBeenCalledWith(details.authorId)
-    expect(getPreprintReview).toHaveBeenCalledWith(details.prereviewId)
-    expect(detectLanguageFrom).toHaveBeenCalledWith(
-      expect.toSatisfy(
-        (languages: ReadonlyArray<string>) => [...languages].sort().join() === ['ar', 'en', 'es', 'fr', 'pt'].join(),
-      ),
-      details.comment,
-    )
-  }),
+      expect(actual).toStrictEqual({
+        author: persona,
+        comment: details.comment,
+        competingInterests: details.competingInterests,
+        language: Option.some('es'),
+        prereview: {
+          doi: prereview.doi,
+          url: new URL(`http://example.com/reviews/${prereview.id}`),
+          preprint: { id: preprint.id, title: preprint.title },
+        },
+      })
+      expect(getPublicPersona).toHaveBeenCalledWith(details.authorId)
+      expect(getPreprintReview).toHaveBeenCalledWith(details.prereviewId)
+      expect(detectLanguageFrom).toHaveBeenCalledWith(
+        expect.toSatisfy(
+          (languages: ReadonlyArray<string>) => [...languages].sort().join() === ['ar', 'en', 'es', 'fr', 'pt'].join(),
+        ),
+        details.comment,
+      )
+    }),
 )
 
 it.effect.prop(

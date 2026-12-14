@@ -50,8 +50,6 @@ import {
   NoLongerAvailablePreprint,
   WithdrawnPreprint as PreprintReviewWithdrawnPreprint,
   Prereview,
-  type PrereviewOfAnAvailablePreprint,
-  hasAvailablePreprint,
 } from '../src/Domain/PreprintReviews/index.ts'
 import {
   AdvancePreprintId,
@@ -1899,8 +1897,8 @@ export const datasetTitle = (): fc.Arbitrary<Datasets.DatasetTitle> =>
 export const prereview = ({
   preprintId: _preprintId,
 }: {
-  preprintId?: fc.Arbitrary<PrereviewOfAnAvailablePreprint['preprint']['id']>
-} = {}): fc.Arbitrary<PrereviewOfAnAvailablePreprint> =>
+  preprintId?: fc.Arbitrary<AvailablePreprint['id']>
+} = {}): fc.Arbitrary<Prereview> =>
   fc
     .record({
       authors: fc.record({
@@ -1926,7 +1924,6 @@ export const prereview = ({
       text: html(),
     })
     .map(args => new Prereview(args))
-    .filter(hasAvailablePreprint)
 
 export const prereviewOfAnyPreprint = (): fc.Arbitrary<Prereview> =>
   fc
