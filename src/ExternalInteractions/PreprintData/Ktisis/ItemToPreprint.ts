@@ -9,26 +9,30 @@ import * as LanguageDetection from '../../LanguageDetection/index.ts'
 
 export const ItemToPreprint: (
   id: Preprints.KtisisPreprintId,
-  item: Ktisis.Item,
+  object: Ktisis.DSpaceObject,
 ) => Effect.Effect<
   Preprints.Preprint | Preprints.WithdrawnPreprint,
   Preprints.NotAPreprint | Preprints.PreprintIsUnavailable,
   LanguageDetection.LanguageDetection
-> = Effect.fn('Ktisis.itemToPreprint')(function* (id, item) {
-  if (item.withdrawn) {
-    const title = yield* Effect.option(getTitle(item))
+> = Effect.fn('Ktisis.itemToPreprint')(function* (id, object) {
+  if (object.type !== 'item') {
+    return yield* new Preprints.NotAPreprint({ cause: { type: object.type } })
+  }
+
+  if (object.withdrawn) {
+    const title = yield* Effect.option(getTitle(object))
 
     return Preprints.WithdrawnPreprint({ id, title: Option.getOrUndefined(title) })
   }
 
-  const types = Array.map(item.metadata['dc.type'], ({ value }) => value)
+  const types = Array.map(object.metadata['dc.type'], ({ value }) => value)
 
   if (!Array.contains(types, 'preprint')) {
     return yield* new Preprints.NotAPreprint({ cause: { types } })
   }
 
-  const authors = Array.map(item.metadata['dc.contributor.author'], ({ value }, index) => {
-    const orcid = item.metadata['cris.virtual.orcid'][index]?.value
+  const authors = Array.map(object.metadata['dc.contributor.author'], ({ value }, index) => {
+    const orcid = object.metadata['cris.virtual.orcid'][index]?.value
 
     return orcid === undefined || orcid === '#PLACEHOLDER_PARENT_METADATA_VALUE#'
       ? { name: toName(value) }
@@ -39,7 +43,7 @@ export const ItemToPreprint: (
     return yield* new Preprints.PreprintIsUnavailable({ cause: 'No authors' })
   }
 
-  const posted = Array.head(item.metadata['dc.date.issued'])
+  const posted = Array.head(object.metadata['dc.date.issued'])
 
   if (Option.isNone(posted)) {
     return yield* new Preprints.PreprintIsUnavailable({ cause: 'No date issued' })
@@ -49,8 +53,8 @@ export const ItemToPreprint: (
     id,
     posted: posted.value.value,
     authors,
-    title: yield* Effect.mapError(getTitle(item), cause => new Preprints.PreprintIsUnavailable({ cause })),
-    abstract: yield* getAbstract(item),
+    title: yield* Effect.mapError(getTitle(object), cause => new Preprints.PreprintIsUnavailable({ cause })),
+    abstract: yield* getAbstract(object),
     url: Handle.toUrl(id.value),
   })
 })

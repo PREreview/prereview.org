@@ -12,12 +12,11 @@ export const getPreprintFromKtisis = (
   Ktisis | LanguageDetection.LanguageDetection
 > =>
   pipe(
-    Ktisis.findItemByHandle(id.value),
-    Effect.andThen(item => ItemToPreprint(id, item)),
+    Ktisis.find(id.value),
+    Effect.andThen(object => ItemToPreprint(id, object)),
     Effect.catchTags({
-      ItemIsNotFound: error => new Preprints.PreprintIsNotFound({ cause: error }),
-      ItemIsUnavailable: error => new Preprints.PreprintIsUnavailable({ cause: error }),
-      NotAnItem: error => new Preprints.NotAPreprint({ cause: error }),
+      DSpaceObjectIsNotFound: error => new Preprints.PreprintIsNotFound({ cause: error }),
+      DSpaceObjectIsUnavailable: error => new Preprints.PreprintIsUnavailable({ cause: error }),
     }),
     Effect.tapErrorTag('PreprintIsUnavailable', error =>
       Effect.logError('Failed to get preprint from Ktisis').pipe(Effect.annotateLogs({ error })),

@@ -1,7 +1,7 @@
 import { NodeFileSystem } from '@effect/platform-node'
 import { Effect, FileSystem, Layer, pipe } from 'effect'
 import { HttpClient, HttpClientResponse } from 'effect/http'
-import { KtisisPreprintId, Preprint, WithdrawnPreprint } from '../../../../src/Domain/Preprints/index.ts'
+import { KtisisPreprintId, NotAPreprint, Preprint, WithdrawnPreprint } from '../../../../src/Domain/Preprints/index.ts'
 import { Ktisis } from '../../../../src/ExternalApis/index.ts'
 import { LanguageDetection } from '../../../../src/ExternalInteractions/index.ts'
 import * as _ from '../../../../src/ExternalInteractions/PreprintData/Ktisis/ItemToPreprint.ts'
@@ -58,6 +58,18 @@ it.effect.each(['article', 'thesis-greek'])(
 
       expect(actual._tag).toStrictEqual('NotAPreprint')
     }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
+)
+
+it.effect.each(['collection', 'community', 'site'] as const)(
+  'returns a specific error for a DSpace object that is not an item (%s)',
+  type =>
+    Effect.gen(function* () {
+      const actual = yield* Effect.flip(
+        _.ItemToPreprint(new KtisisPreprintId({ value: '20.500.14279/19515' }), { type }),
+      )
+
+      expect(actual).toStrictEqual(new NotAPreprint({ cause: { type } }))
+    }).pipe(Effect.provide(LanguageDetection.layerCld)),
 )
 
 it.effect('when the item has been withdrawn', () =>
