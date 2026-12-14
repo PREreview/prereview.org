@@ -1,5 +1,5 @@
-import { Match, Option, UndefinedOr } from 'effect'
-import type * as Preprints from '../../../Domain/Preprints/index.ts'
+import { Match, Option, pipe, UndefinedOr } from 'effect'
+import * as Preprints from '../../../Domain/Preprints/index.ts'
 import type * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import type { Zenodo } from '../../../ExternalApis/index.ts'
 import { html, plainText, type Html } from '../../../html.ts'
@@ -104,10 +104,12 @@ const CommentToNewDraft = ({
   },
 })
 
-const toExternalIdentifier = (preprint: Preprints.IndeterminatePreprintId) => {
-  if (preprint._tag === 'PhilsciPreprintId') {
-    return { scheme: 'url', identifier: `https://philsci-archive.pitt.edu/${preprint.value}/` }
-  }
-
-  return { scheme: 'doi', identifier: preprint.value }
-}
+const toExternalIdentifier = pipe(
+  Match.type<Preprints.IndeterminatePreprintId>(),
+  Match.tag('PhilsciPreprintId', preprint => ({
+    scheme: 'url',
+    identifier: `https://philsci-archive.pitt.edu/${preprint.value}/`,
+  })),
+  Match.when(Preprints.hasDoi, preprint => ({ scheme: 'doi', identifier: preprint.value })),
+  Match.exhaustive,
+)

@@ -156,10 +156,14 @@ const PreprintIdSchema = Schema.String.pipe(
   Schema.decodeTo(
     Preprints.IndeterminatePreprintIdFromStringSchema,
     SchemaTransformation.transform({
-      decode: parts =>
-        parts[0] === 'doi-'
-          ? (`doi:${parts[1].replaceAll('-', '/').replaceAll('+', '-')}` as const)
-          : (`https://philsci-archive.pitt.edu/${parts[1]}/` as const),
+      decode: parts => {
+        switch (parts[0]) {
+          case 'doi-':
+            return `doi:${parts[1].replaceAll('-', '/').replaceAll('+', '-')}` as const
+          case 'philsci-':
+            return `https://philsci-archive.pitt.edu/${parts[1]}/` as const
+        }
+      },
       encode: flow(
         Match.value,
         Match.when(
