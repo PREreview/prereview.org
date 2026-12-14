@@ -6,9 +6,16 @@ import { Name } from '../../../types/Name.ts'
 
 export const RecordToPreprint = (
   id: Preprints.PhilsciPreprintId,
-  record: Philsci.Record,
-): Result.Result<Preprints.Preprint, Preprints.NotAPreprint | Preprints.PreprintIsUnavailable> =>
+  record: Philsci.Record | Philsci.DeletedRecord,
+): Result.Result<
+  Preprints.Preprint | Preprints.WithdrawnPreprint,
+  Preprints.NotAPreprint | Preprints.PreprintIsUnavailable
+> =>
   Result.gen(function* () {
+    if (record._tag === 'DeletedRecord') {
+      return Preprints.WithdrawnPreprint({ id })
+    }
+
     if (!Array.contains(record.header.setSpecs, 'types=pittpreprint')) {
       return yield* Result.fail(
         new Preprints.NotAPreprint({

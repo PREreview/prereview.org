@@ -1,7 +1,7 @@
 import { NodeFileSystem } from '@effect/platform-node'
 import { Effect, FileSystem, Layer, pipe } from 'effect'
 import { HttpClient, HttpClientResponse } from 'effect/http'
-import { PhilsciPreprintId, Preprint } from '../../../../src/Domain/Preprints/index.ts'
+import { PhilsciPreprintId, Preprint, WithdrawnPreprint } from '../../../../src/Domain/Preprints/index.ts'
 import { Philsci } from '../../../../src/ExternalApis/index.ts'
 import * as _ from '../../../../src/ExternalInteractions/PreprintData/Philsci/RecordToPreprint.ts'
 import { rawHtml } from '../../../../src/html.ts'
@@ -114,7 +114,17 @@ it.effect('when there are no authors', () =>
   }).pipe(Effect.provide(NodeFileSystem.layer)),
 )
 
-const getSample = (name: string) =>
+it.effect('when the record has been deleted', () =>
+  Effect.gen(function* () {
+    const record = yield* getRecord('deleted')
+
+    const actual = yield* Effect.fromResult(_.RecordToPreprint(new PhilsciPreprintId({ value: 8598 }), record))
+
+    expect(actual).toStrictEqual(WithdrawnPreprint({ id: new PhilsciPreprintId({ value: 8598 }) }))
+  }).pipe(Effect.provide(NodeFileSystem.layer)),
+)
+
+const getRecord = (name: string) =>
   pipe(
     FileSystem.FileSystem,
     Effect.andThen(fs => fs.readFileString(`test/ExternalApis/Philsci/RecordSamples/${name}.xml`)),
@@ -132,8 +142,10 @@ const getSample = (name: string) =>
         ),
       ),
     ),
-    Effect.andThen(record =>
-      record._tag === 'Record' ? Effect.succeed(record) : Effect.die(new Error('not a record')),
-    ),
     Effect.orDie,
+  )
+
+const getSample = (name: string) =>
+  Effect.andThen(getRecord(name), record =>
+    record._tag === 'Record' ? Effect.succeed(record) : Effect.die(new Error('not a record')),
   )
