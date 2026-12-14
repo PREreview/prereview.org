@@ -7,14 +7,14 @@ import { Handle } from '../../../types/index.ts'
 import { Name } from '../../../types/Name.ts'
 import * as LanguageDetection from '../../LanguageDetection/index.ts'
 
-export const ItemToPreprint: (
+export const DSpaceObjectToPreprint: (
   id: Preprints.KtisisPreprintId,
   object: Ktisis.DSpaceObject,
 ) => Effect.Effect<
   Preprints.Preprint | Preprints.WithdrawnPreprint,
   Preprints.NotAPreprint | Preprints.PreprintIsUnavailable,
   LanguageDetection.LanguageDetection
-> = Effect.fn('Ktisis.itemToPreprint')(function* (id, object) {
+> = Effect.fn('Ktisis.dspaceObjectToPreprint')(function* (id, object) {
   if (object.type !== 'item') {
     return yield* new Preprints.NotAPreprint({ cause: { type: object.type } })
   }

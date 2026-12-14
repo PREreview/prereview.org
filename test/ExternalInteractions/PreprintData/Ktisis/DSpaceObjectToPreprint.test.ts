@@ -4,7 +4,7 @@ import { HttpClient, HttpClientResponse } from 'effect/http'
 import { KtisisPreprintId, NotAPreprint, Preprint, WithdrawnPreprint } from '../../../../src/Domain/Preprints/index.ts'
 import { Ktisis } from '../../../../src/ExternalApis/index.ts'
 import { LanguageDetection } from '../../../../src/ExternalInteractions/index.ts'
-import * as _ from '../../../../src/ExternalInteractions/PreprintData/Ktisis/ItemToPreprint.ts'
+import * as _ from '../../../../src/ExternalInteractions/PreprintData/Ktisis/DSpaceObjectToPreprint.ts'
 import { rawHtml } from '../../../../src/html.ts'
 import { OrcidId } from '../../../../src/types/index.ts'
 import { Name } from '../../../../src/types/Name.ts'
@@ -42,7 +42,7 @@ it.effect.each([
   Effect.gen(function* () {
     const item = yield* getSample(sample)
 
-    const actual = yield* _.ItemToPreprint(new KtisisPreprintId({ value: item.handle }), item)
+    const actual = yield* _.DSpaceObjectToPreprint(new KtisisPreprintId({ value: item.handle }), item)
 
     expect(actual).toStrictEqual(expected)
   }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
@@ -54,7 +54,7 @@ it.effect.each(['article', 'thesis-greek'])(
     Effect.gen(function* () {
       const item = yield* getSample(sample)
 
-      const actual = yield* Effect.flip(_.ItemToPreprint(new KtisisPreprintId({ value: item.handle }), item))
+      const actual = yield* Effect.flip(_.DSpaceObjectToPreprint(new KtisisPreprintId({ value: item.handle }), item))
 
       expect(actual._tag).toStrictEqual('NotAPreprint')
     }).pipe(Effect.provide([NodeFileSystem.layer, LanguageDetection.layerCld])),
@@ -65,7 +65,7 @@ it.effect.each(['collection', 'community', 'site'] as const)(
   type =>
     Effect.gen(function* () {
       const actual = yield* Effect.flip(
-        _.ItemToPreprint(new KtisisPreprintId({ value: '20.500.14279/19515' }), { type }),
+        _.DSpaceObjectToPreprint(new KtisisPreprintId({ value: '20.500.14279/19515' }), { type }),
       )
 
       expect(actual).toStrictEqual(new NotAPreprint({ cause: { type } }))
@@ -76,7 +76,7 @@ it.effect('when the item has been withdrawn', () =>
   Effect.gen(function* () {
     const item = yield* getSample('preprint')
 
-    const actual = yield* _.ItemToPreprint(
+    const actual = yield* _.DSpaceObjectToPreprint(
       new KtisisPreprintId({ value: item.handle }),
       new Ktisis.Item({ ...item, withdrawn: true }),
     )
@@ -94,7 +94,7 @@ it.effect('matches ORCID iDs to authors, skipping placeholders', () =>
   Effect.gen(function* () {
     const item = yield* getSample('article')
 
-    const actual = yield* _.ItemToPreprint(
+    const actual = yield* _.DSpaceObjectToPreprint(
       new KtisisPreprintId({ value: item.handle }),
       new Ktisis.Item({ ...item, metadata: { ...item.metadata, 'dc.type': [{ value: 'preprint' }] } }),
     )
@@ -112,7 +112,7 @@ it.effect('detects a Greek title', () =>
   Effect.gen(function* () {
     const item = yield* getSample('thesis-greek')
 
-    const actual = yield* _.ItemToPreprint(
+    const actual = yield* _.DSpaceObjectToPreprint(
       new KtisisPreprintId({ value: item.handle }),
       new Ktisis.Item({ ...item, metadata: { ...item.metadata, 'dc.type': [{ value: 'preprint' }] } }),
     )
@@ -130,7 +130,7 @@ it.effect.each([
     const item = yield* getSample('preprint')
 
     const actual = yield* Effect.flip(
-      _.ItemToPreprint(
+      _.DSpaceObjectToPreprint(
         new KtisisPreprintId({ value: item.handle }),
         new Ktisis.Item({ ...item, metadata: { ...item.metadata, [field]: [] } }),
       ),
