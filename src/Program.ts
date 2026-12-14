@@ -90,7 +90,7 @@ const ExternalApis = Layer.mergeAll(
   pipe(
     Datacite.layer,
     Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
-    Layer.provide(CachingHttpClient.layer('1 day', '10 seconds')),
+    Layer.provide(CachingHttpClient.layer('1 day', '10 seconds', '1 hour')),
     Layer.provide(Datacite.layerRateLimitedHttpClient),
   ),
   Layer.provide(Ghost.layer, CachingHttpClient.layer('10 seconds')),
