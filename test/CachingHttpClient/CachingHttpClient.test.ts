@@ -132,6 +132,59 @@ describe('there is no cache entry', () => {
     )
   })
 
+  describe('the request is not found', () => {
+    it.effect.prop(
+      'when asked to, it caches it',
+      [
+        fc.httpClientResponse({
+          request: fc.httpClientRequest({ method: fc.constant('GET') }),
+          status: fc.constantFrom(StatusCodes.NotFound, StatusCodes.Gone),
+        }),
+        fc.durationInput(),
+        fc.durationInput(),
+      ],
+      ([response, timeToStale, timeToStaleWhenNotFound]) =>
+        Effect.gen(function* () {
+          const cache = new Map()
+          const client = yield* pipe(
+            _.CachingHttpClient(timeToStale, undefined, timeToStaleWhenNotFound),
+            Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
+            Effect.provide(_.layerInMemory(cache)),
+          )
+
+          const actualResponse = yield* client.execute(response.request)
+          yield* Effect.yieldNow
+          expect(actualResponse).toStrictEqual(response)
+          expect(cache.size).toBe(1)
+        }).pipe(Effect.provide(emptyQueue)),
+    )
+
+    it.effect.prop(
+      "when not asked to, it doesn't cache it",
+      [
+        fc.httpClientResponse({
+          request: fc.httpClientRequest({ method: fc.constant('GET') }),
+          status: fc.constantFrom(StatusCodes.NotFound, StatusCodes.Gone),
+        }),
+        fc.durationInput(),
+      ],
+      ([response, timeToStale]) =>
+        Effect.gen(function* () {
+          const cache = new Map()
+          const client = yield* pipe(
+            _.CachingHttpClient(timeToStale),
+            Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
+            Effect.provide(_.layerInMemory(cache)),
+          )
+
+          const actualResponse = yield* client.execute(response.request)
+          yield* Effect.yieldNow
+          expect(actualResponse).toStrictEqual(response)
+          expect(cache.size).toBe(0)
+        }).pipe(Effect.provide(emptyQueue)),
+    )
+  })
+
   describe('the request fails', () => {
     it.effect.prop(
       'with a timeout',
@@ -333,6 +386,45 @@ describe('there is a cache entry', { concurrent: false }, () => {
       })
     })
 
+    describe('cached response is now not found', () => {
+      it.effect.each([StatusCodes.NotFound, StatusCodes.Gone])(
+        'when asked to, it caches the not-found response (%i)',
+        status =>
+          Effect.gen(function* () {
+            const notFoundResponse = HttpClientResponse.fromWeb(
+              HttpClientRequest.get(url),
+              new Response('not found', { status }),
+            )
+
+            yield* pipe(
+              Layer.launch(_.layerRevalidationWorker),
+              Effect.provide(_.layerInMemory(cache)),
+              Effect.forkChild,
+            )
+
+            const client = yield* pipe(
+              _.CachingHttpClient(timeToStale, undefined, '1 hour'),
+              Effect.provideService(HttpClient.HttpClient, stubbedClient(notFoundResponse)),
+              Effect.provide(_.layerInMemory(cache)),
+            )
+
+            yield* TestClock.adjust(Duration.sum(Duration.fromInputUnsafe(timeToStale), Duration.seconds(2)))
+            yield* client.execute(HttpClientRequest.get(url))
+            yield* TestClock.adjust('1 seconds')
+
+            const clientWithoutRequests = yield* pipe(
+              _.CachingHttpClient(timeToStale, undefined, '1 hour'),
+              Effect.provideService(HttpClient.HttpClient, shouldNotBeCalledHttpClient),
+              Effect.provide(_.layerInMemory(cache)),
+            )
+            const responseFromCache = yield* clientWithoutRequests.get(url)
+
+            expect(responseFromCache.status).toStrictEqual(status)
+            expect(yield* responseFromCache.text).toStrictEqual('not found')
+          }).pipe(Effect.provide(_.layerRevalidationQueue)),
+      )
+    })
+
     describe('cached response needs to be deleted', () => {
       describe('able to delete it', () => {
         it.effect.prop(
@@ -486,6 +578,61 @@ describe('there is a cache entry', { concurrent: false }, () => {
       })
     })
   })
+})
+
+describe('there is a cached not-found response', { concurrent: false }, () => {
+  const timeToStale = '1 day'
+  const timeToStaleWhenNotFound = '10 seconds'
+  const url = new URL('https://example.com')
+  const notFoundResponse = HttpClientResponse.fromWeb(
+    HttpClientRequest.get(url),
+    new Response('not found', { status: StatusCodes.NotFound }),
+  )
+  const newResponse = HttpClientResponse.fromWeb(HttpClientRequest.get(url), new Response('new response body'))
+
+  let cache: Map<string, _.CacheValue>
+
+  beforeEach(() =>
+    Effect.gen(function* () {
+      cache = new Map()
+      const clientToPopulateCache = yield* pipe(
+        _.CachingHttpClient(timeToStale, undefined, timeToStaleWhenNotFound),
+        Effect.provideService(HttpClient.HttpClient, stubbedClient(notFoundResponse)),
+        Effect.provide(_.layerInMemory(cache)),
+      )
+      yield* clientToPopulateCache.get(url)
+      yield* Effect.yieldNow
+    }).pipe(Effect.provide(emptyQueue), Effect.provide(TestClock.layer()), Effect.runPromise),
+  )
+
+  it.effect('when fresh, it is returned without making any requests', () =>
+    Effect.gen(function* () {
+      const client = yield* pipe(
+        _.CachingHttpClient(timeToStale, undefined, timeToStaleWhenNotFound),
+        Effect.provideService(HttpClient.HttpClient, shouldNotBeCalledHttpClient),
+        Effect.provide(_.layerInMemory(cache)),
+      )
+      const response = yield* client.get(url)
+
+      expect(response.status).toStrictEqual(StatusCodes.NotFound)
+      expect(yield* response.text).toStrictEqual('not found')
+    }).pipe(Effect.provide(emptyQueue)),
+  )
+
+  it.effect('when stale, it makes the request straight away', () =>
+    Effect.gen(function* () {
+      const client = yield* pipe(
+        _.CachingHttpClient(timeToStale, undefined, timeToStaleWhenNotFound),
+        Effect.provideService(HttpClient.HttpClient, stubbedClient(newResponse)),
+        Effect.provide(_.layerInMemory(cache)),
+      )
+
+      yield* TestClock.adjust(Duration.sum(Duration.fromInputUnsafe(timeToStaleWhenNotFound), Duration.seconds(2)))
+      const response = yield* client.get(url)
+
+      expect(response).toStrictEqual(newResponse)
+    }).pipe(Effect.provide(emptyQueue)),
+  )
 })
 
 describe('getting from the cache fails', () => {

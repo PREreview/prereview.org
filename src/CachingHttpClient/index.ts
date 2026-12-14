@@ -17,9 +17,9 @@ import {
   Headers,
   HttpClient,
   HttpClientError,
-  HttpClientResponse,
   UrlParams,
   type HttpClientRequest,
+  type HttpClientResponse,
 } from 'effect/http'
 import * as StatusCodes from '../StatusCodes.ts'
 import * as HttpCache from './HttpCache.ts'
@@ -33,16 +33,21 @@ export class RevalidationQueue extends Context.Service<
   Queue.Queue<{
     request: HttpClientRequest.HttpClientRequest
     timeToStale: Duration.Input
+    timeToStaleWhenNotFound: Option.Option<Duration.Input>
     httpClient: HttpClient.HttpClient
     requestedBy: Option.Option<Tracer.AnySpan>
   }>
 >()('RevalidationQueue') {}
 
+const isNotFound = (response: HttpClientResponse.HttpClientResponse) =>
+  response.status === StatusCodes.NotFound || response.status === StatusCodes.Gone
+
 export const CachingHttpClient: (
   timeToStale: Duration.Input,
   requestTimeout?: Duration.Input,
+  timeToStaleWhenNotFound?: Duration.Input,
 ) => Effect.Effect<HttpClient.HttpClient, never, HttpCache.HttpCache | HttpClient.HttpClient | RevalidationQueue> =
-  Effect.fnUntraced(function* (timeToStale, requestTimeout = '2 seconds') {
+  Effect.fnUntraced(function* (timeToStale, requestTimeout = '2 seconds', timeToStaleWhenNotFound) {
     const httpClient = yield* HttpClient.HttpClient
     const cache = yield* HttpCache.HttpCache
     const revalidationQueue = yield* RevalidationQueue
@@ -76,22 +81,36 @@ export const CachingHttpClient: (
         Effect.orElseSucceed(Function.constUndefined),
       )
 
-      if (response) {
-        if (DateTime.isLessThan(timestamp, response.staleAt)) {
-          yield* Effect.logDebug('Cache hit').pipe(Effect.annotateLogs(logAnnotations))
-        } else {
-          yield* Effect.logDebug('Cache stale').pipe(Effect.annotateLogs(logAnnotations))
-          yield* Queue.offer(revalidationQueue, {
-            request: req,
-            timeToStale,
-            httpClient,
-            requestedBy: yield* Effect.serviceOption(Tracer.ParentSpan),
-          })
-        }
+      if (response && DateTime.isLessThan(timestamp, response.staleAt)) {
+        yield* Effect.logDebug('Cache hit').pipe(Effect.annotateLogs(logAnnotations))
+
         return response.response
       }
 
-      yield* Effect.logDebug('Cache miss').pipe(Effect.annotateLogs(logAnnotations))
+      if (response && !isNotFound(response.response)) {
+        yield* Effect.logDebug('Cache stale').pipe(Effect.annotateLogs(logAnnotations))
+        yield* Queue.offer(revalidationQueue, {
+          request: req,
+          timeToStale,
+          timeToStaleWhenNotFound: Option.fromUndefinedOr(timeToStaleWhenNotFound),
+          httpClient,
+          requestedBy: yield* Effect.serviceOption(Tracer.ParentSpan),
+        })
+
+        return response.response
+      }
+
+      yield* Effect.logDebug(response ? 'Cache stale' : 'Cache miss').pipe(Effect.annotateLogs(logAnnotations))
+
+      const cacheResponse = (response: HttpClientResponse.HttpClientResponse, timeToStale: Duration.Input) =>
+        pipe(
+          cache.set(response, DateTime.addDuration(timestamp, timeToStale)),
+          Effect.tapErrorTag('InternalHttpCacheFailure', error =>
+            Effect.logError('Unable to cache the response').pipe(Effect.annotateLogs({ error })),
+          ),
+          Effect.ignore,
+          Effect.forkDetach,
+        )
 
       return yield* pipe(
         req,
@@ -104,20 +123,17 @@ export const CachingHttpClient: (
               reason: new HttpClientError.TransportError({ request: req, cause: error }),
             }),
         ),
-        Effect.tap(
-          HttpClientResponse.matchStatus({
-            [StatusCodes.OK]: response =>
-              pipe(
-                cache.set(response, DateTime.addDuration(timestamp, timeToStale)),
-                Effect.tapErrorTag('InternalHttpCacheFailure', error =>
-                  Effect.logError('Unable to cache the response').pipe(Effect.annotateLogs({ error })),
-                ),
-                Effect.ignore,
-                Effect.forkDetach,
-              ),
-            orElse: () => Effect.void,
-          }),
-        ),
+        Effect.tap(response => {
+          if (response.status === StatusCodes.OK) {
+            return cacheResponse(response, timeToStale)
+          }
+
+          if (isNotFound(response) && timeToStaleWhenNotFound !== undefined) {
+            return cacheResponse(response, timeToStaleWhenNotFound)
+          }
+
+          return Effect.void
+        }),
         Effect.forkDetach,
         Effect.flatMap(Fiber.join),
       )
@@ -137,10 +153,12 @@ const revalidationWorker = Effect.gen(function* () {
     function* ({
       request,
       timeToStale,
+      timeToStaleWhenNotFound,
       httpClient,
     }: {
       request: HttpClientRequest.HttpClientRequest
       timeToStale: Duration.Input
+      timeToStaleWhenNotFound: Option.Option<Duration.Input>
       httpClient: HttpClient.HttpClient
     }) {
       yield* Effect.logDebug('Cache revalidating request').pipe(
@@ -150,12 +168,17 @@ const revalidationWorker = Effect.gen(function* () {
       const response = yield* httpClient.execute(request)
       const timestamp = yield* DateTime.now
 
-      return yield* HttpClientResponse.matchStatus(response, {
-        [StatusCodes.OK]: response => cache.set(response, DateTime.addDuration(timestamp, timeToStale)),
-        [StatusCodes.NotFound]: response => cache.delete(new URL(response.request.url)),
-        [StatusCodes.Gone]: response => cache.delete(new URL(response.request.url)),
-        orElse: () => Effect.void,
-      })
+      if (response.status === StatusCodes.OK) {
+        return yield* cache.set(response, DateTime.addDuration(timestamp, timeToStale))
+      }
+
+      if (isNotFound(response) && Option.isSome(timeToStaleWhenNotFound)) {
+        return yield* cache.set(response, DateTime.addDuration(timestamp, timeToStaleWhenNotFound.value))
+      }
+
+      if (isNotFound(response)) {
+        return yield* cache.delete(new URL(response.request.url))
+      }
     },
     Effect.tapError(error => Effect.logError('Unable to update cached response').pipe(Effect.annotateLogs({ error }))),
   )
@@ -191,6 +214,7 @@ export const layerRevalidationQueue = Layer.effect(
       Queue.sliding<{
         request: HttpClientRequest.HttpClientRequest
         timeToStale: Duration.Input
+        timeToStaleWhenNotFound: Option.Option<Duration.Input>
         httpClient: HttpClient.HttpClient
         requestedBy: Option.Option<Tracer.AnySpan>
       }>(100),
