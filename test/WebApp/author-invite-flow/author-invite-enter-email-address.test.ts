@@ -34,12 +34,7 @@ describe('authorInviteEnterEmailAddress', () => {
             .user()
             .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
           fc.supportedLocale(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
           fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.unverifiedContactEmailAddress()),
         ],
         ([inviteId, [user, invite], locale, prereview, contactEmailAddress]) =>
@@ -93,12 +88,7 @@ describe('authorInviteEnterEmailAddress', () => {
             .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
           fc.supportedLocale(),
           fc.emailAddress(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
           fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.unverifiedContactEmailAddress()),
         ],
         ([inviteId, [user, invite], locale, otherEmailAddress, prereview, contactEmailAddress]) =>
@@ -156,12 +146,7 @@ describe('authorInviteEnterEmailAddress', () => {
             .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
           fc.supportedLocale(),
           fc.emailAddress(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
           fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.unverifiedContactEmailAddress()),
         ],
         ([inviteId, [user, invite], locale, otherEmailAddress, prereview, contactEmailAddress]) =>
@@ -217,12 +202,7 @@ describe('authorInviteEnterEmailAddress', () => {
             fc.record({ useInvitedAddress: fc.anything().filter(value => value !== 'yes' && value !== 'no') }),
             fc.anything(),
           ),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
           fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.unverifiedContactEmailAddress()),
         ],
         ([inviteId, [user, invite], locale, body, prereview, contactEmailAddress]) =>
@@ -267,12 +247,7 @@ describe('authorInviteEnterEmailAddress', () => {
         fc.supportedLocale(),
         fc.string().filter(method => method !== 'POST'),
         fc.anything(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.unverifiedContactEmailAddress()),
       ],
       ([inviteId, [user, invite], locale, method, body, prereview, contactEmailAddress]) =>
@@ -319,12 +294,7 @@ describe('authorInviteEnterEmailAddress', () => {
         fc.supportedLocale(),
         fc.string(),
         fc.anything(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
         fc.verifiedContactEmailAddress(),
       ],
       ([inviteId, [user, invite], locale, method, body, prereview, contactEmailAddress]) =>

@@ -21,18 +21,7 @@ describe('authorInviteStart', () => {
     describe('the user is logged in', () => {
       it.effect.prop(
         'the invite is open',
-        [
-          fc.uuid(),
-          fc.user(),
-          fc.supportedLocale(),
-          fc.openAuthorInvite(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
-        ],
+        [fc.uuid(), fc.user(), fc.supportedLocale(), fc.openAuthorInvite(), fc.prereviewOfAnyPreprint()],
         ([inviteId, user, locale, invite, prereview]) =>
           Effect.gen(function* () {
             const getAuthorInvite = vi.fn<GetAuthorInviteEnv['getAuthorInvite']>(() => TE.right(invite))
@@ -71,12 +60,7 @@ describe('authorInviteStart', () => {
             .user()
             .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
           fc.supportedLocale(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
         ],
         ([inviteId, [user, invite], locale, prereview]) =>
           Effect.gen(function* () {
@@ -113,12 +97,7 @@ describe('authorInviteStart', () => {
             .tuple(fc.user(), fc.oneof(fc.assignedAuthorInvite(), fc.completedAuthorInvite()))
             .filter(([user, invite]) => !OrcidIdEquivalence(user.orcid, invite.orcid)),
           fc.supportedLocale(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
         ],
         ([inviteId, [user, invite], locale, prereview]) =>
           Effect.gen(function* () {
@@ -149,12 +128,7 @@ describe('authorInviteStart', () => {
             .user()
             .chain(user => fc.tuple(fc.constant(user), fc.completedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
           fc.supportedLocale(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
         ],
         ([inviteId, [user, invite], locale, prereview]) =>
           Effect.gen(function* () {
@@ -186,12 +160,7 @@ describe('authorInviteStart', () => {
         fc.uuid(),
         fc.authorInvite().filter(invite => invite.status !== 'declined'),
         fc.supportedLocale(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
       ],
       ([inviteId, invite, locale, prereview]) =>
         Effect.gen(function* () {

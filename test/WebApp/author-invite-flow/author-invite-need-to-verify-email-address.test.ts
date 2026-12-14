@@ -31,12 +31,7 @@ describe('authorInviteNeedToVerifyEmailAddress', () => {
           .user()
           .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
         fc.supportedLocale(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
         fc.unverifiedContactEmailAddress(),
       ],
       ([inviteId, [user, invite], locale, prereview, contactEmailAddress]) =>
@@ -79,12 +74,7 @@ describe('authorInviteNeedToVerifyEmailAddress', () => {
           .user()
           .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
         fc.supportedLocale(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
         fc.verifiedContactEmailAddress(),
       ],
       ([inviteId, [user, invite], locale, prereview, contactEmailAddress]) =>
@@ -119,12 +109,7 @@ describe('authorInviteNeedToVerifyEmailAddress', () => {
           .user()
           .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
         fc.supportedLocale(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
       ],
       ([inviteId, [user, invite], locale, prereview]) =>
         Effect.gen(function* () {

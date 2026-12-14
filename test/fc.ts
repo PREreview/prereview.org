@@ -47,6 +47,8 @@ import * as Datasets from '../src/Domain/Datasets/index.ts'
 import * as Events from '../src/Domain/Events/Events.ts'
 import {
   AvailablePreprint,
+  NoLongerAvailablePreprint,
+  WithdrawnPreprint as PreprintReviewWithdrawnPreprint,
   Prereview,
   type PrereviewOfAnAvailablePreprint,
   hasAvailablePreprint,
@@ -1925,6 +1927,23 @@ export const prereview = ({
     })
     .map(args => new Prereview(args))
     .filter(hasAvailablePreprint)
+
+export const prereviewOfAnyPreprint = (): fc.Arbitrary<Prereview> =>
+  fc
+    .tuple(
+      prereview(),
+      fc.oneof(
+        availablePreprint(),
+        indeterminatePreprintId().map(id => new NoLongerAvailablePreprint({ id })),
+        fc
+          .record(
+            { id: preprintId(), title: fc.record({ language: languageCode(), text: html() }) },
+            { requiredKeys: ['id'] },
+          )
+          .map(args => new PreprintReviewWithdrawnPreprint(args)),
+      ),
+    )
+    .map(([review, preprint]) => new Prereview({ ...review, preprint }))
 
 export const publishedDatasetReview = ({
   author,

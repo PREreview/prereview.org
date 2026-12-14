@@ -3,7 +3,6 @@ import { format } from 'fp-ts-routing'
 import type * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import type * as TE from 'fp-ts/lib/TaskEither.js'
-import type { LanguageCode } from 'iso-639-1'
 import { P, match } from 'ts-pattern'
 import {
   type AssignedAuthorInvite,
@@ -12,7 +11,8 @@ import {
   getAuthorInvite,
   saveAuthorInvite,
 } from '../../author-invite.ts'
-import { type Html, html, plainText } from '../../html.ts'
+import type { Prereview } from '../../Domain/PreprintReviews/index.ts'
+import { html, plainText } from '../../html.ts'
 import { type SupportedLocale, translate } from '../../locales/index.ts'
 import {
   authorInviteCheckMatch,
@@ -25,13 +25,6 @@ import type { Uuid } from '../../types/Uuid.ts'
 import type { User } from '../../user.ts'
 import { havingProblemsPage, noPermissionPage, pageNotFound } from '../http-error.ts'
 import { LogInResponse, PageResponse, RedirectResponse } from '../Response/index.ts'
-
-export interface Prereview {
-  preprint: {
-    language: LanguageCode
-    title: Html
-  }
-}
 
 export interface GetPrereviewEnv {
   getPrereview: (id: number) => TE.TaskEither<'unavailable', Prereview>

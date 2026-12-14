@@ -44,12 +44,7 @@ describe('authorInvite', () => {
           ),
           fc.publicPersona(),
           fc.pseudonymPersona(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
           fc.verifiedContactEmailAddress(),
           fc.supportedLocale(),
         ],
@@ -117,12 +112,7 @@ describe('authorInvite', () => {
           ),
           fc.publicPersona(),
           fc.pseudonymPersona(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
           fc.verifiedContactEmailAddress(),
           fc.supportedLocale(),
         ],
@@ -179,12 +169,7 @@ describe('authorInvite', () => {
         fc.publicPersona(),
         fc.pseudonymPersona(),
         fc.string().filter(method => method !== 'POST'),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
         fc.verifiedContactEmailAddress(),
         fc.supportedLocale(),
       ],
@@ -241,12 +226,7 @@ describe('authorInvite', () => {
           ),
         ),
         fc.string(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.unverifiedContactEmailAddress()),
         fc.supportedLocale(),
       ],
@@ -294,12 +274,7 @@ describe('authorInvite', () => {
           ),
         ),
         fc.string().filter(method => method !== 'POST'),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
         fc.supportedLocale(),
       ],
       ([inviteId, [user, invite], method, prereview, locale]) =>

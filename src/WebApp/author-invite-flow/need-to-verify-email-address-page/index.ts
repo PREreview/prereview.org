@@ -3,11 +3,10 @@ import { format } from 'fp-ts-routing'
 import type * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import type * as TE from 'fp-ts/lib/TaskEither.js'
-import type { LanguageCode } from 'iso-639-1'
 import { P, match } from 'ts-pattern'
 import { type GetAuthorInviteEnv, getAuthorInvite } from '../../../author-invite.ts'
 import { ContactEmailAddresses } from '../../../Domain/ContactEmailAddresses/index.ts'
-import type { Html } from '../../../html.ts'
+import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import {
@@ -27,13 +26,6 @@ import {
   type StreamlinePageResponse,
 } from '../../Response/index.ts'
 import { needToVerifyEmailAddressPage } from './need-to-verify-email-address-page.ts'
-
-export interface Prereview {
-  preprint: {
-    language: LanguageCode
-    title: Html
-  }
-}
 
 export interface GetPrereviewEnv {
   getPrereview: (id: number) => TE.TaskEither<'unavailable', Prereview>

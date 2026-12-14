@@ -26,10 +26,6 @@ describe('authorInvite', () => {
           .chain(user => fc.tuple(fc.constant(user), fc.completedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
         fc.record({
           doi: fc.doi(),
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
         }),
         fc.supportedLocale(),
       ],

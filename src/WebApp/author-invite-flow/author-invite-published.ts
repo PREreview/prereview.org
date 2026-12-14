@@ -3,7 +3,6 @@ import { format } from 'fp-ts-routing'
 import type * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import type * as TE from 'fp-ts/lib/TaskEither.js'
-import type { LanguageCode } from 'iso-639-1'
 import { P, match } from 'ts-pattern'
 import { type GetAuthorInviteEnv, getAuthorInvite } from '../../author-invite.ts'
 import { type Html, html, plainText } from '../../html.ts'
@@ -23,10 +22,6 @@ import { LogInResponse, type PageResponse, RedirectResponse, StreamlinePageRespo
 
 export interface Prereview {
   doi: Doi
-  preprint: {
-    language: LanguageCode
-    title: Html
-  }
 }
 
 export interface GetPrereviewEnv {

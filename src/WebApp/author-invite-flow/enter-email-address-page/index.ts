@@ -5,13 +5,12 @@ import * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import type * as TE from 'fp-ts/lib/TaskEither.js'
 import * as D from 'io-ts/lib/Decoder.js'
-import type { LanguageCode } from 'iso-639-1'
 import { P, match } from 'ts-pattern'
 import { type AssignedAuthorInvite, type GetAuthorInviteEnv, getAuthorInvite } from '../../../author-invite.ts'
 import type { Locale } from '../../../Context.ts'
 import { ContactEmailAddresses } from '../../../Domain/ContactEmailAddresses/index.ts'
+import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
 import { getInput, invalidE, missingE } from '../../../form.ts'
-import type { Html } from '../../../html.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import {
@@ -33,13 +32,6 @@ import {
   type StreamlinePageResponse,
 } from '../../Response/index.ts'
 import { enterEmailAddressForm } from './enter-email-address-form.ts'
-
-export interface Prereview {
-  preprint: {
-    language: LanguageCode
-    title: Html
-  }
-}
 
 export interface GetPrereviewEnv {
   getPrereview: (id: number) => TE.TaskEither<'unavailable', Prereview>

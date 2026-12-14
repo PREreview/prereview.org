@@ -29,12 +29,7 @@ describe('authorInvitePersona', () => {
             .user()
             .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
           fc.supportedLocale(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
           fc.constantFrom('public', 'pseudonym'),
         ],
         ([inviteId, [user, invite], locale, prereview, persona]) =>
@@ -73,12 +68,7 @@ describe('authorInvitePersona', () => {
             .user()
             .chain(user => fc.tuple(fc.constant(user), fc.assignedAuthorInvite({ orcid: fc.constant(user.orcid) }))),
           fc.supportedLocale(),
-          fc.record({
-            preprint: fc.record({
-              language: fc.languageCode(),
-              title: fc.html(),
-            }),
-          }),
+          fc.prereviewOfAnyPreprint(),
           fc.constantFrom('public', 'pseudonym'),
         ],
         ([inviteId, [user, invite], locale, prereview, persona]) =>
@@ -117,12 +107,7 @@ describe('authorInvitePersona', () => {
         fc.pseudonymPersona(),
         fc.supportedLocale(),
         fc.anything(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
       ],
       ([inviteId, [user, invite], publicPersona, pseudonymPersona, locale, body, prereview]) =>
         Effect.gen(function* () {
@@ -168,12 +153,7 @@ describe('authorInvitePersona', () => {
         fc.supportedLocale(),
         fc.string().filter(method => method !== 'POST'),
         fc.anything(),
-        fc.record({
-          preprint: fc.record({
-            language: fc.languageCode(),
-            title: fc.html(),
-          }),
-        }),
+        fc.prereviewOfAnyPreprint(),
       ],
       ([inviteId, [user, invite], publicPersona, pseudonymPersona, locale, method, body, prereview]) =>
         Effect.gen(function* () {

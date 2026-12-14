@@ -1,5 +1,4 @@
 import * as TE from 'fp-ts/lib/TaskEither.js'
-import { html } from '../../src/html.ts'
 import { DefaultLocale } from '../../src/locales/index.ts'
 import { Doi } from '../../src/types/Doi.ts'
 import { OrcidId } from '../../src/types/OrcidId.ts'
@@ -19,10 +18,6 @@ test('content looks right', async ({ showPage }) => {
     getPrereview: () =>
       TE.right({
         doi: Doi('10.5072/zenodo.1061864'),
-        preprint: {
-          title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
-          language: 'en',
-        },
       }),
   })()
 

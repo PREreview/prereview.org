@@ -3,7 +3,6 @@ import { format } from 'fp-ts-routing'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import type * as TE from 'fp-ts/lib/TaskEither.js'
-import type { LanguageCode } from 'iso-639-1'
 import { P, match } from 'ts-pattern'
 import {
   type AssignedAuthorInvite,
@@ -13,8 +12,8 @@ import {
   saveAuthorInvite,
 } from '../../../author-invite.ts'
 import { ContactEmailAddresses } from '../../../Domain/ContactEmailAddresses/index.ts'
+import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
-import type { Html } from '../../../html.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import {
@@ -36,13 +35,6 @@ import {
 } from '../../Response/index.ts'
 import { checkPage } from './check-page.ts'
 import { failureMessage } from './failure-message.ts'
-
-export interface Prereview {
-  preprint: {
-    language: LanguageCode
-    title: Html
-  }
-}
 
 export interface AddAuthorToPrereviewEnv {
   addAuthorToPrereview: (
