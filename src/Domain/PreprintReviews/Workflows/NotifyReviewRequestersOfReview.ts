@@ -1,4 +1,4 @@
-import { Array, Boolean, Effect, Option, pipe } from 'effect'
+import { Array, Boolean, Effect, Match, Option, pipe, UndefinedOr } from 'effect'
 import { Email } from '../../../ExternalInteractions/index.ts'
 import { Temporal } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
@@ -6,14 +6,29 @@ import * as Prereviewers from '../../Prereviewers/index.ts'
 import { ReviewRequests } from '../../ReviewRequests/index.ts'
 import * as Errors from '../Errors.ts'
 import * as PreprintReviews from '../PreprintReviews.ts'
-import { requireAvailablePreprint } from '../Prereview.ts'
 
 export const NotifyReviewRequestersOfReview = Effect.fn('PreprintReviews.notifyReviewRequestersOfReview')(
   function* (reviewId: number) {
-    const prereview = yield* Effect.flatMap(PreprintReviews.getPreprintReview(reviewId), requireAvailablePreprint)
+    const prereview = yield* PreprintReviews.getPreprintReview(reviewId)
+
+    const preprint = Match.valueTags(prereview.preprint, {
+      AvailablePreprint: preprint =>
+        Option.some(Preprints.PreprintTitle({ id: preprint.id, language: preprint.language, title: preprint.title })),
+      NoLongerAvailablePreprint: () => Option.none(),
+      WithdrawnPreprint: preprint =>
+        UndefinedOr.match(preprint.title, {
+          onUndefined: () => Option.none(),
+          onDefined: title =>
+            Option.some(Preprints.PreprintTitle({ id: preprint.id, language: title.language, title: title.text })),
+        }),
+    })
+
+    if (Option.isNone(preprint)) {
+      return
+    }
 
     const requestersNeedingNotification = yield* pipe(
-      ReviewRequests.listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications(prereview.preprint.id),
+      ReviewRequests.listPrereviewersWhoRequestedReviewsOfAPreprintAndHaveOptedInToNotifications(preprint.value.id),
       Effect.andThen(
         Effect.filter(
           requester =>
@@ -39,11 +54,7 @@ export const NotifyReviewRequestersOfReview = Effect.fn('PreprintReviews.notifyR
           review: {
             author: Option.some(Array.headNonEmpty(prereview.authors.named).name),
             id: prereview.id,
-            preprint: Preprints.PreprintTitle({
-              id: prereview.preprint.id,
-              language: prereview.preprint.language,
-              title: prereview.preprint.title,
-            }),
+            preprint: preprint.value,
           },
         })
 
