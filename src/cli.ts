@@ -87,28 +87,34 @@ pipe(
         pipe(
           Crossref.layer,
           Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
-          Layer.provide(CachingHttpClient.layer('1 day', '10 seconds')),
+          Layer.provide(CachingHttpClient.layer({ timeToStale: '1 day', requestTimeout: '10 seconds' })),
           Layer.provide(Crossref.layerRateLimitedHttpClient),
         ),
         pipe(
           Datacite.layer,
           Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
-          Layer.provide(CachingHttpClient.layer('1 day', '10 seconds', '1 hour')),
+          Layer.provide(
+            CachingHttpClient.layer({
+              timeToStale: '1 day',
+              requestTimeout: '10 seconds',
+              timeToStaleWhenNotFound: '1 hour',
+            }),
+          ),
           Layer.provide(Datacite.layerRateLimitedHttpClient),
         ),
-        Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer('1 day')),
+        Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
         pipe(
           OpenAlex.layer,
-          Layer.provide(CachingHttpClient.layer('10 minutes')),
+          Layer.provide(CachingHttpClient.layer({ timeToStale: '10 minutes' })),
           Layer.provide(OpenAlex.layerRateLimitedHttpClient),
         ),
         pipe(
           Orcid.layer,
           Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
-          Layer.provide(CachingHttpClient.layer('1 day', '10 seconds')),
+          Layer.provide(CachingHttpClient.layer({ timeToStale: '1 day', requestTimeout: '10 seconds' })),
           Layer.provide(Orcid.layerRateLimitedHttpClient),
         ),
-        Layer.provide(Philsci.layer, CachingHttpClient.layer('1 day')),
+        Layer.provide(Philsci.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
         OpenRouterClient.layerConfig({ apiKey: Config.Redacted('OPENROUTER_API_KEY') }),
       ]),
       Layer.provide([

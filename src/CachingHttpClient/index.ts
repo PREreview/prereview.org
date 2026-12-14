@@ -42,12 +42,12 @@ export class RevalidationQueue extends Context.Service<
 const isNotFound = (response: HttpClientResponse.HttpClientResponse) =>
   response.status === StatusCodes.NotFound || response.status === StatusCodes.Gone
 
-export const CachingHttpClient: (
-  timeToStale: Duration.Input,
-  requestTimeout?: Duration.Input,
-  timeToStaleWhenNotFound?: Duration.Input,
-) => Effect.Effect<HttpClient.HttpClient, never, HttpCache.HttpCache | HttpClient.HttpClient | RevalidationQueue> =
-  Effect.fnUntraced(function* (timeToStale, requestTimeout = '2 seconds', timeToStaleWhenNotFound) {
+export const CachingHttpClient: (options: {
+  readonly timeToStale: Duration.Input
+  readonly requestTimeout?: Duration.Input
+  readonly timeToStaleWhenNotFound?: Duration.Input
+}) => Effect.Effect<HttpClient.HttpClient, never, HttpCache.HttpCache | HttpClient.HttpClient | RevalidationQueue> =
+  Effect.fnUntraced(function* ({ timeToStale, requestTimeout = '2 seconds', timeToStaleWhenNotFound }) {
     const httpClient = yield* HttpClient.HttpClient
     const cache = yield* HttpCache.HttpCache
     const revalidationQueue = yield* RevalidationQueue

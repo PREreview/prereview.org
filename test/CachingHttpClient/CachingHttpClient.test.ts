@@ -45,7 +45,7 @@ describe('there is no cache entry', () => {
         Effect.gen(function* () {
           const cache = new Map()
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
             Effect.provide(_.layerInMemory(cache)),
           )
@@ -69,7 +69,7 @@ describe('there is no cache entry', () => {
       ([response, timeToStale]) =>
         Effect.gen(function* () {
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
             Effect.provide(
               Layer.mock(_.HttpCache, {
@@ -98,7 +98,7 @@ describe('there is no cache entry', () => {
         Effect.gen(function* () {
           const cache = new Map()
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, stubbedClient(response, '1 second')),
             Effect.provide(_.layerInMemory(cache)),
           )
@@ -118,7 +118,7 @@ describe('there is no cache entry', () => {
       ([response, error, timeToStale]) =>
         Effect.gen(function* () {
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
             Effect.provideService(_.HttpCache, {
               get: () => Effect.succeedNone,
@@ -147,7 +147,7 @@ describe('there is no cache entry', () => {
         Effect.gen(function* () {
           const cache = new Map()
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale, undefined, timeToStaleWhenNotFound),
+            _.CachingHttpClient({ timeToStale, timeToStaleWhenNotFound }),
             Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
             Effect.provide(_.layerInMemory(cache)),
           )
@@ -172,7 +172,7 @@ describe('there is no cache entry', () => {
         Effect.gen(function* () {
           const cache = new Map()
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
             Effect.provide(_.layerInMemory(cache)),
           )
@@ -193,7 +193,7 @@ describe('there is no cache entry', () => {
         Effect.gen(function* () {
           const cache = new Map()
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, stubbedClient(response, '3 seconds')),
             Effect.provide(_.layerInMemory(cache)),
           )
@@ -218,7 +218,7 @@ describe('there is no cache entry', () => {
         Effect.gen(function* () {
           const cache = new Map()
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, stubbedFailingClient(error)),
             Effect.provide(_.layerInMemory(cache)),
           )
@@ -240,7 +240,7 @@ describe('there is no cache entry', () => {
         Effect.gen(function* () {
           const cache = new Map()
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
             Effect.provide(_.layerInMemory(cache)),
           )
@@ -272,7 +272,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
     Effect.gen(function* () {
       cache = new Map()
       const clientToPopulateCache = yield* pipe(
-        _.CachingHttpClient(timeToStale),
+        _.CachingHttpClient({ timeToStale }),
         Effect.provideService(HttpClient.HttpClient, stubbedClient(originalResponse)),
         Effect.provide(_.layerInMemory(cache)),
       )
@@ -285,7 +285,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
     it.effect('the cached response is returned without making any requests', () =>
       Effect.gen(function* () {
         const client = yield* pipe(
-          _.CachingHttpClient(timeToStale),
+          _.CachingHttpClient({ timeToStale }),
           Effect.provideService(HttpClient.HttpClient, shouldNotBeCalledHttpClient),
           Effect.provide(_.layerInMemory(cache)),
         )
@@ -305,7 +305,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
       ([request]) =>
         Effect.gen(function* () {
           const client = yield* pipe(
-            _.CachingHttpClient(timeToStale),
+            _.CachingHttpClient({ timeToStale }),
             Effect.provideService(HttpClient.HttpClient, shouldNotBeCalledHttpClient),
             Effect.provide(_.layerInMemory(cache)),
           )
@@ -333,7 +333,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
               )
 
               const client = yield* pipe(
-                _.CachingHttpClient(timeToStale),
+                _.CachingHttpClient({ timeToStale }),
                 Effect.provideService(HttpClient.HttpClient, stubbedClient(newResponse)),
                 Effect.provide(_.layerInMemory(cache)),
               )
@@ -367,7 +367,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
               )
 
               const client = yield* pipe(
-                _.CachingHttpClient(timeToStale),
+                _.CachingHttpClient({ timeToStale }),
                 Effect.provideService(HttpClient.HttpClient, stubbedClient(newResponse)),
                 Effect.provide(_.layerInMemory(cache)),
               )
@@ -403,7 +403,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
             )
 
             const client = yield* pipe(
-              _.CachingHttpClient(timeToStale, undefined, '1 hour'),
+              _.CachingHttpClient({ timeToStale, timeToStaleWhenNotFound: '1 hour' }),
               Effect.provideService(HttpClient.HttpClient, stubbedClient(notFoundResponse)),
               Effect.provide(_.layerInMemory(cache)),
             )
@@ -413,7 +413,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
             yield* TestClock.adjust('1 seconds')
 
             const clientWithoutRequests = yield* pipe(
-              _.CachingHttpClient(timeToStale, undefined, '1 hour'),
+              _.CachingHttpClient({ timeToStale, timeToStaleWhenNotFound: '1 hour' }),
               Effect.provideService(HttpClient.HttpClient, shouldNotBeCalledHttpClient),
               Effect.provide(_.layerInMemory(cache)),
             )
@@ -447,7 +447,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
               )
 
               const client = yield* pipe(
-                _.CachingHttpClient(timeToStale),
+                _.CachingHttpClient({ timeToStale }),
                 Effect.provideService(HttpClient.HttpClient, stubbedClient(newResponse)),
                 Effect.provide(_.layerInMemory(cache)),
               )
@@ -488,7 +488,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
               )
 
               const client = yield* pipe(
-                _.CachingHttpClient(timeToStale),
+                _.CachingHttpClient({ timeToStale }),
                 Effect.provideService(HttpClient.HttpClient, stubbedClient(newResponse)),
                 Effect.provide(_.layerInMemory(cache)),
               )
@@ -521,7 +521,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
               )
 
               const client = yield* pipe(
-                _.CachingHttpClient(timeToStale),
+                _.CachingHttpClient({ timeToStale }),
                 Effect.provideService(HttpClient.HttpClient, stubbedFailingClient(error)),
                 Effect.provide(_.layerInMemory(cache)),
               )
@@ -559,7 +559,7 @@ describe('there is a cache entry', { concurrent: false }, () => {
               )
 
               const client = yield* pipe(
-                _.CachingHttpClient(timeToStale),
+                _.CachingHttpClient({ timeToStale }),
                 Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
                 Effect.provide(_.layerInMemory(cache)),
               )
@@ -596,7 +596,7 @@ describe('there is a cached not-found response', { concurrent: false }, () => {
     Effect.gen(function* () {
       cache = new Map()
       const clientToPopulateCache = yield* pipe(
-        _.CachingHttpClient(timeToStale, undefined, timeToStaleWhenNotFound),
+        _.CachingHttpClient({ timeToStale, timeToStaleWhenNotFound }),
         Effect.provideService(HttpClient.HttpClient, stubbedClient(notFoundResponse)),
         Effect.provide(_.layerInMemory(cache)),
       )
@@ -608,7 +608,7 @@ describe('there is a cached not-found response', { concurrent: false }, () => {
   it.effect('when fresh, it is returned without making any requests', () =>
     Effect.gen(function* () {
       const client = yield* pipe(
-        _.CachingHttpClient(timeToStale, undefined, timeToStaleWhenNotFound),
+        _.CachingHttpClient({ timeToStale, timeToStaleWhenNotFound }),
         Effect.provideService(HttpClient.HttpClient, shouldNotBeCalledHttpClient),
         Effect.provide(_.layerInMemory(cache)),
       )
@@ -622,7 +622,7 @@ describe('there is a cached not-found response', { concurrent: false }, () => {
   it.effect('when stale, it makes the request straight away', () =>
     Effect.gen(function* () {
       const client = yield* pipe(
-        _.CachingHttpClient(timeToStale, undefined, timeToStaleWhenNotFound),
+        _.CachingHttpClient({ timeToStale, timeToStaleWhenNotFound }),
         Effect.provideService(HttpClient.HttpClient, stubbedClient(newResponse)),
         Effect.provide(_.layerInMemory(cache)),
       )
@@ -642,7 +642,7 @@ describe('getting from the cache fails', () => {
     ([response, timeToStale, error]) =>
       Effect.gen(function* () {
         const client = yield* pipe(
-          _.CachingHttpClient(timeToStale),
+          _.CachingHttpClient({ timeToStale }),
           Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
           Effect.provide(
             Layer.mock(_.HttpCache, {
@@ -672,7 +672,7 @@ describe('getting from the cache fails', () => {
         })
 
         const client = yield* pipe(
-          _.CachingHttpClient('1 day'),
+          _.CachingHttpClient({ timeToStale: '1 day' }),
           Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
           Effect.provide(
             Layer.mock(_.HttpCache, {
@@ -711,7 +711,7 @@ describe('with a no-store GET request', () => {
     ([response, timeToStale]) =>
       Effect.gen(function* () {
         const client = yield* pipe(
-          _.CachingHttpClient(timeToStale),
+          _.CachingHttpClient({ timeToStale }),
           Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
           Effect.provide(Layer.mock(_.HttpCache, {})),
         )
@@ -735,7 +735,7 @@ describe('with a non-GET request', () => {
     ([response, timeToStale]) =>
       Effect.gen(function* () {
         const client = yield* pipe(
-          _.CachingHttpClient(timeToStale),
+          _.CachingHttpClient({ timeToStale }),
           Effect.provideService(HttpClient.HttpClient, stubbedClient(response)),
           Effect.provide(Layer.mock(_.HttpCache, {})),
         )

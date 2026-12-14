@@ -41,7 +41,7 @@ export const layer = Layer.effect(
 
     return pipe({ fetch, ...loggerEnv }, collapseRequests()).fetch
   }),
-).pipe(Layer.provide(CachingHttpClient.layer('10 seconds', '30 seconds')))
+).pipe(Layer.provide(CachingHttpClient.layer({ timeToStale: '10 seconds', requestTimeout: '30 seconds' })))
 
 const convertRequest: (
   input: string | URL | globalThis.Request,
