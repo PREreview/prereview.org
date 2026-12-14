@@ -1,0 +1,700 @@
+{
+  "id": "0006365e-a568-4f86-b447-3e8ebc8d03e9",
+  "uuid": "0006365e-a568-4f86-b447-3e8ebc8d03e9",
+  "name": "Workplace bullying-related trauma symptoms in emergency and critical care nurses",
+  "handle": "20.500.14279/19469",
+  "metadata": {
+    "cris.country": [
+      {
+        "value": "Cyprus",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.lastimport.scopus": [
+      {
+        "value": "2026-12-13T00:41:07Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.lastimport.wos": [
+      {
+        "value": "2026-09-19T02:40:13Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.peerreviewed": [
+      {
+        "value": "Peer Reviewed",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.department": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": null,
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0
+      },
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 2
+      },
+      {
+        "value": "Cyprus University of Technology",
+        "language": null,
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 3
+      }
+    ],
+    "cris.virtual.departmentOfAuthor": [
+      {
+        "value": "Department of Nursing",
+        "language": "en_US",
+        "authority": "39997822-dd06-4f39-92b8-c3b246802dff",
+        "confidence": 600,
+        "place": 0
+      },
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "Department of Nursing",
+        "language": "en_US",
+        "authority": "39997822-dd06-4f39-92b8-c3b246802dff",
+        "confidence": 600,
+        "place": 2
+      },
+      {
+        "value": "Department of Nursing",
+        "language": "en_US",
+        "authority": "39997822-dd06-4f39-92b8-c3b246802dff",
+        "confidence": 600,
+        "place": 3
+      }
+    ],
+    "cris.virtual.facultyOfAuthor": [
+      {
+        "value": "Faculty of Health Sciences",
+        "language": "en_US",
+        "authority": "0cf66eb3-343e-4bdf-a05d-8564f5c8aeb4",
+        "confidence": 600,
+        "place": 0
+      },
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "Faculty of Health Sciences",
+        "language": "en_US",
+        "authority": "0cf66eb3-343e-4bdf-a05d-8564f5c8aeb4",
+        "confidence": 600,
+        "place": 2
+      },
+      {
+        "value": "Faculty of Health Sciences",
+        "language": "en_US",
+        "authority": "0cf66eb3-343e-4bdf-a05d-8564f5c8aeb4",
+        "confidence": 600,
+        "place": 3
+      }
+    ],
+    "cris.virtual.issn": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.journalance": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.orcid": [
+      {
+        "value": "0000-0003-2708-1851",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      },
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "0000-0002-7439-1492",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 2
+      },
+      {
+        "value": "0000-0001-7730-940X",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 3
+      }
+    ],
+    "cris.virtual.publisher": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.department": [
+      {
+        "value": "0e810deb-301e-4e36-bbdd-fbe745a6650d",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      },
+      {
+        "value": "301b9651-21c1-4a62-b2cb-879b6720cea7",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "d9d715a9-7420-4ccf-9973-65237fe0808d",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 2
+      },
+      {
+        "value": "0e77e78e-5d88-4f01-9d5e-ca01f32a04ef",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 3
+      }
+    ],
+    "cris.virtualsource.departmentOfAuthor": [
+      {
+        "value": "0e810deb-301e-4e36-bbdd-fbe745a6650d",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      },
+      {
+        "value": "301b9651-21c1-4a62-b2cb-879b6720cea7",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "d9d715a9-7420-4ccf-9973-65237fe0808d",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 2
+      },
+      {
+        "value": "0e77e78e-5d88-4f01-9d5e-ca01f32a04ef",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 3
+      }
+    ],
+    "cris.virtualsource.facultyOfAuthor": [
+      {
+        "value": "0e810deb-301e-4e36-bbdd-fbe745a6650d",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      },
+      {
+        "value": "301b9651-21c1-4a62-b2cb-879b6720cea7",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "d9d715a9-7420-4ccf-9973-65237fe0808d",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 2
+      },
+      {
+        "value": "0e77e78e-5d88-4f01-9d5e-ca01f32a04ef",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 3
+      }
+    ],
+    "cris.virtualsource.issn": [
+      {
+        "value": "499980c6-1f81-4e91-ab39-c2f169d04cd6",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.journalance": [
+      {
+        "value": "499980c6-1f81-4e91-ab39-c2f169d04cd6",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.orcid": [
+      {
+        "value": "0e810deb-301e-4e36-bbdd-fbe745a6650d",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      },
+      {
+        "value": "301b9651-21c1-4a62-b2cb-879b6720cea7",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "d9d715a9-7420-4ccf-9973-65237fe0808d",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 2
+      },
+      {
+        "value": "0e77e78e-5d88-4f01-9d5e-ca01f32a04ef",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 3
+      }
+    ],
+    "cris.virtualsource.publisher": [
+      {
+        "value": "499980c6-1f81-4e91-ab39-c2f169d04cd6",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cut.accademicyear": [
+      {
+        "value": "2020-2021",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cut.collaboration": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": "en_US",
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0
+      },
+      {
+        "value": "University of Alberta",
+        "language": "en_US",
+        "authority": "823e1579-1ce3-477c-9c14-1e64d6300878",
+        "confidence": 600,
+        "place": 1
+      }
+    ],
+    "cut.subject.category": [
+      {
+        "value": "Health Sciences",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cut.subject.field": [
+      {
+        "value": "Medical and Health Sciences",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "datacite.rights": [
+      {
+        "value": "metadata.only",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.contributor.author": [
+      {
+        "value": "Aristidou, Loukia",
+        "language": null,
+        "authority": "301b9651-21c1-4a62-b2cb-879b6720cea7",
+        "confidence": 600,
+        "place": 0
+      },
+      {
+        "value": "Mpouzika, Meropi",
+        "language": null,
+        "authority": "0e77e78e-5d88-4f01-9d5e-ca01f32a04ef",
+        "confidence": 600,
+        "place": 1
+      },
+      {
+        "value": "Papathanassoglou, Elizabeth",
+        "language": null,
+        "authority": "d9d715a9-7420-4ccf-9973-65237fe0808d",
+        "confidence": 600,
+        "place": 2
+      },
+      {
+        "value": "Karanikola, Maria",
+        "language": null,
+        "authority": "0e810deb-301e-4e36-bbdd-fbe745a6650d",
+        "confidence": 600,
+        "place": 3
+      }
+    ],
+    "dc.date.accessioned": [
+      {
+        "value": "2020-11-25T09:07:17Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.date.available": [
+      {
+        "value": "2020-11-25T09:07:17Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.date.issued": [
+      {
+        "value": "2020",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.description.note": [
+      {
+        "value": "Presented at World Congress of Intensive Care, 14-18October 2019, Melbourne, Australia",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.format": [
+      {
+        "value": "pdf",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.identifier.citation": [
+      {
+        "value": "Australian Critical Care, vol. 33, suppl. 1, p. S41",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.identifier.doi": [
+      {
+        "value": "10.1016/j.aucc.2020.04.131",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.identifier.issn": [
+      {
+        "value": "10367314",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.identifier.uri": [
+      {
+        "value": "https://hdl.handle.net/20.500.14279/19469",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.language.iso": [
+      {
+        "value": "en",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.relation.ispartof": [
+      {
+        "value": "Australian Critical Care",
+        "language": "en_US",
+        "authority": "499980c6-1f81-4e91-ab39-c2f169d04cd6",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "dc.rights": [
+      {
+        "value": "© Elsevier",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      },
+      {
+        "value": "Attribution-NonCommercial-NoDerivatives 4.0 International",
+        "language": "*",
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      }
+    ],
+    "dc.rights.license": [
+      {
+        "value": "Subscription",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.rights.uri": [
+      {
+        "value": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "language": "*",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.subject": [
+      {
+        "value": "Bullying",
+        "language": "en_US",
+        "authority": null,
+        "confidence": 600,
+        "place": 0
+      },
+      {
+        "value": "Work satisfaction",
+        "language": "en_US",
+        "authority": null,
+        "confidence": 600,
+        "place": 1
+      },
+      {
+        "value": "Emotional exhaustion",
+        "language": "en_US",
+        "authority": null,
+        "confidence": 600,
+        "place": 2
+      },
+      {
+        "value": "Traumatic stress symptoms",
+        "language": "en_US",
+        "authority": null,
+        "confidence": 600,
+        "place": 3
+      }
+    ],
+    "dc.title": [
+      {
+        "value": "Workplace bullying-related trauma symptoms in emergency and critical care nurses",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.type": [
+      {
+        "value": "Article",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dspace.entity.type": [
+      {
+        "value": "Publication",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "local.oa.color": [
+      {
+        "value": "green",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "oaire.citation.endPage": [
+      {
+        "value": "S41",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "oaire.citation.issue": [
+      {
+        "value": "suppl. 1",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "oaire.citation.startPage": [
+      {
+        "value": "S41",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "oaire.citation.volume": [
+      {
+        "value": "33",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ]
+  },
+  "inArchive": true,
+  "discoverable": true,
+  "withdrawn": false,
+  "lastModified": "2026-12-13T00:41:07.542+00:00",
+  "entityType": "Publication",
+  "type": "item",
+  "uniqueType": "core.item",
+  "_links": {
+    "accessStatus": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/accessStatus"
+    },
+    "bundles": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/bundles"
+    },
+    "identifiers": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/identifiers"
+    },
+    "mappedCollections": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/mappedCollections"
+    },
+    "owningCollection": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/owningCollection"
+    },
+    "relationships": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/relationships"
+    },
+    "version": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/version"
+    },
+    "templateItemOf": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/templateItemOf"
+    },
+    "thumbnail": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/thumbnail"
+    },
+    "metrics": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/metrics"
+    },
+    "submitter": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9/submitter"
+    },
+    "self": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/0006365e-a568-4f86-b447-3e8ebc8d03e9"
+    }
+  }
+}

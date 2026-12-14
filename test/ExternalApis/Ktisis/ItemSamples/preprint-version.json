@@ -1,0 +1,277 @@
+{
+  "id": "6df0a2ed-02e7-477f-b2de-507c83b74d73",
+  "uuid": "6df0a2ed-02e7-477f-b2de-507c83b74d73",
+  "name": "Revised version after PCI review of COAR submit 6",
+  "handle": "20.500.14279/92388.2",
+  "metadata": {
+    "coar.notify.endorsedBy": [
+      {
+        "value": "https://doi.org/10.24072/pci.compstat.100919",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.country": [
+      {
+        "value": "CY",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.department": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": "en_US",
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "cris.virtual.departmentOfAuthor": [
+      {
+        "value": "Library and Information Services",
+        "language": "en_US",
+        "authority": "149b56fb-12a7-4efd-95da-9d31ff66be78",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "cris.virtual.facultyOfAuthor": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.orcid": [
+      {
+        "value": "0000-0002-4466-7910",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.department": [
+      {
+        "value": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.departmentOfAuthor": [
+      {
+        "value": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.facultyOfAuthor": [
+      {
+        "value": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.orcid": [
+      {
+        "value": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cut.collaboration": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": null,
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "cut.subject.field": [
+      {
+        "value": "Agricultural Sciences",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.contributor.author": [
+      {
+        "value": "Zervas, Marios",
+        "language": null,
+        "authority": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "dc.date.accessioned": [
+      {
+        "value": "2026-11-18T15:48:58Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.date.available": [
+      {
+        "value": "2026-11-18T13:00:08Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.date.issued": [
+      {
+        "value": "2026",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.description.abstract": [
+      {
+        "value": "Coar notify test 6 – resubmit",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.identifier.uri": [
+      {
+        "value": "https://hdl.handle.net/20.500.14279/92388.2",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.rights.uri": [
+      {
+        "value": "http://creativecommons.org/licenses/by/4.0/",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.title": [
+      {
+        "value": "Revised version after PCI review of COAR submit 6",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ],
+    "dc.type": [
+      {
+        "value": "preprint",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dspace.entity.type": [
+      {
+        "value": "Publication",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dspace.workflow.startDateTime": [
+      {
+        "value": "2026-11-18T12:58:02.528Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      },
+      {
+        "value": "2026-11-18T15:46:28.564Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      }
+    ],
+    "oairecerif.author.affiliation": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": null,
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0
+      }
+    ]
+  },
+  "inArchive": true,
+  "discoverable": true,
+  "withdrawn": false,
+  "lastModified": "2026-11-30T18:04:33.189+00:00",
+  "entityType": "Publication",
+  "type": "item",
+  "uniqueType": "core.item",
+  "_links": {
+    "accessStatus": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/accessStatus"
+    },
+    "bundles": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/bundles"
+    },
+    "identifiers": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/identifiers"
+    },
+    "mappedCollections": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/mappedCollections"
+    },
+    "owningCollection": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/owningCollection"
+    },
+    "relationships": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/relationships"
+    },
+    "version": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/version"
+    },
+    "templateItemOf": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/templateItemOf"
+    },
+    "thumbnail": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/thumbnail"
+    },
+    "metrics": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/metrics"
+    },
+    "submitter": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73/submitter"
+    },
+    "self": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/6df0a2ed-02e7-477f-b2de-507c83b74d73"
+    }
+  }
+}

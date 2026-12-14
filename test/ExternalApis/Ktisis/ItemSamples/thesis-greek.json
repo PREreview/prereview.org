@@ -1,0 +1,344 @@
+{
+  "id": "8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60",
+  "uuid": "8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60",
+  "name": "Η σημαντικότητα των υλικών στην παραγωγή ταινιών animation",
+  "handle": "20.500.14279/12821",
+  "metadata": {
+    "cris.virtual.department": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.departmentOfAuthor": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.facultyOfAuthor": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.orcid": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.department": [
+      {
+        "value": "f1dd94bf-10c7-46ce-8c47-536a44fa8565",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.departmentOfAuthor": [
+      {
+        "value": "f1dd94bf-10c7-46ce-8c47-536a44fa8565",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.facultyOfAuthor": [
+      {
+        "value": "f1dd94bf-10c7-46ce-8c47-536a44fa8565",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.orcid": [
+      {
+        "value": "f1dd94bf-10c7-46ce-8c47-536a44fa8565",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cut.accademicyear": [
+      {
+        "value": "2015-2016",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cut.collaboration": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": "en_US",
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "cut.thesis.org": [
+      {
+        "value": "Faculty of Fine and Applied Arts",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cut.thesis.status": [
+      {
+        "value": "Completed",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "datacite.rights": [
+      {
+        "value": "open.access",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.contributor.advisor": [
+      {
+        "value": "Σύννος, Νίκος",
+        "language": null,
+        "authority": "c6d20aa0-0e4e-4d80-bc75-cec745d994ac",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "dc.contributor.author": [
+      {
+        "value": "Νικολάου, Γεωργία",
+        "language": null,
+        "authority": "f1dd94bf-10c7-46ce-8c47-536a44fa8565",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "dc.date.accessioned": [
+      {
+        "value": "2018-09-21T10:33:40Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.date.available": [
+      {
+        "value": "2018-09-21T10:33:40Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.date.issued": [
+      {
+        "value": "2016",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.description.abstract": [
+      {
+        "value": "Σήμερα, η πιο γνωστή τεχνική animation είναι το τρισδιάστατο ψηφιακό που παράγεται στον\r\nυπολογιστή, αφού αυτό προωθείται από τον κινηματογράφο και με γρήγορους ρυθμούς\r\nεισέρχεται και στην τηλεόραση. Το δισδιάστατο, παραδοσιακό, σχεδιαστικό animation\r\nεξακολουθεί να μαγεύει το κοινό, αλλά ενδεχομένως κάποτε να υποβαθμίζεται με την\r\nανάπτυξη της τεχνολογίας. Άλλη μια τεχνική του animation, που πιθανώς να χάνεται, είναι το\r\nstop-motion animation. Είναι η πιο ιδιόρρυθμη και πειραματική πλευρά του animation και\r\nσυνήθως λιγότερο δημοφιλής. Ίσως όμως να αξίζει να δοκιμαστούν και άλλες, εναλλακτικές,\r\nδημιουργικές μέθοδοι με την χρήση διαφορετικών υλικών για την παραγωγή animation στο\r\nσχεδιαστικό αλλά και στο stop-motion.\r\nΣτο πρώτο μέρος της παρούσας εργασίας παρουσιάζονται τρεις τεχνικές του animation και\r\nεξηγείται η σημαντικότητά του ως μέσο παρουσίασης του φανταστικού. Ένα μεγάλο τμήμα\r\nείναι αφιερωμένο εξολοκλήρου στη τεχνική καρέ-καρέ και στα πιο διαδεδομένα υλικά που\r\nχρησιμοποιούνται με αυτή τη μέθοδο animation. Επιπρόσθετα, γίνονται αναφορές σε κάποιες\r\nεπιτυχημένες ταινίες που αξιοποιούσαν αυτή την τεχνική.\r\nΣτο δεύτερο μέρος δημιουργήθηκε μια σειρά από εννιά πειραματικές σκηνές animation, οι\r\nοποίες έχουν το ίδιο σενάριο, σκηνικό, χαρακτήρα, οπτική γωνία και κίνηση. Αυτές οι\r\nσκηνές παράχθηκαν από μια γκάμα υλικών, διαφορετικά την κάθε φορά και με τεχνικές\r\nσχεδιαστικού, τρισδιάστατου ψηφιακού και stop-motion animation. Οι εννέα αυτές σκηνές\r\nπαρουσιάζονται υπό την μορφή ταινίας μικρού μήκους.\r\nΑκολούθως διεξάχθηκαν συνεντεύξεις με άτομα με εμπειρία στο χώρο του animation για να\r\nμπορέσουν να αξιολογηθούν τα διαφορετικά υλικά και έτσι να αναδειχθεί η σημαντικότητα\r\nτους. Τα αποτελέσματα αναδεικνύουν τη σημαντικότητα κατανόησης των τεχνικών και\r\nαισθητικών δυνατοτήτων του κάθε υλικού ούτως ώστε να μπορεί να βρεθεί η καταλληλότερη\r\nεφαρμογή του.",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.description.note": [
+      {
+        "value": "Today, the most common technique of animation is three-dimensional and computer\r\ngenerated, since that is forwarded from the film industry and is rapidly inserted into\r\ntelevision. Two-dimensional, traditional, hand-drawn animation still enchants the audience,\r\nbut perhaps sometimes it gets degraded with the advancement of technology. One other\r\ntechnique of animation, that is probably fading, is stop-motion animation. It is the most\r\nquirky and experimental aspect of animation and usually less popular. Maybe, it is worth\r\ntrying other, alternative, creative methods with the usage of different materials for the\r\nproduction of animation in hand-drawn and stop-motion as well.\r\nFor the first part of the present project these three animation techniques are presented and\r\ntheir importance as a medium of depicting fantasy is explained. A large portion is dedicated\r\nentirely on stop-motion and the most common materials used with this animation method.\r\nFurthermore, several successful films, which utilise this technique, are referenced.\r\nFor the second part a series of nine experimental animation scenes were created, which have\r\nthe same script, set, character, viewpoint and movement. These scenes were produced from a\r\nvariety of materials, different each time and with hand drawn, digital three-dimensional and\r\nstop-motion animation techniques. These nine scenes are presented in the form of a short\r\nfilm.\r\nSubsequently, interviews with people with animation experience were conducted in order to\r\nevaluate the different materials and thus their importance emerged. The results showcase the\r\nimportance of understanding the technical and aesthetic possibilities of each material so that\r\nits most appropriate application is found.",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.format": [
+      {
+        "value": "pdf",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.identifier.uri": [
+      {
+        "value": "https://hdl.handle.net/20.500.14279/12821",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.language.iso": [
+      {
+        "value": "el",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.publisher": [
+      {
+        "value": "Τμήμα Πολυμέσων και Γραφικών Τεχνών, Σχολή Καλών και Εφαρμοσμένων Τεχνών, Τεχνολογικό Πανεπιστήμιο Κύπρου",
+        "language": "en_US",
+        "authority": "49bc4c45-0d1d-49c9-9977-3fbb862d7206",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "dc.relation.dept": [
+      {
+        "value": "Department of Multimedia and Graphic Arts",
+        "language": "en_US",
+        "authority": "77a5f811-8ee6-4138-ac6d-fc9f334e8064",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "dc.rights": [
+      {
+        "value": "Απαγορεύεται η δημοσίευση ή αναπαραγωγή, ηλεκτρονική ή άλλη χωρίς τη γραπτή συγκατάθεση του δημιουργού και κάτοχου των πνευματικών δικαιωμάτων.",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.subject": [
+      {
+        "value": "Τεχνική καρέ-καρέ",
+        "language": "en_US",
+        "authority": null,
+        "confidence": 600,
+        "place": 0
+      },
+      {
+        "value": "Κινούμενα σχέδια",
+        "language": "en_US",
+        "authority": null,
+        "confidence": 600,
+        "place": 1
+      },
+      {
+        "value": "Τρισδιάστατο ψηφιακό",
+        "language": "en_US",
+        "authority": null,
+        "confidence": 600,
+        "place": 2
+      },
+      {
+        "value": "Δισδιάστατο σχεδιαστικό",
+        "language": "en_US",
+        "authority": null,
+        "confidence": 600,
+        "place": 3
+      }
+    ],
+    "dc.title": [
+      {
+        "value": "Η σημαντικότητα των υλικών στην παραγωγή ταινιών animation",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.type": [
+      {
+        "value": "Bachelors Thesis",
+        "language": "en_US",
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dspace.entity.type": [
+      {
+        "value": "Publication",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ]
+  },
+  "inArchive": true,
+  "discoverable": true,
+  "withdrawn": false,
+  "lastModified": "2026-11-10T06:39:10.161+00:00",
+  "entityType": "Publication",
+  "type": "item",
+  "uniqueType": "core.item",
+  "_links": {
+    "accessStatus": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/accessStatus"
+    },
+    "bundles": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/bundles"
+    },
+    "identifiers": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/identifiers"
+    },
+    "mappedCollections": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/mappedCollections"
+    },
+    "owningCollection": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/owningCollection"
+    },
+    "relationships": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/relationships"
+    },
+    "version": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/version"
+    },
+    "templateItemOf": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/templateItemOf"
+    },
+    "thumbnail": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/thumbnail"
+    },
+    "metrics": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/metrics"
+    },
+    "submitter": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60/submitter"
+    },
+    "self": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/8f2d1b3b-d5c0-4ff9-b66c-fd191efb8d60"
+    }
+  }
+}

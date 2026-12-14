@@ -1,0 +1,282 @@
+{
+  "id": "248c1631-2416-4bcd-9052-6ee27d935824",
+  "uuid": "248c1631-2416-4bcd-9052-6ee27d935824",
+  "name": "Do transformative agreements boost open access",
+  "handle": "20.500.14279/94959",
+  "metadata": {
+    "cris.country": [
+      {
+        "value": "CY",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ],
+    "cris.virtual.department": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": "en_US",
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "cris.virtual.departmentOfAuthor": [
+      {
+        "value": "Library and Information Services",
+        "language": "en_US",
+        "authority": "149b56fb-12a7-4efd-95da-9d31ff66be78",
+        "confidence": 600,
+        "place": 0
+      }
+    ],
+    "cris.virtual.facultyOfAuthor": [
+      {
+        "value": "#PLACEHOLDER_PARENT_METADATA_VALUE#",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtual.orcid": [
+      {
+        "value": "0000-0002-4466-7910",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.department": [
+      {
+        "value": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.departmentOfAuthor": [
+      {
+        "value": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.facultyOfAuthor": [
+      {
+        "value": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cris.virtualsource.orcid": [
+      {
+        "value": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "cut.collaboration": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": null,
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ],
+    "dc.contributor.author": [
+      {
+        "value": "Zervas, Marios",
+        "language": null,
+        "authority": "2462751e-8a52-4b29-bc5e-94a64331cff5",
+        "confidence": 600,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ],
+    "dc.date.accessioned": [
+      {
+        "value": "2026-12-09T12:09:29Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.date.available": [
+      {
+        "value": "2026-12-09T12:09:29Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.date.issued": [
+      {
+        "value": "2025",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.description.abstract": [
+      {
+        "value": "Open access is becoming increasingly established. This trend was facilitated initially through publications in open access journals and then since 2014 (ESAC Advisory Group, 2023), through publications in hybrid journals which have been enhanced through transformative agreements (Angel Borrego, 2020). This research examines the growth of open access journals for the period 2010-2021 across Scimago's (SCImago Journal & Country Rank, 2023) subject areas and provides a clear picture of which subject areas are experiencing the largest growth. The growth of open access publications (in open access and hybrid journals) from 2010 to 2023 is then examined through Scopus (Scopus, 2023) for the 10 top countries in the Scimago Country Ranking  (SCImago Journal & Country Rank, 2023) in these top ten countries the differences between European Union(EU) and non EU countries are evident. The research specifically examines the case of the Netherlands which shows the largest increase in Open Access and it is evident that researchers who used to publish in open access journals are now also publishing in hybrid journals and researchers who were not used to publishing in open access journals are now publishing in hybrid open access journals.",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ],
+    "dc.identifier.uri": [
+      {
+        "value": "https://hdl.handle.net/20.500.14279/94959",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dc.rights.uri": [
+      {
+        "value": "http://creativecommons.org/licenses/by/4.0/",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ],
+    "dc.subject": [
+      {
+        "value": "Transformative agreements",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      },
+      {
+        "value": "Open Access",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 1
+      },
+      {
+        "value": "Hybrid Journals",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 2
+      }
+    ],
+    "dc.title": [
+      {
+        "value": "Do transformative agreements boost open access",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ],
+    "dc.type": [
+      {
+        "value": "preprint",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ],
+    "dspace.entity.type": [
+      {
+        "value": "Publication",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "dspace.workflow.startDateTime": [
+      {
+        "value": "2026-12-09T12:08:40.577Z",
+        "language": null,
+        "authority": null,
+        "confidence": -1,
+        "place": 0
+      }
+    ],
+    "oairecerif.author.affiliation": [
+      {
+        "value": "Cyprus University of Technology",
+        "language": null,
+        "authority": "4780e336-3323-4741-9c4e-048f65d1f2fb",
+        "confidence": 600,
+        "place": 0,
+        "securityLevel": 0
+      }
+    ]
+  },
+  "inArchive": true,
+  "discoverable": true,
+  "withdrawn": false,
+  "lastModified": "2026-12-09T12:09:31.062+00:00",
+  "entityType": "Publication",
+  "type": "item",
+  "uniqueType": "core.item",
+  "_links": {
+    "accessStatus": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/accessStatus"
+    },
+    "bundles": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/bundles"
+    },
+    "identifiers": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/identifiers"
+    },
+    "mappedCollections": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/mappedCollections"
+    },
+    "owningCollection": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/owningCollection"
+    },
+    "relationships": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/relationships"
+    },
+    "version": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/version"
+    },
+    "templateItemOf": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/templateItemOf"
+    },
+    "thumbnail": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/thumbnail"
+    },
+    "metrics": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/metrics"
+    },
+    "submitter": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824/submitter"
+    },
+    "self": {
+      "href": "https://ktisis.cut.ac.cy/server/api/core/items/248c1631-2416-4bcd-9052-6ee27d935824"
+    }
+  }
+}
