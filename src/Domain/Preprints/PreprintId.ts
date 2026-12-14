@@ -384,6 +384,12 @@ export const PreprintDoiD: D.Decoder<unknown, IndeterminatePreprintIdWithDoi['va
   D.refine(isPreprintDoi, 'DOI'),
 )
 
+export const parsePreprintHandle: (input: string) => Option.Option<KtisisPreprintId> = flow(
+  Handle.parse,
+  Option.filter(Handle.hasPrefix('20.500.14279')),
+  Option.map(value => new KtisisPreprintId({ value })),
+)
+
 export const parsePreprintDoi: (input: string) => Option.Option<IndeterminatePreprintIdWithDoi> = flow(
   Doi.parse,
   Option.filter(isPreprintDoi),

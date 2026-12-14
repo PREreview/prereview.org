@@ -14,11 +14,13 @@ import {
   PreprintIsUnavailable,
   Preprints,
 } from '../../../src/Domain/Preprints/index.ts'
-import * as StatusCodes from '../../../src/StatusCodes.ts'
-import * as _ from '../../../src/WebApp/review-a-preprint-page/index.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
 import { reviewAPreprintMatch, writeReviewMatch } from '../../../src/routes.ts'
-import { Doi } from '../../../src/types/Doi.ts'
+import * as StatusCodes from '../../../src/StatusCodes.ts'
+import { Doi, isDoi } from '../../../src/types/Doi.ts'
+import * as Handle from '../../../src/types/Handle.ts'
+import * as _ from '../../../src/WebApp/review-a-preprint-page/index.ts'
+import { unsupportedHandlePage } from '../../../src/WebApp/review-a-preprint-page/unsupported-handle-page.ts'
 import * as fc from '../../fc.ts'
 import { describe, expect, it, vi } from '../../vitest.ts'
 
@@ -137,6 +139,41 @@ describe('reviewAPreprint', () => {
     )
 
     it.effect.prop(
+      'with a Ktisis handle',
+      [
+        fc.supportedLocale(),
+        fc
+          .ktisisPreprintId()
+          .chain(id =>
+            fc.tuple(fc.constantFrom(id.value, `hdl:${id.value}`, ` info:hdl/${id.value} `), fc.constant(id)),
+          ),
+        fc.preprintId(),
+      ],
+      ([locale, [value, expected], resolved]) =>
+        Effect.gen(function* () {
+          const resolvePreprintId = vi.fn<(typeof Preprints.Service)['resolvePreprintId']>(() =>
+            Effect.succeed(resolved),
+          )
+
+          const runtime = yield* Effect.provide(
+            Effect.context<Preprints>(),
+            Layer.mock(Preprints, { resolvePreprintId }),
+          )
+
+          const actual = yield* Effect.promise(
+            _.reviewAPreprint({ body: { preprint: value }, locale, method: 'POST' })({ runtime }),
+          )
+
+          expect(actual).toStrictEqual({
+            _tag: 'RedirectResponse',
+            status: StatusCodes.SeeOther,
+            location: format(writeReviewMatch.formatter, { id: resolved }),
+          })
+          expect(resolvePreprintId).toHaveBeenCalledWith(expected)
+        }),
+    )
+
+    it.effect.prop(
       "with a preprint DOI that doesn't exist",
       [fc.supportedLocale(), fc.record({ preprint: fc.preprintDoi() })],
       ([locale, body]) =>
@@ -217,6 +254,39 @@ describe('reviewAPreprint', () => {
     )
 
     it.effect.prop(
+      "with a handle that isn't from Ktisis",
+      [
+        fc.supportedLocale(),
+        fc
+          .handle(fc.handlePrefix())
+          .filter(handle => !Handle.hasPrefix('20.500.14279')(handle) && !isDoi(handle))
+          .chain(handle => fc.constantFrom(handle, `hdl:${handle}`, `info:hdl/${handle}`, Handle.toUrl(handle).href)),
+      ],
+      ([locale, preprint]) =>
+        Effect.gen(function* () {
+          const runtime = yield* Effect.context<Preprints>()
+
+          const actual = yield* Effect.promise(
+            _.reviewAPreprint({ body: { preprint }, locale, method: 'POST' })({ runtime }),
+          )
+
+          expect(actual).toStrictEqual(unsupportedHandlePage(locale))
+        }).pipe(Effect.provide(Layer.mock(Preprints, {}))),
+    )
+
+    it.effect.each(['foo/bar', 'hdl:cnri.dlib/july95'])('with something that only looks like a handle (%s)', preprint =>
+      Effect.gen(function* () {
+        const runtime = yield* Effect.context<Preprints>()
+
+        const actual = yield* Effect.promise(
+          _.reviewAPreprint({ body: { preprint }, locale: DefaultLocale, method: 'POST' })({ runtime }),
+        )
+
+        expect(actual).toMatchObject({ status: StatusCodes.BadRequest, skipToLabel: 'form' })
+      }).pipe(Effect.provide(Layer.mock(Preprints, {}))),
+    )
+
+    it.effect.prop(
       'with a non-preprint URL',
       [fc.supportedLocale(), fc.record({ preprint: fc.nonPreprintUrl().map(url => url.href) })],
       ([locale, body]) =>
@@ -239,7 +309,7 @@ describe('reviewAPreprint', () => {
 
   it.effect.prop(
     'with a non-DOI',
-    [fc.supportedLocale(), fc.record({ preprint: fc.string() }, { requiredKeys: [] })],
+    [fc.supportedLocale(), fc.record({ preprint: fc.string().filter(s => !s.includes('/')) }, { requiredKeys: [] })],
     ([locale, body]) =>
       Effect.gen(function* () {
         const runtime = yield* Effect.context<Preprints>()

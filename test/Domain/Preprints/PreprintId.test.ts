@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Option, Result, Schema } from 'effect'
 import * as _ from '../../../src/Domain/Preprints/PreprintId.ts'
 import { Doi, toUrl } from '../../../src/types/Doi.ts'
 import * as fc from '../../fc.ts'
@@ -111,6 +111,32 @@ describe('IndeterminatePreprintIdFromStringSchema', () => {
 
     expect(Result.isFailure(actual)).toBe(true)
   })
+})
+
+describe('parsePreprintHandle', () => {
+  it.prop(
+    'with a Ktisis handle',
+    [
+      fc
+        .ktisisPreprintId()
+        .chain(id =>
+          fc.tuple(
+            fc.constantFrom(id.value, `hdl:${id.value}`, `info:hdl/${id.value}`, `https://hdl.handle.net/${id.value}`),
+            fc.constant(id),
+          ),
+        ),
+    ],
+    ([[input, id]]) => {
+      expect(_.parsePreprintHandle(input)).toStrictEqual(Option.some(id))
+    },
+  )
+
+  it.each(['1721.1/12345', 'hdl:1721.1/12345', '10.1101/2023.12.21.572824', 'not a handle'])(
+    'with something else (%s)',
+    input => {
+      expect(_.parsePreprintHandle(input)).toStrictEqual(Option.none())
+    },
+  )
 })
 
 describe('isPreprintDoi', () => {

@@ -12,6 +12,7 @@ import type { SupportedLocale } from '../../locales/index.ts'
 import { EffectToFpts, FptsToEffect } from '../../RefactoringUtilities/index.ts'
 import { writeReviewMatch } from '../../routes.ts'
 import { type Doi, isDoi, parse } from '../../types/Doi.ts'
+import * as Handle from '../../types/Handle.ts'
 import { type PageResponse, RedirectResponse } from '../Response/index.ts'
 import { failureMessage } from './failure-message.ts'
 import { notAPreprintPage } from './not-a-preprint-page.ts'
@@ -20,6 +21,7 @@ import { createUnknownKtisisPreprintPage } from './unknown-ktisis-preprint-page.
 import { createUnknownPhilsciPreprintPage } from './unknown-philsci-preprint-page.ts'
 import { createUnknownPreprintWithDoiPage } from './unknown-preprint-with-doi-page.ts'
 import { unsupportedDoiPage } from './unsupported-doi-page.ts'
+import { unsupportedHandlePage } from './unsupported-handle-page.ts'
 import { unsupportedUrlPage } from './unsupported-url-page.ts'
 
 export const reviewAPreprint = (state: {
@@ -49,6 +51,16 @@ const UrlD = pipe(
 
 const DoiD = pipe(PreprintDoiD, D.map(fromPreprintDoi))
 
+const HandleD = pipe(
+  D.string,
+  D.parse(s =>
+    Option.match(Preprints.parsePreprintHandle(s), {
+      onNone: () => D.failure(s, 'Handle'),
+      onSome: D.success,
+    }),
+  ),
+)
+
 const PreprintUrlD = pipe(
   UrlD,
   D.parse(url =>
@@ -64,7 +76,7 @@ const PreprintUrlD = pipe(
 
 const WhichPreprintD: D.Decoder<unknown, Array.NonEmptyReadonlyArray<IndeterminatePreprintId>> = pipe(
   D.struct({
-    preprint: D.union(pipe(DoiD, D.map(Array.of)), PreprintUrlD),
+    preprint: D.union(pipe(DoiD, D.map(Array.of)), pipe(HandleD, D.map(Array.of)), PreprintUrlD),
   }),
   D.map(form => form.preprint),
 )
@@ -78,6 +90,7 @@ const parseWhichPreprint = flow(
         pipe(
           parse(input),
           Option.map(unsupportedDoiE),
+          Option.orElse(() => pipe(parseHandleWithNumericPrefix(input), Option.map(unsupportedHandleE))),
           Option.orElse(() =>
             pipe(Option.getSuccess(FptsToEffect.either(UrlD.decode(input))), Option.map(unsupportedUrlE)),
           ),
@@ -109,6 +122,7 @@ const whichPreprint = (locale: SupportedLocale) =>
             createUnknownPreprintPage(preprint, locale),
           )
           .with({ _tag: 'UnsupportedDoiE' }, () => unsupportedDoiPage(locale))
+          .with({ _tag: 'UnsupportedHandleE' }, () => unsupportedHandlePage(locale))
           .with({ _tag: 'UnsupportedUrlE' }, () => unsupportedUrlPage(locale))
           .with({ _tag: 'NotAPreprint' }, () => notAPreprintPage(locale))
           .with({ _tag: 'PreprintIsUnavailable' }, () => failureMessage(locale))
@@ -127,6 +141,11 @@ interface UnsupportedDoiE {
   readonly actual: Doi
 }
 
+interface UnsupportedHandleE {
+  readonly _tag: 'UnsupportedHandleE'
+  readonly actual: Handle.Handle
+}
+
 interface UnsupportedUrlE {
   readonly _tag: 'UnsupportedUrlE'
   readonly actual: URL
@@ -141,6 +160,17 @@ const unsupportedDoiE = (actual: Doi): UnsupportedDoiE => ({
   _tag: 'UnsupportedDoiE',
   actual,
 })
+
+const unsupportedHandleE = (actual: Handle.Handle): UnsupportedHandleE => ({
+  _tag: 'UnsupportedHandleE',
+  actual,
+})
+
+// Handles can have almost any prefix, but treating anything with a slash as one would confuse people who mistyped.
+const parseHandleWithNumericPrefix = flow(
+  Handle.parse,
+  Option.filter(handle => /^\d+(?:\.\d+)*$/.test(Handle.getPrefix(handle))),
+)
 
 const unsupportedUrlE = (actual: URL): UnsupportedUrlE => ({
   _tag: 'UnsupportedUrlE',
