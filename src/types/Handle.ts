@@ -22,6 +22,16 @@ interface HandleBrand {
 export const isHandle: Predicate.Refinement<unknown, Handle> = (value): value is Handle =>
   typeof value === 'string' && /^[^\s/]+\/\S+$/u.test(value) && !/^\.{1,2}\//.test(value) && !/\/\.{1,2}$/.test(value)
 
+export const parse = (input: string): Option.Option<Handle> => {
+  const trimmed = input.trim()
+
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
+    return Schema.decodeOption(HandleFromUrlSchema)(trimmed)
+  }
+
+  return Option.liftPredicate(trimmed.replace(/^(?:hdl:|info:hdl\/)/i, ''), isHandle)
+}
+
 export const getPrefix = <P extends string>(handle: Handle<P>): P => handle.slice(0, handle.indexOf('/')) as P
 
 export const hasPrefix =

@@ -1,4 +1,4 @@
-import { Effect, Predicate, Result, Schema } from 'effect'
+import { Effect, Option, Predicate, Result, Schema } from 'effect'
 import * as _ from '../../src/types/Handle.ts'
 import * as fc from '../fc.ts'
 import { describe, expect, it } from '../vitest.ts'
@@ -25,6 +25,45 @@ describe('isHandle', () => {
     '../94959',
   ])('with a non-handle (%s)', value => {
     expect(_.isHandle(value)).toBe(false)
+  })
+})
+
+describe('parse', () => {
+  it.prop('with a plain handle', [fc.handle()], ([handle]) => {
+    expect(_.parse(handle)).toStrictEqual(Option.some(handle))
+  })
+
+  it.prop('with an hdl: prefix', [fc.handle()], ([handle]) => {
+    expect(_.parse(`hdl:${handle}`)).toStrictEqual(Option.some(handle))
+  })
+
+  it.prop('with an info:hdl/ prefix', [fc.handle()], ([handle]) => {
+    expect(_.parse(`info:hdl/${handle}`)).toStrictEqual(Option.some(handle))
+  })
+
+  it.prop('with a Handle.Net URL', [fc.handle()], ([handle]) => {
+    expect(_.parse(_.toUrl(handle).href)).toStrictEqual(Option.some(handle))
+  })
+
+  it.each([
+    [' 20.500.14279/94959 ', '20.500.14279/94959'], // spaces
+    ['HDL:20.500.14279/94959', '20.500.14279/94959'], // uppercase prefix
+    ['INFO:HDL/20.500.14279/94959', '20.500.14279/94959'], // uppercase prefix
+    ['http://hdl.handle.net/20.500.14279/94959', '20.500.14279/94959'], // http
+  ])('with %s', (input, expected) => {
+    expect(_.parse(input)).toStrictEqual(Option.some(expected))
+  })
+
+  it.each([
+    '',
+    'hdl:',
+    'info:hdl/',
+    '20.500.14279',
+    'hdl:20.500.14279',
+    'https://hdl.handle.net/20.500.14279',
+    'https://example.com/20.500.14279/94959',
+  ])('with a non-handle (%s)', input => {
+    expect(_.parse(input)).toStrictEqual(Option.none())
   })
 })
 
