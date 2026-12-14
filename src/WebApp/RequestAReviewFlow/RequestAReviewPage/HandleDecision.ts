@@ -11,6 +11,7 @@ import { UnknownDatasetPage } from './UnknownDatasetPage.ts'
 import { UnknownPreprintOrDatasetPage } from './UnknownPreprintOrDatasetPage.ts'
 import { UnknownPreprintPage } from './UnknownPreprintPage.ts'
 import { UnsupportedDoiPage } from './UnsupportedDoiPage.ts'
+import { UnsupportedHandlePage } from './UnsupportedHandlePage.ts'
 import { UnsupportedUrlPage } from './UnsupportedUrlPage.ts'
 
 export const handleDecision = Match.typeTags<Decision.Decision, Effect.Effect<Response.Response, never, Locale>>()({
@@ -30,6 +31,7 @@ export const handleDecision = Match.typeTags<Decision.Decision, Effect.Effect<Re
   ShowUnknownPreprintOrDataset: ({ dataset }) =>
     Locale.useSync(locale => UnknownPreprintOrDatasetPage(dataset, locale)),
   ShowUnsupportedDoi: () => Locale.useSync(UnsupportedDoiPage),
+  ShowUnsupportedHandle: () => Locale.useSync(UnsupportedHandlePage),
   ShowUnsupportedUrl: () => Locale.useSync(UnsupportedUrlPage),
   ShowEmptyForm: () => Locale.useSync(locale => RequestAPrereviewPage(new RequestAReviewForm.EmptyForm(), locale)),
 })

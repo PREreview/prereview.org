@@ -15,7 +15,8 @@ import {
   PreprintIsNotFound,
   PreprintIsUnavailable,
 } from '../../../../src/Domain/Preprints/index.ts'
-import { Doi } from '../../../../src/types/Doi.ts'
+import { Doi, isDoi } from '../../../../src/types/Doi.ts'
+import * as Handle from '../../../../src/types/Handle.ts'
 import * as _ from '../../../../src/WebApp/RequestAReviewFlow/RequestAReviewPage/MakeDecision.ts'
 import * as RequestAReviewForm from '../../../../src/WebApp/RequestAReviewFlow/RequestAReviewPage/RequestAReviewForm.ts'
 import * as fc from '../../../fc.ts'
@@ -265,6 +266,53 @@ describe('makeDecision', () => {
         ),
     )
 
+    it.effect.prop(
+      'when it is a Ktisis handle',
+      [
+        fc
+          .ktisisPreprintId()
+          .chain(id =>
+            fc.tuple(
+              fc.constantFrom(id.value, `hdl:${id.value}`, `info:hdl/${id.value}`, Handle.toUrl(id.value).href),
+              fc.constant(id),
+            ),
+          ),
+        fc.preprintId(),
+      ],
+      ([[value, expected], resolved]) =>
+        Effect.gen(function* () {
+          const resolvePreprintId = vi.fn<(typeof Preprints.Preprints.Service)['resolvePreprintId']>(() =>
+            Effect.succeed(resolved),
+          )
+
+          const actual = yield* _.makeDecision({
+            body: UrlParams.fromInput({ whichPreprint: value }),
+            method: 'POST',
+          }).pipe(
+            Effect.provide([Layer.mock(Preprints.Preprints, { resolvePreprintId }), Layer.mock(Datasets.Datasets, {})]),
+          )
+
+          expect(actual).toStrictEqual({ _tag: 'BeginFlow', preprint: resolved })
+          expect(resolvePreprintId).toHaveBeenCalledWith(expected)
+        }),
+    )
+
+    it.effect.prop(
+      'when it is not a supported handle',
+      [
+        fc
+          .handle(fc.handlePrefix())
+          .filter(handle => !Handle.hasPrefix('20.500.14279')(handle) && !isDoi(handle))
+          .chain(handle => fc.constantFrom(handle, `hdl:${handle}`, `info:hdl/${handle}`, Handle.toUrl(handle).href)),
+      ],
+      ([value]) =>
+        Effect.gen(function* () {
+          const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
+
+          expect(actual).toStrictEqual({ _tag: 'ShowUnsupportedHandle' })
+        }).pipe(Effect.provide([Layer.mock(Preprints.Preprints, {}), Layer.mock(Datasets.Datasets, {})])),
+    )
+
     it.effect.prop('when it is not a supported DOI', [fc.nonPreprintOrDatasetDoi()], ([value]) =>
       Effect.gen(function* () {
         const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint: value }), method: 'POST' })
@@ -291,7 +339,11 @@ describe('makeDecision', () => {
 
     it.effect.prop(
       'when the form is invalid',
-      [fc.nonEmptyString().filter(string => !string.startsWith('10.') && !URL.canParse(string))],
+      [
+        fc
+          .nonEmptyString()
+          .filter(string => !string.startsWith('10.') && !URL.canParse(string) && !string.includes('/')),
+      ],
       ([whichPreprint]) =>
         Effect.gen(function* () {
           const actual = yield* _.makeDecision({ body: UrlParams.fromInput({ whichPreprint }), method: 'POST' })

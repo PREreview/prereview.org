@@ -3,6 +3,7 @@ import { Locale } from '../../../../src/Context.ts'
 import * as Routes from '../../../../src/routes.ts'
 import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import * as _ from '../../../../src/WebApp/RequestAReviewFlow/RequestAReviewPage/HandleDecision.ts'
+import { UnsupportedHandlePage } from '../../../../src/WebApp/RequestAReviewFlow/RequestAReviewPage/UnsupportedHandlePage.ts'
 import { describe, expect, it } from '../../../vitest.ts'
 import * as fc from './fc.ts'
 
@@ -110,6 +111,14 @@ describe('handleDecision', () => {
           js: [],
         })
       }).pipe(Effect.provide(Layer.succeed(Locale, locale))),
+  )
+
+  it.effect.prop('with a ShowUnsupportedHandle decision', [fc.supportedLocale()], ([locale]) =>
+    Effect.gen(function* () {
+      const actual = yield* _.handleDecision({ _tag: 'ShowUnsupportedHandle' })
+
+      expect(actual).toStrictEqual(UnsupportedHandlePage(locale))
+    }).pipe(Effect.provide(Layer.succeed(Locale, locale))),
   )
 
   it.effect.prop('with a ShowUnsupportedDoi decision', [fc.supportedLocale()], ([locale]) =>

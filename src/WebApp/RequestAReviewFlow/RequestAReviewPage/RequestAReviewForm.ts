@@ -1,6 +1,6 @@
-import { Data, Effect, Option, Result, Schema } from 'effect'
+import { Data, Effect, flow, Option, pipe, Result, Schema } from 'effect'
 import { Url, type UrlParams } from 'effect/http'
-import { Doi, NonEmptyString } from '../../../types/index.ts'
+import { Doi, Handle, NonEmptyString } from '../../../types/index.ts'
 
 export type RequestAReviewForm = IncompleteForm | CompletedForm
 
@@ -19,7 +19,7 @@ export class InvalidForm extends Data.TaggedClass('InvalidForm')<{
 }> {}
 
 export class CompletedForm extends Data.TaggedClass('CompletedForm')<{
-  whichPreprint: Doi.Doi | URL
+  whichPreprint: Doi.Doi | Handle.Handle | URL
 }> {}
 
 export const fromBody = Effect.fnUntraced(
@@ -27,7 +27,11 @@ export const fromBody = Effect.fnUntraced(
     const { whichPreprint } = yield* Schema.decodeEffect(WhichPreprintSchema)(body)
 
     return Option.match(
-      Option.orElse(Doi.parse(whichPreprint), () => Result.getSuccess(Url.fromString(whichPreprint))),
+      pipe(
+        Doi.parse(whichPreprint),
+        Option.orElse<Doi.Doi | Handle.Handle>(() => parseHandleWithNumericPrefix(whichPreprint)),
+        Option.orElse<Doi.Doi | Handle.Handle | URL>(() => Result.getSuccess(Url.fromString(whichPreprint))),
+      ),
       {
         onNone: () => new InvalidForm({ whichPreprint: Result.fail(new Invalid({ value: whichPreprint })) }),
         onSome: whichPreprint => new CompletedForm({ whichPreprint }),
@@ -35,6 +39,12 @@ export const fromBody = Effect.fnUntraced(
     )
   },
   Effect.catchTag('SchemaError', () => Effect.succeed(new InvalidForm({ whichPreprint: Result.fail(new Missing()) }))),
+)
+
+// Handles can have almost any prefix, but treating anything with a slash as one would confuse people who mistyped.
+const parseHandleWithNumericPrefix = flow(
+  Handle.parse,
+  Option.filter(handle => /^\d+(?:\.\d+)*$/.test(Handle.getPrefix(handle))),
 )
 
 const WhichPreprintSchema = Schema.RecordFromUrlParams.pipe(

@@ -2,6 +2,7 @@ import { Array, Effect, Match, Option, Result, flow, identity, pipe } from 'effe
 import type { UrlParams } from 'effect/http'
 import * as Datasets from '../../../Domain/Datasets/index.ts'
 import * as Preprints from '../../../Domain/Preprints/index.ts'
+import { Doi, Handle } from '../../../types/index.ts'
 import * as Decision from './Decision.ts'
 import * as RequestAReviewForm from './RequestAReviewForm.ts'
 
@@ -28,13 +29,14 @@ export const makeDecision = ({
         Effect.andThen(resolvePreprintId),
         Effect.map(Decision.BeginFlow),
         Effect.catchTag(
-          ['ShowNotAPreprint', 'ShowUnsupportedDoi', 'ShowUnsupportedUrl'],
+          ['ShowNotAPreprint', 'ShowUnsupportedDoi', 'ShowUnsupportedHandle', 'ShowUnsupportedUrl'],
           (
             decision,
           ): Effect.Effect<
             Decision.BeginFlowForADataset,
             | Decision.ShowNotAPreprint
             | Decision.ShowUnsupportedDoi
+            | Decision.ShowUnsupportedHandle
             | Decision.ShowUnsupportedUrl
             | Decision.ShowUnknownDataset
             | Decision.ShowError,
@@ -95,15 +97,23 @@ const extractPreprintId: (
   whichPreprint: RequestAReviewForm.CompletedForm['whichPreprint'],
 ) => Effect.Effect<
   Array.NonEmptyReadonlyArray<Preprints.IndeterminatePreprintId>,
-  Decision.ShowUnsupportedDoi | Decision.ShowUnsupportedUrl
+  Decision.ShowUnsupportedDoi | Decision.ShowUnsupportedHandle | Decision.ShowUnsupportedUrl
 > = flow(
   Match.value,
   Match.when(
-    Match.string,
+    Doi.isDoi,
     flow(
       Preprints.parsePreprintDoi,
       Option.andThen(Array.of),
       Result.fromOption(() => Decision.ShowUnsupportedDoi),
+    ),
+  ),
+  Match.when(
+    Handle.isHandle,
+    flow(
+      Preprints.parsePreprintHandle,
+      Option.andThen(Array.of),
+      Result.fromOption(() => Decision.ShowUnsupportedHandle),
     ),
   ),
   Match.when(
@@ -121,7 +131,8 @@ const findDatasetId: (
   whichPreprint: RequestAReviewForm.CompletedForm['whichPreprint'],
 ) => Option.Option<Datasets.DatasetId> = flow(
   Match.value,
-  Match.when(Match.string, Datasets.parseDatasetDoi),
+  Match.when(Doi.isDoi, Datasets.parseDatasetDoi),
+  Match.when(Handle.isHandle, () => Option.none()),
   Match.when(Match.instanceOfUnsafe(URL), Datasets.fromUrl),
   Match.exhaustive,
 )

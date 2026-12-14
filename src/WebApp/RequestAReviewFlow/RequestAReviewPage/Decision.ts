@@ -11,6 +11,7 @@ export type Decision =
   | ShowUnknownDataset
   | ShowUnknownPreprintOrDataset
   | ShowUnsupportedDoi
+  | ShowUnsupportedHandle
   | ShowUnsupportedUrl
   | ShowFormWithErrors
   | ShowEmptyForm
@@ -50,6 +51,10 @@ export interface ShowUnknownPreprintOrDataset {
 
 export interface ShowUnsupportedDoi {
   _tag: 'ShowUnsupportedDoi'
+}
+
+export interface ShowUnsupportedHandle {
+  _tag: 'ShowUnsupportedHandle'
 }
 
 export interface ShowUnsupportedUrl {
@@ -92,6 +97,8 @@ export const ShowUnknownPreprintOrDataset = (dataset: Datasets.DatasetId): ShowU
 })
 
 export const ShowUnsupportedDoi: ShowUnsupportedDoi = { _tag: 'ShowUnsupportedDoi' }
+
+export const ShowUnsupportedHandle: ShowUnsupportedHandle = { _tag: 'ShowUnsupportedHandle' }
 
 export const ShowUnsupportedUrl: ShowUnsupportedUrl = { _tag: 'ShowUnsupportedUrl' }
 
