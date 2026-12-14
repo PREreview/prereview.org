@@ -18,7 +18,6 @@ export * from './PreprintReviews.ts'
 export {
   Prereview,
   hasAvailablePreprint,
-  requireAvailablePreprint,
   type PreprintPrereview,
   type PrereviewOfAnAvailablePreprint,
 } from './Prereview.ts'

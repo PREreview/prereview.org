@@ -1,4 +1,4 @@
-import { Data, Effect, pipe, type Array } from 'effect'
+import { Data, type Array } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { Html } from '../../html.ts'
 import type { Doi } from '../../types/Doi.ts'
@@ -6,11 +6,10 @@ import type { Name } from '../../types/Name.ts'
 import type { OrcidId } from '../../types/OrcidId.ts'
 import type { TopicId } from '../../types/Topic.ts'
 import type { ClubName } from '../Clubs/index.ts'
-import {
-  PrereviewIsUnavailable,
-  type AvailablePreprint,
-  type NoLongerAvailablePreprint,
-  type WithdrawnPreprint,
+import type {
+  AvailablePreprint,
+  NoLongerAvailablePreprint,
+  WithdrawnPreprint,
 } from './GetPublishedPreprintReview/index.ts'
 
 export class Prereview extends Data.TaggedClass('Prereview')<{
@@ -48,15 +47,3 @@ export type PrereviewOfAnAvailablePreprint = Prereview & { preprint: AvailablePr
 
 export const hasAvailablePreprint = (prereview: Prereview): prereview is PrereviewOfAnAvailablePreprint =>
   prereview.preprint._tag === 'AvailablePreprint'
-
-// For uses that can't do without the preprint's details: they fail as if the review were unavailable.
-export const requireAvailablePreprint = (
-  prereview: Prereview,
-): Effect.Effect<PrereviewOfAnAvailablePreprint, PrereviewIsUnavailable> =>
-  hasAvailablePreprint(prereview)
-    ? Effect.succeed(prereview)
-    : pipe(
-        Effect.logError('Unable to use a PREreview of a preprint that is no longer available'),
-        Effect.annotateLogs({ error: prereview.preprint }),
-        Effect.andThen(new PrereviewIsUnavailable({ cause: prereview.preprint })),
-      )
