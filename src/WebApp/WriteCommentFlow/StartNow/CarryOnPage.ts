@@ -1,4 +1,5 @@
-import type { PrereviewOfAnAvailablePreprint } from '../../../Domain/PreprintReviews/index.ts'
+import { Match, UndefinedOr } from 'effect'
+import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
 import { html, plainText } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
@@ -14,7 +15,7 @@ export const CarryOnPage = ({
 }: {
   commentId: Uuid.Uuid
   nextPage: Routes.Route<{ commentId: Uuid.Uuid }>
-  prereview: PrereviewOfAnAvailablePreprint
+  prereview: Prereview
   locale: SupportedLocale
 }) =>
   PageResponse({
@@ -27,17 +28,44 @@ export const CarryOnPage = ({
     main: html`
       <h1>${translate(locale, 'write-comment-flow', 'writeCommentTitle')()}</h1>
 
-      <p>
-        ${translate(
-          locale,
-          'write-comment-flow',
-          'carryOnMessage',
-        )({
-          preprint: html`<cite ${languageAttributesFor(prereview.preprint.language)}
-            >${prereview.preprint.title}</cite
-          >`,
-        })}
-      </p>
+      ${Match.valueTags(prereview.preprint, {
+        AvailablePreprint: preprint => html`
+          <p>
+            ${translate(
+              locale,
+              'write-comment-flow',
+              'carryOnMessage',
+            )({
+              preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
+            })}
+          </p>
+        `,
+        NoLongerAvailablePreprint: () => html`
+          <p ${languageAttributesFor('en')}>
+            As you’ve already started a comment on this PREreview, we’ll take you to the next step so you can carry on.
+          </p>
+        `,
+        WithdrawnPreprint: preprint =>
+          UndefinedOr.match(preprint.title, {
+            onUndefined: () => html`
+              <p ${languageAttributesFor('en')}>
+                As you’ve already started a comment on this PREreview, we’ll take you to the next step so you can carry
+                on.
+              </p>
+            `,
+            onDefined: title => html`
+              <p>
+                ${translate(
+                  locale,
+                  'write-comment-flow',
+                  'carryOnMessage',
+                )({
+                  preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                })}
+              </p>
+            `,
+          }),
+      })}
 
       <a href="${nextPage.href({ commentId })}" role="button" draggable="false"
         >${translate(locale, 'forms', 'continueButton')()}</a

@@ -24,6 +24,24 @@ test('content looks right', async ({ showPage }) => {
   await expect(content).toHaveScreenshot()
 })
 
+test('content looks right when the preprint has been withdrawn', async ({ showPage }) => {
+  const response = _.CarryOnPage({
+    commentId: Uuid.Uuid('7ad2f67d-dc01-48c5-b6ac-3490d494f67d'),
+    nextPage: Routes.WriteCommentEnterComment,
+    prereview: new PreprintReviews.Prereview({
+      ...prereview,
+      preprint: new PreprintReviews.WithdrawnPreprint({
+        id: new BiorxivPreprintId({ value: Doi('10.1101/2023.12.21.572824') }),
+      }),
+    }),
+    locale: DefaultLocale,
+  })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
 const prereview = Option.getOrThrow(
   Option.liftPredicate(
     new PreprintReviews.Prereview({

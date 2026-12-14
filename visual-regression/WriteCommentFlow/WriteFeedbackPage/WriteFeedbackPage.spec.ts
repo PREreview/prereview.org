@@ -25,6 +25,23 @@ test('content looks right when logged in', async ({ showPage }) => {
   await expect(content).toHaveScreenshot()
 })
 
+test('content looks right when the preprint has been withdrawn', async ({ showPage }) => {
+  const response = _.WriteCommentPage({
+    prereview: new PreprintReviews.Prereview({
+      ...prereview,
+      preprint: new PreprintReviews.WithdrawnPreprint({
+        id: new BiorxivPreprintId({ value: Doi('10.1101/2023.12.21.572824') }),
+      }),
+    }),
+    locale: DefaultLocale,
+    isLoggedIn: false,
+  })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
 const prereview = Option.getOrThrow(
   Option.liftPredicate(
     new PreprintReviews.Prereview({

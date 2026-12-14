@@ -1,5 +1,5 @@
-import { Array, Boolean, flow, Match, pipe } from 'effect'
-import type { PrereviewOfAnAvailablePreprint } from '../../../Domain/PreprintReviews/index.ts'
+import { Array, Boolean, flow, Match, pipe, UndefinedOr } from 'effect'
+import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
 import { fixHeadingLevels, type Html, html, plainText, rawHtml } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
@@ -12,7 +12,7 @@ export const WriteCommentPage = ({
   locale,
   isLoggedIn,
 }: {
-  prereview: PrereviewOfAnAvailablePreprint
+  prereview: Prereview
   locale: SupportedLocale
   isLoggedIn: boolean
 }) => {
@@ -31,13 +31,36 @@ export const WriteCommentPage = ({
       <article class="preview" tabindex="0" aria-labelledby="prereview-title">
         <header>
           <h2 id="prereview-title">
-            ${t(
-              'review-page',
-              prereview.structured ? 'structuredReviewTitle' : 'reviewTitle',
-            )({
-              preprint: html`<cite ${languageAttributesFor(prereview.preprint.language)}
-                >${prereview.preprint.title}</cite
-              >`,
+            ${Match.valueTags(prereview.preprint, {
+              AvailablePreprint: preprint =>
+                t(
+                  'review-page',
+                  prereview.structured ? 'structuredReviewTitle' : 'reviewTitle',
+                )({
+                  preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
+                }),
+              NoLongerAvailablePreprint: () =>
+                prereview.structured
+                  ? html`<span ${languageAttributesFor('en')}
+                      >Structured PREreview of a preprint that’s no longer available</span
+                    >`
+                  : html`<span ${languageAttributesFor('en')}
+                      >PREreview of a preprint that’s no longer available</span
+                    >`,
+              WithdrawnPreprint: preprint =>
+                UndefinedOr.match(preprint.title, {
+                  onUndefined: () =>
+                    prereview.structured
+                      ? html`<span ${languageAttributesFor('en')}>Structured PREreview of a withdrawn preprint</span>`
+                      : html`<span ${languageAttributesFor('en')}>PREreview of a withdrawn preprint</span>`,
+                  onDefined: title =>
+                    t(
+                      'review-page',
+                      prereview.structured ? 'structuredReviewTitle' : 'reviewTitle',
+                    )({
+                      preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                    }),
+                }),
             })}
           </h2>
 
@@ -122,17 +145,39 @@ export const WriteCommentPage = ({
         </div>
       </article>
 
-      <p>
-        ${t(
-          'write-comment-flow',
-          'youCanWrite',
-        )({
-          preprint: html`<cite ${languageAttributesFor(prereview.preprint.language)}
-            >${prereview.preprint.title}</cite
-          >`,
-        })}
-      </p>
-
+      ${Match.valueTags(prereview.preprint, {
+        AvailablePreprint: preprint => html`
+          <p>
+            ${t(
+              'write-comment-flow',
+              'youCanWrite',
+            )({
+              preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
+            })}
+          </p>
+        `,
+        NoLongerAvailablePreprint: () => html`
+          <p ${languageAttributesFor('en')}>
+            You can write a comment on this PREreview of a preprint that’s no longer available.
+          </p>
+        `,
+        WithdrawnPreprint: preprint =>
+          UndefinedOr.match(preprint.title, {
+            onUndefined: () => html`
+              <p ${languageAttributesFor('en')}>You can write a comment on this PREreview of a withdrawn preprint.</p>
+            `,
+            onDefined: title => html`
+              <p>
+                ${t(
+                  'write-comment-flow',
+                  'youCanWrite',
+                )({
+                  preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
+                })}
+              </p>
+            `,
+          }),
+      })}
       ${Boolean.match(isLoggedIn, {
         onTrue: () => '',
         onFalse: () => html`
