@@ -14,4 +14,5 @@ export const FindItemByHandle = (handle: string) =>
       Effect.logError('Failed to get item from Ktisis').pipe(Effect.annotateLogs({ error })),
     ),
     Effect.withSpan('Ktisis.findItemByHandle', { attributes: { handle } }),
+    Effect.updateService(HttpClient.HttpClient, HttpClient.followRedirects(1)),
   )
