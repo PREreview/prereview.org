@@ -309,6 +309,18 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
       },
     }),
   ],
+  [
+    'author choices confirmed with a persona from an invite imported before the review',
+    input,
+    [assignedInviteWithPersonaImported, reviewImported, authorChoicesConfirmed],
+    Result.succeed({
+      ...prereview,
+      authors: {
+        named: [...prereview.authors.named, { orcidId: invitedOrcidId, persona: 'pseudonym' }],
+        anonymous: 0,
+      },
+    }),
+  ],
   ['persona chosen but not confirmed', input, [reviewImported, personaChosen], Result.succeed(prereview)],
   [
     'author choices confirmed for another review',

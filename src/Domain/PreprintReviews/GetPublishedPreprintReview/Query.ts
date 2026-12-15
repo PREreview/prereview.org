@@ -41,6 +41,17 @@ const createFilter = (id: Input) =>
     },
   ])
 
+interface State {
+  readonly review: Option.Option<{
+    readonly imported: Events.PreprintReviewImported
+    readonly authorChoices: ReadonlyArray<{ orcidId: OrcidId; persona: 'public' | 'pseudonym' }>
+    readonly clubId: Uuid | undefined
+  }>
+  readonly personas: Readonly<Record<OrcidId, 'public' | 'pseudonym'>>
+}
+
+const initialState: State = { review: Option.none(), personas: {} }
+
 const query = (
   events: ReadonlyArray<Events.Event>,
   input: Input,
@@ -57,48 +68,52 @@ const query = (
       return yield* Result.fail(new PrereviewWasRemoved())
     }
 
-    const { imported, authorChoices, clubId } = yield* Result.fromOption(
-      Array.reduce(
-        filteredEvents,
-        Option.none<{
-          imported: Events.PreprintReviewImported
-          authorChoices: ReadonlyArray<{ orcidId: OrcidId; persona: 'public' | 'pseudonym' }>
-          personas: Readonly<Record<OrcidId, 'public' | 'pseudonym'>>
-          clubId: Uuid | undefined
-        }>(),
-        (state, event) =>
-          Match.valueTags(event, {
-            PreprintReviewImported: imported =>
-              Option.some({ imported, authorChoices: [], personas: {}, clubId: imported.club }),
-            AuthorChoicesForAReviewImported: authorChoice =>
-              Option.map(state, state => ({
-                ...state,
-                authorChoices: Array.append(state.authorChoices, Struct.pick(authorChoice, ['orcidId', 'persona'])),
-              })),
-            AuthorInviteForAPreprintReviewImported: ({ status }) =>
-              status._tag === 'Assigned' && status.persona !== undefined
-                ? Option.map(state, state => ({
-                    ...state,
-                    personas: { ...state.personas, [status.orcidId]: status.persona },
-                  }))
-                : state,
-            PersonaForAReviewChosen: ({ orcidId, persona }) =>
-              Option.map(state, state => ({ ...state, personas: { ...state.personas, [orcidId]: persona } })),
-            AuthorChoicesForAReviewConfirmed: ({ orcidId }) =>
-              Option.map(state, state => {
-                const persona = state.personas[orcidId]
+    const { review } = Array.reduce(filteredEvents, initialState, (state, event): State =>
+      Match.valueTags(event, {
+        PreprintReviewImported: imported => ({
+          ...state,
+          review: Option.some({ imported, authorChoices: [], clubId: imported.club }),
+        }),
+        AuthorChoicesForAReviewImported: authorChoice => ({
+          ...state,
+          review: Option.map(state.review, review => ({
+            ...review,
+            authorChoices: Array.append(review.authorChoices, Struct.pick(authorChoice, ['orcidId', 'persona'])),
+          })),
+        }),
+        AuthorInviteForAPreprintReviewImported: ({ status }) =>
+          status._tag === 'Assigned' && status.persona !== undefined
+            ? { ...state, personas: { ...state.personas, [status.orcidId]: status.persona } }
+            : state,
+        PersonaForAReviewChosen: ({ orcidId, persona }) => ({
+          ...state,
+          personas: { ...state.personas, [orcidId]: persona },
+        }),
+        AuthorChoicesForAReviewConfirmed: ({ orcidId }) => {
+          const persona = state.personas[orcidId]
 
-                return persona === undefined
-                  ? state
-                  : { ...state, authorChoices: Array.append(state.authorChoices, { orcidId, persona }) }
-              }),
-            PreprintReviewWasAddedToAClub: added => Option.map(state, state => ({ ...state, clubId: added.clubId })),
-            PreprintReviewWasWithdrawn: () => state,
-            PreprintReviewWithdrawalImported: () => state,
-          }),
-      ),
-      () => new PrereviewIsNotFound(),
+          if (persona === undefined) {
+            return state
+          }
+
+          return {
+            ...state,
+            review: Option.map(state.review, review => ({
+              ...review,
+              authorChoices: Array.append(review.authorChoices, { orcidId, persona }),
+            })),
+          }
+        },
+        PreprintReviewWasAddedToAClub: added => ({
+          ...state,
+          review: Option.map(state.review, review => ({ ...review, clubId: added.clubId })),
+        }),
+        PreprintReviewWasWithdrawn: () => state,
+        PreprintReviewWithdrawalImported: () => state,
+      }),
     )
+
+    const { imported, authorChoices, clubId } = yield* Result.fromOption(review, () => new PrereviewIsNotFound())
 
     const content = Match.valueTags(imported.content, {
       Full: ({ text }) => ({ _tag: 'Full' as const, text }),
