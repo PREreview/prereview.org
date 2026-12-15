@@ -6,6 +6,7 @@ import { expect, test } from '../../../vitest.ts'
 
 const input = {
   invitationId: Uuid.Uuid('92361b42-ed3c-4b26-9315-dfd8bd4bdc36'),
+  reviewId: 12345,
   declinedAt: Temporal.Instant.from('2026-12-15T10:00:00Z'),
 } satisfies _.Input
 
@@ -56,23 +57,99 @@ const declined = new Events.AuthorInviteDeclined({
   declinedAt: Temporal.Instant.from('2026-12-14T10:00:00Z'),
 })
 
+const datasetReviewId = Uuid.Uuid('38655da9-3efb-43b7-9795-dcd6f69088e7')
+
+const added = new Events.InvitationToAppearOnADatasetReviewAddedToTheList({
+  datasetReviewId,
+  invitationId: input.invitationId,
+  contactDetails: Option.none(),
+})
+
+const addedForAnotherInvitation = new Events.InvitationToAppearOnADatasetReviewAddedToTheList({
+  ...added,
+  invitationId: otherInvitationId,
+})
+
+const removed = new Events.InvitationToAppearOnADatasetReviewRemovedFromTheList({
+  datasetReviewId,
+  invitationId: input.invitationId,
+})
+
+const publicationRequested = new Events.PublicationOfDatasetReviewWasRequested({ datasetReviewId })
+
+const publicationOfAnotherReviewRequested = new Events.PublicationOfDatasetReviewWasRequested({
+  datasetReviewId: Uuid.Uuid('ab10ab48-d3bf-4120-a517-49bdcb76d727'),
+})
+
+const datasetReviewInput = { ...input, reviewId: datasetReviewId } satisfies _.Input
+
 const declinedForAnotherInvitation = new Events.AuthorInviteDeclined({ ...declined, invitationId: otherInvitationId })
 
-test.each<[string, ReadonlyArray<Events.Event>, Result.Result<Option.Option<Events.Event>, _.Error>]>([
-  ['no events', [], Result.fail(new _.InvitationNotFound())],
-  ['another invitation imported', [importedOpenForAnotherInvitation], Result.fail(new _.InvitationNotFound())],
-  ['open invite imported', [importedOpen], Result.succeedSome(new Events.AuthorInviteDeclined(input))],
+const declinedNow = new Events.AuthorInviteDeclined({ invitationId: input.invitationId, declinedAt: input.declinedAt })
+
+test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<Option.Option<Events.Event>, _.Error>]>([
+  ['no events', input, [], Result.fail(new _.InvitationNotFound())],
+  ['another invitation imported', input, [importedOpenForAnotherInvitation], Result.fail(new _.InvitationNotFound())],
+  ['open invite imported', input, [importedOpen], Result.succeedSome(declinedNow)],
   [
     'open invite imported, another invitation declined',
+    input,
     [importedOpen, declinedForAnotherInvitation],
-    Result.succeedSome(new Events.AuthorInviteDeclined(input)),
+    Result.succeedSome(declinedNow),
   ],
-  ['declined invite imported', [importedDeclined], Result.succeedNone],
-  ['open invite imported, then declined', [importedOpen, declined], Result.succeedNone],
-  ['assigned invite imported', [importedAssigned], Result.fail(new _.InvitationHasBeenAccepted())],
-  ['completed invite imported', [importedCompleted], Result.fail(new _.InvitationHasBeenAccepted())],
-  ['open invite imported, then accepted', [importedOpen, accepted], Result.fail(new _.InvitationHasBeenAccepted())],
-])('%s', (_name, events, expected) => {
+  ['declined invite imported', input, [importedDeclined], Result.succeedNone],
+  ['open invite imported, then declined', input, [importedOpen, declined], Result.succeedNone],
+  ['assigned invite imported', input, [importedAssigned], Result.fail(new _.InvitationHasBeenAccepted())],
+  ['completed invite imported', input, [importedCompleted], Result.fail(new _.InvitationHasBeenAccepted())],
+  [
+    'open invite imported, then accepted',
+    input,
+    [importedOpen, accepted],
+    Result.fail(new _.InvitationHasBeenAccepted()),
+  ],
+  [
+    'added to a dataset review, publication requested',
+    datasetReviewInput,
+    [added, publicationRequested],
+    Result.succeedSome(declinedNow),
+  ],
+  [
+    'added to a dataset review, publication not requested',
+    datasetReviewInput,
+    [added],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'added to a dataset review, publication of another review requested',
+    datasetReviewInput,
+    [added, publicationOfAnotherReviewRequested],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'another invitation added to a dataset review',
+    datasetReviewInput,
+    [addedForAnotherInvitation, publicationRequested],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'added to a dataset review, then removed',
+    datasetReviewInput,
+    [added, removed, publicationRequested],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'added to a dataset review, then declined',
+    datasetReviewInput,
+    [added, publicationRequested, declined],
+    Result.succeedNone,
+  ],
+  [
+    'added to a dataset review, then accepted',
+    datasetReviewInput,
+    [added, publicationRequested, accepted],
+    Result.fail(new _.InvitationHasBeenAccepted()),
+  ],
+])('%s', (_name, input, events, expected) => {
   const { foldState, decide } = _.Command
 
   const state = foldState(events, input)
