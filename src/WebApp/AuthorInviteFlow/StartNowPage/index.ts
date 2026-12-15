@@ -1,25 +1,36 @@
 import { Effect, Option } from 'effect'
 import { Locale } from '../../../Context.ts'
+import { AuthorInvites } from '../../../Domain/AuthorInvites/index.ts'
 import { DatasetReviewQueries } from '../../../Domain/DatasetReviews/index.ts'
 import { Datasets } from '../../../Domain/Datasets/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
+import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
 import { LoggedInUser } from '../../../user.ts'
 import { HavingProblemsPage } from '../../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../../PageNotFound/index.ts'
-import type { Response } from '../../Response/index.ts'
+import { RedirectResponse, type Response } from '../../Response/index.ts'
 import { renderStartNowPage, type ViewModel } from './StartNowPage.ts'
 
 export const StartNowPage: (input: {
   invitationId: Uuid
-}) => Effect.Effect<Response, never, Locale | Datasets | DatasetReviewQueries | Prereviewers.Prereviewers> = Effect.fn(
-  'AuthorInviteFlow.StartNowPage',
-)(
+}) => Effect.Effect<
+  Response,
+  never,
+  AuthorInvites | Locale | Datasets | DatasetReviewQueries | Prereviewers.Prereviewers
+> = Effect.fn('AuthorInviteFlow.StartNowPage')(
   function* ({ invitationId }) {
+    const authorInvites = yield* AuthorInvites
     const locale = yield* Locale
     const user = yield* Effect.serviceOption(LoggedInUser)
     const datasets = yield* Datasets
     const datasetReviewQueries = yield* DatasetReviewQueries
+
+    const hasBeenDeclined = yield* authorInvites.hasInvitationBeenDeclined(invitationId)
+
+    if (hasBeenDeclined) {
+      return RedirectResponse({ location: Routes.AuthorInviteDecline.href({ invitationId }) })
+    }
 
     const datasetReviewForInvite = yield* datasetReviewQueries.getDatasetReviewForInvite(invitationId)
 
@@ -45,6 +56,7 @@ export const StartNowPage: (input: {
     return renderStartNowPage({ locale, isLoggedIn: Option.isSome(user), viewModel })
   },
   Effect.catchTags({
+    InvitationNotFound: () => PageNotFound,
     DatasetReviewInvitationNotInList: () => PageNotFound,
     DatasetReviewHasNotBeenPublished: () => PageNotFound,
     DatasetIsNotFound: () => HavingProblemsPage,
