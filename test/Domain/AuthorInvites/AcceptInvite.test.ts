@@ -40,6 +40,11 @@ const authorRemoved = new Events.InvitationToAppearOnADatasetReviewRemovedFromTh
 
 const inviteAccepted = new Events.AuthorInviteAccepted(input)
 
+const inviteDeclined = new Events.AuthorInviteDeclined({
+  invitationId: input.invitationId,
+  declinedAt: Temporal.Now.instant(),
+})
+
 const publicationRequested = new Events.PublicationOfDatasetReviewWasRequested({ datasetReviewId: input.reviewId })
 
 test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Option<Events.Event>, _.Error>]>([
@@ -80,6 +85,12 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Op
     [authorAdded, publicationRequested, inviteAccepted],
     inputWithDifferentOrcidId,
     Result.fail(new _.InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer()),
+  ],
+  [
+    'invite has been declined',
+    [authorAdded, publicationRequested, inviteDeclined],
+    input,
+    Result.fail(new _.InvitationHasBeenDeclined()),
   ],
 ])('%s', (_name, events, input, expected) => {
   const { foldState, decide } = _.AcceptInvite

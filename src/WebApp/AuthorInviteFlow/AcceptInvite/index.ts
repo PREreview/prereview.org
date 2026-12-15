@@ -36,6 +36,8 @@ export const AcceptInvite: (input: {
     Effect.catchTags(effect, {
       InvitationNotFound: () => PageNotFound,
       InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer: () => NoPermissionPage,
+      InvitationHasBeenDeclined: () =>
+        Effect.succeed(RedirectResponse({ location: Routes.AuthorInviteDecline.href({ invitationId }) })),
       NothingToDo: Effect.fnUntraced(
         function* () {
           const authorInvites = yield* AuthorInvites

@@ -18,14 +18,18 @@ export class InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer extends Data.T
   'InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer',
 ) {}
 
-export type Error = InvitationNotFound | InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer
+export class InvitationHasBeenDeclined extends Data.TaggedError('InvitationHasBeenDeclined') {}
+
+export type Error =
+  InvitationNotFound | InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer | InvitationHasBeenDeclined
 
 class NoSuchInvitation extends Data.TaggedClass('NoSuchInvitation') {}
 class PendingInvitation extends Data.TaggedClass('PendingInvitation') {}
 class OpenInvitation extends Data.TaggedClass('OpenInvitation') {}
 class AcceptedInvitation extends Data.TaggedClass('AcceptedInvitation')<{ acceptedBy: OrcidId }> {}
+class DeclinedInvitation extends Data.TaggedClass('DeclinedInvitation') {}
 
-type State = NoSuchInvitation | PendingInvitation | OpenInvitation | AcceptedInvitation
+type State = NoSuchInvitation | PendingInvitation | OpenInvitation | AcceptedInvitation | DeclinedInvitation
 
 const createFilter = (input: Input) =>
   Events.EventFilter([
@@ -34,6 +38,7 @@ const createFilter = (input: Input) =>
         'InvitationToAppearOnADatasetReviewAddedToTheList',
         'InvitationToAppearOnADatasetReviewRemovedFromTheList',
         'AuthorInviteAccepted',
+        'AuthorInviteDeclined',
       ],
       predicates: { invitationId: input.invitationId },
     },
@@ -52,6 +57,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
       'InvitationToAppearOnADatasetReviewAddedToTheList',
       'InvitationToAppearOnADatasetReviewRemovedFromTheList',
       'AuthorInviteAccepted',
+      'AuthorInviteDeclined',
     ),
   )
 
@@ -65,6 +71,10 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
 
   if (eventWeAreInterestedIn.value._tag === 'InvitationToAppearOnADatasetReviewRemovedFromTheList') {
     return new NoSuchInvitation()
+  }
+
+  if (eventWeAreInterestedIn.value._tag === 'AuthorInviteDeclined') {
+    return new DeclinedInvitation()
   }
 
   const datasetReviewId = eventWeAreInterestedIn.value.datasetReviewId
@@ -86,6 +96,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     NoSuchInvitation: () => Result.fail(new InvitationNotFound()),
     PendingInvitation: () => Result.fail(new InvitationNotFound()),
     OpenInvitation: () => Result.succeed(Option.some(new Events.AuthorInviteAccepted(input))),
+    DeclinedInvitation: () => Result.fail(new InvitationHasBeenDeclined()),
     AcceptedInvitation: ({ acceptedBy }) =>
       acceptedBy === input.orcidId
         ? Result.succeed(Option.none())
