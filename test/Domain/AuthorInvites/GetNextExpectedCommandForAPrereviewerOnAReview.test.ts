@@ -157,6 +157,25 @@ const authorChoicesImportedOnAnotherReview = new Events.AuthorChoicesForAReviewI
   confirmedAt: Temporal.Now.instant(),
 })
 
+const preprintReviewAccepted = new Events.AuthorInviteAccepted({
+  invitationId,
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  acceptedAt: Temporal.Now.instant(),
+})
+
+const preprintReviewPersona = new Events.PersonaForAReviewChosen({
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  persona: 'public',
+})
+
+const preprintReviewConfirmed = new Events.AuthorChoicesForAReviewConfirmed({
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  confirmedAt: Temporal.Now.instant(),
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', input, [], Result.fail(new _.PrereviewerIsNotListedOnTheReview())],
   ['not accepted an invite', input, [added], Result.fail(new _.PrereviewerIsNotListedOnTheReview())],
@@ -232,6 +251,30 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     'assigned invite imported, then author choices imported',
     preprintReviewInput,
     [importedAssigned, authorChoicesImported],
+    Result.fail(new _.NothingToDo()),
+  ],
+  [
+    'open invite imported, then accepted',
+    preprintReviewInput,
+    [importedOpen, preprintReviewAccepted],
+    Result.succeed('ChoosePersona'),
+  ],
+  [
+    'open invite imported, then accepted and persona chosen',
+    preprintReviewInput,
+    [importedOpen, preprintReviewAccepted, preprintReviewPersona],
+    Result.succeed('ConfirmAuthorChoices'),
+  ],
+  [
+    'assigned invite imported, then persona chosen',
+    preprintReviewInput,
+    [importedAssigned, preprintReviewPersona],
+    Result.succeed('ConfirmAuthorChoices'),
+  ],
+  [
+    'assigned invite imported, then confirmed',
+    preprintReviewInput,
+    [importedAssigned, preprintReviewPersona, preprintReviewConfirmed],
     Result.fail(new _.NothingToDo()),
   ],
 ])('%s', (_name, input, events, expected) => {
