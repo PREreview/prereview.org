@@ -3048,6 +3048,14 @@ export const authorInviteAccepted = (): fc.Arbitrary<Events.AuthorInviteAccepted
     })
     .map(args => new Events.AuthorInviteAccepted(args))
 
+export const authorInviteDeclined = (): fc.Arbitrary<Events.AuthorInviteDeclined> =>
+  fc
+    .record({
+      invitationId: uuid(),
+      declinedAt: instant(),
+    })
+    .map(args => new Events.AuthorInviteDeclined(args))
+
 export const AuthorChoicesForAReviewConfirmed = (): fc.Arbitrary<Events.AuthorChoicesForAReviewConfirmed> =>
   fc
     .record({
@@ -3093,6 +3101,7 @@ export const event = (): fc.Arbitrary<Events.Event> =>
   fc.oneof(
     emailToInviteAuthorSent(),
     authorInviteAccepted(),
+    authorInviteDeclined(),
     AuthorChoicesForAReviewConfirmed(),
     authorInviteForAPreprintReviewImported(),
     commentEvent(),

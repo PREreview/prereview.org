@@ -14,6 +14,11 @@ export class AuthorInviteAccepted extends Schema.TaggedClass<AuthorInviteAccepte
   acceptedAt: Temporal.InstantSchema,
 }) {}
 
+export class AuthorInviteDeclined extends Schema.TaggedClass<AuthorInviteDeclined>()('AuthorInviteDeclined', {
+  invitationId: Uuid.UuidSchema,
+  declinedAt: Temporal.InstantSchema,
+}) {}
+
 export class PersonaForAReviewChosen extends Schema.TaggedClass<PersonaForAReviewChosen>()('PersonaForAReviewChosen', {
   reviewId: Uuid.UuidSchema,
   orcidId: OrcidId.OrcidIdSchema,
@@ -60,6 +65,7 @@ export class AuthorInviteForAPreprintReviewImported extends Schema.TaggedClass<A
 export const AuthorInviteEvent = Schema.Union([
   EmailToInviteAuthorSent,
   AuthorInviteAccepted,
+  AuthorInviteDeclined,
   PersonaForAReviewChosen,
   AuthorChoicesForAReviewImported,
   AuthorChoicesForAReviewConfirmed,
