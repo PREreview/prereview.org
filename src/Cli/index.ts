@@ -3,6 +3,7 @@ import { Command } from 'effect/cli'
 import { AddDatasetReviewToClub } from './AddDatasetReviewToClub.ts'
 import { AddPreprintReviewToClub } from './AddPreprintReviewToClub.ts'
 import { CategorizeReviewRequest } from './CategorizeReviewRequest.ts'
+import { ImportAuthorInvitesForPreprintReviews } from './ImportAuthorInvitesForPreprintReviews.ts'
 import { ImportPreprintReviewWithdrawals } from './ImportPreprintReviewWithdrawals.ts'
 import { ImportPreprintReviews } from './ImportPreprintReviews.ts'
 import { PopulateRequestEmbeddings } from './PopulateRequestEmbeddings.ts'
@@ -23,6 +24,7 @@ const app = pipe(
     PopulateRequestEmbeddings,
     ImportPreprintReviews,
     ImportPreprintReviewWithdrawals,
+    ImportAuthorInvitesForPreprintReviews,
     RetryPublishDatasetReview,
     WithdrawComment,
     WithdrawPreprintReview,
