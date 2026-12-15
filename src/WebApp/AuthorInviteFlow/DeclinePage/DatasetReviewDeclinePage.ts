@@ -53,17 +53,17 @@ export const renderDatasetReviewDeclinePage = ({
           <header>
             <h2 id="prereview-title">
               ${t('structuredReviewTitle')({
-              dataset: html`<cite ${languageAttributesFor(viewModel.dataset.language)}
-                >${viewModel.dataset.title}</cite
-              >`,
-            })}
+                dataset: html`<cite ${languageAttributesFor(viewModel.dataset.language)}
+                  >${viewModel.dataset.title}</cite
+                >`,
+              })}
             </h2>
 
             <div class="byline">
               ${t('authoredBy')({
-              author: authorList(viewModel, locale),
-              visuallyHidden: text => html`<span class="visually-hidden">${text}</span>`,
-            })}
+                author: authorList(viewModel, locale),
+                visuallyHidden: text => html`<span class="visually-hidden">${text}</span>`,
+              })}
             </div>
 
             <dl>
@@ -81,31 +81,31 @@ export const renderDatasetReviewDeclinePage = ({
                 <dt>${t('license')()}</dt>
                 <dd>
                   ${pipe(
-                  Match.value(viewModel.license),
-                  Match.when(
-                    'CC0-1.0',
-                    () => html`
-                      <a href="https://creativecommons.org/publicdomain/zero/1.0/">
-                        <dfn>
-                          <abbr title="${translate(locale, 'review-page', 'licenseCcZero10')()}"
-                            ><bdi translate="no">CC0 1.0</bdi></abbr
-                          >
-                        </dfn>
-                      </a>
-                    `,
-                  ),
-                  Match.when(
-                    'CC-BY-4.0',
-                    () => html`
-                      <a href="https://creativecommons.org/licenses/by/4.0/">
-                        <dfn>
-                          <abbr title="${t('licenseCcBy40')()}"><bdi translate="no">CC BY 4.0</bdi></abbr>
-                        </dfn>
-                      </a>
-                    `,
-                  ),
-                  Match.exhaustive,
-                )}
+                    Match.value(viewModel.license),
+                    Match.when(
+                      'CC0-1.0',
+                      () => html`
+                        <a href="https://creativecommons.org/publicdomain/zero/1.0/">
+                          <dfn>
+                            <abbr title="${translate(locale, 'review-page', 'licenseCcZero10')()}"
+                              ><bdi translate="no">CC0 1.0</bdi></abbr
+                            >
+                          </dfn>
+                        </a>
+                      `,
+                    ),
+                    Match.when(
+                      'CC-BY-4.0',
+                      () => html`
+                        <a href="https://creativecommons.org/licenses/by/4.0/">
+                          <dfn>
+                            <abbr title="${t('licenseCcBy40')()}"><bdi translate="no">CC BY 4.0</bdi></abbr>
+                          </dfn>
+                        </a>
+                      `,
+                    ),
+                    Match.exhaustive,
+                  )}
                 </dd>
               </div>
             </dl>
