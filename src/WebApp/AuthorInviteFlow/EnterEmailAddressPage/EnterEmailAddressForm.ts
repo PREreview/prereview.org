@@ -1,4 +1,4 @@
-import { Match, pipe } from 'effect'
+import { Array, Match, pipe } from 'effect'
 import * as E from 'fp-ts/lib/Either.js'
 import { P, match } from 'ts-pattern'
 import { hasAnError, type InvalidE, type MissingE } from '../../../form.ts'
@@ -12,19 +12,19 @@ import type { Uuid } from '../../../types/Uuid.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 
 export interface EnterEmailAddressForm {
-  readonly useInvitedAddress: E.Either<MissingE, 'yes' | 'no' | undefined>
+  readonly useInvitedAddress: E.Either<MissingE, Uuid | 'no' | undefined>
   readonly otherEmailAddress: E.Either<MissingE | InvalidE, EmailAddress | undefined>
 }
 
 export function renderEnterEmailAddressForm({
   form,
   reviewId,
-  invitedEmailAddress,
+  invitedEmailAddresses,
   locale,
 }: {
   form: EnterEmailAddressForm
   reviewId: Uuid | number
-  invitedEmailAddress: EmailAddress
+  invitedEmailAddresses: ReadonlyArray<{ readonly invitationId: Uuid; readonly emailAddress: EmailAddress }>
   locale: SupportedLocale
 }) {
   const error = hasAnError(form)
@@ -43,117 +43,176 @@ export function renderEnterEmailAddressForm({
 
         <p>${t('usedToContactYouAboutYourAccountAndPrereviews')()}</p>
 
-        <div ${rawHtml(E.isLeft(form.useInvitedAddress) ? 'class="error"' : '')}>
-          <conditional-inputs>
-            <fieldset
-              role="group"
-              aria-describedby="use-invited-address-tip"
-              ${rawHtml(
-                E.isLeft(form.useInvitedAddress)
-                  ? 'aria-invalid="true" aria-errormessage="use-invited-address-error"'
-                  : '',
-              )}
-            >
-              <legend>
-                <h2>${t('whatEmailAddressShouldWeUse')()}</h2>
-              </legend>
-
-              ${
-                E.isLeft(form.useInvitedAddress)
-                  ? html`
-                      <div class="error-message" id="use-invited-address-error">
-                        <span class="visually-hidden">${translate(locale, 'forms', 'errorPrefix')()}:</span>
-                        ${Match.valueTags(form.useInvitedAddress.left, {
-                          MissingE: t('selectTheEmailAddressYouWouldLikeToUse'),
-                        })}
-                      </div>
-                    `
-                  : ''
-              }
-
-              <ol>
-                <li>
-                  <label>
-                    <input
-                      name="useInvitedAddress"
-                      id="use-invited-address-yes"
-                      type="radio"
-                      value="yes"
-                      ${match(form.useInvitedAddress)
-                        .with({ right: 'yes' }, () => 'checked')
-                        .otherwise(() => '')}
-                    />
-                    ${invitedEmailAddress}
-                  </label>
-                </li>
-                <li>
-                  <label>
-                    <input
-                      name="useInvitedAddress"
-                      type="radio"
-                      value="no"
-                      aria-controls="other-email-address-control"
-                      ${match(form.useInvitedAddress)
-                        .with({ right: 'no' }, () => 'checked')
-                        .otherwise(() => '')}
-                    />
-                    ${t('aDifferentOne')()}
-                  </label>
-                  <div class="conditional" id="other-email-address-control">
-                    <div ${rawHtml(E.isLeft(form.otherEmailAddress) ? 'class="error"' : '')}>
-                      <label for="other-email-address" class="textarea">${t('whatIsYourEmailAddress')()}</label>
+        ${
+          Array.isReadonlyArrayNonEmpty(invitedEmailAddresses)
+            ? html`
+                <div ${rawHtml(E.isLeft(form.useInvitedAddress) ? 'class="error"' : '')}>
+                  <conditional-inputs>
+                    <fieldset
+                      role="group"
+                      aria-describedby="use-invited-address-tip"
+                      ${rawHtml(
+                        E.isLeft(form.useInvitedAddress)
+                          ? 'aria-invalid="true" aria-errormessage="use-invited-address-error"'
+                          : '',
+                      )}
+                    >
+                      <legend>
+                        <h2>${t('whatEmailAddressShouldWeUse')()}</h2>
+                      </legend>
 
                       ${
-                        E.isLeft(form.otherEmailAddress)
+                        E.isLeft(form.useInvitedAddress)
                           ? html`
-                              <div class="error-message" id="other-email-address-error">
+                              <div class="error-message" id="use-invited-address-error">
                                 <span class="visually-hidden">${translate(locale, 'forms', 'errorPrefix')()}:</span>
-                                ${Match.valueTags(form.otherEmailAddress.left, {
+                                ${Match.valueTags(form.useInvitedAddress.left, {
+                          MissingE: t('selectTheEmailAddressYouWouldLikeToUse'),
+                        })}
+                              </div>
+                            `
+                          : ''
+                      }
+
+                      <ol>
+                        ${Array.map(
+                          invitedEmailAddresses,
+                          ({ invitationId, emailAddress }, index) => html`
+                            <li>
+                              <label>
+                                <input
+                                  name="useInvitedAddress"
+                                  ${index === 0 ? html`id="use-invited-address-yes"` : ''}
+                                  type="radio"
+                                  value="${invitationId}"
+                                  ${match(form.useInvitedAddress)
+                            .with({ right: invitationId }, () => 'checked')
+                            .otherwise(() => '')}
+                                />
+                                ${emailAddress}
+                              </label>
+                            </li>
+                          `,
+                        )}
+                        <li>
+                          <label>
+                            <input
+                              name="useInvitedAddress"
+                              type="radio"
+                              value="no"
+                              aria-controls="other-email-address-control"
+                              ${match(form.useInvitedAddress)
+                                .with({ right: 'no' }, () => 'checked')
+                                .otherwise(() => '')}
+                            />
+                            ${t('aDifferentOne')()}
+                          </label>
+                          <div class="conditional" id="other-email-address-control">
+                            <div ${rawHtml(E.isLeft(form.otherEmailAddress) ? 'class="error"' : '')}>
+                              <label for="other-email-address" class="textarea">${t('whatIsYourEmailAddress')()}</label>
+
+                              ${
+                                E.isLeft(form.otherEmailAddress)
+                                  ? html`
+                                      <div class="error-message" id="other-email-address-error">
+                                        <span class="visually-hidden"
+                                          >${translate(locale, 'forms', 'errorPrefix')()}:</span
+                                        >
+                                        ${Match.valueTags(form.otherEmailAddress.left, {
                                   MissingE: () => t('enterYourEmailAddress')(),
                                   InvalidE: () =>
                                     t('enterAnEmailAddressInTheCorrectFormat')({
                                       exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
                                     }),
                                 })}
-                              </div>
-                            `
-                          : ''
-                      }
+                                      </div>
+                                    `
+                                  : ''
+                              }
 
-                      <input
-                        name="otherEmailAddress"
-                        id="other-email-address"
-                        type="text"
-                        inputmode="email"
-                        dir="ltr"
-                        spellcheck="false"
-                        autocomplete="email"
-                        ${match(form.otherEmailAddress)
-                          .with({ right: P.select(P.string) }, value => html`value="${value}"`)
-                          .with({ right: undefined }, () => '')
-                          .with({ left: { _tag: 'MissingE' } }, () => '')
-                          .with({ left: { _tag: 'InvalidE', actual: P.select() } }, value => html`value="${value}"`)
-                          .exhaustive()}
-                        ${
-                          E.isLeft(form.otherEmailAddress)
-                            ? html`aria-invalid="true" aria-errormessage="other-email-address-error"`
-                            : ''
-                        }
-                      />
-                    </div>
-                  </div>
-                </li>
-              </ol>
-            </fieldset>
-          </conditional-inputs>
-        </div>
+                              <input
+                                name="otherEmailAddress"
+                                id="other-email-address"
+                                type="text"
+                                inputmode="email"
+                                dir="ltr"
+                                spellcheck="false"
+                                autocomplete="email"
+                                ${match(form.otherEmailAddress)
+                                  .with({ right: P.select(P.string) }, value => html`value="${value}"`)
+                                  .with({ right: undefined }, () => '')
+                                  .with({ left: { _tag: 'MissingE' } }, () => '')
+                                  .with(
+                                    { left: { _tag: 'InvalidE', actual: P.select() } },
+                                    value => html`value="${value}"`,
+                                  )
+                                  .exhaustive()}
+                                ${
+                                  E.isLeft(form.otherEmailAddress)
+                                    ? html`aria-invalid="true" aria-errormessage="other-email-address-error"`
+                                    : ''
+                                }
+                              />
+                            </div>
+                          </div>
+                        </li>
+                      </ol>
+                    </fieldset>
+                  </conditional-inputs>
+                </div>
+              `
+            : html`
+                <div ${rawHtml(E.isLeft(form.otherEmailAddress) ? 'class="error"' : '')}>
+                  <h2><label for="other-email-address">${t('whatIsYourEmailAddress')()}</label></h2>
 
+                  ${
+                    E.isLeft(form.otherEmailAddress)
+                      ? html`
+                          <div class="error-message" id="other-email-address-error">
+                            <span class="visually-hidden">${translate(locale, 'forms', 'errorPrefix')()}:</span>
+                            ${Match.valueTags(form.otherEmailAddress.left, {
+                            MissingE: () => t('enterYourEmailAddress')(),
+                            InvalidE: () =>
+                              t('enterAnEmailAddressInTheCorrectFormat')({
+                                exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
+                              }),
+                          })}
+                          </div>
+                        `
+                      : ''
+                  }
+
+                  <input
+                    name="otherEmailAddress"
+                    id="other-email-address"
+                    type="text"
+                    inputmode="email"
+                    dir="ltr"
+                    spellcheck="false"
+                    autocomplete="email"
+                    ${match(form.otherEmailAddress)
+                      .with({ right: P.select(P.string) }, value => html`value="${value}"`)
+                      .with({ right: undefined }, () => '')
+                      .with({ left: { _tag: 'MissingE' } }, () => '')
+                      .with({ left: { _tag: 'InvalidE', actual: P.select() } }, value => html`value="${value}"`)
+                      .exhaustive()}
+                    ${E.isLeft(form.otherEmailAddress) ? html`aria-invalid="true" aria-errormessage="other-email-address-error"` : ''}
+                  />
+                </div>
+              `
+        }
         ${saveAndContinueButton(locale)}
       </form>
     `,
     canonical: Routes.AuthorInviteEnterEmailAddress.href({ reviewId }),
     skipToLabel: 'form',
-    js: error ? ['conditional-inputs.js', 'error-summary.js'] : ['conditional-inputs.js'],
+    js: Array.isReadonlyArrayNonEmpty(invitedEmailAddresses)
+      ? error
+        ? ['conditional-inputs.js', 'error-summary.js']
+        : ['conditional-inputs.js']
+      : error
+        ? ['error-summary.js']
+        : [],
   })
 }
 
