@@ -495,6 +495,7 @@ const AuthorInviteFlowRouter = [
     HttpMiddleware.ensureUserIsLoggedIn,
   ),
   MakeRoute('GET', Routes.AuthorInviteStartNow, AuthorInviteFlow.StartNowPage),
+  MakeRoute('GET', Routes.AuthorInviteDecline, AuthorInviteFlow.DeclinePage),
 ]
 
 const ReviewPages = [

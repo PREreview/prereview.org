@@ -547,6 +547,12 @@ export const AuthorInviteAcceptInvite = Route({
   schema: Schema.Struct({ invitationId: Uuid.UuidSchema }),
 })
 
+export const AuthorInviteDecline = Route({
+  path: '/dataset-review-author-invite/:invitationId/decline',
+  href: params => `/dataset-review-author-invite/${params.invitationId}/decline`,
+  schema: Schema.Struct({ invitationId: Uuid.UuidSchema }),
+})
+
 export const AuthorInviteChooseYourPersona = Route({
   path: '/dataset-review-author-invite/:reviewId/choose-name',
   href: params => `/dataset-review-author-invite/${params.reviewId}/choose-name`,
