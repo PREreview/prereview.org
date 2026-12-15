@@ -1,16 +1,14 @@
 import { Array, flow, Match, pipe, UndefinedOr } from 'effect'
 import { format } from 'fp-ts-routing'
-import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
-import { fixHeadingLevels, html, plainText, rawHtml, type Html } from '../../../html.ts'
+import type { PublishedPreprintReview } from '../../../Domain/PreprintReviews/index.ts'
+import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
+import { html, plainText, rawHtml, type Html } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
 import { renderDate } from '../../../time.ts'
-import { ProfileId } from '../../../types/index.ts'
-import type { Name } from '../../../types/Name.ts'
-import type { OrcidId } from '../../../types/OrcidId.ts'
-import { isPseudonym } from '../../../types/Pseudonym.ts'
+import { ProfileId, Temporal } from '../../../types/index.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
 import { PageResponse } from '../../Response/index.ts'
 
@@ -23,9 +21,14 @@ export const renderPreprintReviewStartNowPage = ({
   locale: SupportedLocale
   isLoggedIn: boolean
   invitationId: Uuid
-  review: Prereview
+  review: PublishedPreprintReview
 }) => {
   const t = translate(locale, 'author-invite-flow')
+  const structured = review.content._tag === 'Structured'
+  const published =
+    review.published instanceof Temporal.Instant
+      ? review.published.toZonedDateTimeISO('UTC').toPlainDate()
+      : review.published
 
   return PageResponse({
     status: StatusCodes.OK,
@@ -40,12 +43,12 @@ export const renderPreprintReviewStartNowPage = ({
               AvailablePreprint: preprint =>
                 t(
                   'review-page',
-                  review.structured ? 'structuredReviewTitle' : 'reviewTitle',
+                  structured ? 'structuredReviewTitle' : 'reviewTitle',
                 )({
                   preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
                 }),
               NoLongerAvailablePreprint: () =>
-                review.structured
+                structured
                   ? html`<span ${languageAttributesFor('en')}
                       >Structured PREreview of a preprint that’s no longer available</span
                     >`
@@ -55,13 +58,13 @@ export const renderPreprintReviewStartNowPage = ({
               WithdrawnPreprint: preprint =>
                 UndefinedOr.match(preprint.title, {
                   onUndefined: () =>
-                    review.structured
+                    structured
                       ? html`<span ${languageAttributesFor('en')}>Structured PREreview of a withdrawn preprint</span>`
                       : html`<span ${languageAttributesFor('en')}>PREreview of a withdrawn preprint</span>`,
                   onDefined: title =>
                     t(
                       'review-page',
-                      review.structured ? 'structuredReviewTitle' : 'reviewTitle',
+                      structured ? 'structuredReviewTitle' : 'reviewTitle',
                     )({
                       preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
                     }),
@@ -97,7 +100,7 @@ export const renderPreprintReviewStartNowPage = ({
           <dl>
             <div>
               <dt>${t('review-page', 'published')()}</dt>
-              <dd>${renderDate(locale)(review.published)}</dd>
+              <dd>${renderDate(locale)(published)}</dd>
             </div>
             <div>
               <dt translate="no">DOI</dt>
@@ -138,18 +141,6 @@ export const renderPreprintReviewStartNowPage = ({
             </div>
           </dl>
         </header>
-
-        <div ${review.language ? languageAttributesFor(review.language) : ''}>${fixHeadingLevels(1, review.text)}</div>
-
-        ${
-          review.addendum
-            ? html`
-                <h2>${t('review-page', 'addendumTitle')()}</h2>
-
-                ${fixHeadingLevels(2, review.addendum)}
-              `
-            : ''
-        }
       </article>
 
       <p>${t('invitedToAppear')()}</p>
@@ -185,7 +176,7 @@ export const renderPreprintReviewStartNowPage = ({
   })
 }
 
-const authorList = (review: Prereview, locale: SupportedLocale) =>
+const authorList = (review: PublishedPreprintReview, locale: SupportedLocale) =>
   pipe(
     review.authors.named,
     Array.map(displayAuthor),
@@ -197,24 +188,19 @@ const authorList = (review: Prereview, locale: SupportedLocale) =>
     formatList(locale),
   )
 
-function displayAuthor({ name, orcid }: { name: Name; orcid?: OrcidId }) {
-  if (orcid) {
-    return html`<a
-      href="${format(Routes.profileMatch.formatter, { profile: ProfileId.forOrcid(orcid) })}"
+const displayAuthor = Prereviewers.matchPersona({
+  onPublic: persona =>
+    html`<a
+      href="${format(Routes.profileMatch.formatter, { profile: ProfileId.forPersona(persona) })}"
       class="orcid"
       dir="auto"
-      >${name}</a
-    >`
-  }
-
-  if (isPseudonym(name)) {
-    return html`<a href="${format(Routes.profileMatch.formatter, { profile: ProfileId.forPseudonym(name) })}" dir="auto"
-      >${name}</a
-    >`
-  }
-
-  return html`<bdi>${name}</bdi>`
-}
+      >${persona.displayName}</a
+    >`,
+  onPseudonym: persona =>
+    html`<a href="${format(Routes.profileMatch.formatter, { profile: ProfileId.forPersona(persona) })}" dir="auto"
+      >${persona.pseudonym}</a
+    >`,
+})
 
 function formatList(
   ...args: ConstructorParameters<typeof Intl.ListFormat>

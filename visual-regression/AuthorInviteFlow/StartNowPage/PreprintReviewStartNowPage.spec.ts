@@ -1,5 +1,11 @@
-import { AvailablePreprint, Prereview, WithdrawnPreprint } from '../../../src/Domain/PreprintReviews/index.ts'
+import { Option } from 'effect'
+import {
+  AvailablePreprint,
+  PublishedPreprintReview,
+  WithdrawnPreprint,
+} from '../../../src/Domain/PreprintReviews/index.ts'
 import { BiorxivPreprintId, PsyarxivPreprintId } from '../../../src/Domain/Preprints/index.ts'
+import { PublicPersona } from '../../../src/Domain/Prereviewers/index.ts'
 import { html } from '../../../src/html.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
 import { Doi } from '../../../src/types/Doi.ts'
@@ -25,7 +31,7 @@ test('content looks right', async ({ showPage }) => {
 test('content looks right when logged in', async ({ showPage }) => {
   const response = _.renderPreprintReviewStartNowPage({
     invitationId,
-    review: new Prereview({ ...review, authors: { ...review.authors, anonymous: 0 } }),
+    review: new PublishedPreprintReview({ ...review, authors: { ...review.authors, anonymous: 0 } }),
     locale: DefaultLocale,
     isLoggedIn: true,
   })
@@ -38,19 +44,18 @@ test('content looks right when logged in', async ({ showPage }) => {
 test('content looks right when the preprint has been withdrawn', async ({ showPage }) => {
   const response = _.renderPreprintReviewStartNowPage({
     invitationId,
-    review: new Prereview({
+    review: new PublishedPreprintReview({
       ...review,
       authors: {
         named: [
-          { name: Name('Jingfang Hao'), orcid: OrcidId('0000-0003-4436-3420') },
-          { name: Name('Pierrick Bru'), orcid: OrcidId('0000-0001-5854-0905') },
+          new PublicPersona({ name: Option.some(Name('Jingfang Hao')), orcidId: OrcidId('0000-0003-4436-3420') }),
+          new PublicPersona({ name: Option.some(Name('Pierrick Bru')), orcidId: OrcidId('0000-0001-5854-0905') }),
         ],
         anonymous: 0,
       },
       preprint: new WithdrawnPreprint({
         id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }),
       }),
-      text: html`<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>`,
     }),
     locale: DefaultLocale,
     isLoggedIn: false,
@@ -63,15 +68,15 @@ test('content looks right when the preprint has been withdrawn', async ({ showPa
 
 const invitationId = Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0')
 
-const review = new Prereview({
+const review = new PublishedPreprintReview({
   authors: {
     named: [
-      { name: Name('Jingfang Hao'), orcid: OrcidId('0000-0003-4436-3420') },
-      { name: Name('Pierrick Bru'), orcid: OrcidId('0000-0001-5854-0905') },
-      { name: Name('Alizée Malnoë'), orcid: OrcidId('0000-0002-8777-3174') },
-      { name: Name('Aurélie Crepin'), orcid: OrcidId('0000-0002-4754-6823') },
-      { name: Name('Jack Forsman'), orcid: OrcidId('0000-0002-5111-8901') },
-      { name: Name('Domenica Farci'), orcid: OrcidId('0000-0002-3691-2699') },
+      new PublicPersona({ name: Option.some(Name('Jingfang Hao')), orcidId: OrcidId('0000-0003-4436-3420') }),
+      new PublicPersona({ name: Option.some(Name('Pierrick Bru')), orcidId: OrcidId('0000-0001-5854-0905') }),
+      new PublicPersona({ name: Option.some(Name('Alizée Malnoë')), orcidId: OrcidId('0000-0002-8777-3174') }),
+      new PublicPersona({ name: Option.some(Name('Aurélie Crepin')), orcidId: OrcidId('0000-0002-4754-6823') }),
+      new PublicPersona({ name: Option.some(Name('Jack Forsman')), orcidId: OrcidId('0000-0002-5111-8901') }),
+      new PublicPersona({ name: Option.some(Name('Domenica Farci')), orcidId: OrcidId('0000-0002-3691-2699') }),
     ],
     anonymous: 2,
   },
@@ -79,6 +84,8 @@ const review = new Prereview({
   id: 1061864,
   license: 'CC-BY-4.0',
   live: false,
+  competingInterests: { _tag: 'NotAnswered' },
+  content: { _tag: 'Full', text: html`<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>` },
   preprint: new AvailablePreprint({
     id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
     title: html`The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>`,
@@ -87,16 +94,6 @@ const review = new Prereview({
   }),
   published: Temporal.PlainDate.from('2022-07-05'),
   requested: false,
-  structured: false,
-  text: html`<p>
-    The manuscript “The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>” by Liu et al.
-    aims to elucidate how LHCBM1 is involved in non-photochemical quenching (NPQ) in <i>Chlamydomonas reinhardtii</i>.
-    The Chlamydomonas mutant lacking LHCBM1 (<i>npq5</i>) displays a low NPQ phenotype. The authors found that the
-    antenna size and LHCSR3 accumulation are not responsible for the lower NPQ phenotype in <i>npq5</i>. They also
-    artificially acidified the lumenal pH to protonate LHCSR3 for NPQ induction and found that <i>npq5 </i>NPQ is still
-    low. They propose that absence of LHCBM1 could alter the association of LHCSR3 with the PSII supercomplex or that
-    LHCBM1 interacts with LHCSR3 which would enhance its quenching capacity. This work enriches the knowledge about the
-    impact of lack of LHCBM1 on antenna size, PSII function, LHCSR1 and 3 proteins accumulation and NPQ capacity during
-    a 48-h high light treatment.
-  </p>`,
+  topics: [],
+  useOfAi: { _tag: 'NotAnswered' },
 })
