@@ -157,6 +157,25 @@ const authorChoicesImportedOnAnotherReview = new Events.AuthorChoicesForAReviewI
   confirmedAt: Temporal.Now.instant(),
 })
 
+const preprintReviewAccepted = new Events.AuthorInviteAccepted({
+  invitationId,
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  acceptedAt: Temporal.Now.instant(),
+})
+
+const preprintReviewPersona = new Events.PersonaForAReviewChosen({
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  persona: 'public',
+})
+
+const preprintReviewConfirmed = new Events.AuthorChoicesForAReviewConfirmed({
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  confirmedAt: Temporal.Now.instant(),
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', input, [], Result.fail(new _.PrereviewerIsNotListedOnTheReview())],
   ['not accepted an invite', input, [added], Result.fail(new _.PrereviewerIsNotListedOnTheReview())],
@@ -242,6 +261,30 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     'assigned invite imported with a persona, then author choices imported',
     preprintReviewInput,
     [importedAssignedWithPersona, authorChoicesImported],
+    Result.fail(new _.ChoicesHaveBeenConfirmed()),
+  ],
+  [
+    'open invite imported, then accepted',
+    preprintReviewInput,
+    [importedOpen, preprintReviewAccepted],
+    Result.fail(new _.PersonaHasNotBeenChosen()),
+  ],
+  [
+    'open invite imported, then accepted and persona chosen',
+    preprintReviewInput,
+    [importedOpen, preprintReviewAccepted, preprintReviewPersona],
+    Result.succeed({ persona: preprintReviewPersona.persona }),
+  ],
+  [
+    'assigned invite imported with a persona, then persona changed',
+    preprintReviewInput,
+    [importedAssignedWithPersona, preprintReviewPersona],
+    Result.succeed({ persona: preprintReviewPersona.persona }),
+  ],
+  [
+    'assigned invite imported, then confirmed',
+    preprintReviewInput,
+    [importedAssigned, preprintReviewPersona, preprintReviewConfirmed],
     Result.fail(new _.ChoicesHaveBeenConfirmed()),
   ],
 ])('%s', (_name, input, events, expected) => {
