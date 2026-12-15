@@ -9,7 +9,7 @@ export class EmailToInviteAuthorSent extends Schema.TaggedClass<EmailToInviteAut
 
 export class AuthorInviteAccepted extends Schema.TaggedClass<AuthorInviteAccepted>()('AuthorInviteAccepted', {
   invitationId: Uuid.UuidSchema,
-  reviewId: Uuid.UuidSchema,
+  reviewId: Schema.Union([Uuid.UuidSchema, Schema.Int]),
   orcidId: OrcidId.OrcidIdSchema,
   acceptedAt: Temporal.InstantSchema,
 }) {}
@@ -20,7 +20,7 @@ export class AuthorInviteDeclined extends Schema.TaggedClass<AuthorInviteDecline
 }) {}
 
 export class PersonaForAReviewChosen extends Schema.TaggedClass<PersonaForAReviewChosen>()('PersonaForAReviewChosen', {
-  reviewId: Uuid.UuidSchema,
+  reviewId: Schema.Union([Uuid.UuidSchema, Schema.Int]),
   orcidId: OrcidId.OrcidIdSchema,
   persona: Schema.Literals(['public', 'pseudonym']),
 }) {}
@@ -28,7 +28,7 @@ export class PersonaForAReviewChosen extends Schema.TaggedClass<PersonaForARevie
 export class AuthorChoicesForAReviewConfirmed extends Schema.TaggedClass<AuthorChoicesForAReviewConfirmed>()(
   'AuthorChoicesForAReviewConfirmed',
   {
-    reviewId: Uuid.UuidSchema,
+    reviewId: Schema.Union([Uuid.UuidSchema, Schema.Int]),
     orcidId: OrcidId.OrcidIdSchema,
     confirmedAt: Temporal.InstantSchema,
   },

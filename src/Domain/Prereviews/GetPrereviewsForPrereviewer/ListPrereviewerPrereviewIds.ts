@@ -82,9 +82,15 @@ const toAuthor = (author: Events.PreprintReviewImported['authors'][number]): Opt
 
 const updateDatasetReview = (
   state: State,
-  datasetReviewId: Uuid.Uuid,
+  reviewId: Uuid.Uuid | number,
   f: (datasetReview: DatasetReview) => DatasetReview,
-): State => ({ ...state, datasetReviews: HashMap.modify(state.datasetReviews, datasetReviewId, f) })
+): State => {
+  if (typeof reviewId === 'number') {
+    return state
+  }
+
+  return { ...state, datasetReviews: HashMap.modify(state.datasetReviews, reviewId, f) }
+}
 
 const updateInvitedAuthor = (
   datasetReview: DatasetReview,

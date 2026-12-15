@@ -3042,7 +3042,7 @@ export const authorInviteAccepted = (): fc.Arbitrary<Events.AuthorInviteAccepted
   fc
     .record({
       invitationId: uuid(),
-      reviewId: uuid(),
+      reviewId: fc.oneof(uuid(), fc.integer({ min: 1 })),
       orcidId: orcidId(),
       acceptedAt: instant(),
     })
@@ -3059,7 +3059,7 @@ export const authorInviteDeclined = (): fc.Arbitrary<Events.AuthorInviteDeclined
 export const AuthorChoicesForAReviewConfirmed = (): fc.Arbitrary<Events.AuthorChoicesForAReviewConfirmed> =>
   fc
     .record({
-      reviewId: uuid(),
+      reviewId: fc.oneof(uuid(), fc.integer({ min: 1 })),
       orcidId: orcidId(),
       confirmedAt: instant(),
     })
