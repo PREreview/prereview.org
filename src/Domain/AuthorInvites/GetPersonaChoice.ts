@@ -1,11 +1,11 @@
-import { Array, Data, Option, Result, Struct, type Types } from 'effect'
+import { Array, Data, Option, Result, type Types } from 'effect'
 import type { OrcidId } from '../../types/OrcidId.ts'
 import type { Uuid } from '../../types/Uuid.ts'
 import * as Events from '../Events/index.ts'
 import { Queries } from '../Events/index.ts'
 
 export interface Input {
-  readonly reviewId: Uuid
+  readonly reviewId: Uuid | number
   readonly orcidId: OrcidId
 }
 
@@ -17,8 +17,21 @@ export class PrereviewerIsNotListedOnTheReview extends Data.TaggedError('Prerevi
 
 export class PersonaCannotBeChanged extends Data.TaggedError('PersonaCannotBeChanged') {}
 
-const createFilter = (input: Input) =>
-  Events.EventFilter([
+const createFilter = (input: Input) => {
+  if (typeof input.reviewId === 'number') {
+    return Events.EventFilter([
+      {
+        types: ['AuthorInviteForAPreprintReviewImported'],
+        predicates: { preprintReviewId: input.reviewId },
+      },
+      {
+        types: ['AuthorChoicesForAReviewImported'],
+        predicates: { reviewId: input.reviewId, orcidId: input.orcidId },
+      },
+    ])
+  }
+
+  return Events.EventFilter([
     {
       types: ['AuthorInviteAccepted', 'PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed'],
       predicates: { reviewId: input.reviewId, orcidId: input.orcidId },
@@ -28,12 +41,16 @@ const createFilter = (input: Input) =>
       predicates: { datasetReviewId: input.reviewId, authorId: input.orcidId },
     },
   ])
+}
 
 const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
   Result.gen(function* () {
     const filter = createFilter(input)
 
-    const filteredEvents = Array.filter(events, Events.matches(filter))
+    const filteredEvents = Array.filter(
+      Array.filter(events, Events.matches(filter)),
+      event => event._tag !== 'AuthorInviteForAPreprintReviewImported' || isFor(event, input.orcidId),
+    )
 
     if (Array.isArrayEmpty(filteredEvents)) {
       return yield* Result.fail(new PrereviewerIsNotListedOnTheReview())
@@ -43,11 +60,23 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       return yield* Result.fail(new PersonaCannotBeChanged())
     }
 
-    if (Array.some(filteredEvents, hasTag('AuthorChoicesForAReviewConfirmed'))) {
+    if (Array.some(filteredEvents, hasTag('AuthorChoicesForAReviewConfirmed', 'AuthorChoicesForAReviewImported'))) {
       return yield* Result.fail(new PersonaCannotBeChanged())
     }
 
-    return Option.andThen(Array.findLast(filteredEvents, hasTag('PersonaForAReviewChosen')), Struct.get('persona'))
+    if (
+      Array.some(
+        filteredEvents,
+        event => event._tag === 'AuthorInviteForAPreprintReviewImported' && event.status._tag === 'Completed',
+      )
+    ) {
+      return yield* Result.fail(new PersonaCannotBeChanged())
+    }
+
+    return Option.flatMap(
+      Array.findLast(filteredEvents, hasTag('PersonaForAReviewChosen', 'AuthorInviteForAPreprintReviewImported')),
+      getPersona,
+    )
   })
 
 export const GetPersonaChoice = Queries.OnDemandQuery({
@@ -55,6 +84,23 @@ export const GetPersonaChoice = Queries.OnDemandQuery({
   createFilter,
   query,
 })
+
+const isFor = (event: Events.AuthorInviteForAPreprintReviewImported, orcidId: OrcidId) =>
+  (event.status._tag === 'Assigned' || event.status._tag === 'Completed') && event.status.orcidId === orcidId
+
+const getPersona = (
+  event: Events.PersonaForAReviewChosen | Events.AuthorInviteForAPreprintReviewImported,
+): Option.Option<'public' | 'pseudonym'> => {
+  if (event._tag === 'PersonaForAReviewChosen') {
+    return Option.some(event.persona)
+  }
+
+  if (event.status._tag === 'Assigned') {
+    return Option.fromUndefinedOr(event.status.persona)
+  }
+
+  return Option.none()
+}
 
 function hasTag<Tag extends Types.Tags<T>, T extends { _tag: string }>(...tags: ReadonlyArray<Tag>) {
   return (tagged: T): tagged is Types.ExtractTag<T, Tag> => Array.contains(tags, tagged._tag)
