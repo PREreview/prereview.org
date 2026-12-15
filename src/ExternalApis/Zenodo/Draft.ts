@@ -33,6 +33,29 @@ export const Draft = Schema.StructWithRest(
       Schema.Struct({
         resource_type: Schema.StructWithRest(Schema.Struct({ id: Schema.String }), [Schema.JsonObject]),
         title: Schema.String,
+        creators: Schema.optionalKey(
+          Schema.Array(
+            Schema.StructWithRest(
+              Schema.Struct({
+                person_or_org: Schema.StructWithRest(
+                  Schema.Struct({
+                    type: Schema.Literals(['personal', 'organizational']),
+                    family_name: Schema.optionalKey(Schema.String),
+                    identifiers: Schema.optionalKey(
+                      Schema.Array(
+                        Schema.StructWithRest(Schema.Struct({ scheme: Schema.String, identifier: Schema.String }), [
+                          Schema.JsonObject,
+                        ]),
+                      ),
+                    ),
+                  }),
+                  [Schema.JsonObject],
+                ),
+              }),
+              [Schema.JsonObject],
+            ),
+          ),
+        ),
         description: Schema.optionalKey(Schema.String),
         publication_date: Schema.String,
       }),
