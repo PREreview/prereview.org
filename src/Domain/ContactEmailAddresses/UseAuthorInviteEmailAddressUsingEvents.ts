@@ -25,8 +25,12 @@ interface State {
 const createFilter = (input: Input) =>
   Events.EventFilter([
     {
-      types: ['InvitationToAppearOnADatasetReviewAddedToTheList', 'AuthorInviteAccepted'],
-      predicate: { invitationId: input.inviteId },
+      types: [
+        'InvitationToAppearOnADatasetReviewAddedToTheList',
+        'AuthorInviteForAPreprintReviewImported',
+        'AuthorInviteAccepted',
+      ],
+      predicates: { invitationId: input.inviteId },
     },
     {
       types: [
@@ -42,22 +46,36 @@ const createFilter = (input: Input) =>
 const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
   const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
 
-  const invitation: State['invitation'] = pipe(
-    Array.findLast(filteredEvents, hasTag('InvitationToAppearOnADatasetReviewAddedToTheList')),
-    Option.andThen(added => added.contactDetails),
-    Option.match({
-      onNone: () => undefined,
-      onSome: contactDetails =>
-        Option.match(Array.findLast(filteredEvents, hasTag('AuthorInviteAccepted')), {
-          onNone: () => ({ _tag: 'NotAccepted', emailAddress: contactDetails.emailAddress }),
-          onSome: accepted => ({
-            _tag: 'Accepted',
-            acceptedBy: accepted.orcidId,
-            emailAddress: contactDetails.emailAddress,
-          }),
-        }),
+  const invitationEmailAddress = pipe(
+    Array.findLast(
+      filteredEvents,
+      hasTag('InvitationToAppearOnADatasetReviewAddedToTheList', 'AuthorInviteForAPreprintReviewImported'),
+    ),
+    Option.flatMap(
+      Match.valueTags({
+        InvitationToAppearOnADatasetReviewAddedToTheList: added =>
+          Option.map(added.contactDetails, contactDetails => contactDetails.emailAddress),
+        AuthorInviteForAPreprintReviewImported: ({ status }) =>
+          status._tag === 'Open' || status._tag === 'Assigned' ? status.emailAddress : Option.none(),
+      }),
+    ),
+  )
+
+  const acceptedBy = pipe(
+    Array.findLast(filteredEvents, hasTag('AuthorInviteAccepted', 'AuthorInviteForAPreprintReviewImported')),
+    Option.flatMap(event => {
+      if (event._tag === 'AuthorInviteAccepted') {
+        return Option.some(event.orcidId)
+      }
+
+      return event.status._tag === 'Assigned' ? Option.some(event.status.orcidId) : Option.none()
     }),
   )
+
+  const invitation: State['invitation'] = Option.match(invitationEmailAddress, {
+    onNone: () => undefined,
+    onSome: emailAddress => ({ emailAddress, acceptedBy: Option.getOrUndefined(acceptedBy) }),
+  })
 
   const contactAddress: State['contactAddress'] = pipe(
     Array.findLast(

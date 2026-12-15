@@ -84,6 +84,55 @@ const inviteAccepted = new Events.AuthorInviteAccepted({
   acceptedAt: Temporal.Now.instant(),
 })
 
+const anotherInvitationAccepted = new Events.AuthorInviteAccepted({
+  invitationId: Uuid('0d1f7b0c-63c3-4a5a-9b44-c1e2c3a6a0f4'),
+  reviewId: inviteAccepted.reviewId,
+  orcidId: differentOrcid,
+  acceptedAt: Temporal.Now.instant(),
+})
+
+const preprintReviewInviteImported = (status: Events.AuthorInviteForAPreprintReviewImported['status']) =>
+  new Events.AuthorInviteForAPreprintReviewImported({ invitationId: inviteId, preprintReviewId: 12345, status })
+
+const openImported = preprintReviewInviteImported({
+  _tag: 'Open',
+  emailAddress: Option.some(acceptedInvitationEmailAddress),
+})
+
+const openImportedWithoutAnEmailAddress = preprintReviewInviteImported({ _tag: 'Open', emailAddress: Option.none() })
+
+const assignedImported = preprintReviewInviteImported({
+  _tag: 'Assigned',
+  emailAddress: Option.some(acceptedInvitationEmailAddress),
+  orcidId,
+})
+
+const assignedToSomeoneElseImported = preprintReviewInviteImported({
+  _tag: 'Assigned',
+  emailAddress: Option.some(acceptedInvitationEmailAddress),
+  orcidId: differentOrcid,
+})
+
+const completedImported = preprintReviewInviteImported({ _tag: 'Completed', orcidId })
+
+const preprintReviewInviteAccepted = new Events.AuthorInviteAccepted({
+  invitationId: inviteId,
+  reviewId: 12345,
+  orcidId,
+  acceptedAt: Temporal.Now.instant(),
+})
+
+const invitationEmailAddressChosen = Result.succeed(
+  Option.some(
+    new Events.AuthorInviteEmailAddressChosenAsContactAddress({
+      inviteId,
+      orcidId,
+      emailAddress: Option.some(acceptedInvitationEmailAddress),
+      chosenAt,
+    }),
+  ),
+)
+
 test.each<
   [
     string,
@@ -188,6 +237,54 @@ test.each<
         }),
       ),
     ),
+  ],
+  [
+    'accepted invitation, another invitation accepted by someone else',
+    [inviteAdded, inviteAccepted, anotherInvitationAccepted],
+    { orcidId, inviteId, chosenAt },
+    invitationEmailAddressChosen,
+  ],
+  [
+    'open preprint review invitation imported, not accepted',
+    [openImported],
+    { orcidId, inviteId, chosenAt },
+    Result.fail(new AcceptedInvitationIsNotFound()),
+  ],
+  [
+    'open preprint review invitation imported, then accepted',
+    [openImported, preprintReviewInviteAccepted],
+    { orcidId, inviteId, chosenAt },
+    invitationEmailAddressChosen,
+  ],
+  [
+    'open preprint review invitation imported without an email address, then accepted',
+    [openImportedWithoutAnEmailAddress, preprintReviewInviteAccepted],
+    { orcidId, inviteId, chosenAt },
+    Result.fail(new AcceptedInvitationIsNotFound()),
+  ],
+  [
+    'assigned preprint review invitation imported',
+    [assignedImported],
+    { orcidId, inviteId, chosenAt },
+    invitationEmailAddressChosen,
+  ],
+  [
+    'preprint review invitation imported as assigned to someone else',
+    [assignedToSomeoneElseImported],
+    { orcidId, inviteId, chosenAt },
+    Result.fail(new Commands.UnableToHandleCommand({ cause: 'unauthorized' })),
+  ],
+  [
+    'completed preprint review invitation imported',
+    [completedImported],
+    { orcidId, inviteId, chosenAt },
+    Result.fail(new AcceptedInvitationIsNotFound()),
+  ],
+  [
+    'assigned preprint review invitation imported, but already verified',
+    [assignedImported, addressRecorded, addressVerified],
+    { orcidId, inviteId, chosenAt },
+    Result.fail(new ContactEmailAddressHasAlreadyBeenVerified()),
   ],
 ])('%s', (_name, events, input, expected) => {
   const { foldState, authorize, decide } = _.UseAuthorInviteEmailAddressUsingEvents
