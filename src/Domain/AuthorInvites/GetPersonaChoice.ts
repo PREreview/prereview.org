@@ -25,6 +25,10 @@ const createFilter = (input: Input) => {
         predicates: { preprintReviewId: input.reviewId },
       },
       {
+        types: ['AuthorInviteAccepted', 'PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed'],
+        predicates: { reviewId: input.reviewId, orcidId: input.orcidId },
+      },
+      {
         types: ['AuthorChoicesForAReviewImported'],
         predicates: { reviewId: input.reviewId, orcidId: input.orcidId },
       },
