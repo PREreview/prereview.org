@@ -31,7 +31,6 @@ import { FindInProgressReviewForADataset } from './FindInProgressReviewForADatas
 import { FindPublishedReviewsForADataset } from './FindPublishedReviewsForADataset.ts'
 import { GetAuthor } from './GetAuthor.ts'
 import { GetDataForZenodoRecord } from './GetDataForZenodoRecord.ts'
-import { GetDatasetReviewForInvite } from './GetDatasetReviewForInvite.ts'
 import { GetListOfInvitationsToAppearOnADatasetReview } from './GetListOfInvitationsToAppearOnADatasetReview.ts'
 import { GetNextExpectedCommandForAUserOnADatasetReview } from './GetNextExpectedCommandForAUserOnADatasetReview.ts'
 import { GetPreviewForAReviewReadyToBePublished } from './GetPreviewForAReviewReadyToBePublished.ts'
@@ -153,7 +152,6 @@ export class DatasetReviewQueries extends Context.Service<
       (datasetReviewId: Uuid.Uuid) => ReturnType<typeof GetZenodoRecordId>,
       Errors.UnknownDatasetReview
     >
-    getDatasetReviewForInvite: Queries.FromStatefulQuery<typeof GetDatasetReviewForInvite>
   }
 >()('DatasetReviewQueries') {
   static readonly getPublishedDatasetReview = (
@@ -301,10 +299,6 @@ export const getDataForZenodoRecord = (
 
 export const getZenodoRecordId = (...args: Parameters<(typeof DatasetReviewQueries.Service)['getZenodoRecordId']>) =>
   DatasetReviewQueries.use(service => service.getZenodoRecordId(...args))
-
-export const getDatasetReviewForInvite = (
-  ...args: Parameters<(typeof DatasetReviewQueries.Service)['getDatasetReviewForInvite']>
-) => DatasetReviewQueries.use(service => service.getDatasetReviewForInvite(...args))
 
 export type { DataForZenodoRecord } from './GetDataForZenodoRecord.ts'
 
@@ -571,7 +565,6 @@ const makeDatasetReviewQueries: Effect.Effect<
       ),
       Effect.provide(context),
     ),
-    getDatasetReviewForInvite: yield* Queries.makeStatefulQuery(GetDatasetReviewForInvite),
   }
 })
 
