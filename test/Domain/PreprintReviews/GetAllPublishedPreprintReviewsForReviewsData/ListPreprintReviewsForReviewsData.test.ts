@@ -3,7 +3,7 @@ import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as _ from '../../../../src/Domain/PreprintReviews/GetAllPublishedPreprintReviewsForReviewsData/ListPreprintReviewsForReviewsData.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import { html } from '../../../../src/html.ts'
-import { Doi, OrcidId, Uuid } from '../../../../src/types/index.ts'
+import { Doi, EmailAddress, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
 const preprintReviewImported = ({
@@ -209,6 +209,80 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
         reviewId: 1,
         orcidId: OrcidId.OrcidId('0000-0002-1825-0097'),
         persona: 'public',
+        confirmedAt: Temporal.Instant.from('2026-10-31T09:00:00Z'),
+      }),
+      preprintReviewImported({ id: 1, published: Temporal.PlainDate.from('2026-11-01') }),
+    ],
+    [expected({ id: 1, published: Temporal.PlainDate.from('2026-11-01') })],
+  ],
+  [
+    'with authors who confirmed their choices',
+    [
+      preprintReviewImported({ id: 1, published: Temporal.PlainDate.from('2026-11-01') }),
+      new Events.PersonaForAReviewChosen({
+        reviewId: 1,
+        orcidId: OrcidId.OrcidId('0000-0002-6109-0367'),
+        persona: 'pseudonym',
+      }),
+      new Events.AuthorChoicesForAReviewConfirmed({
+        reviewId: 1,
+        orcidId: OrcidId.OrcidId('0000-0002-6109-0367'),
+        confirmedAt: Temporal.Instant.from('2026-11-02T09:00:00Z'),
+      }),
+    ],
+    [
+      expected({
+        id: 1,
+        published: Temporal.PlainDate.from('2026-11-01'),
+        authors: [
+          { orcidId: OrcidId.OrcidId('0000-0002-1825-0097'), persona: 'public' },
+          { orcidId: OrcidId.OrcidId('0000-0002-6109-0367'), persona: 'pseudonym' },
+        ],
+      }),
+    ],
+  ],
+  [
+    'with authors who confirmed their choices, using a persona from an imported invite',
+    [
+      new Events.AuthorInviteForAPreprintReviewImported({
+        invitationId: Uuid.Uuid('92361b42-ed3c-4b26-9315-dfd8bd4bdc36'),
+        preprintReviewId: 1,
+        status: {
+          _tag: 'Assigned',
+          emailAddress: Option.some(EmailAddress.EmailAddress('jcarberry@example.com')),
+          orcidId: OrcidId.OrcidId('0000-0002-6109-0367'),
+          persona: 'pseudonym',
+        },
+      }),
+      preprintReviewImported({ id: 1, published: Temporal.PlainDate.from('2026-11-01') }),
+      new Events.AuthorChoicesForAReviewConfirmed({
+        reviewId: 1,
+        orcidId: OrcidId.OrcidId('0000-0002-6109-0367'),
+        confirmedAt: Temporal.Instant.from('2026-11-02T09:00:00Z'),
+      }),
+    ],
+    [
+      expected({
+        id: 1,
+        published: Temporal.PlainDate.from('2026-11-01'),
+        authors: [
+          { orcidId: OrcidId.OrcidId('0000-0002-1825-0097'), persona: 'public' },
+          { orcidId: OrcidId.OrcidId('0000-0002-6109-0367'), persona: 'pseudonym' },
+        ],
+      }),
+    ],
+  ],
+  [
+    'ignores authors who confirmed their choices before the import, as the import already includes them',
+    [
+      new Events.PersonaForAReviewChosen({
+        reviewId: 1,
+        orcidId: OrcidId.OrcidId('0000-0002-1825-0097'),
+        persona: 'public',
+      }),
+      new Events.AuthorChoicesForAReviewConfirmed({
+        reviewId: 1,
+        orcidId: OrcidId.OrcidId('0000-0002-1825-0097'),
         confirmedAt: Temporal.Instant.from('2026-10-31T09:00:00Z'),
       }),
       preprintReviewImported({ id: 1, published: Temporal.PlainDate.from('2026-11-01') }),
