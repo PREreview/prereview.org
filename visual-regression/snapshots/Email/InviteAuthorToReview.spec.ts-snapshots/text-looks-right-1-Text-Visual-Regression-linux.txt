@@ -8,7 +8,9 @@ You can be listed by going to:
 
   http://example.com/dataset-review-author-invite/cda07004-01ec-4d48-8ff0-87bb32c6e81d/start-now
 
-You can also choose not to be listed by ignoring this email.
+You can also choose not to be listed by ignoring this email or going to:
+
+  http://example.com/dataset-review-author-invite/cda07004-01ec-4d48-8ff0-87bb32c6e81d/decline
 
 If you have any questions, please let us know at help@prereview.org.
 

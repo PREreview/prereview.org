@@ -40,6 +40,22 @@ test.extend(invitedToBeADatasetReviewAuthor)('can choose a locale before startin
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aparecer como autor')
 })
 
+test.extend(invitedToBeADatasetReviewAuthor)('can decline an invite', async ({ page }) => {
+  await page.getByRole('link', { name: 'declining this invitation' }).click()
+
+  await page.getByRole('button', { name: 'Decline the invitation' }).click()
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invitation declined')
+})
+
+test.extend(invitedToBeADatasetReviewAuthor)('can choose a locale before declining an invite', async ({ page }) => {
+  await page.getByRole('link', { name: 'declining this invitation' }).click()
+
+  await page.getByRole('link', { name: 'português (Brasil)' }).click()
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Recusar o convite')
+})
+
 test.extend(canLogIn).extend(areLoggedIn).extend(invitedToBeADatasetReviewAuthor)(
   'can accept an invite using a pseudonym',
   async ({ page }) => {

@@ -27,6 +27,7 @@ export const CreateEmail: (details: {
   const t = translate(locale, 'email')
 
   const inviteUrl = yield* forRoute(Routes.AuthorInviteStartNow, { invitationId })
+  const declineUrl = yield* forRoute(Routes.AuthorInviteDecline, { invitationId })
   const homePage = yield* forRoute(Routes.HomePage)
 
   return {
@@ -57,7 +58,11 @@ export const CreateEmail: (details: {
                 })}</mj-text
               >
               <mj-button href="${inviteUrl.href}">${t('beListedAsAuthorButton')()}</mj-button>
-              <mj-text>${t('chooseNotToBeListedIgnoring')()}</mj-text>
+              <mj-text
+                >${t('chooseNotToBeListedLink')({
+                  link: text => html`<a href="${declineUrl.href}">${text}</a>`,
+                })}
+              </mj-text>
               <mj-text>
                 ${t('haveAnyQuestions')({
                   emailAddress: html`<a href="mailto:help@prereview.org">help@prereview.org</a>`,
@@ -86,7 +91,9 @@ ${t('beListedGoingTo')()}
 
   ${inviteUrl.href}
 
-${t('chooseNotToBeListedIgnoring')()}
+${t('chooseNotToBeListedGoingTo')()}
+
+  ${declineUrl.href}
 
 ${t('haveAnyQuestions')({ emailAddress: 'help@prereview.org' })}
 
