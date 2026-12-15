@@ -1,17 +1,64 @@
-import { Array, Match, pipe, Result } from 'effect'
-import type { InvalidE, MissingE } from '../../../form.ts'
+import { Array, Data, Match, Option, pipe, Result, Schema, String } from 'effect'
+import { UrlParams } from 'effect/http'
 import { html, plainText, rawHtml } from '../../../html.ts'
-import { translate, type SupportedLocale } from '../../../locales/index.ts'
+import { type SupportedLocale, translate } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { errorPrefix, errorSummary, saveAndContinueButton } from '../../../shared-translation-elements.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
-import type { EmailAddress } from '../../../types/EmailAddress.ts'
-import type { Uuid } from '../../../types/Uuid.ts'
+import { type EmailAddress, isEmailAddress } from '../../../types/EmailAddress.ts'
+import { type Uuid, UuidSchema } from '../../../types/Uuid.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 
 export interface EnterEmailAddressForm {
-  readonly useInvitedAddress: Result.Result<Uuid | 'no' | undefined, MissingE>
-  readonly otherEmailAddress: Result.Result<EmailAddress | undefined, MissingE | InvalidE>
+  readonly useInvitedAddress: Result.Result<Uuid | 'no' | undefined, Missing>
+  readonly otherEmailAddress: Result.Result<EmailAddress | undefined, Missing | Invalid>
+}
+
+export class Missing extends Data.TaggedError('Missing') {}
+
+export class Invalid extends Data.TaggedError('Invalid')<{ value: string }> {}
+
+export class InvalidForm extends Data.TaggedClass('InvalidForm')<EnterEmailAddressForm> {}
+
+export class UseInvitedAddress extends Data.TaggedClass('UseInvitedAddress')<{ invitationId: Uuid }> {}
+
+export class UseOtherAddress extends Data.TaggedClass('UseOtherAddress')<{ emailAddress: EmailAddress }> {}
+
+export const fromBody = (
+  body: UrlParams.UrlParams,
+  { hasInvitedAddresses }: { hasInvitedAddresses: boolean },
+): InvalidForm | UseInvitedAddress | UseOtherAddress => {
+  const useInvitedAddress: Result.Result<Uuid | 'no', Missing> = hasInvitedAddresses
+    ? pipe(
+        UrlParams.getFirst(body, 'useInvitedAddress'),
+        Option.flatMap((value): Option.Option<Uuid | 'no'> =>
+          value === 'no' ? Option.some('no') : Schema.decodeOption(UuidSchema)(value),
+        ),
+        Result.fromOption(() => new Missing()),
+      )
+    : Result.succeed('no')
+
+  if (Result.isSuccess(useInvitedAddress) && useInvitedAddress.success !== 'no') {
+    return new UseInvitedAddress({ invitationId: useInvitedAddress.success })
+  }
+
+  const otherEmailAddress: Result.Result<EmailAddress | undefined, Missing | Invalid> = Result.isSuccess(
+    useInvitedAddress,
+  )
+    ? pipe(
+        UrlParams.getFirst(body, 'otherEmailAddress'),
+        Option.map(String.trim),
+        Option.filter(String.isNonEmpty),
+        Result.fromOption(() => new Missing()),
+        Result.filterOrFail(isEmailAddress, value => new Invalid({ value })),
+      )
+    : Result.succeed(undefined)
+
+  if (Result.isSuccess(otherEmailAddress) && otherEmailAddress.success !== undefined) {
+    return new UseOtherAddress({ emailAddress: otherEmailAddress.success })
+  }
+
+  return new InvalidForm({ useInvitedAddress, otherEmailAddress })
 }
 
 export function renderEnterEmailAddressForm({
@@ -65,7 +112,7 @@ export function renderEnterEmailAddressForm({
                               <div class="error-message" id="use-invited-address-error">
                                 <span class="visually-hidden">${translate(locale, 'forms', 'errorPrefix')()}:</span>
                                 ${Match.valueTags(form.useInvitedAddress.failure, {
-                                  MissingE: t('selectTheEmailAddressYouWouldLikeToUse'),
+                                  Missing: t('selectTheEmailAddressYouWouldLikeToUse'),
                                 })}
                               </div>
                             `
@@ -113,8 +160,8 @@ export function renderEnterEmailAddressForm({
                                           >${translate(locale, 'forms', 'errorPrefix')()}:</span
                                         >
                                         ${Match.valueTags(form.otherEmailAddress.failure, {
-                                          MissingE: () => t('enterYourEmailAddress')(),
-                                          InvalidE: () =>
+                                          Missing: () => t('enterYourEmailAddress')(),
+                                          Invalid: () =>
                                             t('enterAnEmailAddressInTheCorrectFormat')({
                                               exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
                                             }),
@@ -157,8 +204,8 @@ export function renderEnterEmailAddressForm({
                           <div class="error-message" id="other-email-address-error">
                             <span class="visually-hidden">${translate(locale, 'forms', 'errorPrefix')()}:</span>
                             ${Match.valueTags(form.otherEmailAddress.failure, {
-                              MissingE: () => t('enterYourEmailAddress')(),
-                              InvalidE: () =>
+                              Missing: () => t('enterYourEmailAddress')(),
+                              Invalid: () =>
                                 t('enterAnEmailAddressInTheCorrectFormat')({
                                   exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
                                 }),
@@ -206,7 +253,7 @@ const toErrorItems = (locale: SupportedLocale) => (form: EnterEmailAddressForm) 
             <li>
               <a href="#use-invited-address-yes">
                 ${Match.valueTags(form.useInvitedAddress.failure, {
-                  MissingE: t('selectTheEmailAddressYouWouldLikeToUse'),
+                  Missing: t('selectTheEmailAddressYouWouldLikeToUse'),
                 })}
               </a>
             </li>
@@ -219,8 +266,8 @@ const toErrorItems = (locale: SupportedLocale) => (form: EnterEmailAddressForm) 
             <li>
               <a href="#other-email-address">
                 ${Match.valueTags(form.otherEmailAddress.failure, {
-                  MissingE: () => t('enterYourEmailAddress')(),
-                  InvalidE: () =>
+                  Missing: () => t('enterYourEmailAddress')(),
+                  Invalid: () =>
                     t('enterAnEmailAddressInTheCorrectFormat')({
                       exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
                     }),
@@ -239,5 +286,5 @@ const isChosen = (form: EnterEmailAddressForm, value: Uuid | 'no') =>
 const otherEmailAddressValue = (form: EnterEmailAddressForm) =>
   Result.match(form.otherEmailAddress, {
     onSuccess: value => (value === undefined ? '' : html`value="${value}"`),
-    onFailure: error => (error._tag === 'InvalidE' ? html`value="${error.actual}"` : ''),
+    onFailure: error => (error._tag === 'Invalid' ? html`value="${error.value}"` : ''),
   })

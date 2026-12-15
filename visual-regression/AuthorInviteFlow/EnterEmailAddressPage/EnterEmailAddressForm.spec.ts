@@ -1,9 +1,12 @@
 import { Result } from 'effect'
-import { invalidE, missingE } from '../../../src/form.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
 import { EmailAddress } from '../../../src/types/EmailAddress.ts'
 import { Uuid } from '../../../src/types/Uuid.ts'
-import { renderEnterEmailAddressForm } from '../../../src/WebApp/AuthorInviteFlow/EnterEmailAddressPage/EnterEmailAddressForm.ts'
+import {
+  Invalid,
+  Missing,
+  renderEnterEmailAddressForm,
+} from '../../../src/WebApp/AuthorInviteFlow/EnterEmailAddressPage/EnterEmailAddressForm.ts'
 import { expect, test } from '../../base.ts'
 
 test('content looks right', async ({ showPage }) => {
@@ -24,7 +27,7 @@ test('content looks right when fields are missing', async ({ showPage }) => {
     const response = renderEnterEmailAddressForm({
       reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
       invitedEmailAddresses,
-      form: { useInvitedAddress: Result.fail(missingE()), otherEmailAddress: Result.succeed(undefined) },
+      form: { useInvitedAddress: Result.fail(new Missing()), otherEmailAddress: Result.succeed(undefined) },
       locale: DefaultLocale,
     })
 
@@ -37,7 +40,7 @@ test('content looks right when fields are missing', async ({ showPage }) => {
     const response = renderEnterEmailAddressForm({
       reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
       invitedEmailAddresses,
-      form: { useInvitedAddress: Result.succeed('no'), otherEmailAddress: Result.fail(missingE()) },
+      form: { useInvitedAddress: Result.succeed('no'), otherEmailAddress: Result.fail(new Missing()) },
       locale: DefaultLocale,
     })
 
@@ -51,7 +54,10 @@ test('content looks right when fields are invalid', async ({ showPage }) => {
   const response = renderEnterEmailAddressForm({
     reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
     invitedEmailAddresses,
-    form: { useInvitedAddress: Result.succeed('no'), otherEmailAddress: Result.fail(invalidE('not an email address')) },
+    form: {
+      useInvitedAddress: Result.succeed('no'),
+      otherEmailAddress: Result.fail(new Invalid({ value: 'not an email address' })),
+    },
     locale: DefaultLocale,
   })
 
@@ -93,7 +99,7 @@ test('content looks right without an invited address when the email address is m
   const response = renderEnterEmailAddressForm({
     reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
     invitedEmailAddresses: [],
-    form: { useInvitedAddress: Result.succeed('no'), otherEmailAddress: Result.fail(missingE()) },
+    form: { useInvitedAddress: Result.succeed('no'), otherEmailAddress: Result.fail(new Missing()) },
     locale: DefaultLocale,
   })
 
