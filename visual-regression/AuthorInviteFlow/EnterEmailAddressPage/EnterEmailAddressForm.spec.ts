@@ -1,4 +1,4 @@
-import * as E from 'fp-ts/lib/Either.js'
+import { Result } from 'effect'
 import { invalidE, missingE } from '../../../src/form.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
 import { EmailAddress } from '../../../src/types/EmailAddress.ts'
@@ -10,7 +10,7 @@ test('content looks right', async ({ showPage }) => {
   const response = renderEnterEmailAddressForm({
     reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
     invitedEmailAddresses,
-    form: { useInvitedAddress: E.right(undefined), otherEmailAddress: E.right(undefined) },
+    form: { useInvitedAddress: Result.succeed(undefined), otherEmailAddress: Result.succeed(undefined) },
     locale: DefaultLocale,
   })
 
@@ -24,7 +24,7 @@ test('content looks right when fields are missing', async ({ showPage }) => {
     const response = renderEnterEmailAddressForm({
       reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
       invitedEmailAddresses,
-      form: { useInvitedAddress: E.left(missingE()), otherEmailAddress: E.right(undefined) },
+      form: { useInvitedAddress: Result.fail(missingE()), otherEmailAddress: Result.succeed(undefined) },
       locale: DefaultLocale,
     })
 
@@ -37,7 +37,7 @@ test('content looks right when fields are missing', async ({ showPage }) => {
     const response = renderEnterEmailAddressForm({
       reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
       invitedEmailAddresses,
-      form: { useInvitedAddress: E.right('no'), otherEmailAddress: E.left(missingE()) },
+      form: { useInvitedAddress: Result.succeed('no'), otherEmailAddress: Result.fail(missingE()) },
       locale: DefaultLocale,
     })
 
@@ -51,7 +51,7 @@ test('content looks right when fields are invalid', async ({ showPage }) => {
   const response = renderEnterEmailAddressForm({
     reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
     invitedEmailAddresses,
-    form: { useInvitedAddress: E.right('no'), otherEmailAddress: E.left(invalidE('not an email address')) },
+    form: { useInvitedAddress: Result.succeed('no'), otherEmailAddress: Result.fail(invalidE('not an email address')) },
     locale: DefaultLocale,
   })
 
@@ -67,7 +67,7 @@ test('content looks right with more than one invited address', async ({ showPage
       ...invitedEmailAddresses,
       { invitationId: Uuid('c2b1f1f4-6f0a-4c38-9a3a-6b5a0f6c1d2e'), emailAddress: EmailAddress('josiah@example.com') },
     ],
-    form: { useInvitedAddress: E.right(undefined), otherEmailAddress: E.right(undefined) },
+    form: { useInvitedAddress: Result.succeed(undefined), otherEmailAddress: Result.succeed(undefined) },
     locale: DefaultLocale,
   })
 
@@ -80,7 +80,7 @@ test('content looks right without an invited address', async ({ showPage }) => {
   const response = renderEnterEmailAddressForm({
     reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
     invitedEmailAddresses: [],
-    form: { useInvitedAddress: E.right(undefined), otherEmailAddress: E.right(undefined) },
+    form: { useInvitedAddress: Result.succeed(undefined), otherEmailAddress: Result.succeed(undefined) },
     locale: DefaultLocale,
   })
 
@@ -93,7 +93,7 @@ test('content looks right without an invited address when the email address is m
   const response = renderEnterEmailAddressForm({
     reviewId: Uuid('ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0'),
     invitedEmailAddresses: [],
-    form: { useInvitedAddress: E.right('no'), otherEmailAddress: E.left(missingE()) },
+    form: { useInvitedAddress: Result.succeed('no'), otherEmailAddress: Result.fail(missingE()) },
     locale: DefaultLocale,
   })
 

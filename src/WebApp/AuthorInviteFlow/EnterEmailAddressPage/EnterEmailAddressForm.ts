@@ -1,7 +1,5 @@
-import { Array, Match, pipe } from 'effect'
-import * as E from 'fp-ts/lib/Either.js'
-import { P, match } from 'ts-pattern'
-import { hasAnError, type InvalidE, type MissingE } from '../../../form.ts'
+import { Array, Match, pipe, Result } from 'effect'
+import type { InvalidE, MissingE } from '../../../form.ts'
 import { html, plainText, rawHtml } from '../../../html.ts'
 import { translate, type SupportedLocale } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
@@ -12,8 +10,8 @@ import type { Uuid } from '../../../types/Uuid.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 
 export interface EnterEmailAddressForm {
-  readonly useInvitedAddress: E.Either<MissingE, Uuid | 'no' | undefined>
-  readonly otherEmailAddress: E.Either<MissingE | InvalidE, EmailAddress | undefined>
+  readonly useInvitedAddress: Result.Result<Uuid | 'no' | undefined, MissingE>
+  readonly otherEmailAddress: Result.Result<EmailAddress | undefined, MissingE | InvalidE>
 }
 
 export function renderEnterEmailAddressForm({
@@ -27,7 +25,7 @@ export function renderEnterEmailAddressForm({
   invitedEmailAddresses: ReadonlyArray<{ readonly invitationId: Uuid; readonly emailAddress: EmailAddress }>
   locale: SupportedLocale
 }) {
-  const error = hasAnError(form)
+  const error = Result.isFailure(form.useInvitedAddress) || Result.isFailure(form.otherEmailAddress)
   const t = translate(locale, 'author-invite-flow')
 
   return StreamlinePageResponse({
@@ -46,13 +44,13 @@ export function renderEnterEmailAddressForm({
         ${
           Array.isReadonlyArrayNonEmpty(invitedEmailAddresses)
             ? html`
-                <div ${rawHtml(E.isLeft(form.useInvitedAddress) ? 'class="error"' : '')}>
+                <div ${rawHtml(Result.isFailure(form.useInvitedAddress) ? 'class="error"' : '')}>
                   <conditional-inputs>
                     <fieldset
                       role="group"
                       aria-describedby="use-invited-address-tip"
                       ${rawHtml(
-                        E.isLeft(form.useInvitedAddress)
+                        Result.isFailure(form.useInvitedAddress)
                           ? 'aria-invalid="true" aria-errormessage="use-invited-address-error"'
                           : '',
                       )}
@@ -62,13 +60,13 @@ export function renderEnterEmailAddressForm({
                       </legend>
 
                       ${
-                        E.isLeft(form.useInvitedAddress)
+                        Result.isFailure(form.useInvitedAddress)
                           ? html`
                               <div class="error-message" id="use-invited-address-error">
                                 <span class="visually-hidden">${translate(locale, 'forms', 'errorPrefix')()}:</span>
-                                ${Match.valueTags(form.useInvitedAddress.left, {
-                          MissingE: t('selectTheEmailAddressYouWouldLikeToUse'),
-                        })}
+                                ${Match.valueTags(form.useInvitedAddress.failure, {
+                                  MissingE: t('selectTheEmailAddressYouWouldLikeToUse'),
+                                })}
                               </div>
                             `
                           : ''
@@ -85,9 +83,7 @@ export function renderEnterEmailAddressForm({
                                   ${index === 0 ? html`id="use-invited-address-yes"` : ''}
                                   type="radio"
                                   value="${invitationId}"
-                                  ${match(form.useInvitedAddress)
-                            .with({ right: invitationId }, () => 'checked')
-                            .otherwise(() => '')}
+                                  ${isChosen(form, invitationId) ? 'checked' : ''}
                                 />
                                 ${emailAddress}
                               </label>
@@ -101,30 +97,28 @@ export function renderEnterEmailAddressForm({
                               type="radio"
                               value="no"
                               aria-controls="other-email-address-control"
-                              ${match(form.useInvitedAddress)
-                                .with({ right: 'no' }, () => 'checked')
-                                .otherwise(() => '')}
+                              ${isChosen(form, 'no') ? 'checked' : ''}
                             />
                             ${t('aDifferentOne')()}
                           </label>
                           <div class="conditional" id="other-email-address-control">
-                            <div ${rawHtml(E.isLeft(form.otherEmailAddress) ? 'class="error"' : '')}>
+                            <div ${rawHtml(Result.isFailure(form.otherEmailAddress) ? 'class="error"' : '')}>
                               <label for="other-email-address" class="textarea">${t('whatIsYourEmailAddress')()}</label>
 
                               ${
-                                E.isLeft(form.otherEmailAddress)
+                                Result.isFailure(form.otherEmailAddress)
                                   ? html`
                                       <div class="error-message" id="other-email-address-error">
                                         <span class="visually-hidden"
                                           >${translate(locale, 'forms', 'errorPrefix')()}:</span
                                         >
-                                        ${Match.valueTags(form.otherEmailAddress.left, {
-                                  MissingE: () => t('enterYourEmailAddress')(),
-                                  InvalidE: () =>
-                                    t('enterAnEmailAddressInTheCorrectFormat')({
-                                      exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
-                                    }),
-                                })}
+                                        ${Match.valueTags(form.otherEmailAddress.failure, {
+                                          MissingE: () => t('enterYourEmailAddress')(),
+                                          InvalidE: () =>
+                                            t('enterAnEmailAddressInTheCorrectFormat')({
+                                              exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
+                                            }),
+                                        })}
                                       </div>
                                     `
                                   : ''
@@ -138,17 +132,9 @@ export function renderEnterEmailAddressForm({
                                 dir="ltr"
                                 spellcheck="false"
                                 autocomplete="email"
-                                ${match(form.otherEmailAddress)
-                                  .with({ right: P.select(P.string) }, value => html`value="${value}"`)
-                                  .with({ right: undefined }, () => '')
-                                  .with({ left: { _tag: 'MissingE' } }, () => '')
-                                  .with(
-                                    { left: { _tag: 'InvalidE', actual: P.select() } },
-                                    value => html`value="${value}"`,
-                                  )
-                                  .exhaustive()}
+                                ${otherEmailAddressValue(form)}
                                 ${
-                                  E.isLeft(form.otherEmailAddress)
+                                  Result.isFailure(form.otherEmailAddress)
                                     ? html`aria-invalid="true" aria-errormessage="other-email-address-error"`
                                     : ''
                                 }
@@ -162,21 +148,21 @@ export function renderEnterEmailAddressForm({
                 </div>
               `
             : html`
-                <div ${rawHtml(E.isLeft(form.otherEmailAddress) ? 'class="error"' : '')}>
+                <div ${rawHtml(Result.isFailure(form.otherEmailAddress) ? 'class="error"' : '')}>
                   <h2><label for="other-email-address">${t('whatIsYourEmailAddress')()}</label></h2>
 
                   ${
-                    E.isLeft(form.otherEmailAddress)
+                    Result.isFailure(form.otherEmailAddress)
                       ? html`
                           <div class="error-message" id="other-email-address-error">
                             <span class="visually-hidden">${translate(locale, 'forms', 'errorPrefix')()}:</span>
-                            ${Match.valueTags(form.otherEmailAddress.left, {
-                            MissingE: () => t('enterYourEmailAddress')(),
-                            InvalidE: () =>
-                              t('enterAnEmailAddressInTheCorrectFormat')({
-                                exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
-                              }),
-                          })}
+                            ${Match.valueTags(form.otherEmailAddress.failure, {
+                              MissingE: () => t('enterYourEmailAddress')(),
+                              InvalidE: () =>
+                                t('enterAnEmailAddressInTheCorrectFormat')({
+                                  exampleEmailAddress: html`<bdi translate="no">name@example.com</bdi>`,
+                                }),
+                            })}
                           </div>
                         `
                       : ''
@@ -190,13 +176,8 @@ export function renderEnterEmailAddressForm({
                     dir="ltr"
                     spellcheck="false"
                     autocomplete="email"
-                    ${match(form.otherEmailAddress)
-                      .with({ right: P.select(P.string) }, value => html`value="${value}"`)
-                      .with({ right: undefined }, () => '')
-                      .with({ left: { _tag: 'MissingE' } }, () => '')
-                      .with({ left: { _tag: 'InvalidE', actual: P.select() } }, value => html`value="${value}"`)
-                      .exhaustive()}
-                    ${E.isLeft(form.otherEmailAddress) ? html`aria-invalid="true" aria-errormessage="other-email-address-error"` : ''}
+                    ${otherEmailAddressValue(form)}
+                    ${Result.isFailure(form.otherEmailAddress) ? html`aria-invalid="true" aria-errormessage="other-email-address-error"` : ''}
                   />
                 </div>
               `
@@ -220,11 +201,11 @@ const toErrorItems = (locale: SupportedLocale) => (form: EnterEmailAddressForm) 
   const t = translate(locale, 'author-invite-flow')
   return html`
     ${
-      E.isLeft(form.useInvitedAddress)
+      Result.isFailure(form.useInvitedAddress)
         ? html`
             <li>
               <a href="#use-invited-address-yes">
-                ${Match.valueTags(form.useInvitedAddress.left, {
+                ${Match.valueTags(form.useInvitedAddress.failure, {
                   MissingE: t('selectTheEmailAddressYouWouldLikeToUse'),
                 })}
               </a>
@@ -233,11 +214,11 @@ const toErrorItems = (locale: SupportedLocale) => (form: EnterEmailAddressForm) 
         : ''
     }
     ${
-      E.isLeft(form.otherEmailAddress)
+      Result.isFailure(form.otherEmailAddress)
         ? html`
             <li>
               <a href="#other-email-address">
-                ${Match.valueTags(form.otherEmailAddress.left, {
+                ${Match.valueTags(form.otherEmailAddress.failure, {
                   MissingE: () => t('enterYourEmailAddress')(),
                   InvalidE: () =>
                     t('enterAnEmailAddressInTheCorrectFormat')({
@@ -251,3 +232,12 @@ const toErrorItems = (locale: SupportedLocale) => (form: EnterEmailAddressForm) 
     }
   `
 }
+
+const isChosen = (form: EnterEmailAddressForm, value: Uuid | 'no') =>
+  Result.isSuccess(form.useInvitedAddress) && form.useInvitedAddress.success === value
+
+const otherEmailAddressValue = (form: EnterEmailAddressForm) =>
+  Result.match(form.otherEmailAddress, {
+    onSuccess: value => (value === undefined ? '' : html`value="${value}"`),
+    onFailure: error => (error._tag === 'InvalidE' ? html`value="${error.actual}"` : ''),
+  })
