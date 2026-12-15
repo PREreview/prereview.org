@@ -7,7 +7,7 @@ import { Commands } from '../Events/index.ts'
 
 export interface Input {
   readonly invitationId: Uuid
-  readonly reviewId: Uuid
+  readonly reviewId: Uuid | number
   readonly orcidId: OrcidId
   readonly acceptedAt: Instant
 }
@@ -31,8 +31,15 @@ class DeclinedInvitation extends Data.TaggedClass('DeclinedInvitation') {}
 
 type State = NoSuchInvitation | PendingInvitation | OpenInvitation | AcceptedInvitation | DeclinedInvitation
 
-const createFilter = (input: Input) =>
-  Events.EventFilter([
+const createFilter = (input: Input) => {
+  if (typeof input.reviewId === 'number') {
+    return Events.EventFilter({
+      types: ['AuthorInviteForAPreprintReviewImported', 'AuthorInviteAccepted', 'AuthorInviteDeclined'],
+      predicates: { invitationId: input.invitationId },
+    })
+  }
+
+  return Events.EventFilter([
     {
       types: [
         'InvitationToAppearOnADatasetReviewAddedToTheList',
@@ -47,6 +54,7 @@ const createFilter = (input: Input) =>
       predicates: { datasetReviewId: input.reviewId },
     },
   ])
+}
 
 const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
   const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
@@ -56,6 +64,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
     hasTag(
       'InvitationToAppearOnADatasetReviewAddedToTheList',
       'InvitationToAppearOnADatasetReviewRemovedFromTheList',
+      'AuthorInviteForAPreprintReviewImported',
       'AuthorInviteAccepted',
       'AuthorInviteDeclined',
     ),
@@ -75,6 +84,15 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
 
   if (eventWeAreInterestedIn.value._tag === 'AuthorInviteDeclined') {
     return new DeclinedInvitation()
+  }
+
+  if (eventWeAreInterestedIn.value._tag === 'AuthorInviteForAPreprintReviewImported') {
+    return Match.valueTags(eventWeAreInterestedIn.value.status, {
+      Open: () => new OpenInvitation(),
+      Declined: () => new DeclinedInvitation(),
+      Assigned: ({ orcidId }) => new AcceptedInvitation({ acceptedBy: orcidId }),
+      Completed: ({ orcidId }) => new AcceptedInvitation({ acceptedBy: orcidId }),
+    })
   }
 
   const datasetReviewId = eventWeAreInterestedIn.value.datasetReviewId

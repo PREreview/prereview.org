@@ -1,6 +1,7 @@
 import { Option, Result } from 'effect'
 import * as _ from '../../../src/Domain/AuthorInvites/AcceptInvite.ts'
 import * as Events from '../../../src/Domain/Events/Events.ts'
+import { EmailAddress } from '../../../src/types/EmailAddress.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
 import { Uuid } from '../../../src/types/Uuid.ts'
 import { expect, test } from '../../vitest.ts'
@@ -47,6 +48,56 @@ const inviteDeclined = new Events.AuthorInviteDeclined({
 
 const publicationRequested = new Events.PublicationOfDatasetReviewWasRequested({ datasetReviewId: input.reviewId })
 
+const preprintReviewInput = {
+  ...input,
+  reviewId: 12345,
+} satisfies _.Input
+
+const preprintReviewInputWithDifferentInvitationId = {
+  ...preprintReviewInput,
+  invitationId: inputWithDifferentInvitationId.invitationId,
+} satisfies _.Input
+
+const preprintReviewInputWithDifferentOrcidId = {
+  ...preprintReviewInput,
+  orcidId: inputWithDifferentOrcidId.orcidId,
+} satisfies _.Input
+
+const importedOpen = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId: preprintReviewInput.invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: { _tag: 'Open', emailAddress: Option.some(EmailAddress('jcarberry@example.com')) },
+})
+
+const importedDeclined = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId: preprintReviewInput.invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: { _tag: 'Declined' },
+})
+
+const importedAssigned = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId: preprintReviewInput.invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: {
+    _tag: 'Assigned',
+    emailAddress: Option.some(EmailAddress('jcarberry@example.com')),
+    orcidId: preprintReviewInput.orcidId,
+  },
+})
+
+const importedCompleted = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId: preprintReviewInput.invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: { _tag: 'Completed', orcidId: preprintReviewInput.orcidId },
+})
+
+const preprintReviewInviteDeclined = new Events.AuthorInviteDeclined({
+  invitationId: preprintReviewInput.invitationId,
+  declinedAt: Temporal.Now.instant(),
+})
+
+const preprintReviewInviteAccepted = new Events.AuthorInviteAccepted(preprintReviewInput)
+
 test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Option<Events.Event>, _.Error>]>([
   ['no events', [], input, Result.fail(new _.InvitationNotFound())],
   [
@@ -91,6 +142,51 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Op
     [authorAdded, publicationRequested, inviteDeclined],
     input,
     Result.fail(new _.InvitationHasBeenDeclined()),
+  ],
+  [
+    'open invite imported',
+    [importedOpen],
+    preprintReviewInput,
+    Result.succeed(Option.some(new Events.AuthorInviteAccepted(preprintReviewInput))),
+  ],
+  [
+    'open invite imported, different invitation ID',
+    [importedOpen],
+    preprintReviewInputWithDifferentInvitationId,
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'open invite imported, then accepted',
+    [importedOpen, preprintReviewInviteAccepted],
+    preprintReviewInput,
+    Result.succeed(Option.none()),
+  ],
+  [
+    'open invite imported, then accepted by a different PREreviewer',
+    [importedOpen, preprintReviewInviteAccepted],
+    preprintReviewInputWithDifferentOrcidId,
+    Result.fail(new _.InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer()),
+  ],
+  [
+    'open invite imported, then declined',
+    [importedOpen, preprintReviewInviteDeclined],
+    preprintReviewInput,
+    Result.fail(new _.InvitationHasBeenDeclined()),
+  ],
+  ['declined invite imported', [importedDeclined], preprintReviewInput, Result.fail(new _.InvitationHasBeenDeclined())],
+  ['assigned invite imported', [importedAssigned], preprintReviewInput, Result.succeed(Option.none())],
+  [
+    'assigned invite imported, different PREreviewer',
+    [importedAssigned],
+    preprintReviewInputWithDifferentOrcidId,
+    Result.fail(new _.InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer()),
+  ],
+  ['completed invite imported', [importedCompleted], preprintReviewInput, Result.succeed(Option.none())],
+  [
+    'completed invite imported, different PREreviewer',
+    [importedCompleted],
+    preprintReviewInputWithDifferentOrcidId,
+    Result.fail(new _.InvitationHasAlreadyBeenAcceptedByAnotherPrereviewer()),
   ],
 ])('%s', (_name, events, input, expected) => {
   const { foldState, decide } = _.AcceptInvite
