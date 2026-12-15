@@ -10,6 +10,7 @@ import { GetPersonaChoice } from './GetPersonaChoice.ts'
 import { GetReviewIdForInvitation } from './GetReviewIdForInvitation.ts'
 import { HasAnEmailToInviteAuthorBeenSent } from './HasAnEmailToInviteAuthorBeenSent.ts'
 import { HasAPrereviewerConfirmedTheirAuthorChoices } from './HasAPrereviewerConfirmedTheirAuthorChoices.ts'
+import { HasInvitationBeenDeclined } from './HasInvitationBeenDeclined/index.ts'
 import { ImportAuthorChoices } from './ImportAuthorChoices.ts'
 import { ImportAuthorInviteForAPreprintReview } from './ImportAuthorInviteForAPreprintReview/index.ts'
 import { RecordEmailSentToInviteAuthor } from './RecordEmailSentToInviteAuthor.ts'
@@ -33,6 +34,7 @@ export class AuthorInvites extends Context.Service<
       typeof GetNextExpectedCommandForAPrereviewerOnAReview
     >
     hasAnEmailToInviteAuthorBeenSent: Queries.FromOnDemandQuery<typeof HasAnEmailToInviteAuthorBeenSent>
+    hasInvitationBeenDeclined: HasInvitationBeenDeclined
     recordEmailSentToInviteAuthor: Commands.FromStatelessCommand<typeof RecordEmailSentToInviteAuthor>
     importAuthorChoices: Commands.FromStatelessCommand<typeof ImportAuthorChoices>
     importAuthorInviteForAPreprintReview: ImportAuthorInviteForAPreprintReview
@@ -67,6 +69,7 @@ export const authorInvitesLayer = Layer.effect(
         GetNextExpectedCommandForAPrereviewerOnAReview,
       ),
       hasAnEmailToInviteAuthorBeenSent: yield* Queries.makeOnDemandQuery(HasAnEmailToInviteAuthorBeenSent),
+      hasInvitationBeenDeclined: yield* HasInvitationBeenDeclined,
       recordEmailSentToInviteAuthor: yield* Commands.makeStatelessCommand(RecordEmailSentToInviteAuthor),
       importAuthorChoices: yield* Commands.makeStatelessCommand(ImportAuthorChoices),
       importAuthorInviteForAPreprintReview: yield* ImportAuthorInviteForAPreprintReview,
