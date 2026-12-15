@@ -496,6 +496,7 @@ const AuthorInviteFlowRouter = [
   ),
   MakeRoute('GET', Routes.AuthorInviteStartNow, AuthorInviteFlow.StartNowPage),
   MakeRoute('GET', Routes.AuthorInviteDecline, AuthorInviteFlow.DeclinePage),
+  MakeRoute('POST', Routes.AuthorInviteDecline, AuthorInviteFlow.DeclineSubmission),
 ]
 
 const ReviewPages = [

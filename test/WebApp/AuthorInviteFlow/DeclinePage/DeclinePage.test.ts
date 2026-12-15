@@ -1,5 +1,6 @@
 import { Effect, Layer, Option, Struct } from 'effect'
 import { Locale } from '../../../../src/Context.ts'
+import * as DeclineInvite from '../../../../src/Domain/AuthorInvites/DeclineInvite/Command.ts'
 import {
   ReviewIsNotFound,
   ReviewIsUnavailable,
@@ -10,6 +11,7 @@ import { PublishedDatasetReview } from '../../../../src/Domain/DatasetReviews/in
 import { AvailablePreprint, PublishedPreprintReview } from '../../../../src/Domain/PreprintReviews/index.ts'
 import { BiorxivPreprintId } from '../../../../src/Domain/Preprints/index.ts'
 import { PublicPersona } from '../../../../src/Domain/Prereviewers/index.ts'
+import * as Commands from '../../../../src/EventSourcing/Commands.ts'
 import * as Queries from '../../../../src/EventSourcing/Queries.ts'
 import { html } from '../../../../src/html.ts'
 import * as Routes from '../../../../src/routes.ts'
@@ -160,6 +162,94 @@ describe('DeclinePage', () => {
         Layer.succeed(Locale, locale),
       ]),
     ),
+  )
+})
+
+describe('DeclineSubmission', () => {
+  it.effect.prop(
+    'when the invitation can be declined',
+    [fc.uuid(), fc.supportedLocale(), fc.oneof(fc.uuid(), fc.integer())],
+    ([invitationId, locale, reviewId]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.DeclineSubmission({ invitationId })
+
+        expect(actual).toStrictEqual({
+          _tag: 'RedirectResponse',
+          status: StatusCodes.SeeOther,
+          location: Routes.AuthorInviteDecline.href({ invitationId }),
+        })
+      }).pipe(
+        Effect.provide([
+          Layer.mock(AuthorInvites.AuthorInvites, {
+            getReviewIdForInvitation: () => Effect.succeed(reviewId),
+            declineInvite: input =>
+              Effect.sync(() => {
+                expect(input).toStrictEqual({ invitationId, reviewId, declinedAt: expect.anything() })
+              }),
+          }),
+          Layer.succeed(Locale, locale),
+        ]),
+      ),
+  )
+
+  it.effect.prop(
+    'when the invitation cannot be found or has been accepted',
+    [
+      fc.uuid(),
+      fc.supportedLocale(),
+      fc.constantFrom<Array<Partial<typeof AuthorInvites.AuthorInvites.Service>>>(
+        { getReviewIdForInvitation: () => new InvitationNotFound() },
+        {
+          getReviewIdForInvitation: () => Effect.succeed(12345),
+          declineInvite: () => new DeclineInvite.InvitationNotFound(),
+        },
+        {
+          getReviewIdForInvitation: () => Effect.succeed(12345),
+          declineInvite: () => new DeclineInvite.InvitationHasBeenAccepted(),
+        },
+      ),
+    ],
+    ([invitationId, locale, authorInvites]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.DeclineSubmission({ invitationId })
+
+        expect(actual).toStrictEqual({
+          _tag: 'PageResponse',
+          status: StatusCodes.NotFound,
+          title: expect.anything(),
+          main: expect.anything(),
+          skipToLabel: 'main',
+          js: [],
+        })
+      }).pipe(Effect.provide([Layer.mock(AuthorInvites.AuthorInvites, authorInvites), Layer.succeed(Locale, locale)])),
+  )
+
+  it.effect.prop(
+    "when the invitation can't be declined",
+    [
+      fc.uuid(),
+      fc.supportedLocale(),
+      fc.constantFrom<Array<Partial<typeof AuthorInvites.AuthorInvites.Service>>>(
+        { getReviewIdForInvitation: () => new Queries.UnableToQuery({}) },
+        {
+          getReviewIdForInvitation: () => Effect.succeed(12345),
+          declineInvite: () => new Commands.UnableToHandleCommand({}),
+        },
+      ),
+    ],
+    ([invitationId, locale, authorInvites]) =>
+      Effect.gen(function* () {
+        const actual = yield* _.DeclineSubmission({ invitationId })
+
+        expect(actual).toStrictEqual({
+          _tag: 'PageResponse',
+          status: StatusCodes.ServiceUnavailable,
+          title: expect.anything(),
+          main: expect.anything(),
+          skipToLabel: 'main',
+          js: [],
+        })
+      }).pipe(Effect.provide([Layer.mock(AuthorInvites.AuthorInvites, authorInvites), Layer.succeed(Locale, locale)])),
   )
 })
 
