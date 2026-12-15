@@ -59,11 +59,13 @@ describe('StartNowPage', () => {
 
         expect(actual).toStrictEqual({
           _tag: 'PageResponse',
-          status: StatusCodes.NotFound,
+          status: StatusCodes.OK,
+          canonical: Routes.AuthorInviteStartNow.href({ invitationId }),
           title: expect.anything(),
           main: expect.anything(),
           skipToLabel: 'main',
           js: [],
+          allowRobots: false,
         })
       }).pipe(
         Effect.provide([

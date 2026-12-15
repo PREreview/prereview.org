@@ -7,6 +7,7 @@ import { LoggedInUser } from '../../../user.ts'
 import { HavingProblemsPage } from '../../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../../PageNotFound/index.ts'
 import { RedirectResponse, type Response } from '../../Response/index.ts'
+import { renderPreprintReviewStartNowPage } from './PreprintReviewStartNowPage.ts'
 import { renderStartNowPage, type ViewModel } from './StartNowPage.ts'
 
 export const StartNowPage: (input: { invitationId: Uuid }) => Effect.Effect<Response, never, AuthorInvites | Locale> =
@@ -39,7 +40,10 @@ export const StartNowPage: (input: { invitationId: Uuid }) => Effect.Effect<Resp
 
           return Effect.succeed(renderStartNowPage({ locale, isLoggedIn: Option.isSome(user), viewModel }))
         },
-        PublishedPreprintReview: () => PageNotFound,
+        PublishedPreprintReview: review =>
+          Effect.succeed(
+            renderPreprintReviewStartNowPage({ locale, isLoggedIn: Option.isSome(user), invitationId, review }),
+          ),
       })
     },
     Effect.catchTags({
