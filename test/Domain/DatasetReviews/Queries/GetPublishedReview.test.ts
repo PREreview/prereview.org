@@ -204,6 +204,10 @@ const invited1Removed = new Events.InvitationToAppearOnADatasetReviewRemovedFrom
   datasetReviewId,
   invitationId: invited1.invitationId,
 })
+const invited1Declined = new Events.AuthorInviteDeclined({
+  invitationId: invited1.invitationId,
+  declinedAt: Temporal.Now.instant(),
+})
 const invited2AcceptedByAuthor = new Events.AuthorInviteAccepted({
   invitationId: invited2.invitationId,
   reviewId: datasetReviewId,
@@ -713,6 +717,49 @@ describe('GetPublishedReview', () => {
                   },
                 ],
               ], // invited author
+              [
+                [
+                  [
+                    datasetReviewWasStarted,
+                    answeredIfTheDatasetFollowsFairAndCarePrinciples1,
+                    answeredYes,
+                    invited1,
+                    invited1Declined,
+                    datasetReviewWasAssignedADoi1,
+                    datasetReviewWasPublished1,
+                  ],
+                  {
+                    author: { orcidId: datasetReviewWasStarted.authorId, persona: 'public' },
+                    clubId: Option.none(),
+                    otherAuthors: [],
+                    anonymousAuthors: 1,
+                    dataset: datasetReviewWasStarted.datasetId,
+                    doi: datasetReviewWasAssignedADoi1.doi,
+                    id: datasetReviewId,
+                    questions: {
+                      qualityRating: Option.none(),
+                      answerToIfTheDatasetFollowsFairAndCarePrinciples: {
+                        answer: answeredIfTheDatasetFollowsFairAndCarePrinciples1.answer,
+                        detail: answeredIfTheDatasetFollowsFairAndCarePrinciples1.detail,
+                      },
+                      answerToIfTheDatasetHasEnoughMetadata: Option.none(),
+                      answerToIfTheDatasetHasTrackedChanges: Option.none(),
+                      answerToIfTheDatasetHasDataCensoredOrDeleted: Option.none(),
+                      answerToIfTheDatasetIsAppropriateForThisKindOfResearch: Option.none(),
+                      answerToIfTheDatasetSupportsRelatedConclusions: Option.none(),
+                      answerToIfTheDatasetIsDetailedEnough: Option.none(),
+                      answerToIfTheDatasetIsErrorFree: Option.none(),
+                      answerToIfTheDatasetMattersToItsAudience: Option.none(),
+                      answerToIfTheDatasetIsReadyToBeShared: Option.none(),
+                      answerToIfTheDatasetIsMissingAnything: Option.none(),
+                    },
+                    competingInterests: Option.none(),
+                    license: 'CC-BY-4.0',
+                    generativeAiIdeas: Option.none(),
+                    published: datasetReviewWasPublished1.publicationDate as Temporal.PlainDate,
+                  },
+                ],
+              ], // declined invite (declining means not being named, so they're still counted)
               [
                 [
                   [
