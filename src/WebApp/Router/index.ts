@@ -488,6 +488,17 @@ const AuthorInviteFlowRouter = [
           Effect.andThen(AuthorInviteFlow.ChooseYourPersonaSubmission),
         ),
       ),
+      MakeRoute('GET', Routes.AuthorInviteEnterEmailAddress, AuthorInviteFlow.EnterEmailAddressPage),
+      MakeRoute(
+        'POST',
+        Routes.AuthorInviteEnterEmailAddress,
+        flow(
+          Effect.succeed,
+          Effect.bind('body', () => HttpServerRequest.HttpServerRequest.use(Struct.get('urlParamsBody'))),
+          Effect.andThen(AuthorInviteFlow.EnterEmailAddressSubmission),
+        ),
+      ),
+      MakeRoute('GET', Routes.AuthorInviteNeedToVerifyEmailAddress, AuthorInviteFlow.NeedToVerifyEmailAddressPage),
       MakeRoute('GET', Routes.AuthorInviteConfirmAuthorChoices, AuthorInviteFlow.ConfirmAuthorChoicesPage),
       MakeRoute('POST', Routes.AuthorInviteConfirmAuthorChoices, AuthorInviteFlow.ConfirmAuthorChoicesSubmission),
       MakeRoute('GET', Routes.AuthorInvitePublished, AuthorInviteFlow.PublishedPage),
