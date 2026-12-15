@@ -1,6 +1,7 @@
 import { Option, Result } from 'effect'
 import * as _ from '../../../src/Domain/AuthorInvites/GetReviewIdForInvitation.ts'
 import * as Events from '../../../src/Domain/Events/Events.ts'
+import { EmailAddress } from '../../../src/types/EmailAddress.ts'
 import { Uuid } from '../../../src/types/Uuid.ts'
 import { expect, test } from '../../vitest.ts'
 
@@ -16,10 +17,23 @@ const added = new Events.InvitationToAppearOnADatasetReviewAddedToTheList({
   contactDetails: Option.none(),
 })
 
+const imported = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId: input,
+  preprintReviewId: 12345,
+  status: { _tag: 'Open', emailAddress: Option.some(EmailAddress('jcarberry@example.com')) },
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', input, [], Result.fail(new _.InvitationNotFound())],
   ['added', input, [added], Result.succeed(reviewId)],
   ['added, different invitation ID', inputDifferentInvitationId, [added], Result.fail(new _.InvitationNotFound())],
+  ['imported for a preprint review', input, [imported], Result.succeed(imported.preprintReviewId)],
+  [
+    'imported for a preprint review, different invitation ID',
+    inputDifferentInvitationId,
+    [imported],
+    Result.fail(new _.InvitationNotFound()),
+  ],
 ])('%s', (_name, input, events, expected) => {
   const { query } = _.GetReviewIdForInvitation
 

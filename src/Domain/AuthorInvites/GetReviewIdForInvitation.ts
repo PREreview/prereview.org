@@ -5,13 +5,13 @@ import { Queries } from '../Events/index.ts'
 
 export type Input = Uuid
 
-export type Result = Result.Result<Uuid, InvitationNotFound>
+export type Result = Result.Result<Uuid | number, InvitationNotFound>
 
 export class InvitationNotFound extends Data.TaggedError('InvitationNotFound') {}
 
 const createFilter = (invitationId: Input) =>
   Events.EventFilter({
-    types: ['InvitationToAppearOnADatasetReviewAddedToTheList'],
+    types: ['InvitationToAppearOnADatasetReviewAddedToTheList', 'AuthorInviteForAPreprintReviewImported'],
     predicates: { invitationId },
   })
 
@@ -22,7 +22,10 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result => {
 
   return Option.match(Array.last(filteredEvents), {
     onNone: () => Result.fail(new InvitationNotFound()),
-    onSome: ({ datasetReviewId }) => Result.succeed(datasetReviewId),
+    onSome: event =>
+      Result.succeed(
+        event._tag === 'AuthorInviteForAPreprintReviewImported' ? event.preprintReviewId : event.datasetReviewId,
+      ),
   })
 }
 
