@@ -144,6 +144,25 @@ const authorChoicesImportedOnAnotherReview = new Events.AuthorChoicesForAReviewI
   confirmedAt: Temporal.Now.instant(),
 })
 
+const preprintReviewAccepted = new Events.AuthorInviteAccepted({
+  invitationId,
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  acceptedAt: Temporal.Now.instant(),
+})
+
+const preprintReviewPersona = new Events.PersonaForAReviewChosen({
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  persona: 'public',
+})
+
+const preprintReviewConfirmed = new Events.AuthorChoicesForAReviewConfirmed({
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  confirmedAt: Temporal.Now.instant(),
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', input, [], Result.fail(new _.PrereviewerIsNotListedOnTheReview())],
   ['not accepted an invite', input, [added], Result.fail(new _.PrereviewerIsNotListedOnTheReview())],
@@ -208,6 +227,24 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     'assigned invite imported, then author choices imported',
     preprintReviewInput,
     [importedAssigned, authorChoicesImported],
+    Result.succeed(true),
+  ],
+  [
+    'open invite imported, then accepted',
+    preprintReviewInput,
+    [importedOpen, preprintReviewAccepted],
+    Result.succeed(false),
+  ],
+  [
+    'open invite imported, then accepted and confirmed',
+    preprintReviewInput,
+    [importedOpen, preprintReviewAccepted, preprintReviewPersona, preprintReviewConfirmed],
+    Result.succeed(true),
+  ],
+  [
+    'assigned invite imported, then confirmed',
+    preprintReviewInput,
+    [importedAssigned, preprintReviewPersona, preprintReviewConfirmed],
     Result.succeed(true),
   ],
 ])('%s', (_name, input, events, expected) => {
