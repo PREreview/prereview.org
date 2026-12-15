@@ -559,6 +559,18 @@ export const AuthorInviteChooseYourPersona = Route({
   schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
+export const AuthorInviteEnterEmailAddress = Route({
+  path: '/dataset-review-author-invite/:reviewId/enter-email-address',
+  href: params => `/dataset-review-author-invite/${params.reviewId}/enter-email-address`,
+  schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
+})
+
+export const AuthorInviteNeedToVerifyEmailAddress = Route({
+  path: '/dataset-review-author-invite/:reviewId/verify-email-address',
+  href: params => `/dataset-review-author-invite/${params.reviewId}/verify-email-address`,
+  schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
+})
+
 export const AuthorInviteConfirmAuthorChoices = Route({
   path: '/dataset-review-author-invite/:reviewId/check-your-prereview',
   href: params => `/dataset-review-author-invite/${params.reviewId}/check-your-prereview`,
