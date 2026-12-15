@@ -11,7 +11,11 @@ export class InvitationNotFound extends Data.TaggedError('InvitationNotFound') {
 
 const createFilter = (invitationId: Input) =>
   Events.EventFilter({
-    types: ['InvitationToAppearOnADatasetReviewAddedToTheList', 'AuthorInviteForAPreprintReviewImported'],
+    types: [
+      'InvitationToAppearOnADatasetReviewAddedToTheList',
+      'InvitationToAppearOnADatasetReviewRemovedFromTheList',
+      'AuthorInviteForAPreprintReviewImported',
+    ],
     predicates: { invitationId },
   })
 
@@ -20,13 +24,17 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result => {
 
   const filteredEvents = Array.filter(events, Events.matches(filter))
 
-  return Option.match(Array.last(filteredEvents), {
-    onNone: () => Result.fail(new InvitationNotFound()),
-    onSome: event =>
-      Result.succeed(
-        event._tag === 'AuthorInviteForAPreprintReviewImported' ? event.preprintReviewId : event.datasetReviewId,
-      ),
-  })
+  const latestEvent = Array.last(filteredEvents)
+
+  if (Option.isNone(latestEvent) || latestEvent.value._tag === 'InvitationToAppearOnADatasetReviewRemovedFromTheList') {
+    return Result.fail(new InvitationNotFound())
+  }
+
+  return Result.succeed(
+    latestEvent.value._tag === 'AuthorInviteForAPreprintReviewImported'
+      ? latestEvent.value.preprintReviewId
+      : latestEvent.value.datasetReviewId,
+  )
 }
 
 export const GetReviewIdForInvitation: Queries.OnDemandQuery<

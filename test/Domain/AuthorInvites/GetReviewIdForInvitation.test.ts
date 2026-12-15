@@ -17,6 +17,16 @@ const added = new Events.InvitationToAppearOnADatasetReviewAddedToTheList({
   contactDetails: Option.none(),
 })
 
+const removed = new Events.InvitationToAppearOnADatasetReviewRemovedFromTheList({
+  datasetReviewId: reviewId,
+  invitationId: input,
+})
+
+const removedDifferentInvitation = new Events.InvitationToAppearOnADatasetReviewRemovedFromTheList({
+  datasetReviewId: reviewId,
+  invitationId: inputDifferentInvitationId,
+})
+
 const imported = new Events.AuthorInviteForAPreprintReviewImported({
   invitationId: input,
   preprintReviewId: 12345,
@@ -27,6 +37,8 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', input, [], Result.fail(new _.InvitationNotFound())],
   ['added', input, [added], Result.succeed(reviewId)],
   ['added, different invitation ID', inputDifferentInvitationId, [added], Result.fail(new _.InvitationNotFound())],
+  ['added, then removed', input, [added, removed], Result.fail(new _.InvitationNotFound())],
+  ['added, then a different invitation removed', input, [added, removedDifferentInvitation], Result.succeed(reviewId)],
   ['imported for a preprint review', input, [imported], Result.succeed(imported.preprintReviewId)],
   [
     'imported for a preprint review, different invitation ID',
