@@ -9,6 +9,7 @@ import {
 import { BiorxivOrMedrxivPreprintId } from '../../../../src/Domain/Preprints/index.ts'
 import { html } from '../../../../src/html.ts'
 import { Doi } from '../../../../src/types/Doi.ts'
+import { EmailAddress } from '../../../../src/types/EmailAddress.ts'
 import { Name } from '../../../../src/types/Name.ts'
 import { NonEmptyString } from '../../../../src/types/NonEmptyString.ts'
 import { OrcidId } from '../../../../src/types/OrcidId.ts'
@@ -76,6 +77,46 @@ const updatedAuthors = {
   ],
   anonymous: 0,
 } satisfies _.PublishedPreprintReviewDetails['authors']
+
+const invitedOrcidId = OrcidId('0000-0002-6109-0367')
+
+const invitationId = Uuid('92361b42-ed3c-4b26-9315-dfd8bd4bdc36')
+
+const personaChosen = new Events.PersonaForAReviewChosen({
+  reviewId: input,
+  orcidId: invitedOrcidId,
+  persona: 'public',
+})
+
+const pseudonymPersonaChosen = new Events.PersonaForAReviewChosen({
+  reviewId: input,
+  orcidId: invitedOrcidId,
+  persona: 'pseudonym',
+})
+
+const authorChoicesConfirmed = new Events.AuthorChoicesForAReviewConfirmed({
+  reviewId: input,
+  orcidId: invitedOrcidId,
+  confirmedAt: Temporal.Now.instant(),
+})
+
+const otherReviewPersonaChosen = new Events.PersonaForAReviewChosen({ ...personaChosen, reviewId: 67890 })
+
+const otherReviewAuthorChoicesConfirmed = new Events.AuthorChoicesForAReviewConfirmed({
+  ...authorChoicesConfirmed,
+  reviewId: 67890,
+})
+
+const assignedInviteWithPersonaImported = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId,
+  preprintReviewId: input,
+  status: {
+    _tag: 'Assigned',
+    emailAddress: Option.some(EmailAddress('jcarberry@example.com')),
+    orcidId: invitedOrcidId,
+    persona: 'pseudonym',
+  },
+})
 
 const reviewWithUnknownAuthorImported = new Events.PreprintReviewImported({
   ...reviewImported,
@@ -231,6 +272,49 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
         anonymous: 0,
       },
     }),
+  ],
+  [
+    'author choices confirmed after import',
+    input,
+    [reviewImported, personaChosen, authorChoicesConfirmed],
+    Result.succeed({ ...prereview, authors: updatedAuthors }),
+  ],
+  [
+    'author choices confirmed with a pseudonym persona',
+    input,
+    [reviewImported, pseudonymPersonaChosen, authorChoicesConfirmed],
+    Result.succeed({
+      ...prereview,
+      authors: {
+        named: [...prereview.authors.named, { orcidId: invitedOrcidId, persona: 'pseudonym' }],
+        anonymous: 0,
+      },
+    }),
+  ],
+  [
+    'persona changed before confirming',
+    input,
+    [reviewImported, pseudonymPersonaChosen, personaChosen, authorChoicesConfirmed],
+    Result.succeed({ ...prereview, authors: updatedAuthors }),
+  ],
+  [
+    'author choices confirmed with a persona from an imported invite',
+    input,
+    [reviewImported, assignedInviteWithPersonaImported, authorChoicesConfirmed],
+    Result.succeed({
+      ...prereview,
+      authors: {
+        named: [...prereview.authors.named, { orcidId: invitedOrcidId, persona: 'pseudonym' }],
+        anonymous: 0,
+      },
+    }),
+  ],
+  ['persona chosen but not confirmed', input, [reviewImported, personaChosen], Result.succeed(prereview)],
+  [
+    'author choices confirmed for another review',
+    input,
+    [reviewImported, otherReviewPersonaChosen, otherReviewAuthorChoicesConfirmed],
+    Result.succeed(prereview),
   ],
   [
     'author list containing single unknown author',

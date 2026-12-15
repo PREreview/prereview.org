@@ -33,6 +33,8 @@ const createFilter = (id: Input) =>
   Events.EventFilter([
     { types: ['PreprintReviewImported'], predicates: { id } },
     { types: ['AuthorChoicesForAReviewImported'], predicates: { reviewId: id } },
+    { types: ['PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed'], predicates: { reviewId: id } },
+    { types: ['AuthorInviteForAPreprintReviewImported'], predicates: { preprintReviewId: id } },
     {
       types: ['PreprintReviewWasAddedToAClub', 'PreprintReviewWasWithdrawn', 'PreprintReviewWithdrawalImported'],
       predicates: { preprintReviewId: id },
@@ -60,17 +62,36 @@ const query = (
         filteredEvents,
         Option.none<{
           imported: Events.PreprintReviewImported
-          authorChoices: ReadonlyArray<Events.AuthorChoicesForAReviewImported>
+          authorChoices: ReadonlyArray<{ orcidId: OrcidId; persona: 'public' | 'pseudonym' }>
+          personas: Readonly<Record<OrcidId, 'public' | 'pseudonym'>>
           clubId: Uuid | undefined
         }>(),
         (state, event) =>
           Match.valueTags(event, {
-            PreprintReviewImported: imported => Option.some({ imported, authorChoices: [], clubId: imported.club }),
+            PreprintReviewImported: imported =>
+              Option.some({ imported, authorChoices: [], personas: {}, clubId: imported.club }),
             AuthorChoicesForAReviewImported: authorChoice =>
               Option.map(state, state => ({
                 ...state,
-                authorChoices: Array.append(state.authorChoices, authorChoice),
+                authorChoices: Array.append(state.authorChoices, Struct.pick(authorChoice, ['orcidId', 'persona'])),
               })),
+            AuthorInviteForAPreprintReviewImported: ({ status }) =>
+              status._tag === 'Assigned' && status.persona !== undefined
+                ? Option.map(state, state => ({
+                    ...state,
+                    personas: { ...state.personas, [status.orcidId]: status.persona },
+                  }))
+                : state,
+            PersonaForAReviewChosen: ({ orcidId, persona }) =>
+              Option.map(state, state => ({ ...state, personas: { ...state.personas, [orcidId]: persona } })),
+            AuthorChoicesForAReviewConfirmed: ({ orcidId }) =>
+              Option.map(state, state => {
+                const persona = state.personas[orcidId]
+
+                return persona === undefined
+                  ? state
+                  : { ...state, authorChoices: Array.append(state.authorChoices, { orcidId, persona }) }
+              }),
             PreprintReviewWasAddedToAClub: added => Option.map(state, state => ({ ...state, clubId: added.clubId })),
             PreprintReviewWasWithdrawn: () => state,
             PreprintReviewWithdrawalImported: () => state,
@@ -86,7 +107,7 @@ const query = (
 
     const namedAuthors = Array.appendAll(
       Array.filterMap(imported.authors, Filter.fromPredicateOption(toNamedAuthor)),
-      Array.map(authorChoices, Struct.pick(['orcidId', 'persona'])),
+      authorChoices,
     )
 
     if (!Array.isReadonlyArrayNonEmpty(namedAuthors)) {
