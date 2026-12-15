@@ -5,7 +5,7 @@ import * as Events from '../Events/index.ts'
 import { Commands } from '../Events/index.ts'
 
 export interface Input {
-  readonly reviewId: Uuid
+  readonly reviewId: Uuid | number
   readonly orcidId: OrcidId
   readonly persona: 'public' | 'pseudonym'
 }
@@ -24,8 +24,25 @@ class NotChosen extends Data.TaggedClass('NotChosen') {}
 class HasBeenChosen extends Data.TaggedClass('HasBeenChosen')<{ persona: 'public' | 'pseudonym' }> {}
 class HasBeenConfirmed extends Data.TaggedClass('HasBeenConfirmed') {}
 
-const createFilter = (input: Input) =>
-  Events.EventFilter([
+const createFilter = (input: Input) => {
+  if (typeof input.reviewId === 'number') {
+    return Events.EventFilter([
+      {
+        types: ['AuthorInviteForAPreprintReviewImported'],
+        predicates: { preprintReviewId: input.reviewId },
+      },
+      {
+        types: ['AuthorInviteAccepted', 'PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed'],
+        predicates: { reviewId: input.reviewId, orcidId: input.orcidId },
+      },
+      {
+        types: ['AuthorChoicesForAReviewImported'],
+        predicates: { reviewId: input.reviewId, orcidId: input.orcidId },
+      },
+    ])
+  }
+
+  return Events.EventFilter([
     {
       types: ['AuthorInviteAccepted', 'PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed'],
       predicates: { reviewId: input.reviewId, orcidId: input.orcidId },
@@ -35,17 +52,30 @@ const createFilter = (input: Input) =>
       predicates: { datasetReviewId: input.reviewId, authorId: input.orcidId },
     },
   ])
+}
 
 const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => {
-  const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
+  const filteredEvents = Array.filter(
+    Array.filter(events, Events.matches(createFilter(input))),
+    event => event._tag !== 'AuthorInviteForAPreprintReviewImported' || isFor(event, input.orcidId),
+  )
 
   if (Array.some(filteredEvents, hasTag('DatasetReviewWasStarted'))) {
     return new StartedTheReview()
   }
 
+  if (Array.some(filteredEvents, hasTag('AuthorChoicesForAReviewImported'))) {
+    return new HasBeenConfirmed()
+  }
+
   const eventWeAreInterestedIn = Array.findLast(
     filteredEvents,
-    hasTag('AuthorInviteAccepted', 'PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed'),
+    hasTag(
+      'AuthorInviteForAPreprintReviewImported',
+      'AuthorInviteAccepted',
+      'PersonaForAReviewChosen',
+      'AuthorChoicesForAReviewConfirmed',
+    ),
   )
 
   if (Option.isNone(eventWeAreInterestedIn)) {
@@ -53,6 +83,13 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
   }
 
   return Match.valueTags(eventWeAreInterestedIn.value, {
+    AuthorInviteForAPreprintReviewImported: ({ status }) =>
+      Match.valueTags(status, {
+        Open: () => new NoInvitationAccepted(),
+        Declined: () => new NoInvitationAccepted(),
+        Assigned: ({ persona }) => (persona === undefined ? new NotChosen() : new HasBeenChosen({ persona })),
+        Completed: () => new HasBeenConfirmed(),
+      }),
     AuthorInviteAccepted: () => new NotChosen(),
     PersonaForAReviewChosen: ({ persona }) => new HasBeenChosen({ persona }),
     AuthorChoicesForAReviewConfirmed: () => new HasBeenConfirmed(),
@@ -76,6 +113,9 @@ export const ChoosePersona = Commands.Command({
   foldState,
   decide,
 })
+
+const isFor = (event: Events.AuthorInviteForAPreprintReviewImported, orcidId: OrcidId) =>
+  (event.status._tag === 'Assigned' || event.status._tag === 'Completed') && event.status.orcidId === orcidId
 
 function hasTag<Tag extends Types.Tags<T>, T extends { _tag: string }>(...tags: ReadonlyArray<Tag>) {
   return (tagged: T): tagged is Types.ExtractTag<T, Tag> => Array.contains(tags, tagged._tag)

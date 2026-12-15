@@ -3,6 +3,7 @@ import * as _ from '../../../src/Domain/AuthorInvites/ChoosePersona.ts'
 import { DryadDatasetId } from '../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../src/Domain/Events/Events.ts'
 import { Doi } from '../../../src/types/Doi.ts'
+import { EmailAddress } from '../../../src/types/EmailAddress.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
 import { Uuid } from '../../../src/types/Uuid.ts'
 import { expect, test } from '../../vitest.ts'
@@ -67,6 +68,83 @@ const startedDifferentOrcidId = new Events.DatasetReviewWasStarted({
   datasetId: new DryadDatasetId({ value: Doi('10.5061/dryad.12345') }),
 })
 
+const preprintReviewInput = {
+  ...input,
+  reviewId: 12345,
+} satisfies _.Input
+
+const preprintReviewInputWithDifferentPersona = {
+  ...preprintReviewInput,
+  persona: 'pseudonym',
+} satisfies _.Input
+
+const otherOrcidId = OrcidId('0000-0002-6109-0367')
+
+const importedOpen = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: { _tag: 'Open', emailAddress: Option.some(EmailAddress('jcarberry@example.com')) },
+})
+
+const importedAssigned = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: {
+    _tag: 'Assigned',
+    emailAddress: Option.some(EmailAddress('jcarberry@example.com')),
+    orcidId: preprintReviewInput.orcidId,
+  },
+})
+
+const importedAssignedWithPersona = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: {
+    _tag: 'Assigned',
+    emailAddress: Option.some(EmailAddress('jcarberry@example.com')),
+    orcidId: preprintReviewInput.orcidId,
+    persona: 'public',
+  },
+})
+
+const importedAssignedToSomeoneElse = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: {
+    _tag: 'Assigned',
+    emailAddress: Option.some(EmailAddress('jcarberry@example.com')),
+    orcidId: otherOrcidId,
+  },
+})
+
+const importedCompleted = new Events.AuthorInviteForAPreprintReviewImported({
+  invitationId,
+  preprintReviewId: preprintReviewInput.reviewId,
+  status: { _tag: 'Completed', orcidId: preprintReviewInput.orcidId },
+})
+
+const authorChoicesImported = new Events.AuthorChoicesForAReviewImported({
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  persona: 'public',
+  confirmedAt: Temporal.Now.instant(),
+})
+
+const preprintReviewInviteAccepted = new Events.AuthorInviteAccepted({
+  invitationId,
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  acceptedAt: Temporal.Now.instant(),
+})
+
+const preprintReviewPersonaChosen = new Events.PersonaForAReviewChosen(preprintReviewInput)
+
+const preprintReviewConfirmed = new Events.AuthorChoicesForAReviewConfirmed({
+  reviewId: preprintReviewInput.reviewId,
+  orcidId: preprintReviewInput.orcidId,
+  confirmedAt: Temporal.Now.instant(),
+})
+
 test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Option<Events.Event>, _.Error>]>([
   ['no events', [], input, Result.fail(new _.PersonaDoesNotNeedToBeChosen())],
   [
@@ -118,6 +196,56 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Op
     [startedDifferentOrcidId, authorAdded, inviteAccepted],
     input,
     Result.succeed(Option.some(new Events.PersonaForAReviewChosen(input))),
+  ],
+  ['open invite imported', [importedOpen], preprintReviewInput, Result.fail(new _.PersonaDoesNotNeedToBeChosen())],
+  [
+    'open invite imported, then accepted',
+    [importedOpen, preprintReviewInviteAccepted],
+    preprintReviewInput,
+    Result.succeed(Option.some(new Events.PersonaForAReviewChosen(preprintReviewInput))),
+  ],
+  [
+    'assigned invite imported',
+    [importedAssigned],
+    preprintReviewInput,
+    Result.succeed(Option.some(new Events.PersonaForAReviewChosen(preprintReviewInput))),
+  ],
+  [
+    'assigned invite imported with the same persona',
+    [importedAssignedWithPersona],
+    preprintReviewInput,
+    Result.succeed(Option.none()),
+  ],
+  [
+    'assigned invite imported with a different persona',
+    [importedAssignedWithPersona],
+    preprintReviewInputWithDifferentPersona,
+    Result.succeed(Option.some(new Events.PersonaForAReviewChosen(preprintReviewInputWithDifferentPersona))),
+  ],
+  [
+    'assigned invite imported, then persona chosen',
+    [importedAssignedWithPersona, new Events.PersonaForAReviewChosen(preprintReviewInputWithDifferentPersona)],
+    preprintReviewInputWithDifferentPersona,
+    Result.succeed(Option.none()),
+  ],
+  [
+    'assigned invite imported, different ORCID iD',
+    [importedAssignedToSomeoneElse],
+    preprintReviewInput,
+    Result.fail(new _.PersonaDoesNotNeedToBeChosen()),
+  ],
+  [
+    'assigned invite imported, then confirmed',
+    [importedAssigned, preprintReviewPersonaChosen, preprintReviewConfirmed],
+    preprintReviewInput,
+    Result.fail(new _.PersonaCannotBeChanged()),
+  ],
+  ['completed invite imported', [importedCompleted], preprintReviewInput, Result.fail(new _.PersonaCannotBeChanged())],
+  [
+    'author choices imported',
+    [importedAssigned, authorChoicesImported],
+    preprintReviewInput,
+    Result.fail(new _.PersonaCannotBeChanged()),
   ],
 ])('%s', (_name, events, input, expected) => {
   const { foldState, decide } = _.ChoosePersona
