@@ -4,7 +4,7 @@ import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import * as _ from '../../../../src/Domain/Prereviews/GetPrereviewsForPrereviewer/ListPrereviewerPrereviewIds.ts'
 import { html } from '../../../../src/html.ts'
-import { Doi, OrcidId, Uuid } from '../../../../src/types/index.ts'
+import { Doi, EmailAddress, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
 const orcidId = OrcidId.OrcidId('0000-0002-1825-0097')
@@ -61,6 +61,32 @@ const authorChoicesForAReviewImported = (reviewId: number, orcidId: OrcidId.Orci
     orcidId,
     persona,
     confirmedAt: Temporal.Instant.from('2026-11-10T09:00:00Z'),
+  })
+
+const personaForAPreprintReviewChosen = (reviewId: number, orcidId: OrcidId.OrcidId, persona: 'public' | 'pseudonym') =>
+  new Events.PersonaForAReviewChosen({ reviewId, orcidId, persona })
+
+const authorChoicesForAPreprintReviewConfirmed = (reviewId: number, orcidId: OrcidId.OrcidId) =>
+  new Events.AuthorChoicesForAReviewConfirmed({
+    reviewId,
+    orcidId,
+    confirmedAt: Temporal.Instant.from('2026-11-10T09:00:00Z'),
+  })
+
+const assignedAuthorInviteImported = (
+  preprintReviewId: number,
+  orcidId: OrcidId.OrcidId,
+  persona: 'public' | 'pseudonym',
+) =>
+  new Events.AuthorInviteForAPreprintReviewImported({
+    invitationId: Uuid.Uuid('92361b42-ed3c-4b26-9315-dfd8bd4bdc36'),
+    preprintReviewId,
+    status: {
+      _tag: 'Assigned',
+      emailAddress: Option.some(EmailAddress.EmailAddress('jcarberry@example.com')),
+      orcidId,
+      persona,
+    },
   })
 
 const datasetReviewId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
@@ -153,6 +179,32 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, _.Result]>([
     [...reviews, authorChoicesForAReviewImported(3, orcidId, 'pseudonym')],
     orcidId,
     [id(4), id(3), id(2), id(1)],
+  ],
+  [
+    'a preprint review they confirmed their choices on',
+    [
+      ...reviews,
+      personaForAPreprintReviewChosen(3, orcidId, 'pseudonym'),
+      authorChoicesForAPreprintReviewConfirmed(3, orcidId),
+    ],
+    orcidId,
+    [id(4), id(3), id(2), id(1)],
+  ],
+  [
+    'a preprint review they confirmed their choices on, with a persona from an imported invite',
+    [
+      assignedAuthorInviteImported(3, orcidId, 'pseudonym'),
+      ...reviews,
+      authorChoicesForAPreprintReviewConfirmed(3, orcidId),
+    ],
+    orcidId,
+    [id(4), id(3), id(2), id(1)],
+  ],
+  [
+    'a preprint review they chose a persona for without confirming',
+    [...reviews, personaForAPreprintReviewChosen(3, orcidId, 'pseudonym')],
+    orcidId,
+    [id(4), id(2), id(1)],
   ],
   [
     'author choices recorded before the preprint review was imported',
