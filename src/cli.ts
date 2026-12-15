@@ -58,12 +58,13 @@ pipe(
   Effect.provide(
     pipe(
       Layer.effectDiscard(StatefulQueries.replay),
+      Layer.provideMerge(AuthorInvites.authorInvitesLayer),
       Layer.provideMerge(Comments.layer),
       Layer.provideMerge(PreprintReviews.layer),
       Layer.provideMerge(ReviewRequest.layer),
+      Layer.provideMerge(DatasetReviews.queriesLayer),
       Layer.provideMerge(
         Layer.mergeAll(
-          AuthorInvites.authorInvitesLayer,
           DatasetReviews.commandsLayer,
           OpenAlexWorks.layer,
           Prereviewers.layer,

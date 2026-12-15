@@ -7,6 +7,7 @@ import { DeclineInvite } from './DeclineInvite/index.ts'
 import { GetAuthorChoicesToConfirm } from './GetAuthorChoicesToConfirm.ts'
 import { GetNextExpectedCommandForAPrereviewerOnAReview } from './GetNextExpectedCommandForAPrereviewerOnAReview.ts'
 import { GetPersonaChoice } from './GetPersonaChoice.ts'
+import { GetReviewForInvitation } from './GetReviewForInvitation/index.ts'
 import { GetReviewIdForInvitation } from './GetReviewIdForInvitation.ts'
 import { HasAnEmailToInviteAuthorBeenSent } from './HasAnEmailToInviteAuthorBeenSent.ts'
 import { HasAPrereviewerConfirmedTheirAuthorChoices } from './HasAPrereviewerConfirmedTheirAuthorChoices.ts'
@@ -29,6 +30,7 @@ export class AuthorInvites extends Context.Service<
     hasAPrereviewerConfirmedTheirAuthorChoices: Queries.FromOnDemandQuery<
       typeof HasAPrereviewerConfirmedTheirAuthorChoices
     >
+    getReviewForInvitation: GetReviewForInvitation
     getReviewIdForInvitation: Queries.FromOnDemandQuery<typeof GetReviewIdForInvitation>
     getNextExpectedCommandForAPrereviewerOnAReview: Queries.FromOnDemandQuery<
       typeof GetNextExpectedCommandForAPrereviewerOnAReview
@@ -64,6 +66,7 @@ export const authorInvitesLayer = Layer.effect(
       hasAPrereviewerConfirmedTheirAuthorChoices: yield* Queries.makeOnDemandQuery(
         HasAPrereviewerConfirmedTheirAuthorChoices,
       ),
+      getReviewForInvitation: yield* GetReviewForInvitation,
       getReviewIdForInvitation,
       getNextExpectedCommandForAPrereviewerOnAReview: yield* Queries.makeOnDemandQuery(
         GetNextExpectedCommandForAPrereviewerOnAReview,
