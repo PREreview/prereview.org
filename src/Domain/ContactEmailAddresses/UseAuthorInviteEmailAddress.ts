@@ -6,6 +6,7 @@ import type { Uuid } from '../../types/Uuid.ts'
 import { Commands, type EventStore } from '../Events/index.ts'
 import type { ContactEmailAddressHasAlreadyBeenVerified } from './Errors.ts'
 import { UseAuthorInviteEmailAddressFromLegacyInvite } from './UseAuthorInviteEmailAddressFromLegacyInvite.ts'
+import { UseAuthorInviteEmailAddressUsingEvents } from './UseAuthorInviteEmailAddressUsingEvents.ts'
 
 export interface Input {
   readonly orcidId: OrcidId
@@ -23,6 +24,18 @@ export const UseAuthorInviteEmailAddress: (
   'ContactEmailAddresses.useAuthorInviteEmailAddress',
 )(
   function* (input) {
+    const useEventsCommand = yield* Commands.makeCommand(UseAuthorInviteEmailAddressUsingEvents)
+
+    const usedEvents = yield* pipe(
+      useEventsCommand({ orcidId: input.orcidId, inviteId: input.inviteId, chosenAt: yield* Temporal.currentInstant }),
+      Effect.as(true),
+      Effect.catchTag('AcceptedInvitationIsNotFound', () => Effect.succeed(false)),
+    )
+
+    if (usedEvents) {
+      return
+    }
+
     const invite = yield* pipe(
       AuthorInviteStore.get(input.inviteId),
       Effect.catchIf(

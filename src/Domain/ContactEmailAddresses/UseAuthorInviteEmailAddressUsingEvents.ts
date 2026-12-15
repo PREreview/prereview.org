@@ -126,17 +126,9 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
   return { invitation, contactAddress }
 }
 
-const authorize = (state: State, input: Input): boolean => {
-  if (state.invitation?.acceptedBy && state.invitation.acceptedBy !== input.orcidId) {
-    return false
-  }
-
-  return true
-}
-
 const decide = (state: State, input: Input): Result.Result<Option.Option<Events.Event>, Error> =>
   Result.gen(function* () {
-    if (!state.invitation?.acceptedBy) {
+    if (state.invitation?.acceptedBy !== input.orcidId) {
       return yield* Result.fail(new AcceptedInvitationIsNotFound())
     }
 
@@ -154,11 +146,10 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     )
   })
 
-export const UseAuthorInviteEmailAddressUsingEvents = Commands.Command<[Input], State, Error, true>({
+export const UseAuthorInviteEmailAddressUsingEvents = Commands.Command({
   name: 'ContactEmailAddresses.useAuthorInviteEmailAddress',
   createFilter,
   foldState,
-  authorize,
   decide,
 })
 

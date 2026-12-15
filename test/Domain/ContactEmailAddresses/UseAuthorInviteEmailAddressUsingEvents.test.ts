@@ -5,7 +5,7 @@ import {
 } from '../../../src/Domain/ContactEmailAddresses/Errors.ts'
 import * as _ from '../../../src/Domain/ContactEmailAddresses/UseAuthorInviteEmailAddressUsingEvents.ts'
 import * as Events from '../../../src/Domain/Events/Events.ts'
-import * as Commands from '../../../src/EventSourcing/Commands.ts'
+import type * as Commands from '../../../src/EventSourcing/Commands.ts'
 import { EmailAddress } from '../../../src/types/EmailAddress.ts'
 import { Name } from '../../../src/types/Name.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
@@ -152,7 +152,7 @@ test.each<
     'invitation accepted by someone else',
     [inviteAdded, inviteAccepted],
     { orcidId: differentOrcid, inviteId, chosenAt },
-    Result.fail(new Commands.UnableToHandleCommand({ cause: 'unauthorized' })),
+    Result.fail(new AcceptedInvitationIsNotFound()),
   ],
   [
     'accepted invitation, no email address',
@@ -272,7 +272,7 @@ test.each<
     'preprint review invitation imported as assigned to someone else',
     [assignedToSomeoneElseImported],
     { orcidId, inviteId, chosenAt },
-    Result.fail(new Commands.UnableToHandleCommand({ cause: 'unauthorized' })),
+    Result.fail(new AcceptedInvitationIsNotFound()),
   ],
   [
     'completed preprint review invitation imported',
@@ -287,13 +287,11 @@ test.each<
     Result.fail(new ContactEmailAddressHasAlreadyBeenVerified()),
   ],
 ])('%s', (_name, events, input, expected) => {
-  const { foldState, authorize, decide } = _.UseAuthorInviteEmailAddressUsingEvents
+  const { foldState, decide } = _.UseAuthorInviteEmailAddressUsingEvents
 
   const state = foldState(events, input)
 
-  const actual = authorize(state, input)
-    ? decide(state, input)
-    : Result.fail(new Commands.UnableToHandleCommand({ cause: 'unauthorized' }))
+  const actual = decide(state, input)
 
   expect(actual).toStrictEqual(expected)
 })
