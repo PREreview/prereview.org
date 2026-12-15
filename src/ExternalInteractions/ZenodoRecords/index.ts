@@ -1,5 +1,6 @@
 import { Context, Effect, flow, Layer, Scope } from 'effect'
 import type { Zenodo as ZenodoApi } from '../../ExternalApis/index.ts'
+import { AddAuthorToRecord } from './AddAuthorToRecord/index.ts'
 import { CreateRecordForComment } from './CreateRecordForComment/index.ts'
 import { CreateRecordForDatasetReview } from './CreateRecordForDatasetReview/index.ts'
 import { GetDoiForDatasetReviewRecord } from './GetDoiForDatasetReviewRecord/index.ts'
@@ -10,6 +11,8 @@ import { WithdrawRecordForPreprintReview } from './WithdrawRecordForPreprintRevi
 import type { ZenodoRecordsConfig } from './ZenodoRecordsConfig.ts'
 
 export * from './legacy-zenodo.ts'
+
+export { FailedToAddAuthorToRecord } from './AddAuthorToRecord/index.ts'
 
 export { FailedToCreateRecordForComment, type Comment } from './CreateRecordForComment/index.ts'
 
@@ -30,6 +33,12 @@ export { ZenodoRecordsConfig } from './ZenodoRecordsConfig.ts'
 export class ZenodoRecords extends Context.Service<
   ZenodoRecords,
   {
+    addAuthorToRecord: (
+      ...args: Parameters<typeof AddAuthorToRecord>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof AddAuthorToRecord>>,
+      Effect.Error<ReturnType<typeof AddAuthorToRecord>>
+    >
     createRecordForComment: (
       ...args: Parameters<typeof CreateRecordForComment>
     ) => Effect.Effect<
@@ -73,7 +82,10 @@ export class ZenodoRecords extends Context.Service<
       Effect.Error<ReturnType<typeof WithdrawRecordForPreprintReview>>
     >
   }
->()('ZenodoRecords') {}
+>()('ZenodoRecords') {
+  static readonly addAuthorToRecord = (...args: Parameters<(typeof ZenodoRecords.Service)['addAuthorToRecord']>) =>
+    ZenodoRecords.use(service => service.addAuthorToRecord(...args))
+}
 
 export const createRecordForComment = (...args: Parameters<(typeof ZenodoRecords.Service)['createRecordForComment']>) =>
   ZenodoRecords.use(service => service.createRecordForComment(...args))
@@ -112,6 +124,7 @@ export const make: Effect.Effect<typeof ZenodoRecords.Service, never, ZenodoApi.
     )
 
     return {
+      addAuthorToRecord: flow(AddAuthorToRecord, Effect.provide(context)),
       createRecordForComment: flow(CreateRecordForComment, Effect.provide(context)),
       createRecordForDatasetReview: flow(CreateRecordForDatasetReview, Effect.provide(context)),
       getDoiForDatasetReviewRecord: flow(GetDoiForDatasetReviewRecord, Effect.provide(context)),

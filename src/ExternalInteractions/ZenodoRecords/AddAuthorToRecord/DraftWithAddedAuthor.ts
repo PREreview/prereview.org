@@ -1,5 +1,5 @@
-import { Array, Option } from 'effect'
-import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
+import { Array, Match, Option } from 'effect'
+import type * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import type { Zenodo } from '../../../ExternalApis/index.ts'
 
 type Creator = NonNullable<Zenodo.Draft['metadata']['creators']>[number]
@@ -31,25 +31,25 @@ export const DraftWithAddedAuthor = (draft: Zenodo.Draft, persona: Prereviewers.
   }
 }
 
-const toCreator = Prereviewers.matchPersona<Creator, Creator>({
-  onPublic: persona => ({
+const toCreator = Match.typeTags<Prereviewers.Persona, Creator>()({
+  PublicPersona: persona => ({
     person_or_org: {
       type: 'personal',
       family_name: persona.displayName,
       identifiers: [{ scheme: 'orcid', identifier: persona.orcidId }],
     },
   }),
-  onPseudonym: persona => ({ person_or_org: { type: 'personal', family_name: persona.pseudonym } }),
+  PseudonymPersona: persona => ({ person_or_org: { type: 'personal', family_name: persona.pseudonym } }),
 })
 
 const isPersona = (persona: Prereviewers.Persona) => (creator: Creator) =>
-  Prereviewers.matchPersona(persona, {
-    onPublic: persona =>
+  Match.valueTags(persona, {
+    PublicPersona: persona =>
       Array.some(
         creator.person_or_org.identifiers ?? [],
         identifier => identifier.scheme === 'orcid' && identifier.identifier === persona.orcidId,
       ),
-    onPseudonym: persona =>
+    PseudonymPersona: persona =>
       creator.person_or_org.identifiers === undefined && creator.person_or_org.family_name === persona.pseudonym,
   })
 
