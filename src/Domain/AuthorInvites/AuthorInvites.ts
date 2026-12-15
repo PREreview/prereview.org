@@ -3,6 +3,7 @@ import { Commands, Queries } from '../Events/index.ts'
 import { AcceptInvite } from './AcceptInvite.ts'
 import { ChoosePersona } from './ChoosePersona.ts'
 import { ConfirmAuthorChoices } from './ConfirmAuthorChoices.ts'
+import { DeclineInvite } from './DeclineInvite/index.ts'
 import { GetAuthorChoicesToConfirm } from './GetAuthorChoicesToConfirm.ts'
 import { GetNextExpectedCommandForAPrereviewerOnAReview } from './GetNextExpectedCommandForAPrereviewerOnAReview.ts'
 import { GetPersonaChoice } from './GetPersonaChoice.ts'
@@ -21,6 +22,7 @@ export class AuthorInvites extends Context.Service<
     ) => ReturnType<Commands.FromCommand<typeof AcceptInvite>>
     choosePersona: Commands.FromCommand<typeof ChoosePersona>
     confirmAuthorChoices: Commands.FromCommand<typeof ConfirmAuthorChoices>
+    declineInvite: DeclineInvite
     getPersonaChoice: Queries.FromOnDemandQuery<typeof GetPersonaChoice>
     getAuthorChoicesToConfirm: Queries.FromOnDemandQuery<typeof GetAuthorChoicesToConfirm>
     hasAPrereviewerConfirmedTheirAuthorChoices: Queries.FromOnDemandQuery<
@@ -54,6 +56,7 @@ export const authorInvitesLayer = Layer.effect(
       ),
       choosePersona: yield* Commands.makeCommand(ChoosePersona),
       confirmAuthorChoices: yield* Commands.makeCommand(ConfirmAuthorChoices),
+      declineInvite: yield* DeclineInvite,
       getPersonaChoice: yield* Queries.makeOnDemandQuery(GetPersonaChoice),
       getAuthorChoicesToConfirm: yield* Queries.makeOnDemandQuery(GetAuthorChoicesToConfirm),
       hasAPrereviewerConfirmedTheirAuthorChoices: yield* Queries.makeOnDemandQuery(
