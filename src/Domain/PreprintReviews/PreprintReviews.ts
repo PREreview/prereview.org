@@ -63,6 +63,7 @@ export class PreprintReviews extends Context.Service<
       id: number,
     ) => Effect.Effect<Prereview, PrereviewIsNotFound | PrereviewIsUnavailable | PrereviewWasRemoved>
     getPreprintReviewIdForADoi: GetPreprintReviewIdForADoi
+    getPublishedPreprintReview: GetPublishedPreprintReview
     getRapidPrereviewsForAPreprint: (
       preprintId: IndeterminatePreprintId,
     ) => Effect.Effect<ReadonlyArray<RapidPrereview>, Queries.UnableToQuery>
@@ -174,6 +175,7 @@ export const layer = Layer.effect(
       getForPreprint,
       getPreprintReview,
       getPreprintReviewIdForADoi: yield* GetPreprintReviewIdForADoi,
+      getPublishedPreprintReview,
       getRapidPrereviewsForAPreprint: id =>
         pipe(
           getRapidPrereviewsForAPreprint(id),
