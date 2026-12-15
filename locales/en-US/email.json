@@ -47,10 +47,6 @@
     "message": "Be listed as an author",
     "description": "Button in the email titled “Be listed as a PREreview author” that allows the recipient to be listed as an author."
   },
-  "chooseNotToBeListedIgnoring": {
-    "message": "You can also choose not to be listed by ignoring this email.",
-    "description": "Text in the email titled “Be listed as a PREreview author” that tells the recipient they can choose not to be listed."
-  },
   "chooseNotToBeListedGoingTo": {
     "message": "You can also choose not to be listed by ignoring this email or going to:",
     "description": "Text in the email titled “Be listed as a PREreview author” that tells the recipient they can choose not to be listed by going to the provided link."
