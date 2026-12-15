@@ -10,7 +10,7 @@ import { RedirectResponse, type Response } from '../../Response/index.ts'
 import { renderPublishedPage } from './PublishedPage.ts'
 
 export const PublishedPage: (input: {
-  reviewId: Uuid
+  reviewId: Uuid | number
 }) => Effect.Effect<Response, never, Locale | LoggedInUser | AuthorInvites> = Effect.fn(
   'AuthorInviteFlow.PublishedPage',
 )(

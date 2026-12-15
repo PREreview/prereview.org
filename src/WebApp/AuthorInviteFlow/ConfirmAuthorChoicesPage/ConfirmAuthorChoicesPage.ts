@@ -11,7 +11,7 @@ export const renderConfirmAuthorChoicesPage = ({
   persona,
   locale,
 }: {
-  reviewId: Uuid.Uuid
+  reviewId: Uuid.Uuid | number
   persona: Prereviewers.Persona
   locale: SupportedLocale
 }) => {

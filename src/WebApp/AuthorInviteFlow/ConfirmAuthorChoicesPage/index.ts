@@ -12,7 +12,7 @@ import { RedirectResponse, type Response } from '../../Response/index.ts'
 import { renderConfirmAuthorChoicesPage } from './ConfirmAuthorChoicesPage.ts'
 
 export const ConfirmAuthorChoicesPage: (input: {
-  reviewId: Uuid
+  reviewId: Uuid | number
 }) => Effect.Effect<Response, never, Locale | LoggedInUser | Prereviewers.Prereviewers | AuthorInvites> = Effect.fn(
   'AuthorInviteFlow.ConfirmAuthorChoicesPage',
 )(
@@ -40,7 +40,7 @@ export const ConfirmAuthorChoicesPage: (input: {
 )
 
 export const ConfirmAuthorChoicesSubmission: (input: {
-  reviewId: Uuid
+  reviewId: Uuid | number
 }) => Effect.Effect<Response, never, Locale | LoggedInUser | AuthorInvites> = Effect.fn(
   'AuthorInviteFlow.ConfirmAuthorChoicesSubmission',
 )(

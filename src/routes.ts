@@ -556,19 +556,19 @@ export const AuthorInviteDecline = Route({
 export const AuthorInviteChooseYourPersona = Route({
   path: '/dataset-review-author-invite/:reviewId/choose-name',
   href: params => `/dataset-review-author-invite/${params.reviewId}/choose-name`,
-  schema: Schema.Struct({ reviewId: Uuid.UuidSchema }),
+  schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const AuthorInviteConfirmAuthorChoices = Route({
   path: '/dataset-review-author-invite/:reviewId/check-your-prereview',
   href: params => `/dataset-review-author-invite/${params.reviewId}/check-your-prereview`,
-  schema: Schema.Struct({ reviewId: Uuid.UuidSchema }),
+  schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const AuthorInvitePublished = Route({
   path: '/dataset-review-author-invite/:reviewId/name-published',
   href: params => `/dataset-review-author-invite/${params.reviewId}/name-published`,
-  schema: Schema.Struct({ reviewId: Uuid.UuidSchema }),
+  schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const WriteComment = Route({

@@ -18,7 +18,7 @@ export const renderChooseYourPersonaPage = ({
   pseudonymPersona,
   locale,
 }: {
-  reviewId: Uuid.Uuid
+  reviewId: Uuid.Uuid | number
   form: ChooseYourPersonaForm.ChooseYourPersonaForm
   publicPersona: Prereviewers.PublicPersona
   pseudonymPersona: Prereviewers.PseudonymPersona

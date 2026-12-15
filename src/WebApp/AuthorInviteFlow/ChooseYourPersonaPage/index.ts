@@ -14,7 +14,7 @@ import * as ChooseYourPersonaForm from './ChooseYourPersonaForm.ts'
 import { renderChooseYourPersonaPage } from './ChooseYourPersonaPage.ts'
 
 export const ChooseYourPersonaPage: (input: {
-  reviewId: Uuid
+  reviewId: Uuid | number
 }) => Effect.Effect<Response, never, Locale | LoggedInUser | Prereviewers.Prereviewers | AuthorInvites> = Effect.fn(
   'AuthorInviteFlow.ChooseYourPersonaPage',
 )(
@@ -44,7 +44,7 @@ export const ChooseYourPersonaPage: (input: {
 
 export const ChooseYourPersonaSubmission: (input: {
   body: UrlParams.UrlParams
-  reviewId: Uuid
+  reviewId: Uuid | number
 }) => Effect.Effect<Response, never, Locale | LoggedInUser | Prereviewers.Prereviewers | AuthorInvites> = Effect.fn(
   'AuthorInviteFlow.ChooseYourPersonaSubmission',
 )(function* ({ body, reviewId }) {

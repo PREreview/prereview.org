@@ -4,7 +4,13 @@ import * as Routes from '../../../routes.ts'
 import type { Uuid } from '../../../types/index.ts'
 import { StreamlinePageResponse } from '../../Response/index.ts'
 
-export const renderPublishedPage = ({ reviewId, locale }: { reviewId: Uuid.Uuid; locale: SupportedLocale }) => {
+export const renderPublishedPage = ({
+  reviewId,
+  locale,
+}: {
+  reviewId: Uuid.Uuid | number
+  locale: SupportedLocale
+}) => {
   const t = translate(locale, 'author-invite-flow')
 
   return StreamlinePageResponse({
@@ -20,7 +26,7 @@ export const renderPublishedPage = ({ reviewId, locale }: { reviewId: Uuid.Uuid;
 
       <p>
         ${t('closeWindowOrSeePrereview')({
-          link: text => html`<a href="${Routes.DatasetReview.href({ datasetReviewId: reviewId })}">${text}</a>`,
+          link: text => html`<a href="${Routes.Review.href({ id: reviewId })}">${text}</a>`,
         })}
       </p>
     `,
