@@ -87,6 +87,70 @@ const expected = ({
   topics,
 })
 
+const preprintReviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+const clubId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
+const invitedOrcidId = OrcidId.OrcidId('0000-0002-6109-0367')
+
+const unpublishedPreprintReviewImported = new Events.UnpublishedPreprintReviewImported({
+  preprintReviewId,
+  authorId: OrcidId.OrcidId('0000-0002-1825-0097'),
+  persona: 'pseudonym',
+  otherAuthors: [],
+  club: clubId,
+  preprintId: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/abcde') }),
+  license: 'CC-BY-4.0',
+  useOfAi: { _tag: 'No' },
+  competingInterests: { _tag: 'No' },
+  content: {
+    _tag: 'Structured',
+    introductionMatches: { answer: 'yes', comment: Option.none() },
+    methodsAppropriate: { answer: 'highly-appropriate', comment: Option.none() },
+    conclusionsSupported: { answer: 'highly-supported', comment: Option.none() },
+    dataPresentation: { answer: 'highly-appropriate-and-clear', comment: Option.none() },
+    findingsNextSteps: { answer: 'very-clearly', comment: Option.none() },
+    advancingKnowledge: { answer: 'highly', comment: Option.none() },
+    languageEditing: { answer: 'no', comment: Option.none() },
+    wouldRecommend: { answer: 'yes', comment: Option.none() },
+    readyForAttention: { answer: 'yes-as-is', comment: Option.none() },
+  },
+})
+
+const preprintReviewWasCategorized = new Events.PreprintReviewWasCategorized({
+  preprintReviewId,
+  language: 'pt',
+  topics: ['11251'],
+})
+
+const preprintReviewWasAssignedADoi = new Events.PreprintReviewWasAssignedADoi({
+  preprintReviewId,
+  doi: Doi.Doi('10.5281/zenodo.67890'),
+})
+
+const preprintReviewWasPublished = new Events.PreprintReviewWasPublished({
+  preprintReviewId,
+  publicationDate: Temporal.Instant.from('2026-11-02T09:00:00Z'),
+})
+
+const uuidReviewPublished = [
+  unpublishedPreprintReviewImported,
+  preprintReviewWasCategorized,
+  preprintReviewWasAssignedADoi,
+  preprintReviewWasPublished,
+]
+
+const expectedUuidReview = {
+  authors: [{ orcidId: OrcidId.OrcidId('0000-0002-1825-0097'), persona: 'pseudonym' }],
+  club: clubId,
+  doi: Doi.Doi('10.5281/zenodo.67890'),
+  id: preprintReviewId,
+  language: 'pt',
+  live: true,
+  preprint: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/abcde') }),
+  published: Temporal.Instant.from('2026-11-02T09:00:00Z'),
+  structured: true,
+  topics: ['11251'],
+} satisfies _.PreprintReviewForReviewsData
+
 test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', [], []],
   [
@@ -341,6 +405,58 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
       }),
     ],
     [],
+  ],
+  [
+    'a preprint review with a UUID, mixed with others by publication time',
+    [
+      preprintReviewImported({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+      ...uuidReviewPublished,
+      preprintReviewImported({ id: 3, published: Temporal.Instant.from('2026-11-03T09:00:00Z') }),
+    ],
+    [
+      expected({ id: 3, published: Temporal.Instant.from('2026-11-03T09:00:00Z') }),
+      expectedUuidReview,
+      expected({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+    ],
+  ],
+  [
+    'a preprint review with a UUID that has not been published',
+    [unpublishedPreprintReviewImported, preprintReviewWasCategorized, preprintReviewWasAssignedADoi],
+    [],
+  ],
+  [
+    'without a withdrawn preprint review with a UUID',
+    [...uuidReviewPublished, preprintReviewWasWithdrawn(preprintReviewId)],
+    [],
+  ],
+  [
+    'a preprint review with a UUID moved to another club',
+    [
+      ...uuidReviewPublished,
+      new Events.PreprintReviewWasAddedToAClub({
+        preprintReviewId,
+        clubId: Uuid.Uuid('998f32b4-ced9-49f8-8042-ce8fe41e62ec'),
+      }),
+    ],
+    [{ ...expectedUuidReview, club: Uuid.Uuid('998f32b4-ced9-49f8-8042-ce8fe41e62ec') }],
+  ],
+  [
+    'a preprint review with a UUID with authors who confirmed their choices',
+    [
+      ...uuidReviewPublished,
+      new Events.PersonaForAReviewChosen({ reviewId: preprintReviewId, orcidId: invitedOrcidId, persona: 'public' }),
+      new Events.AuthorChoicesForAReviewConfirmed({
+        reviewId: preprintReviewId,
+        orcidId: invitedOrcidId,
+        confirmedAt: Temporal.Instant.from('2026-11-04T09:00:00Z'),
+      }),
+    ],
+    [
+      {
+        ...expectedUuidReview,
+        authors: [...expectedUuidReview.authors, { orcidId: invitedOrcidId, persona: 'public' }],
+      },
+    ],
   ],
   [
     'ignores dataset reviews',
