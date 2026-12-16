@@ -10,7 +10,7 @@ import { WithdrawOnZenodo } from './WithdrawPreprintReviewOnZenodo.ts'
 export const NotifyCommunitySlackOfPreprintReview = Workflow.make('NotifyCommunitySlackOfPreprintReview', {
   error: Errors.FailedToNotifyCommunitySlack,
   payload: {
-    reviewId: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+    reviewId: Schema.Union([UuidSchema, Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))]),
   },
   idempotencyKey: flow(Struct.get('reviewId'), String),
 })
