@@ -50,6 +50,12 @@ const declined = new Events.AuthorInviteDeclined({
 
 const declinedForAnotherInvitation = new Events.AuthorInviteDeclined({ ...declined, invitationId: otherInvitationId })
 
+const addedToAPreprintReview = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  preprintReviewId: Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'),
+  invitationId,
+  contactDetails: Option.none(),
+})
+
 test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', [], Result.fail(new _.InvitationNotFound())],
   ['another invitation imported', [importedOpenForAnotherInvitation], Result.fail(new _.InvitationNotFound())],
@@ -68,6 +74,13 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
     'added to a dataset review, then removed',
     [addedToADatasetReview, removedFromADatasetReview],
     Result.fail(new _.InvitationNotFound()),
+  ],
+  ['added to a preprint review', [addedToAPreprintReview], Result.succeed(false)],
+  ['added to a preprint review, then declined', [addedToAPreprintReview, declined], Result.succeed(true)],
+  [
+    'added to a preprint review, another invitation declined',
+    [addedToAPreprintReview, declinedForAnotherInvitation],
+    Result.succeed(false),
   ],
 ])('%s', (_name, events, expected) => {
   const { query } = _.Query
