@@ -6,17 +6,17 @@ import * as Routes from '../../../routes.ts'
 import { Doi, Handle, Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Errors from '../Errors.ts'
-import * as PreprintReviews from '../PreprintReviews.ts'
+import { PreprintReviews } from '../PreprintReviews.ts'
 
 export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintServer')(
-  function* (reviewId: number) {
+  function* (reviewId: Uuid.Uuid | number) {
     const sendCoarNotifyMessages = yield* FeatureFlags.sendCoarNotifyMessages
 
     if (sendCoarNotifyMessages === false) {
       return
     }
 
-    const prereview = yield* PreprintReviews.getPreprintReview(reviewId)
+    const prereview = yield* PreprintReviews.getPublishedPreprintReview(reviewId)
 
     const preprint = prereview.preprint
 

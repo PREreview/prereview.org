@@ -16,11 +16,11 @@ describe('NotifyPreprintServer', () => {
         'when the feature is enabled',
         [
           fc.origin(),
-          fc.integer(),
+          fc.oneof(fc.integer(), fc.uuid()),
           fc
             .coarNotifyTargetPreprintId()
             .chain(preprintId =>
-              fc.tuple(fc.constant(preprintId), fc.prereview({ preprintId: fc.constant(preprintId) })),
+              fc.tuple(fc.constant(preprintId), fc.publishedPreprintReview({ preprintId: fc.constant(preprintId) })),
             ),
           fc.uuid(),
         ],
@@ -55,7 +55,7 @@ describe('NotifyPreprintServer', () => {
           }).pipe(
             Effect.provide([
               FeatureFlags.layer({ sendCoarNotifyMessages: true }),
-              Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(review) }),
+              Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(review) }),
               Layer.succeed(PublicUrl.PublicUrl, publicUrl),
               Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
             ]),
@@ -66,11 +66,11 @@ describe('NotifyPreprintServer', () => {
         'announces a review of a Ktisis preprint to Ktisis',
         [
           fc.origin(),
-          fc.integer(),
+          fc.oneof(fc.integer(), fc.uuid()),
           fc
             .ktisisPreprintId()
             .chain(preprintId =>
-              fc.tuple(fc.constant(preprintId), fc.prereview({ preprintId: fc.constant(preprintId) })),
+              fc.tuple(fc.constant(preprintId), fc.publishedPreprintReview({ preprintId: fc.constant(preprintId) })),
             ),
           fc.uuid(),
         ],
@@ -99,7 +99,7 @@ describe('NotifyPreprintServer', () => {
           }).pipe(
             Effect.provide([
               FeatureFlags.layer({ sendCoarNotifyMessages: true }),
-              Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(review) }),
+              Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(review) }),
               Layer.succeed(PublicUrl.PublicUrl, publicUrl),
               Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
             ]),
@@ -108,7 +108,7 @@ describe('NotifyPreprintServer', () => {
 
       it.effect.prop(
         'when the feature is sandboxed',
-        [fc.origin(), fc.integer(), fc.prereview(), fc.uuid()],
+        [fc.origin(), fc.oneof(fc.integer(), fc.uuid()), fc.publishedPreprintReview(), fc.uuid()],
         ([publicUrl, reviewId, review, uuid]) =>
           Effect.gen(function* () {
             const sendMessage = vi.fn<(typeof CoarNotify.CoarNotify.Service)['sendMessage']>(() => Effect.void)
@@ -144,7 +144,7 @@ describe('NotifyPreprintServer', () => {
           }).pipe(
             Effect.provide([
               FeatureFlags.layer({ sendCoarNotifyMessages: 'sandbox' }),
-              Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(review) }),
+              Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(review) }),
               Layer.succeed(PublicUrl.PublicUrl, publicUrl),
               Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
             ]),
@@ -154,7 +154,11 @@ describe('NotifyPreprintServer', () => {
 
     it.effect.prop(
       "when the message doesn't need to be sent",
-      [fc.origin(), fc.integer(), fc.prereview({ preprintId: fc.notACoarNotifyTargetPreprintId() })],
+      [
+        fc.origin(),
+        fc.oneof(fc.integer(), fc.uuid()),
+        fc.publishedPreprintReview({ preprintId: fc.notACoarNotifyTargetPreprintId() }),
+      ],
       ([publicUrl, reviewId, review]) =>
         Effect.gen(function* () {
           const actual = yield* pipe(_.NotifyPreprintServer(reviewId), Effect.result)
@@ -164,7 +168,7 @@ describe('NotifyPreprintServer', () => {
           Effect.provide([
             Layer.mock(CoarNotify.CoarNotify, {}),
             FeatureFlags.layer({ sendCoarNotifyMessages: true }),
-            Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(review) }),
+            Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(review) }),
             Layer.succeed(PublicUrl.PublicUrl, publicUrl),
             Layer.mock(Uuid.GenerateUuid, {}),
           ]),
@@ -176,10 +180,10 @@ describe('NotifyPreprintServer', () => {
       [
         fc.origin(),
         fc.oneof(
-          fc.tuple(fc.constant(true), fc.prereview({ preprintId: fc.coarNotifyTargetPreprintId() })),
-          fc.tuple(fc.constant('sandbox'), fc.prereview()),
+          fc.tuple(fc.constant(true), fc.publishedPreprintReview({ preprintId: fc.coarNotifyTargetPreprintId() })),
+          fc.tuple(fc.constant('sandbox'), fc.publishedPreprintReview()),
         ),
-        fc.integer(),
+        fc.oneof(fc.integer(), fc.uuid()),
         fc.uuid(),
         fc.anything().map(cause => new CoarNotify.UnableToSendCoarNotifyMessage({ cause })),
       ],
@@ -192,7 +196,7 @@ describe('NotifyPreprintServer', () => {
           Effect.provide([
             Layer.mock(CoarNotify.CoarNotify, { sendMessage: () => error }),
             FeatureFlags.layer({ sendCoarNotifyMessages }),
-            Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(review) }),
+            Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(review) }),
             Layer.succeed(PublicUrl.PublicUrl, publicUrl),
             Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
           ]),
@@ -205,8 +209,8 @@ describe('NotifyPreprintServer', () => {
     [
       fc.origin(),
       fc.constantFrom(true, 'sandbox'),
-      fc.integer(),
-      fc.prereviewOfAnyPreprint().filter(review => review.preprint._tag !== 'AvailablePreprint'),
+      fc.oneof(fc.integer(), fc.uuid()),
+      fc.publishedPreprintReviewOfAnyPreprint().filter(review => review.preprint._tag !== 'AvailablePreprint'),
     ],
     ([publicUrl, sendCoarNotifyMessages, reviewId, review]) =>
       Effect.gen(function* () {
@@ -217,7 +221,7 @@ describe('NotifyPreprintServer', () => {
         Effect.provide([
           Layer.mock(CoarNotify.CoarNotify, {}),
           FeatureFlags.layer({ sendCoarNotifyMessages }),
-          Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(review) }),
+          Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(review) }),
           Layer.succeed(PublicUrl.PublicUrl, publicUrl),
           Layer.mock(Uuid.GenerateUuid, {}),
         ]),
@@ -229,7 +233,7 @@ describe('NotifyPreprintServer', () => {
     [
       fc.origin(),
       fc.constantFrom(true, 'sandbox'),
-      fc.integer(),
+      fc.oneof(fc.integer(), fc.uuid()),
       fc.constantFrom(
         new PreprintReviews.PrereviewIsNotFound(),
         new PreprintReviews.PrereviewIsUnavailable({}),
@@ -245,26 +249,29 @@ describe('NotifyPreprintServer', () => {
         Effect.provide([
           Layer.mock(CoarNotify.CoarNotify, {}),
           FeatureFlags.layer({ sendCoarNotifyMessages }),
-          Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => error }),
+          Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => error }),
           Layer.succeed(PublicUrl.PublicUrl, publicUrl),
           Layer.mock(Uuid.GenerateUuid, {}),
         ]),
       ),
   )
 
-  it.effect.prop('when the feature is not enabled', [fc.origin(), fc.integer()], ([publicUrl, reviewId]) =>
-    Effect.gen(function* () {
-      const actual = yield* pipe(_.NotifyPreprintServer(reviewId), Effect.result)
+  it.effect.prop(
+    'when the feature is not enabled',
+    [fc.origin(), fc.oneof(fc.integer(), fc.uuid())],
+    ([publicUrl, reviewId]) =>
+      Effect.gen(function* () {
+        const actual = yield* pipe(_.NotifyPreprintServer(reviewId), Effect.result)
 
-      expect(actual).toStrictEqual(Result.void)
-    }).pipe(
-      Effect.provide([
-        Layer.mock(CoarNotify.CoarNotify, {}),
-        FeatureFlags.layer({ sendCoarNotifyMessages: false }),
-        Layer.mock(PreprintReviews.PreprintReviews, {}),
-        Layer.succeed(PublicUrl.PublicUrl, publicUrl),
-        Layer.mock(Uuid.GenerateUuid, {}),
-      ]),
-    ),
+        expect(actual).toStrictEqual(Result.void)
+      }).pipe(
+        Effect.provide([
+          Layer.mock(CoarNotify.CoarNotify, {}),
+          FeatureFlags.layer({ sendCoarNotifyMessages: false }),
+          Layer.mock(PreprintReviews.PreprintReviews, {}),
+          Layer.succeed(PublicUrl.PublicUrl, publicUrl),
+          Layer.mock(Uuid.GenerateUuid, {}),
+        ]),
+      ),
   )
 })

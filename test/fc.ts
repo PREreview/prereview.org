@@ -43,6 +43,7 @@ import {
   NoLongerAvailablePreprint,
   WithdrawnPreprint as PreprintReviewWithdrawnPreprint,
   Prereview,
+  PublishedPreprintReview,
 } from '../src/Domain/PreprintReviews/index.ts'
 import {
   AdvancePreprintId,
@@ -1923,6 +1924,58 @@ export const prereviewOfAnyPreprint = (): fc.Arbitrary<Prereview> =>
       ),
     )
     .map(([review, preprint]) => new Prereview({ ...review, preprint }))
+
+export const publishedPreprintReview = ({
+  preprintId: _preprintId,
+}: {
+  preprintId?: fc.Arbitrary<AvailablePreprint['id']>
+} = {}): fc.Arbitrary<PublishedPreprintReview> =>
+  fc
+    .record({
+      authors: fc.record({ named: nonEmptyArray(persona()), anonymous: fc.integer({ min: 0 }) }),
+      competingInterests: fc.oneof(
+        fc.record({ _tag: constant('Yes'), comment: nonEmptyString() }),
+        fc.record({ _tag: constantFrom('No', 'NotAnswered') }),
+      ),
+      content: fc.record({ _tag: constant('Full'), text: html() }),
+      doi: doi(),
+      id: fc.oneof(fc.integer(), uuid()),
+      license: constantFrom('CC-BY-4.0', 'CC0-1.0'),
+      live: fc.boolean(),
+      published: fc.oneof(instant(), plainDate()),
+      preprint: fc
+        .record({
+          id: _preprintId ?? preprintId(),
+          language: languageCode(),
+          title: html(),
+          url: url(),
+        })
+        .map(args => new AvailablePreprint(args)),
+      requested: fc.boolean(),
+      topics: fc.array(topicId()),
+      useOfAi: fc.oneof(
+        fc.record({ _tag: constant('Yes'), comment: maybe(nonEmptyString()) }),
+        fc.record({ _tag: constantFrom('No', 'NotAnswered') }),
+      ),
+    })
+    .map(args => new PublishedPreprintReview(args))
+
+export const publishedPreprintReviewOfAnyPreprint = (): fc.Arbitrary<PublishedPreprintReview> =>
+  fc
+    .tuple(
+      publishedPreprintReview(),
+      fc.oneof(
+        availablePreprint(),
+        indeterminatePreprintId().map(id => new NoLongerAvailablePreprint({ id })),
+        fc
+          .record(
+            { id: preprintId(), title: fc.record({ language: languageCode(), text: html() }) },
+            { requiredKeys: ['id'] },
+          )
+          .map(args => new PreprintReviewWithdrawnPreprint(args)),
+      ),
+    )
+    .map(([review, preprint]) => new PublishedPreprintReview({ ...review, preprint }))
 
 export const publishedDatasetReview = ({
   author,

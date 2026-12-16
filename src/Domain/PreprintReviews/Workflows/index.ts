@@ -18,7 +18,7 @@ export const NotifyCommunitySlackOfPreprintReview = Workflow.make('NotifyCommuni
 export const NotifyPreprintServerOfReview = Workflow.make('NotifyPreprintServerOfReview', {
   error: Errors.FailedToNotifyPreprintServer,
   payload: {
-    reviewId: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+    reviewId: Schema.Union([UuidSchema, Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))]),
   },
   idempotencyKey: flow(Struct.get('reviewId'), String),
 })
