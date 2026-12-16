@@ -122,6 +122,24 @@ const preprintReviewInviteAccepted = new Events.AuthorInviteAccepted({
   acceptedAt: Temporal.Now.instant(),
 })
 
+const uuidPreprintReviewId = Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+
+const addedToAPreprintReview = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  invitationId: inviteId,
+  preprintReviewId: uuidPreprintReviewId,
+  contactDetails: Option.some({
+    name: Name('Josiah Carberry'),
+    emailAddress: acceptedInvitationEmailAddress,
+  }),
+})
+
+const uuidPreprintReviewInviteAccepted = new Events.AuthorInviteAccepted({
+  invitationId: inviteId,
+  reviewId: uuidPreprintReviewId,
+  orcidId,
+  acceptedAt: Temporal.Now.instant(),
+})
+
 const invitationEmailAddressChosen = Result.succeed(
   Option.some(
     new Events.AuthorInviteEmailAddressChosenAsContactAddress({
@@ -283,6 +301,30 @@ test.each<
   [
     'assigned preprint review invitation imported, but already verified',
     [assignedImported, addressRecorded, addressVerified],
+    { orcidId, inviteId, chosenAt },
+    Result.fail(new ContactEmailAddressHasAlreadyBeenVerified()),
+  ],
+  [
+    'UUID preprint review invitation accepted',
+    [addedToAPreprintReview, uuidPreprintReviewInviteAccepted],
+    { orcidId, inviteId, chosenAt },
+    invitationEmailAddressChosen,
+  ],
+  [
+    'UUID preprint review invitation not accepted',
+    [addedToAPreprintReview],
+    { orcidId, inviteId, chosenAt },
+    Result.fail(new AcceptedInvitationIsNotFound()),
+  ],
+  [
+    'UUID preprint review invitation accepted by someone else',
+    [addedToAPreprintReview, uuidPreprintReviewInviteAccepted],
+    { orcidId: differentOrcid, inviteId, chosenAt },
+    Result.fail(new AcceptedInvitationIsNotFound()),
+  ],
+  [
+    'UUID preprint review invitation accepted, but already verified',
+    [verifiedImported, addedToAPreprintReview, uuidPreprintReviewInviteAccepted],
     { orcidId, inviteId, chosenAt },
     Result.fail(new ContactEmailAddressHasAlreadyBeenVerified()),
   ],

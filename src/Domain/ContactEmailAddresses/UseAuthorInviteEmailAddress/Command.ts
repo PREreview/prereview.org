@@ -27,6 +27,7 @@ const createFilter = (input: Input) =>
     {
       types: [
         'InvitationToAppearOnADatasetReviewAddedToTheList',
+        'InvitationToAppearOnAPreprintReviewAddedToTheList',
         'AuthorInviteForAPreprintReviewImported',
         'AuthorInviteAccepted',
       ],
@@ -49,11 +50,17 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
   const invitationEmailAddress = pipe(
     Array.findLast(
       filteredEvents,
-      hasTag('InvitationToAppearOnADatasetReviewAddedToTheList', 'AuthorInviteForAPreprintReviewImported'),
+      hasTag(
+        'InvitationToAppearOnADatasetReviewAddedToTheList',
+        'InvitationToAppearOnAPreprintReviewAddedToTheList',
+        'AuthorInviteForAPreprintReviewImported',
+      ),
     ),
     Option.flatMap(
       Match.valueTags({
         InvitationToAppearOnADatasetReviewAddedToTheList: added =>
+          Option.map(added.contactDetails, contactDetails => contactDetails.emailAddress),
+        InvitationToAppearOnAPreprintReviewAddedToTheList: added =>
           Option.map(added.contactDetails, contactDetails => contactDetails.emailAddress),
         AuthorInviteForAPreprintReviewImported: ({ status }) =>
           status._tag === 'Open' || status._tag === 'Assigned' ? status.emailAddress : Option.none(),
