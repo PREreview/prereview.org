@@ -5,6 +5,7 @@ import type { Doi } from '../../types/Doi.ts'
 import type { Name } from '../../types/Name.ts'
 import type { OrcidId } from '../../types/OrcidId.ts'
 import type { TopicId } from '../../types/Topic.ts'
+import type { Uuid } from '../../types/Uuid.ts'
 import type { ClubName } from '../Clubs/index.ts'
 import type {
   AvailablePreprint,
@@ -38,7 +39,7 @@ export interface PreprintPrereview {
     anonymous: number
   }
   club?: ClubName
-  id: number
+  id: Uuid | number
   language?: LanguageCode
   text: Html
 }

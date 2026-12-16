@@ -1,4 +1,4 @@
-import { Array, flow, Match, Option, Struct } from 'effect'
+import { Array, Match, Option } from 'effect'
 import { type Html, html } from '../../html.ts'
 import {
   DefaultLocale,
@@ -20,24 +20,10 @@ export const fromPublishedPreprintReview = (review: PublishedPreprintReview): Op
     return Option.none()
   }
 
-  const locale =
-    review.language !== undefined && isUserSelectableLanguage(review.language)
-      ? getLocaleForLanguage(review.language)
-      : DefaultLocale
-
   return Option.some(
     new Prereview({
       addendum: review.addendum,
-      authors: {
-        named: Array.map(
-          review.authors.named,
-          matchPersona({
-            onPublic: persona => ({ name: persona.displayName, orcid: persona.orcidId }),
-            onPseudonym: persona => ({ name: persona.pseudonym }),
-          }),
-        ),
-        anonymous: review.authors.anonymous,
-      },
+      authors: toAuthors(review),
       club: review.club,
       doi: review.doi,
       id: review.id,
@@ -51,19 +37,42 @@ export const fromPublishedPreprintReview = (review: PublishedPreprintReview): Op
       live: review.live,
       requested: review.requested,
       structured: review.content._tag === 'Structured',
-      text: html`${Match.valueTags(review.content, {
-        Full: ({ text }) => text,
-        Structured: ({ questions }) => renderStructuredQuestions(questions, locale),
-      })}${renderCompetingInterests(review, locale)}${renderUseOfAi(review, locale)}`,
+      text: renderText(review),
       topics: review.topics,
     }),
   )
 }
 
-export const toPreprintPrereview: (review: PublishedPreprintReview) => Option.Option<PreprintPrereview> = flow(
-  fromPublishedPreprintReview,
-  Option.map(Struct.pick(['authors', 'club', 'id', 'language', 'text'])),
-)
+export const toPreprintPrereview = (review: PublishedPreprintReview): PreprintPrereview => ({
+  authors: toAuthors(review),
+  club: review.club,
+  id: review.id,
+  language: review.language,
+  text: renderText(review),
+})
+
+const toAuthors = (review: PublishedPreprintReview): PreprintPrereview['authors'] => ({
+  named: Array.map(
+    review.authors.named,
+    matchPersona({
+      onPublic: persona => ({ name: persona.displayName, orcid: persona.orcidId }),
+      onPseudonym: persona => ({ name: persona.pseudonym }),
+    }),
+  ),
+  anonymous: review.authors.anonymous,
+})
+
+const renderText = (review: PublishedPreprintReview): Html => {
+  const locale =
+    review.language !== undefined && isUserSelectableLanguage(review.language)
+      ? getLocaleForLanguage(review.language)
+      : DefaultLocale
+
+  return html`${Match.valueTags(review.content, {
+    Full: ({ text }) => text,
+    Structured: ({ questions }) => renderStructuredQuestions(questions, locale),
+  })}${renderCompetingInterests(review, locale)}${renderUseOfAi(review, locale)}`
+}
 
 const hasOtherAuthors = (review: PublishedPreprintReview) => review.authors.named.length + review.authors.anonymous > 1
 

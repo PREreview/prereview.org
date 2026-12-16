@@ -179,30 +179,23 @@ test("doesn't convert a review with a UUID", () => {
   expect(actual).toStrictEqual(Option.none())
 })
 
-test('converts a review for a list of reviews of a preprint', () => {
-  const actual = _.toPreprintPrereview(review)
+test.each([
+  ['a number', 12345],
+  ['a UUID', Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')],
+])('converts a review for a list of reviews of a preprint (%s)', (_name, id) => {
+  const actual = _.toPreprintPrereview(new PublishedPreprintReview({ ...review, id }))
 
-  expect(actual).toStrictEqual(
-    Option.some({
-      authors: {
-        named: [
-          { name: Name('Josiah Carberry'), orcid: OrcidId('0000-0002-1825-0097') },
-          { name: Pseudonym('Orange Panda') },
-        ],
-        anonymous: 1,
-      },
-      club: undefined,
-      id: review.id,
-      language: review.language,
-      text: html`<p>Hello</p>`,
-    }),
-  )
-})
-
-test("doesn't convert a review with a UUID for a list of reviews of a preprint", () => {
-  const actual = _.toPreprintPrereview(
-    new PublishedPreprintReview({ ...review, id: Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5') }),
-  )
-
-  expect(actual).toStrictEqual(Option.none())
+  expect(actual).toStrictEqual({
+    authors: {
+      named: [
+        { name: Name('Josiah Carberry'), orcid: OrcidId('0000-0002-1825-0097') },
+        { name: Pseudonym('Orange Panda') },
+      ],
+      anonymous: 1,
+    },
+    club: undefined,
+    id,
+    language: review.language,
+    text: html`<p>Hello</p>`,
+  })
 })

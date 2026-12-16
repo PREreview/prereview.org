@@ -176,7 +176,7 @@ export const layer = Layer.effect(
 
     const getForPreprint = flow(
       yield* GetPublishedPreprintReviewsForAPreprint(getPublishedPreprintReview),
-      Effect.map(flow(Array.map(toPreprintPrereview), Array.getSomes)),
+      Effect.map(Array.map(toPreprintPrereview)),
     )
 
     const getAllPublishedPreprintReviewsForReviewsData = yield* GetAllPublishedPreprintReviewsForReviewsData
