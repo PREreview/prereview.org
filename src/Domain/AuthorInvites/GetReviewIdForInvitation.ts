@@ -1,4 +1,4 @@
-import { Array, Data, Option, Result } from 'effect'
+import { Array, Data, Match, Option, Result } from 'effect'
 import type { Uuid } from '../../types/Uuid.ts'
 import * as Events from '../Events/index.ts'
 import { Queries } from '../Events/index.ts'
@@ -15,6 +15,7 @@ const createFilter = (invitationId: Input) =>
       'InvitationToAppearOnADatasetReviewAddedToTheList',
       'InvitationToAppearOnADatasetReviewRemovedFromTheList',
       'AuthorInviteForAPreprintReviewImported',
+      'InvitationToAppearOnAPreprintReviewAddedToTheList',
     ],
     predicates: { invitationId },
   })
@@ -31,9 +32,11 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result => {
   }
 
   return Result.succeed(
-    latestEvent.value._tag === 'AuthorInviteForAPreprintReviewImported'
-      ? latestEvent.value.preprintReviewId
-      : latestEvent.value.datasetReviewId,
+    Match.valueTags(latestEvent.value, {
+      AuthorInviteForAPreprintReviewImported: ({ preprintReviewId }) => preprintReviewId,
+      InvitationToAppearOnAPreprintReviewAddedToTheList: ({ preprintReviewId }) => preprintReviewId,
+      InvitationToAppearOnADatasetReviewAddedToTheList: ({ datasetReviewId }) => datasetReviewId,
+    }),
   )
 }
 

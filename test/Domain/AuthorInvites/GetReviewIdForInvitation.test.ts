@@ -33,6 +33,14 @@ const imported = new Events.AuthorInviteForAPreprintReviewImported({
   status: { _tag: 'Open', emailAddress: Option.some(EmailAddress('jcarberry@example.com')) },
 })
 
+const preprintReviewId = Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+
+const addedToAPreprintReview = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  preprintReviewId,
+  invitationId: input,
+  contactDetails: Option.none(),
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', input, [], Result.fail(new _.InvitationNotFound())],
   ['added', input, [added], Result.succeed(reviewId)],
@@ -44,6 +52,13 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     'imported for a preprint review, different invitation ID',
     inputDifferentInvitationId,
     [imported],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  ['added to a preprint review', input, [addedToAPreprintReview], Result.succeed(preprintReviewId)],
+  [
+    'added to a preprint review, different invitation ID',
+    inputDifferentInvitationId,
+    [addedToAPreprintReview],
     Result.fail(new _.InvitationNotFound()),
   ],
 ])('%s', (_name, input, events, expected) => {
