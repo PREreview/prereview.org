@@ -99,7 +99,6 @@ const unpublishedPreprintReviewImported = (authorId: OrcidId.OrcidId, persona: '
     preprintReviewId,
     authorId,
     persona,
-    otherAuthors: [],
     preprintId: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/12345') }),
     license: 'CC-BY-4.0',
     useOfAi: { _tag: 'No' },

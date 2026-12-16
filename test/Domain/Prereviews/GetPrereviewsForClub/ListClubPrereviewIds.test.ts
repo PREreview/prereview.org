@@ -62,7 +62,6 @@ const unpublishedPreprintReviewImported = (preprintReviewId: Uuid.Uuid, club?: U
     preprintReviewId,
     authorId: OrcidId.OrcidId('0000-0002-1825-0097'),
     persona: 'public',
-    otherAuthors: [],
     preprintId: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/12345') }),
     license: 'CC-BY-4.0',
     useOfAi: { _tag: 'No' },

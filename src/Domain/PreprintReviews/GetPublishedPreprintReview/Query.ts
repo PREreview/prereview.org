@@ -48,6 +48,7 @@ const createUuidFilter = (id: Uuid) =>
     {
       types: [
         'UnpublishedPreprintReviewImported',
+        'InvitationToAppearOnAPreprintReviewAddedToTheList',
         'PreprintReviewWasCategorized',
         'PreprintReviewWasAssignedADoi',
         'PreprintReviewWasPublished',
@@ -183,6 +184,7 @@ interface UuidState {
   readonly doi: Option.Option<Events.PreprintReviewWasAssignedADoi['doi']>
   readonly publicationDate: Option.Option<Events.PreprintReviewWasPublished['publicationDate']>
   readonly clubId: Option.Option<Uuid>
+  readonly invitations: number
   readonly authorChoices: ReadonlyArray<{ orcidId: OrcidId; persona: 'public' | 'pseudonym' }>
   readonly personas: Readonly<Record<OrcidId, 'public' | 'pseudonym'>>
 }
@@ -193,6 +195,7 @@ const initialUuidState: UuidState = {
   doi: Option.none(),
   publicationDate: Option.none(),
   clubId: Option.none(),
+  invitations: 0,
   authorChoices: [],
   personas: {},
 }
@@ -215,6 +218,7 @@ const queryUuid = (
           imported: Option.some(imported),
           clubId: Option.orElse(state.clubId, () => Option.fromUndefinedOr(imported.club)),
         }),
+        InvitationToAppearOnAPreprintReviewAddedToTheList: () => ({ ...state, invitations: state.invitations + 1 }),
         PreprintReviewWasAddedToAClub: ({ clubId }) => ({ ...state, clubId: Option.some(clubId) }),
         PreprintReviewWasWithdrawn: () => state,
         PreprintReviewWasCategorized: categorized => ({ ...state, categorized: Option.some(categorized) }),
@@ -258,7 +262,7 @@ const queryUuid = (
     return {
       authors: {
         named: Array.prepend(state.authorChoices, { orcidId: imported.authorId, persona: imported.persona }),
-        anonymous: Array.length(imported.otherAuthors) - Array.length(state.authorChoices),
+        anonymous: state.invitations - Array.length(state.authorChoices),
       },
       ...Option.match(state.clubId, { onNone: () => ({}), onSome: clubId => ({ clubId }) }),
       competingInterests: imported.competingInterests,

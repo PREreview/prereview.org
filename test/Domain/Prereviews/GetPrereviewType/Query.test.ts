@@ -6,8 +6,6 @@ import * as _ from '../../../../src/Domain/Prereviews/GetPrereviewType/Query.ts'
 import { PrereviewIsNotFound } from '../../../../src/Domain/Prereviews/index.ts'
 import { html } from '../../../../src/html.ts'
 import { Doi } from '../../../../src/types/Doi.ts'
-import { EmailAddress } from '../../../../src/types/EmailAddress.ts'
-import { Name } from '../../../../src/types/Name.ts'
 import { OrcidId } from '../../../../src/types/OrcidId.ts'
 import { Uuid } from '../../../../src/types/Uuid.ts'
 import { expect, test } from '../../../vitest.ts'
@@ -40,15 +38,6 @@ const unpublishedPreprintReviewImported = new Events.UnpublishedPreprintReviewIm
   preprintReviewId,
   authorId: OrcidId('0000-0002-1825-0097'),
   persona: 'public',
-  otherAuthors: [
-    {
-      invitationId: Uuid('92361b42-ed3c-4b26-9315-dfd8bd4bdc36'),
-      contactDetails: Option.some({
-        name: Name('Josiah Carberry'),
-        emailAddress: EmailAddress('jcarberry@example.com'),
-      }),
-    },
-  ],
   preprintId: new BiorxivOrMedrxivPreprintId({ value: Doi('10.1101/abcde') }),
   license: 'CC-BY-4.0',
   useOfAi: { _tag: 'No' },

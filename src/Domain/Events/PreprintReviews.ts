@@ -125,14 +125,6 @@ export class UnpublishedPreprintReviewImported extends Schema.TaggedClass<Unpubl
     preprintReviewId: UuidSchema,
     authorId: OrcidId.OrcidIdSchema,
     persona: Schema.Literals(['public', 'pseudonym']),
-    otherAuthors: Schema.Array(
-      Schema.Struct({
-        invitationId: UuidSchema,
-        contactDetails: SensitiveData.SensitiveData(
-          Schema.Struct({ name: NameSchema, emailAddress: EmailAddress.EmailAddressSchema }),
-        ),
-      }),
-    ),
     club: Schema.optional(UuidSchema),
     preprintId: IndeterminatePreprintId,
     license: Schema.Literals(['CC0-1.0', 'CC-BY-4.0']),
@@ -148,6 +140,17 @@ export class UnpublishedPreprintReviewImported extends Schema.TaggedClass<Unpubl
       Structured: StructuredPrereviewSchema.fields,
       Full: { text: HtmlSchema },
     }),
+  },
+) {}
+
+export class InvitationToAppearOnAPreprintReviewAddedToTheList extends Schema.TaggedClass<InvitationToAppearOnAPreprintReviewAddedToTheList>()(
+  'InvitationToAppearOnAPreprintReviewAddedToTheList',
+  {
+    preprintReviewId: UuidSchema,
+    invitationId: UuidSchema,
+    contactDetails: SensitiveData.SensitiveData(
+      Schema.Struct({ name: NameSchema, emailAddress: EmailAddress.EmailAddressSchema }),
+    ),
   },
 ) {}
 

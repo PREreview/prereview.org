@@ -31,6 +31,7 @@ export const Event = Schema.Union([
   PreprintReviews.RapidPrereviewImported,
   PreprintReviews.PreprintReviewImported,
   PreprintReviews.UnpublishedPreprintReviewImported,
+  PreprintReviews.InvitationToAppearOnAPreprintReviewAddedToTheList,
   PreprintReviews.PreprintReviewWasCategorized,
   PreprintReviews.PublicationOfPreprintReviewWasRequested,
   PreprintReviews.ZenodoRecordForPreprintReviewWasCreated,

@@ -68,7 +68,6 @@ const unpublishedPreprintReviewImported = new Events.UnpublishedPreprintReviewIm
   preprintReviewId,
   authorId: OrcidId.OrcidId('0000-0002-1825-0097'),
   persona: 'pseudonym',
-  otherAuthors: [],
   preprintId: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/abcde') }),
   license: 'CC-BY-4.0',
   useOfAi: { _tag: 'No' },

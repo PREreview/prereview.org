@@ -55,7 +55,6 @@ const unpublishedReviewImported = ({ id, preprint }: { id: Uuid.Uuid; preprint: 
     preprintReviewId: id,
     authorId: OrcidId.OrcidId('0000-0002-1825-0097'),
     persona: 'public',
-    otherAuthors: [],
     preprintId: preprint,
     license: 'CC-BY-4.0',
     useOfAi: { _tag: 'No' },

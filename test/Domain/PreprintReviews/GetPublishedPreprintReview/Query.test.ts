@@ -221,15 +221,6 @@ const unpublishedReviewImported = new Events.UnpublishedPreprintReviewImported({
   preprintReviewId: uuidInput,
   authorId: uuidPrereview.authors.named[0].orcidId,
   persona: uuidPrereview.authors.named[0].persona,
-  otherAuthors: [
-    {
-      invitationId,
-      contactDetails: Option.some({
-        name: Name('Josiah Carberry'),
-        emailAddress: EmailAddress('jcarberry@example.com'),
-      }),
-    },
-  ],
   preprintId: uuidPrereview.preprintId,
   license: uuidPrereview.license,
   useOfAi: uuidPrereview.useOfAi,
@@ -285,8 +276,23 @@ const published = new Events.PreprintReviewWasPublished({
 
 const doiActivated = new Events.PreprintReviewDoiWasActivated({ preprintReviewId: uuidInput })
 
+const uuidInvited = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  preprintReviewId: uuidInput,
+  invitationId,
+  contactDetails: Option.some({
+    name: Name('Josiah Carberry'),
+    emailAddress: EmailAddress('jcarberry@example.com'),
+  }),
+})
+
+const otherUuidReviewInvited = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  ...uuidInvited,
+  preprintReviewId: otherUuid,
+})
+
 const uuidReviewPublished = [
   unpublishedReviewImported,
+  uuidInvited,
   categorized,
   publicationRequested,
   zenodoRecordCreated,
@@ -479,13 +485,13 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   [
     'UUID: review published in another order',
     uuidInput,
-    [published, assignedADoi, categorized, unpublishedReviewImported],
+    [published, assignedADoi, categorized, unpublishedReviewImported, uuidInvited],
     Result.succeed(uuidPrereview),
   ],
   [
     'UUID: review imported but not published',
     uuidInput,
-    [unpublishedReviewImported, categorized, publicationRequested, zenodoRecordCreated, assignedADoi],
+    [unpublishedReviewImported, uuidInvited, categorized, publicationRequested, zenodoRecordCreated, assignedADoi],
     Result.fail(new PrereviewIsNotFound()),
   ],
   [
@@ -497,19 +503,19 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   [
     'UUID: review published without being categorized',
     uuidInput,
-    [unpublishedReviewImported, assignedADoi, published],
+    [unpublishedReviewImported, uuidInvited, assignedADoi, published],
     Result.fail(new PrereviewIsUnavailable({ cause: 'not categorized' })),
   ],
   [
     'UUID: review published without a DOI',
     uuidInput,
-    [unpublishedReviewImported, categorized, published],
+    [unpublishedReviewImported, uuidInvited, categorized, published],
     Result.fail(new PrereviewIsUnavailable({ cause: 'no DOI' })),
   ],
   [
     'UUID: review published with a pseudonym persona',
     uuidInput,
-    [unpublishedReviewWithPseudonymImported, categorized, assignedADoi, published],
+    [unpublishedReviewWithPseudonymImported, uuidInvited, categorized, assignedADoi, published],
     Result.succeed({
       ...uuidPrereview,
       authors: { named: [{ persona: 'pseudonym', orcidId: OrcidId('0000-0002-1825-0097') }], anonymous: 1 },
@@ -518,7 +524,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   [
     'UUID: review published with competing interests and use of AI',
     uuidInput,
-    [unpublishedReviewWithDeclarationsImported, categorized, assignedADoi, published],
+    [unpublishedReviewWithDeclarationsImported, uuidInvited, categorized, assignedADoi, published],
     Result.succeed({
       ...uuidPrereview,
       competingInterests: unpublishedReviewWithDeclarationsImported.competingInterests,
@@ -528,13 +534,13 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   [
     'UUID: structured review published',
     uuidInput,
-    [unpublishedStructuredReviewImported, categorized, assignedADoi, published],
+    [unpublishedStructuredReviewImported, uuidInvited, categorized, assignedADoi, published],
     Result.succeed({ ...uuidPrereview, content: { _tag: 'Structured', questions: structuredQuestions } }),
   ],
   [
     'UUID: review published in a club',
     uuidInput,
-    [unpublishedReviewInAClubImported, categorized, assignedADoi, published],
+    [unpublishedReviewInAClubImported, uuidInvited, categorized, assignedADoi, published],
     Result.succeed({ ...uuidPrereview, clubId }),
   ],
   [
@@ -546,7 +552,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   [
     'UUID: review moved to another club',
     uuidInput,
-    [unpublishedReviewInAClubImported, categorized, assignedADoi, published, uuidReviewAddedToAnotherClub],
+    [unpublishedReviewInAClubImported, uuidInvited, categorized, assignedADoi, published, uuidReviewAddedToAnotherClub],
     Result.succeed({ ...uuidPrereview, clubId: otherClubId }),
   ],
   [
@@ -588,7 +594,15 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   [
     'UUID: author choices confirmed before publication',
     uuidInput,
-    [unpublishedReviewImported, uuidPersonaChosen, uuidAuthorChoicesConfirmed, categorized, assignedADoi, published],
+    [
+      unpublishedReviewImported,
+      uuidInvited,
+      uuidPersonaChosen,
+      uuidAuthorChoicesConfirmed,
+      categorized,
+      assignedADoi,
+      published,
+    ],
     Result.succeed({ ...uuidPrereview, authors: updatedAuthors }),
   ],
   [
@@ -601,6 +615,18 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
     'UUID: author choices confirmed for another review',
     uuidInput,
     [...uuidReviewPublished, otherUuidReviewPersonaChosen, otherUuidReviewAuthorChoicesConfirmed],
+    Result.succeed(uuidPrereview),
+  ],
+  [
+    'UUID: review published without inviting anyone',
+    uuidInput,
+    [unpublishedReviewImported, categorized, assignedADoi, published],
+    Result.succeed({ ...uuidPrereview, authors: { ...uuidPrereview.authors, anonymous: 0 } }),
+  ],
+  [
+    'UUID: another review invited someone',
+    uuidInput,
+    [...uuidReviewPublished, otherUuidReviewInvited],
     Result.succeed(uuidPrereview),
   ],
   ['UUID: another review published', uuidInput, otherReviewPublished, Result.fail(new PrereviewIsNotFound())],
