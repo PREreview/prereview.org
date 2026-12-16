@@ -1,5 +1,6 @@
 import { flow, Layer, pipe, Schedule, Schema, Struct } from 'effect'
 import { Activity, Workflow } from 'effect/workflow'
+import { UuidSchema } from '../../../types/Uuid.ts'
 import * as Errors from '../Errors.ts'
 import { NotifyCommunitySlack as executeNotifyCommunitySlackOfPreprintReview } from './NotifyCommunitySlack.ts'
 import { NotifyPreprintServer as executeNotifyPreprintServerOfReview } from './NotifyPreprintServer.ts'
@@ -33,7 +34,7 @@ export const NotifyReviewRequestersOfReview = Workflow.make('NotifyReviewRequest
 export const WithdrawPreprintReviewOnZenodo = Workflow.make('WithdrawPreprintReviewOnZenodo', {
   error: Errors.FailedToWithdrawPreprintReviewOnZenodo,
   payload: {
-    preprintReviewId: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+    preprintReviewId: Schema.Union([UuidSchema, Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))]),
   },
   idempotencyKey: flow(Struct.get('preprintReviewId'), String),
 })

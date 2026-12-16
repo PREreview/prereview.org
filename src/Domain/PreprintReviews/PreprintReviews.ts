@@ -29,6 +29,7 @@ import {
 import { GetPublishedPreprintReviewsForAPreprint } from './GetPublishedPreprintReviewsForAPreprint/index.ts'
 import { GetRapidPrereviewsForAPreprint, type RapidPrereviewForAPreprint } from './GetRapidPrereviewsForAPreprint.ts'
 import * as GetUseOfAiDetails from './GetUseOfAiDetails.ts'
+import { GetZenodoRecordIdForAPreprintReview } from './GetZenodoRecordIdForAPreprintReview/index.ts'
 import { HasAPrereviewerBeenNotifiedOfAReview } from './HasAPrereviewerBeenNotifiedOfAReview.ts'
 import { ImportPreprintReview } from './ImportPreprintReview.ts'
 import { ImportPreprintReviewWithdrawal } from './ImportPreprintReviewWithdrawal.ts'
@@ -67,6 +68,7 @@ export class PreprintReviews extends Context.Service<
     getRapidPrereviewsForAPreprint: (
       preprintId: IndeterminatePreprintId,
     ) => Effect.Effect<ReadonlyArray<RapidPrereview>, Queries.UnableToQuery>
+    getZenodoRecordIdForAPreprintReview: GetZenodoRecordIdForAPreprintReview
     recordEmailSentToNotifyPrereviewerOfAPrereview: Commands.FromStatelessCommand<
       typeof RecordEmailSentToNotifyPrereviewerOfAPrereview
     >
@@ -105,6 +107,10 @@ export class PreprintReviews extends Context.Service<
   static readonly getAllPublishedPreprintReviewsForSciety = Effect.suspend(() =>
     PreprintReviews.use(service => service.getAllPublishedPreprintReviewsForSciety),
   )
+
+  static readonly getZenodoRecordIdForAPreprintReview = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['getZenodoRecordIdForAPreprintReview']>
+  ) => PreprintReviews.use(service => service.getZenodoRecordIdForAPreprintReview(...args))
 
   static readonly importPreprintReviewWithdrawal = (
     ...args: Parameters<(typeof PreprintReviews.Service)['importPreprintReviewWithdrawal']>
@@ -198,6 +204,7 @@ export const layer = Layer.effect(
           Effect.catchTag('UnableToGetPersona', error => new Queries.UnableToQuery({ cause: error })),
           Effect.withSpan('PreprintReviews.getRapidPrereviewsForAPreprint', { attributes: { id } }),
         ),
+      getZenodoRecordIdForAPreprintReview: yield* GetZenodoRecordIdForAPreprintReview,
       recordEmailSentToNotifyPrereviewerOfAPrereview: yield* Commands.makeStatelessCommand(
         RecordEmailSentToNotifyPrereviewerOfAPrereview,
       ),
