@@ -1,5 +1,4 @@
 import { Context, Effect, flow, Layer, Scope } from 'effect'
-import type * as AuthorInviteStore from '../../AuthorInviteStore.ts'
 import type { Locale } from '../../Context.ts'
 import type { Email, OrcidRecords } from '../../ExternalInteractions/index.ts'
 import type { Uuid } from '../../types/index.ts'
@@ -31,9 +30,7 @@ export const layer = Layer.effect(
   ContactEmailAddresses,
   Effect.gen(function* () {
     const context = yield* Effect.map(
-      Effect.context<
-        Email.Email | OrcidRecords.OrcidRecords | Uuid.GenerateUuid | EventStore.EventStore | AuthorInviteStore.Store
-      >(),
+      Effect.context<Email.Email | OrcidRecords.OrcidRecords | Uuid.GenerateUuid | EventStore.EventStore>(),
       Context.omit(Scope.Scope),
     )
 
