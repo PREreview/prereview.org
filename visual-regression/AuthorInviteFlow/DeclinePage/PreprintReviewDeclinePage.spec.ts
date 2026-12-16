@@ -10,6 +10,7 @@ import { html } from '../../../src/html.ts'
 import { DefaultLocale } from '../../../src/locales/index.ts'
 import { Doi } from '../../../src/types/Doi.ts'
 import { Name } from '../../../src/types/Name.ts'
+import { NonEmptyString } from '../../../src/types/NonEmptyString.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
 import { Uuid } from '../../../src/types/Uuid.ts'
 import * as _ from '../../../src/WebApp/AuthorInviteFlow/DeclinePage/PreprintReviewDeclinePage.ts'
@@ -42,6 +43,40 @@ test('content looks right before declining when the preprint has been withdrawn'
       preprint: new WithdrawnPreprint({
         id: new PsyarxivPreprintId({ value: Doi('10.31234/osf.io/ghfzw_v1') }),
       }),
+    }),
+    locale: DefaultLocale,
+  })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right before declining a structured review', async ({ showPage }) => {
+  const response = _.renderPreprintReviewDeclinePage({
+    invitationId,
+    review: new PublishedPreprintReview({
+      ...review,
+      addendum: html`<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem.</p>`,
+      competingInterests: {
+        _tag: 'Yes',
+        comment: NonEmptyString('Ut enim ad minim veniam, quis nostrud exercitation.'),
+      },
+      content: {
+        _tag: 'Structured',
+        questions: {
+          introductionMatches: { answer: 'yes', comment: Option.some(NonEmptyString('Duis aute irure dolor.')) },
+          methodsAppropriate: { answer: 'highly-appropriate', comment: Option.none() },
+          conclusionsSupported: { answer: 'highly-supported', comment: Option.none() },
+          dataPresentation: { answer: 'highly-appropriate-and-clear', comment: Option.none() },
+          findingsNextSteps: { answer: 'very-clearly', comment: Option.none() },
+          advancingKnowledge: { answer: 'highly', comment: Option.none() },
+          languageEditing: { answer: 'no', comment: Option.none() },
+          wouldRecommend: { answer: 'yes', comment: Option.none() },
+          readyForAttention: { answer: 'yes-as-is', comment: Option.none() },
+        },
+      },
+      useOfAi: { _tag: 'Yes', comment: Option.some(NonEmptyString('Excepteur sint occaecat cupidatat.')) },
     }),
     locale: DefaultLocale,
   })
