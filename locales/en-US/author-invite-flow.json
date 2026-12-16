@@ -83,22 +83,6 @@
     "message": "As you’ve already started, we’ll take you to the next step so you can carry on.",
     "description": "Text that appears alongside the heading “Be listed as an author” when the user has already started the process."
   },
-  "sorryHavingProblems": {
-    "message": "Sorry, we’re having problems",
-    "description": "Title of the page shown when there is a technical problem."
-  },
-  "unableToAddYourNameWorkHasBeenSaved": {
-    "message": "We were unable to add your name to the PREreview. We saved your work.",
-    "description": "Text that appears alongside the heading “Sorry, we’re having problems”."
-  },
-  "comeBackLater": {
-    "message": "Please try again later by coming back to this page.",
-    "description": "Text that appears alongside the heading “Sorry, we’re having problems”."
-  },
-  "getInTouch": {
-    "message": "If this problem persists, please <link>get in touch</link>.",
-    "description": "Text that appears alongside the heading “Sorry, we’re having problems”."
-  },
   "invitationDeclined": {
     "message": "Invitation declined",
     "description": "Title of the page shown when the user has declined the invitation to be listed as an author."
