@@ -3309,20 +3309,18 @@ export const optedInToRequestedReviewNotifications: Fixtures<
 export const invitedToBeAnAuthor: Fixtures<
   NoFixtures,
   NoFixtures,
-  Pick<AppFixtures, 'authorInviteStore' | 'baseURL' | 'emails' | 'nodemailer' | 'seedEvents'> &
-    Pick<PlaywrightTestArgs, 'page'>
+  Pick<AppFixtures, 'baseURL' | 'emails' | 'nodemailer' | 'seedEvents'> & Pick<PlaywrightTestArgs, 'page'>
 > = {
   seedEvents: async ({ seedEvents }, use) => {
     await use([
       ...seedEvents,
+      new Events.PrereviewerRegistered({
+        orcidId: OrcidId('0000-0002-6109-0367'),
+        pseudonym: Pseudonym('Red Wolf'),
+        registeredAt: Temporal.Now.instant(),
+      }),
       new Events.PreprintReviewImported({
-        authors: [
-          {
-            _tag: 'PublicPersona',
-            name: Option.some(Name('Josiah Carberry')),
-            orcidId: OrcidId('0000-0002-1825-0097'),
-          },
-        ],
+        authors: [{ _tag: 'PseudonymPersona', orcidId: OrcidId('0000-0002-6109-0367') }],
         otherAuthors: 1,
         doi: Doi('10.5072/zenodo.1055806'),
         id: 1055806,
@@ -3340,17 +3338,14 @@ export const invitedToBeAnAuthor: Fixtures<
         },
         topics: [],
       }),
+      new Events.AuthorInviteForAPreprintReviewImported({
+        invitationId: Uuid.Uuid('bec5727e-9992-4f3b-85be-6712df617b9d'),
+        preprintReviewId: 1055806,
+        status: { _tag: 'Open', emailAddress: Option.some(EmailAddress('jcarberry@example.com')) },
+      }),
     ])
   },
-  page: async ({ authorInviteStore, baseURL, emails, nodemailer, page }, use) => {
-    await Effect.runPromise(
-      authorInviteStore.set('bec5727e-9992-4f3b-85be-6712df617b9d', {
-        status: 'open',
-        emailAddress: EmailAddress('jcarberry@example.com'),
-        review: 1055806,
-      }),
-    )
-
+  page: async ({ baseURL, emails, nodemailer, page }, use) => {
     await Effect.runPromise(
       Effect.provide(
         Email.inviteAuthor({
@@ -3360,7 +3355,7 @@ export const invitedToBeAnAuthor: Fixtures<
           },
           authorInviteId: Uuid.Uuid('bec5727e-9992-4f3b-85be-6712df617b9d'),
           newPrereview: {
-            author: Option.some(Name('Josiah Carberry')),
+            author: Option.some(Name('Red Wolf')),
             preprint: PreprintTitle({
               id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
               language: 'en',
