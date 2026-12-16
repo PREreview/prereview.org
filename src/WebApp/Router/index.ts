@@ -1,5 +1,6 @@
 import { Array, Cause, Effect, flow, Match, pipe, Record, Schema, SchemaTransformation, Struct } from 'effect'
 import { type HttpMethod, HttpRouter, HttpServerError, HttpServerRequest, HttpServerResponse } from 'effect/http'
+import { Prereviews } from '../../Domain/Prereviews/index.ts'
 import * as FeatureFlags from '../../FeatureFlags.ts'
 import * as HttpMiddleware from '../../HttpMiddleware/index.ts'
 import * as Routes from '../../routes.ts'
@@ -516,13 +517,20 @@ const ReviewPages = [
   MakeRoute(
     'GET',
     Routes.Review,
-    Effect.fnUntraced(function* ({ id }) {
-      if (typeof id === 'number') {
-        return yield* PreprintReviewPage({ id })
-      }
+    Effect.fnUntraced(
+      function* ({ id }) {
+        const prereviewType = yield* Prereviews.getPrereviewType(id)
 
-      return yield* DatasetReviewPage({ datasetReviewId: id })
-    }),
+        return yield* Match.valueTags(prereviewType, {
+          PreprintReview: ({ id }) => PreprintReviewPage({ id }),
+          DatasetReview: ({ id }) => DatasetReviewPage({ datasetReviewId: id }),
+        })
+      },
+      Effect.catchTags({
+        PrereviewIsNotFound: () => PageNotFound,
+        PrereviewIsUnavailable: () => HavingProblemsPage,
+      }),
+    ),
   ),
 ]
 

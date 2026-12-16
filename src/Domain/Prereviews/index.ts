@@ -8,6 +8,7 @@ import { GetPrereviewsForClub } from './GetPrereviewsForClub/index.ts'
 import { GetPrereviewsForPrereviewer } from './GetPrereviewsForPrereviewer/index.ts'
 import { GetPrereviewsForProfile } from './GetPrereviewsForProfile/index.ts'
 import { GetPrereviewSummary } from './GetPrereviewSummary/index.ts'
+import { GetPrereviewType } from './GetPrereviewType/index.ts'
 import type {
   PrereviewIsNotFound,
   PrereviewIsUnavailable,
@@ -41,13 +42,17 @@ export class Prereviews extends Context.Service<
       RecentPreprintPrereview | RecentDatasetPrereview,
       PrereviewIsNotFound | PrereviewIsUnavailable | PrereviewWasRemoved
     >
+    getPrereviewType: GetPrereviewType
     search: (args: {
       field?: FieldId
       language?: LanguageCode
       page: number
     }) => Effect.Effect<RecentPrereviews, PrereviewsAreUnavailable | PrereviewsPageNotFound>
   }
->()('Prereviews') {}
+>()('Prereviews') {
+  static readonly getPrereviewType = (...args: Parameters<(typeof Prereviews.Service)['getPrereviewType']>) =>
+    Prereviews.use(service => service.getPrereviewType(...args))
+}
 
 export const getFiveMostRecent = Prereviews.use(service => service.getFiveMostRecent)
 
@@ -82,6 +87,7 @@ export const layer = Layer.effect(
       getForProfile: getPrereviewsForProfile,
       getForUser: getPrereviewsForPrereviewer,
       getPrereviewSummary,
+      getPrereviewType: yield* GetPrereviewType,
       search: searchPrereviews,
     }
   }),
