@@ -83,6 +83,23 @@ const acceptedOnPreprintReview = new Events.AuthorInviteAccepted({
   acceptedAt: Temporal.Now.instant(),
 })
 
+const uuidPreprintReviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+
+const uuidPreprintReviewInput = { reviewId: uuidPreprintReviewId, orcidId } satisfies _.Input
+
+const addedToAPreprintReview = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  preprintReviewId: uuidPreprintReviewId,
+  invitationId,
+  contactDetails: Option.some({ name: Name.Name('Josiah Carberry'), emailAddress }),
+})
+
+const acceptedOnUuidPreprintReview = new Events.AuthorInviteAccepted({
+  invitationId,
+  reviewId: uuidPreprintReviewId,
+  orcidId,
+  acceptedAt: Temporal.Now.instant(),
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', datasetReviewInput, [], Result.fail(new _.InvitationNotFound())],
   ['dataset review invitation not accepted', datasetReviewInput, [added], Result.fail(new _.InvitationNotFound())],
@@ -164,6 +181,39 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     'accepted on another review',
     { ...preprintReviewInput, reviewId: 54321 },
     [importedOpen, acceptedOnPreprintReview],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'UUID preprint review invitation not accepted',
+    uuidPreprintReviewInput,
+    [addedToAPreprintReview],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'UUID preprint review invitation accepted',
+    uuidPreprintReviewInput,
+    [addedToAPreprintReview, acceptedOnUuidPreprintReview],
+    Result.succeed([{ invitationId, emailAddress: Option.some(emailAddress) }]),
+  ],
+  [
+    'UUID preprint review invitation without contact details accepted',
+    uuidPreprintReviewInput,
+    [
+      new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+        ...addedToAPreprintReview,
+        contactDetails: Option.none(),
+      }),
+      acceptedOnUuidPreprintReview,
+    ],
+    Result.succeed([{ invitationId, emailAddress: Option.none() }]),
+  ],
+  [
+    'UUID preprint review invitation accepted by someone else',
+    uuidPreprintReviewInput,
+    [
+      addedToAPreprintReview,
+      new Events.AuthorInviteAccepted({ ...acceptedOnUuidPreprintReview, orcidId: otherOrcidId }),
+    ],
     Result.fail(new _.InvitationNotFound()),
   ],
 ])('%s', (_name, input, events, expected) => {

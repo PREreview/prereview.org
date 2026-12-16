@@ -32,6 +32,10 @@ const createFilter = (input: Input) => {
       types: ['InvitationToAppearOnADatasetReviewAddedToTheList'],
       predicates: { datasetReviewId: input.reviewId },
     },
+    {
+      types: ['InvitationToAppearOnAPreprintReviewAddedToTheList'],
+      predicates: { preprintReviewId: input.reviewId },
+    },
     { types: ['AuthorInviteAccepted'], predicates: { reviewId: input.reviewId, orcidId: input.orcidId } },
   ])
 }
@@ -76,13 +80,16 @@ const getEmailAddress = (events: ReadonlyArray<Events.Event>, invitationId: Uuid
       (
         event,
       ): event is
-        Events.InvitationToAppearOnADatasetReviewAddedToTheList | Events.AuthorInviteForAPreprintReviewImported =>
+        | Events.InvitationToAppearOnADatasetReviewAddedToTheList
+        | Events.InvitationToAppearOnAPreprintReviewAddedToTheList
+        | Events.AuthorInviteForAPreprintReviewImported =>
         (event._tag === 'InvitationToAppearOnADatasetReviewAddedToTheList' ||
+          event._tag === 'InvitationToAppearOnAPreprintReviewAddedToTheList' ||
           event._tag === 'AuthorInviteForAPreprintReviewImported') &&
         event.invitationId === invitationId,
     ),
     Option.flatMap(event => {
-      if (event._tag === 'InvitationToAppearOnADatasetReviewAddedToTheList') {
+      if (event._tag !== 'AuthorInviteForAPreprintReviewImported') {
         return Option.map(event.contactDetails, contactDetails => contactDetails.emailAddress)
       }
 
