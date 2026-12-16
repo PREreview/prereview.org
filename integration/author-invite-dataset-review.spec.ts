@@ -53,6 +53,23 @@ test.extend(invitedToBeADatasetReviewAuthor)('can decline an invite', async ({ p
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invitation declined')
 })
 
+test.extend(canLogIn).extend(invitedToBeADatasetReviewAuthor)(
+  "can't decline an invite once it has been accepted",
+  async ({ page: emailPage }) => {
+    const opener = emailPage.waitForEvent('popup')
+    await emailPage.getByRole('link', { name: 'Be listed as an author' }).click()
+    const page = await opener
+
+    await page.getByRole('button', { name: 'Start now' }).click()
+
+    await expect(page.getByRole('group', { name: 'What name would you like to use?' })).toBeVisible()
+
+    await emailPage.getByRole('link', { name: 'declining this invitation' }).click()
+
+    await expect(emailPage.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+  },
+)
+
 test.extend(invitedToBeADatasetReviewAuthor)('can choose a locale before declining an invite', async ({ page }) => {
   await page.getByRole('link', { name: 'declining this invitation' }).click()
 

@@ -40,7 +40,33 @@ describe('DeclinePage', () => {
       })
     }).pipe(
       Effect.provide([
-        Layer.mock(AuthorInvites.AuthorInvites, { hasInvitationBeenDeclined: () => Effect.succeed(true) }),
+        Layer.mock(AuthorInvites.AuthorInvites, {
+          hasInvitationBeenDeclined: () => Effect.succeed(true),
+          hasInvitationBeenAcceptedByAnyone: () => Effect.succeed(false),
+        }),
+        Layer.succeed(Locale, locale),
+      ]),
+    ),
+  )
+
+  it.effect.prop('when the invitation has been accepted', [fc.uuid(), fc.supportedLocale()], ([invitationId, locale]) =>
+    Effect.gen(function* () {
+      const actual = yield* _.DeclinePage({ invitationId })
+
+      expect(actual).toStrictEqual({
+        _tag: 'PageResponse',
+        status: StatusCodes.NotFound,
+        title: expect.anything(),
+        main: expect.anything(),
+        skipToLabel: 'main',
+        js: [],
+      })
+    }).pipe(
+      Effect.provide([
+        Layer.mock(AuthorInvites.AuthorInvites, {
+          hasInvitationBeenDeclined: () => Effect.succeed(false),
+          hasInvitationBeenAcceptedByAnyone: () => Effect.succeed(true),
+        }),
         Layer.succeed(Locale, locale),
       ]),
     ),
@@ -67,6 +93,7 @@ describe('DeclinePage', () => {
         Effect.provide([
           Layer.mock(AuthorInvites.AuthorInvites, {
             hasInvitationBeenDeclined: () => Effect.succeed(false),
+            hasInvitationBeenAcceptedByAnyone: () => Effect.succeed(false),
             getReviewForInvitation: () => Effect.succeed(review),
           }),
           Layer.succeed(Locale, locale),
@@ -90,6 +117,7 @@ describe('DeclinePage', () => {
       Effect.provide([
         Layer.mock(AuthorInvites.AuthorInvites, {
           hasInvitationBeenDeclined: () => Effect.succeed(false),
+          hasInvitationBeenAcceptedByAnyone: () => Effect.succeed(false),
           getReviewForInvitation: () => new ReviewIsNotFound({}),
         }),
         Layer.succeed(Locale, locale),
@@ -113,6 +141,7 @@ describe('DeclinePage', () => {
       Effect.provide([
         Layer.mock(AuthorInvites.AuthorInvites, {
           hasInvitationBeenDeclined: () => Effect.succeed(false),
+          hasInvitationBeenAcceptedByAnyone: () => Effect.succeed(false),
           getReviewForInvitation: () => new ReviewIsUnavailable({}),
         }),
         Layer.succeed(Locale, locale),
@@ -136,6 +165,7 @@ describe('DeclinePage', () => {
       Effect.provide([
         Layer.mock(AuthorInvites.AuthorInvites, {
           hasInvitationBeenDeclined: () => new InvitationNotFound(),
+          hasInvitationBeenAcceptedByAnyone: () => Effect.succeed(false),
         }),
         Layer.succeed(Locale, locale),
       ]),
@@ -158,6 +188,7 @@ describe('DeclinePage', () => {
       Effect.provide([
         Layer.mock(AuthorInvites.AuthorInvites, {
           hasInvitationBeenDeclined: () => new Queries.UnableToQuery({}),
+          hasInvitationBeenAcceptedByAnyone: () => Effect.succeed(false),
         }),
         Layer.succeed(Locale, locale),
       ]),

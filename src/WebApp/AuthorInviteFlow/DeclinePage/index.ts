@@ -17,10 +17,20 @@ export const DeclinePage: (input: {
     const authorInvites = yield* AuthorInvites
     const locale = yield* Locale
 
-    const hasBeenDeclined = yield* authorInvites.hasInvitationBeenDeclined(invitationId)
+    const [hasBeenDeclined, hasBeenAccepted] = yield* Effect.all(
+      [
+        authorInvites.hasInvitationBeenDeclined(invitationId),
+        authorInvites.hasInvitationBeenAcceptedByAnyone(invitationId),
+      ],
+      { concurrency: 'unbounded' },
+    )
 
     if (hasBeenDeclined) {
       return renderInviteDeclinedPage({ invitationId, locale })
+    }
+
+    if (hasBeenAccepted) {
+      return yield* PageNotFound
     }
 
     const review = yield* authorInvites.getReviewForInvitation(invitationId)
