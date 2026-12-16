@@ -65,7 +65,6 @@ describe('AcceptInvite', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(AuthorInvites.AuthorInvites, {
-            acceptInvite: () => Effect.void,
             hasInvitationBeenAccepted: () => Effect.succeed(true),
             getReviewIdForInvitation: () => Effect.succeed(reviewId),
             getNextExpectedCommandForAPrereviewerOnAReview: () => Effect.succeed(nextExpectedCommand),
@@ -104,8 +103,8 @@ describe('AcceptInvite', () => {
 
   it.effect.prop(
     'when the invitation has been declined',
-    [fc.uuid(), fc.supportedLocale(), fc.user()],
-    ([invitationId, locale, user]) =>
+    [fc.uuid(), fc.oneof(fc.uuid(), fc.integer()), fc.supportedLocale(), fc.user()],
+    ([invitationId, reviewId, locale, user]) =>
       Effect.gen(function* () {
         const actual = yield* _.AcceptInvite({ invitationId })
 
@@ -119,6 +118,7 @@ describe('AcceptInvite', () => {
           Layer.mock(AuthorInvites.AuthorInvites, {
             acceptInvite: () => new InvitationHasBeenDeclined(),
             hasInvitationBeenAccepted: () => Effect.succeed(false),
+            getReviewIdForInvitation: () => Effect.succeed(reviewId),
           }),
           Layer.succeed(Locale, locale),
           Layer.succeed(LoggedInUser, user),

@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Effect, pipe } from 'effect'
 import { Locale } from '../../../Context.ts'
 import { AuthorInvites } from '../../../Domain/AuthorInvites/index.ts'
 import * as Routes from '../../../routes.ts'
@@ -21,16 +21,23 @@ export const AcceptInvite: (input: {
     const authorInvites = yield* AuthorInvites
     const user = yield* LoggedInUser
     const locale = yield* Locale
-    const acceptedAt = yield* Temporal.currentInstant
 
-    const hasAlreadyBeenAccepted = yield* authorInvites.hasInvitationBeenAccepted({
-      invitationId,
-      orcidId: user.orcid,
-    })
-
-    yield* authorInvites.acceptInvite({ invitationId, orcidId: user.orcid, acceptedAt })
-
-    const reviewId = yield* authorInvites.getReviewIdForInvitation(invitationId)
+    const [hasAlreadyBeenAccepted, reviewId] = yield* Effect.all(
+      [
+        pipe(
+          authorInvites.hasInvitationBeenAccepted({ invitationId, orcidId: user.orcid }),
+          Effect.tap(hasAlreadyBeenAccepted =>
+            hasAlreadyBeenAccepted
+              ? Effect.void
+              : Effect.flatMap(Temporal.currentInstant, acceptedAt =>
+                  authorInvites.acceptInvite({ invitationId, orcidId: user.orcid, acceptedAt }),
+                ),
+          ),
+        ),
+        authorInvites.getReviewIdForInvitation(invitationId),
+      ],
+      { concurrency: 'unbounded' },
+    )
 
     const nextExpectedCommand = yield* authorInvites.getNextExpectedCommandForAPrereviewerOnAReview({
       reviewId,
