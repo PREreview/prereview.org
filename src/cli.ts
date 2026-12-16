@@ -4,7 +4,6 @@ import { PgClient } from '@effect/sql-pg'
 import { Config, Effect, Layer, Option, pipe, Queue, Redacted } from 'effect'
 import { ClusterWorkflowEngine, RunnerAddress } from 'effect/cluster'
 import { RateLimiter } from 'effect/persistence'
-import * as AuthorInviteStore from './AuthorInviteStore.ts'
 import * as CachingHttpClient from './CachingHttpClient/index.ts'
 import { Cli } from './Cli/index.ts'
 import * as AuthorInvites from './Domain/AuthorInvites/index.ts'
@@ -81,10 +80,7 @@ pipe(
         OrcidRecords.layer,
         Layer.mock(Email.Email, {}),
         Layer.effect(PublicUrl, Config.URL('PUBLIC_URL')),
-        Layer.provide(
-          Layer.mergeAll(AuthorInviteStore.layer, PreprintReviews.FormStore.layer),
-          Redis.layerPersistenceFromDataStore,
-        ),
+        Layer.provide(PreprintReviews.FormStore.layer, Redis.layerPersistenceFromDataStore),
       ]),
       Layer.provide([
         pipe(

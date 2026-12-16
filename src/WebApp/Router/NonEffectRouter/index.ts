@@ -12,7 +12,6 @@ import type { WorkflowEngine } from 'effect/workflow'
 import * as P from 'fp-ts-routing'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
 import type { LoggerEnv } from 'logger-fp-ts'
-import type * as AuthorInviteStore from '../../../AuthorInviteStore.ts'
 import type * as CachingHttpClient from '../../../CachingHttpClient/index.ts'
 import { type EnabledLocales, Locale, ScietyListToken, type SessionStore } from '../../../Context.ts'
 import { MakeDeprecatedLoggerEnv } from '../../../DeprecatedServices.ts'
@@ -171,7 +170,6 @@ export interface Env {
     | Prereviewers.Locations.Store
     | Prereviewers.ResearchInterestsStore.Store
     | Prereviewers.Avatars.Store
-    | AuthorInviteStore.Store
     | OrcidTokens.Store
     | SlackUserIds.Store
     | UserOnboardingStore.Store

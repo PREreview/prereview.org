@@ -8,7 +8,6 @@ import { FetchHttpClient } from 'effect/http'
 import { OtlpLogger, OtlpSerialization, OtlpTracer } from 'effect/observability'
 import { createServer } from 'node:http'
 import * as AppConfig from './AppConfig.ts'
-import * as AuthorInviteStore from './AuthorInviteStore.ts'
 import * as CachingHttpClient from './CachingHttpClient/index.ts'
 import * as Clubs from './Domain/Clubs/index.ts'
 import * as PreprintReviews from './Domain/PreprintReviews/index.ts'
@@ -125,7 +124,6 @@ pipe(
     CachingHttpClient.layerPersistedToRedis,
     Layer.provide(
       Layer.mergeAll(
-        AuthorInviteStore.layer,
         SessionStore.layer,
         PreprintReviews.FormStore.layer,
         Prereviewers.CareerStages.layer,

@@ -27,13 +27,6 @@ import type { Json, JsonRecord } from 'fp-ts/lib/Json.js'
 import ISO6391, { type LanguageCode } from 'iso-639-1'
 import fs from 'node:fs'
 import path from 'node:path'
-import type {
-  AssignedAuthorInvite,
-  AuthorInvite,
-  CompletedAuthorInvite,
-  DeclinedAuthorInvite,
-  OpenAuthorInvite,
-} from '../src/author-invite.ts'
 import type { Page } from '../src/CmsContent/index.ts'
 import type * as Clubs from '../src/Domain/Clubs/index.ts'
 import * as Comments from '../src/Domain/Comments/index.ts'
@@ -1373,38 +1366,6 @@ export const fieldId = (): fc.Arbitrary<FieldId> => fc.constantFrom(...fieldIds)
 export const subfieldId = (): fc.Arbitrary<SubfieldId> => fc.constantFrom(...subfieldIds)
 
 export const topicId = (): fc.Arbitrary<TopicId> => fc.constantFrom(...topicIds)
-
-export const authorInvite = (): fc.Arbitrary<AuthorInvite> =>
-  fc.oneof(openAuthorInvite(), declinedAuthorInvite(), assignedAuthorInvite(), completedAuthorInvite())
-
-export const openAuthorInvite = (): fc.Arbitrary<OpenAuthorInvite> =>
-  fc.record({ status: constant('open'), emailAddress: emailAddress(), review: fc.integer({ min: 1 }) })
-
-export const declinedAuthorInvite = (): fc.Arbitrary<DeclinedAuthorInvite> =>
-  fc.record({ status: constant('declined'), review: fc.integer({ min: 1 }) })
-
-export const assignedAuthorInvite = ({
-  orcid: _orcid,
-  persona,
-}: {
-  orcid?: fc.Arbitrary<OrcidId>
-  persona?: fc.Arbitrary<AssignedAuthorInvite['persona']>
-} = {}): fc.Arbitrary<AssignedAuthorInvite> =>
-  fc.record(
-    {
-      status: constant('assigned'),
-      emailAddress: emailAddress(),
-      orcid: _orcid ?? orcidId(),
-      persona: persona ?? constantFrom('public', 'pseudonym'),
-      review: fc.integer({ min: 1 }),
-    },
-    !persona ? { requiredKeys: ['status', 'emailAddress', 'orcid', 'review'] } : {},
-  )
-
-export const completedAuthorInvite = ({
-  orcid: _orcid,
-}: { orcid?: fc.Arbitrary<OrcidId> } = {}): fc.Arbitrary<CompletedAuthorInvite> =>
-  fc.record({ status: constant('completed'), orcid: _orcid ?? orcidId(), review: fc.integer({ min: 1 }) })
 
 export const careerStage = (): fc.Arbitrary<CareerStage> =>
   fc.record({ value: careerStageValue(), visibility: careerStageVisibility() })

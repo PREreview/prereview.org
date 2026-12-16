@@ -30,7 +30,6 @@ import {
   UnsubmittedDepositionC,
   type Record as ZenodoRecord,
 } from 'zenodo-ts'
-import * as AuthorInviteStore from '../src/AuthorInviteStore.ts'
 import * as CachingHttpClient from '../src/CachingHttpClient/index.ts'
 import { AllowSiteCrawlers, EnabledLocales, Locale, ScietyListToken, SessionSecret } from '../src/Context.ts'
 import * as Clubs from '../src/Domain/Clubs/index.ts'
@@ -83,7 +82,6 @@ interface AppFixtures {
   clubs: typeof Clubs.ClubsData.Service
   isUserBlocked: typeof IsUserBlocked.Service
   userOnboardingStore: typeof UserOnboardingStore.Store.Service
-  authorInviteStore: typeof AuthorInviteStore.Store.Service
   canAddMultipleAuthors: (typeof FeatureFlags.FeatureFlags.Service)['canAddMultipleAuthors']
   canClubLeadsAddReviewsToClubs: (typeof FeatureFlags.FeatureFlags.Service)['canClubLeadsAddReviewsToClubs']
   canLogInAsDemoUser: (typeof FeatureFlags.FeatureFlags.Service)['canLogInAsDemoUser']
@@ -94,18 +92,6 @@ interface AppFixtures {
 }
 
 const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & PlaywrightTestOptions> = {
-  authorInviteStore: async ({}, use) => {
-    await use(
-      await Effect.runPromise(
-        Effect.provide(
-          Effect.gen(function* () {
-            return yield* AuthorInviteStore.Store
-          }),
-          AuthorInviteStore.layerInMemory,
-        ),
-      ),
-    )
-  },
   baseURL: async ({ port }, use) => {
     await use(`http://localhost:${port}`)
   },
@@ -2473,7 +2459,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
         clubs,
         isUserBlocked,
         userOnboardingStore,
-        authorInviteStore,
         nodemailer,
         canAddMultipleAuthors,
         canClubLeadsAddReviewsToClubs,
@@ -2497,7 +2482,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
           Prereviewers.LanguagesStore.layerInMemory,
           Prereviewers.Locations.layerInMemory,
           Prereviewers.ResearchInterestsStore.layerInMemory,
-          Layer.succeed(AuthorInviteStore.Store, authorInviteStore),
           Prereviewers.Avatars.layerInMemory,
           OrcidTokens.layerInMemory,
           SlackUserIds.layerInMemory,
