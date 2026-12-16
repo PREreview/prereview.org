@@ -5,6 +5,11 @@ export class FailedToCategorizePreprintReview extends Schema.TaggedError<FailedT
   { cause: Schema.optional(Schema.Defect()) },
 ) {}
 
+export class FailedToCreateRecordOnZenodo extends Schema.TaggedError<FailedToCreateRecordOnZenodo>()(
+  'FailedToCreateRecordOnZenodo',
+  { cause: Schema.optional(Schema.Defect()) },
+) {}
+
 export class FailedToNotifyCommunitySlack extends Schema.TaggedError<FailedToNotifyCommunitySlack>()(
   'FailedToNotifyCommunitySlack',
   { cause: Schema.optional(Schema.Defect()) },
