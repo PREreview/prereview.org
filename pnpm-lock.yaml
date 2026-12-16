@@ -224,8 +224,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0
       oauth2-mock-server:
-        specifier: ^9.3.0
-        version: 9.3.0
+        specifier: ^9.4.0
+        version: 9.4.0
       oxc-parser:
         specifier: ^0.162.0
         version: 0.162.0
@@ -2094,8 +2094,8 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  basic-auth@3.0.0:
-    resolution: {integrity: sha512-B63UKsSJ2atgiSuCJvzAjpfAdFY6mYT3C0vZFlLV/81Rw2/VCs6Tp29UzkpKETB3qA2cHwuU1LjBnhUQ0WkPKw==}
+  basic-auth@3.1.0:
+    resolution: {integrity: sha512-E87x8DEyyFLN1EeP5p6j8b/g7gynoV+L6G2zLXAoL1CkkXe7HjNU7JIAf4JozCXJgl5SzxREQq/HzSF/MqhPLw==}
     engines: {node: '>=22'}
 
   bcrypt-pbkdf@1.0.2:
@@ -2927,8 +2927,8 @@ packages:
   jackspeak@3.4.3:
     resolution: {integrity: sha512-OGlZQpz2yfahA/Rd1Y8Cd9SIEsqvXkLVoSw/cgwhnhFMDbsQFeZYoJJ7bIZBS9BcamUW96asq/npPWugM+RQBw==}
 
-  jose@6.2.12:
-    resolution: {integrity: sha512-9NiFmJEex0sy2Dk58j2UGBSHgUs2ypF9eZSu4L6vjOX3Dp96Sw1F3uL+H+D1sx02jZZdzUT0HgvCy59CuvXcWw==}
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   js-base64@3.9.1:
     resolution: {integrity: sha512-U73qptcvf/HIOauFOmqT3a0mDUp0MYlfd15oqoe9kqZt5XhiXVb+HG09sLvI9PQ9tZIBFS4nlErai8zbWazP0g==}
@@ -3364,8 +3364,8 @@ packages:
   nth-check@2.1.1:
     resolution: {integrity: sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==}
 
-  oauth2-mock-server@9.3.0:
-    resolution: {integrity: sha512-nqdjiAfDSWWWKrLhD7DSCgNUkX35z2+h1oRHEgNdZqFwHXDNZp98RVJ7Cs45u3GPplbazTeGoBsO8SPfv5GOIw==}
+  oauth2-mock-server@9.4.0:
+    resolution: {integrity: sha512-CjT8smES7NLQiEvEMnKqcUlh387yfR0Ngn/l02gmbPY1JvJArFzzWha5WjZTFI9PPYmALhZPx3RVb+megVYGvQ==}
     engines: {node: ^22.12 || ^24 || ^26}
     hasBin: true
 
@@ -5988,7 +5988,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.38: {}
 
-  basic-auth@3.0.0: {}
+  basic-auth@3.1.0: {}
 
   bcrypt-pbkdf@1.0.2:
     dependencies:
@@ -6854,7 +6854,7 @@ snapshots:
     optionalDependencies:
       '@pkgjs/parseargs': 0.11.0
 
-  jose@6.2.12: {}
+  jose@6.3.1: {}
 
   js-base64@3.9.1: {}
 
@@ -7598,10 +7598,10 @@ snapshots:
     dependencies:
       boolbase: 1.0.0
 
-  oauth2-mock-server@9.3.0:
+  oauth2-mock-server@9.4.0:
     dependencies:
-      basic-auth: 3.0.0
-      jose: 6.2.12
+      basic-auth: 3.1.0
+      jose: 6.3.1
 
   obug@3.0.0: {}
 
