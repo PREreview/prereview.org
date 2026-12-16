@@ -87,6 +87,31 @@ const declinedForAnotherInvitation = new Events.AuthorInviteDeclined({ ...declin
 
 const declinedNow = new Events.AuthorInviteDeclined({ invitationId: input.invitationId, declinedAt: input.declinedAt })
 
+const preprintReviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+
+const uuidPreprintReviewInput = { ...input, reviewId: preprintReviewId } satisfies _.Input
+
+const addedToAPreprintReview = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  preprintReviewId,
+  invitationId: input.invitationId,
+  contactDetails: Option.none(),
+})
+
+const preprintReviewPublicationRequested = new Events.PublicationOfPreprintReviewWasRequested({
+  preprintReviewId,
+  requestedAt: Temporal.Instant.from('2026-12-14T09:00:00Z'),
+})
+
+const preprintReviewPublished = new Events.PreprintReviewWasPublished({
+  preprintReviewId,
+  publicationDate: Temporal.Instant.from('2026-12-14T09:30:00Z'),
+})
+
+const anotherPreprintReviewPublished = new Events.PreprintReviewWasPublished({
+  preprintReviewId: Uuid.Uuid('1d8a3b0c-70a5-4c73-a8b3-e4e2bd4c6a59'),
+  publicationDate: Temporal.Instant.from('2026-12-14T09:30:00Z'),
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<Option.Option<Events.Event>, _.Error>]>([
   ['no events', input, [], Result.fail(new _.InvitationNotFound())],
   ['another invitation imported', input, [importedOpenForAnotherInvitation], Result.fail(new _.InvitationNotFound())],
@@ -147,6 +172,36 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<Option.Op
     'added to a dataset review, then accepted',
     datasetReviewInput,
     [added, publicationRequested, accepted],
+    Result.fail(new _.InvitationHasBeenAccepted()),
+  ],
+  [
+    'added to a preprint review, published',
+    uuidPreprintReviewInput,
+    [addedToAPreprintReview, preprintReviewPublicationRequested, preprintReviewPublished],
+    Result.succeedSome(declinedNow),
+  ],
+  [
+    'added to a preprint review, publication requested',
+    uuidPreprintReviewInput,
+    [addedToAPreprintReview, preprintReviewPublicationRequested],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'added to a preprint review, another review published',
+    uuidPreprintReviewInput,
+    [addedToAPreprintReview, anotherPreprintReviewPublished],
+    Result.fail(new _.InvitationNotFound()),
+  ],
+  [
+    'added to a preprint review, published, then declined',
+    uuidPreprintReviewInput,
+    [addedToAPreprintReview, preprintReviewPublished, declined],
+    Result.succeedNone,
+  ],
+  [
+    'added to a preprint review, published, then accepted',
+    uuidPreprintReviewInput,
+    [addedToAPreprintReview, preprintReviewPublished, accepted],
     Result.fail(new _.InvitationHasBeenAccepted()),
   ],
 ])('%s', (_name, input, events, expected) => {

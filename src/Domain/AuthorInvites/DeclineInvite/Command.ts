@@ -40,6 +40,7 @@ const createFilter = (input: Input) => {
       types: [
         'InvitationToAppearOnADatasetReviewAddedToTheList',
         'InvitationToAppearOnADatasetReviewRemovedFromTheList',
+        'InvitationToAppearOnAPreprintReviewAddedToTheList',
         'AuthorInviteAccepted',
         'AuthorInviteDeclined',
       ],
@@ -48,6 +49,10 @@ const createFilter = (input: Input) => {
     {
       types: ['PublicationOfDatasetReviewWasRequested'],
       predicates: { datasetReviewId: input.reviewId },
+    },
+    {
+      types: ['PreprintReviewWasPublished'],
+      predicates: { preprintReviewId: input.reviewId },
     },
   ])
 }
@@ -61,6 +66,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
       'AuthorInviteForAPreprintReviewImported',
       'InvitationToAppearOnADatasetReviewAddedToTheList',
       'InvitationToAppearOnADatasetReviewRemovedFromTheList',
+      'InvitationToAppearOnAPreprintReviewAddedToTheList',
       'AuthorInviteAccepted',
       'AuthorInviteDeclined',
     ),
@@ -81,6 +87,13 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
         ? new OpenInvitation()
         : new PendingInvitation(),
     InvitationToAppearOnADatasetReviewRemovedFromTheList: () => new NoSuchInvitation(),
+    InvitationToAppearOnAPreprintReviewAddedToTheList: ({ preprintReviewId }) =>
+      Array.some(
+        filteredEvents,
+        event => event._tag === 'PreprintReviewWasPublished' && event.preprintReviewId === preprintReviewId,
+      )
+        ? new OpenInvitation()
+        : new PendingInvitation(),
     AuthorInviteForAPreprintReviewImported: ({ status }) =>
       Match.valueTags(status, {
         Open: () => new OpenInvitation(),
