@@ -44,7 +44,11 @@ const invited = (invitationId: Uuid.Uuid, preprintReviewId = input) =>
     contactDetails: Option.none(),
   })
 
-const categorized = new Events.PreprintReviewWasCategorized({ preprintReviewId: input, language: 'pt', topics: [] })
+const categorized = new Events.PreprintReviewWasCategorized({
+  preprintReviewId: input,
+  language: 'pt',
+  topics: ['11251', '12030'],
+})
 
 const requested = new Events.PublicationOfPreprintReviewWasRequested({
   preprintReviewId: input,
@@ -61,6 +65,7 @@ const expected = {
   anonymousAuthors: 0,
   clubId: Option.none(),
   language: 'pt',
+  topics: ['11251', '12030'],
   content: { _tag: 'Full', text: html`<p>Hello</p>` },
   competingInterests: imported.competingInterests,
   useOfAi: imported.useOfAi,

@@ -1,6 +1,7 @@
 import { Array, Data, Match, Option, Result, Struct } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import type { OrcidId } from '../../../types/OrcidId.ts'
+import type { TopicId } from '../../../types/Topic.ts'
 import { type Uuid, UuidSchema } from '../../../types/Uuid.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
@@ -14,6 +15,7 @@ export interface DataForZenodoRecord {
   readonly anonymousAuthors: number
   readonly clubId: Option.Option<Uuid>
   readonly language: LanguageCode
+  readonly topics: ReadonlyArray<TopicId>
   readonly content: PublishedPreprintReview['content']
   readonly competingInterests: Events.UnpublishedPreprintReviewImported['competingInterests']
   readonly useOfAi: Events.UnpublishedPreprintReviewImported['useOfAi']
@@ -56,7 +58,7 @@ interface State {
   readonly imported: Option.Option<Events.UnpublishedPreprintReviewImported>
   readonly invitations: number
   readonly clubId: Option.Option<Uuid>
-  readonly language: Option.Option<LanguageCode>
+  readonly categories: Option.Option<{ readonly language: LanguageCode; readonly topics: ReadonlyArray<TopicId> }>
   readonly requested: boolean
   readonly published: boolean
 }
@@ -65,7 +67,7 @@ const initialState: State = {
   imported: Option.none(),
   invitations: 0,
   clubId: Option.none(),
-  language: Option.none(),
+  categories: Option.none(),
   requested: false,
   published: false,
 }
@@ -84,7 +86,10 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
           }),
           InvitationToAppearOnAPreprintReviewAddedToTheList: () => ({ ...state, invitations: state.invitations + 1 }),
           PreprintReviewWasAddedToAClub: ({ clubId }) => ({ ...state, clubId: Option.some(clubId) }),
-          PreprintReviewWasCategorized: ({ language }) => ({ ...state, language: Option.some(language) }),
+          PreprintReviewWasCategorized: ({ language, topics }) => ({
+            ...state,
+            categories: Option.some({ language, topics }),
+          }),
           PublicationOfPreprintReviewWasRequested: () => ({ ...state, requested: true }),
           PreprintReviewWasPublished: () => ({ ...state, published: true }),
         }),
@@ -100,13 +105,17 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       return yield* Result.fail(new PublicationOfPreprintReviewWasNotRequested())
     }
 
-    const language = yield* Result.fromOption(state.language, () => new PreprintReviewHasNotBeenCategorized())
+    const { language, topics } = yield* Result.fromOption(
+      state.categories,
+      () => new PreprintReviewHasNotBeenCategorized(),
+    )
 
     return {
       author: { orcidId: imported.authorId, persona: imported.persona },
       anonymousAuthors: state.invitations,
       clubId: state.clubId,
       language,
+      topics,
       content: Match.valueTags(imported.content, {
         Full: ({ text }) => ({ _tag: 'Full' as const, text }),
         Structured: content => ({ _tag: 'Structured' as const, questions: Struct.omit(content, ['_tag']) }),
