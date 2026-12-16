@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import type { Locale } from '../../../Context.ts'
+import { Locale } from '../../../Context.ts'
 import { AuthorInvites } from '../../../Domain/AuthorInvites/index.ts'
 import * as Routes from '../../../routes.ts'
 import { Temporal } from '../../../types/index.ts'
@@ -10,6 +10,7 @@ import { NoPermissionPage } from '../../NoPermissionPage/index.ts'
 import { PageNotFound } from '../../PageNotFound/index.ts'
 import { type Response, RedirectResponse } from '../../Response/index.ts'
 import { RouteForCommand } from '../RouteForCommand.ts'
+import { renderCarryOnPage } from './CarryOnPage.ts'
 
 export const AcceptInvite: (input: {
   invitationId: Uuid
@@ -19,7 +20,13 @@ export const AcceptInvite: (input: {
   function* ({ invitationId }) {
     const authorInvites = yield* AuthorInvites
     const user = yield* LoggedInUser
+    const locale = yield* Locale
     const acceptedAt = yield* Temporal.currentInstant
+
+    const hasAlreadyBeenAccepted = yield* authorInvites.hasInvitationBeenAccepted({
+      invitationId,
+      orcidId: user.orcid,
+    })
 
     yield* authorInvites.acceptInvite({ invitationId, orcidId: user.orcid, acceptedAt })
 
@@ -30,7 +37,13 @@ export const AcceptInvite: (input: {
       orcidId: user.orcid,
     })
 
-    return RedirectResponse({ location: RouteForCommand(nextExpectedCommand).href({ reviewId }) })
+    const nextStep = RouteForCommand(nextExpectedCommand).href({ reviewId })
+
+    if (hasAlreadyBeenAccepted) {
+      return renderCarryOnPage({ invitationId, nextStep, locale })
+    }
+
+    return RedirectResponse({ location: nextStep })
   },
   (effect, { invitationId }) =>
     Effect.catchTags(effect, {

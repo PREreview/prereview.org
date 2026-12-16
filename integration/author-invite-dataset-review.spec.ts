@@ -106,6 +106,10 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 
     await page2.getByRole('button', { name: 'Start now' }).click()
 
+    await expect(page2.getByRole('main')).toContainText('As you’ve already started')
+
+    await page2.getByRole('button', { name: 'Continue' }).click()
+
     await expect(page2.getByRole('heading', { level: 1 })).toHaveText('Check your details')
   },
 )
