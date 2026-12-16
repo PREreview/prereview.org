@@ -263,11 +263,12 @@ describe('writeReviewPublish', () => {
           persona: newReview.persona === 'public' ? publicPersona : pseudonymPersona,
           club: Option.fromNullishOr(newReview.club),
           preprint: preprintTitle,
-          review: expect.anything(),
+          content: expect.objectContaining({ _tag: 'Structured' }),
+          competingInterests: expect.objectContaining({ _tag: newReview.competingInterests === 'yes' ? 'Yes' : 'No' }),
+          useOfAi: expect.objectContaining({ _tag: newReview.generativeAiIdeas === 'yes' ? 'Yes' : 'No' }),
           language: localeToIso6391(locale),
           license: newReview.generativeAiIdeas === 'yes' ? 'CC0-1.0' : 'CC-BY-4.0',
           locale,
-          structured: true,
           user: { orcidId: user.orcid, pseudonym: pseudonymPersona.pseudonym },
         })
         expect(actual).toStrictEqual({
@@ -364,11 +365,12 @@ describe('writeReviewPublish', () => {
           persona: newReview.persona === 'public' ? publicPersona : pseudonymPersona,
           club: Option.fromNullishOr(newReview.club),
           preprint: preprintTitle,
-          review: expect.htmlContaining(newReview.review) as never,
+          content: { _tag: 'Full', text: expect.htmlContaining(newReview.review) as never },
+          competingInterests: expect.objectContaining({ _tag: newReview.competingInterests === 'yes' ? 'Yes' : 'No' }),
+          useOfAi: expect.objectContaining({ _tag: newReview.generativeAiIdeas === 'yes' ? 'Yes' : 'No' }),
           language: expect.anything(),
           license: newReview.generativeAiIdeas === 'yes' ? 'CC0-1.0' : 'CC-BY-4.0',
           locale,
-          structured: false,
           user: { orcidId: user.orcid, pseudonym: pseudonymPersona.pseudonym },
         })
         expect(actual).toStrictEqual({

@@ -1,4 +1,4 @@
-import { Array, Effect, flow, Option, pipe, Redacted } from 'effect'
+import { Effect, Option, pipe } from 'effect'
 import * as P from 'fp-ts-routing'
 import type { Json } from 'fp-ts/lib/Json.js'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
@@ -6,9 +6,6 @@ import type * as T from 'fp-ts/lib/Task.js'
 import type { OpenAuthorInvite } from '../../../author-invite.ts'
 import { AuthorInvites } from '../../../Domain/AuthorInvites/index.ts'
 import { publishPrereview } from '../../../Domain/PreprintReviews/index.ts'
-import { hasDoi, type PreprintId } from '../../../Domain/Preprints/index.ts'
-import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
-import { OpenAlexWorks } from '../../../ExternalInteractions/index.ts'
 import { withEnv } from '../../../Fpts.ts'
 import * as LegacySessionStore from '../../../legacy-session-store.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
@@ -425,29 +422,7 @@ export const WriteReviewRouter = pipe(
               ),
             env.runtime,
           ),
-          fetch: env.fetch,
-          getPreprintSubjects: EffectToFpts.toTaskK(
-            (id: PreprintId) =>
-              pipe(
-                hasDoi(id) ? OpenAlexWorks.getCategories(id) : Effect.succeed([]),
-                Effect.match({
-                  onFailure: () => [],
-                  onSuccess: Array.map(category => ({ id: category.id, name: category.display_name })),
-                }),
-              ),
-            env.runtime,
-          ),
-          isReviewRequested: EffectToFpts.toTaskEitherK(
-            flow(
-              ReviewRequests.doesAPreprintHaveAReviewRequest,
-              Effect.mapError(() => 'unavailable' as const),
-            ),
-            env.runtime,
-          ),
-          publicUrl: env.publicUrl,
           runtime: env.runtime,
-          zenodoApiKey: Redacted.value(env.zenodoApiConfig.key),
-          zenodoUrl: env.zenodoApiConfig.origin,
           ...env.logger,
         }),
         runtime: env.runtime,

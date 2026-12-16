@@ -23,7 +23,7 @@ import { URL } from 'node:url'
 import { createTransport, type SendMailOptions } from 'nodemailer'
 import { OAuth2Server, type MutableRedirectUri } from 'oauth2-mock-server'
 import { v4 } from 'uuid'
-import { EmptyDepositionC, SubmittedDepositionC, UnsubmittedDepositionC, type Record as ZenodoRecord } from 'zenodo-ts'
+import { SubmittedDepositionC, UnsubmittedDepositionC, type Record as ZenodoRecord } from 'zenodo-ts'
 import * as CachingHttpClient from '../src/CachingHttpClient/index.ts'
 import { AllowSiteCrawlers, EnabledLocales, Locale, ScietyListToken, SessionSecret } from '../src/Context.ts'
 import * as Clubs from '../src/Domain/Clubs/index.ts'
@@ -2783,119 +2783,34 @@ export const isASlackUser: Fixtures<NoFixtures, NoFixtures, Pick<AppFixtures, 'f
 
 export const willPublishAReview: Fixtures<Pick<AppFixtures, 'fetch'>, NoFixtures, Pick<AppFixtures, 'fetch'>> = {
   fetch: async ({ fetch }, use) => {
-    const record = {
-      conceptdoi: Doi('10.5072/zenodo.1055805'),
-      conceptrecid: 1055805,
-      files: [
-        {
-          links: {
-            self: new URL('http://example.com/review.html/content'),
-          },
-          key: 'review.html',
-          size: 58,
-        },
-      ],
-      id: 1055806,
-      links: {
-        latest: new URL('http://example.com/latest'),
-        latest_html: new URL('http://example.com/latest_html'),
-      },
+    const draft = {
+      id: '1055806',
+      access: { record: 'public', files: 'public' },
+      pids: {},
+      parent: { communities: {} },
       metadata: {
-        access_right: 'open',
-        communities: [{ id: 'prereview-reviews' }],
-        creators: [
-          {
-            name: 'Josiah Carberry',
-            orcid: OrcidId('0000-0002-1825-0097'),
-          },
-        ],
-        description: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>',
-        doi: Doi('10.5072/zenodo.1055806'),
-        license: { id: 'cc-by-4.0' },
-        publication_date: new Date('2022-07-05'),
-        related_identifiers: [
-          {
-            identifier: '10.1101/2022.01.13.476201',
-            relation: 'reviews',
-            resource_type: 'publication-preprint',
-            scheme: 'doi',
-          },
-          {
-            identifier: '10.5072/zenodo.1061863',
-            relation: 'isVersionOf',
-            scheme: 'doi',
-          },
-        ],
-        resource_type: {
-          type: 'publication',
-          subtype: 'peerreview',
-        },
-        title: 'PREreview of "The role of LHCBM1 in non-photochemical quenching in Chlamydomonas reinhardtii"',
+        resource_type: { id: 'publication-peerreview' },
+        title: 'PREreview of “The role of LHCBM1 in non-photochemical quenching in Chlamydomonas reinhardtii”',
+        publication_date: '2022-07-05',
       },
-    } satisfies ZenodoRecord
+    }
+    const draftWithADoi = { ...draft, pids: { doi: { identifier: '10.5072/zenodo.1055806', provider: 'datacite' } } }
 
     fetch
-      .postOnce('http://zenodo.test/api/deposit/depositions', {
-        body: EmptyDepositionC.encode({
-          ...record,
-          links: {
-            bucket: new URL('http://example.com/bucket'),
-            self: new URL('http://example.com/self'),
-          },
-          metadata: {
-            prereserve_doi: {
-              doi: record.metadata.doi,
-            },
-          },
-          state: 'unsubmitted',
-          submitted: false,
-        }),
+      .postOnce('http://zenodo.test/api/records', { body: draft, status: StatusCodes.Created })
+      .putOnce('http://zenodo.test/api/records/1055806/draft', { body: draft, status: StatusCodes.OK })
+      .postOnce('http://zenodo.test/api/records/1055806/draft/pids/doi', {
+        body: draftWithADoi,
         status: StatusCodes.Created,
       })
-      .putOnce('http://example.com/self', {
-        body: UnsubmittedDepositionC.encode({
-          ...record,
-          links: {
-            bucket: new URL('http://example.com/bucket'),
-            publish: new URL('http://example.com/publish'),
-            self: new URL('http://example.com/self'),
-          },
-          metadata: {
-            ...record.metadata,
-            communities: [{ identifier: 'prereview-reviews' }],
-            license: record.metadata.license.id,
-            prereserve_doi: {
-              doi: record.metadata.doi,
-            },
-            upload_type: 'publication',
-            publication_type: 'peerreview',
-          },
-          state: 'unsubmitted',
-          submitted: false,
-        }),
-        status: StatusCodes.OK,
-      })
-      .putOnce('http://example.com/bucket/review.html', {
-        status: StatusCodes.Created,
-      })
-      .postOnce('http://example.com/publish', {
-        body: SubmittedDepositionC.encode({
-          ...record,
-          links: {
-            edit: new URL('http://example.com/edit'),
-          },
-          metadata: {
-            ...record.metadata,
-            communities: [{ identifier: 'prereview-reviews' }],
-            license: record.metadata.license.id,
-            upload_type: 'publication',
-            publication_type: 'peerreview',
-          },
-          state: 'done',
-          submitted: true,
-        }),
-        status: StatusCodes.Accepted,
-      })
+      .postOnce('http://zenodo.test/api/records/1055806/draft/files', { status: StatusCodes.Created })
+      .putOnce('http://zenodo.test/api/records/1055806/draft/files/review.html/content', { status: StatusCodes.OK })
+      .postOnce('http://zenodo.test/api/records/1055806/draft/files/review.html/commit', { status: StatusCodes.OK })
+      .getOnce('http://zenodo.test/api/records/1055806', { status: StatusCodes.NotFound })
+      .getOnce('http://zenodo.test/api/records/1055806/draft', { body: draftWithADoi })
+      .postOnce('http://zenodo.test/api/records/1055806/draft/actions/publish', { status: StatusCodes.Accepted })
+      .getOnce('http://zenodo.test/api/records/1055806', { body: draftWithADoi })
+      .postOnce('http://zenodo.test/api/records/1055806/communities', { status: StatusCodes.OK })
 
     await use(fetch)
   },

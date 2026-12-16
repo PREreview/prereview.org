@@ -30,6 +30,7 @@ import {
   type Email,
   type LanguageDetection,
   type OpenAlexWorks,
+  type ZenodoRecords,
 } from '../../../ExternalInteractions/index.ts'
 import * as FeatureFlags from '../../../FeatureFlags.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
@@ -184,6 +185,7 @@ export interface Env {
     | Locale
     | EnabledLocales
     | Email.Email
+    | ZenodoRecords.ZenodoRecords
   >
   logger: LoggerEnv
   orcidOauth: typeof OrcidOauth.Service

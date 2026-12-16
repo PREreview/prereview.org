@@ -13,8 +13,6 @@ import { WithdrawRecordForComment } from './WithdrawRecordForComment/index.ts'
 import { WithdrawRecordForPreprintReview } from './WithdrawRecordForPreprintReview/index.ts'
 import type { ZenodoRecordsConfig } from './ZenodoRecordsConfig.ts'
 
-export * from './legacy-zenodo.ts'
-
 export { FailedToAddAuthorToRecord } from './AddAuthorToRecord/index.ts'
 
 export { FailedToCreateRecordForComment, type Comment } from './CreateRecordForComment/index.ts'

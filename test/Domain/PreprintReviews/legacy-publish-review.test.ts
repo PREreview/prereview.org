@@ -1,9 +1,8 @@
-import { Effect, Layer } from 'effect'
+import { Effect, Layer, Option } from 'effect'
 import { Locale } from '../../../src/Context.ts'
 import * as _ from '../../../src/Domain/PreprintReviews/legacy-publish-review.ts'
 import * as Prereviewers from '../../../src/Domain/Prereviewers/index.ts'
 import { LanguageDetection } from '../../../src/ExternalInteractions/index.ts'
-import { html } from '../../../src/html.ts'
 import { describe, expect, it } from '../../vitest.ts'
 import * as fc from '../../WebApp/write-review/fc.ts'
 
@@ -29,7 +28,7 @@ describe('completedFormToNewPrereview', () => {
         expect(actual).toStrictEqual(
           expect.objectContaining({
             right: expect.objectContaining({
-              review: expect.htmlContaining(html`<p>${form.generativeAiIdeasDetails}</p>`),
+              useOfAi: { _tag: 'Yes', comment: Option.some(form.generativeAiIdeasDetails) },
             }),
           }),
         )
