@@ -1,4 +1,4 @@
-import { Array, Data, Option, Result } from 'effect'
+import { Array, Data, Match, Option, Result } from 'effect'
 import type { Uuid } from '../../../types/Uuid.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
@@ -6,7 +6,7 @@ import { Queries } from '../../Events/index.ts'
 export type Input = Uuid
 
 export type ReviewIdForInvitation =
-  { readonly type: 'dataset'; readonly id: Uuid } | { readonly type: 'preprint'; readonly id: number }
+  { readonly type: 'dataset'; readonly id: Uuid } | { readonly type: 'preprint'; readonly id: Uuid | number }
 
 export type Result = Result.Result<ReviewIdForInvitation, InvitationNotFound>
 
@@ -18,6 +18,7 @@ const createFilter = (invitationId: Input) =>
       'InvitationToAppearOnADatasetReviewAddedToTheList',
       'InvitationToAppearOnADatasetReviewRemovedFromTheList',
       'AuthorInviteForAPreprintReviewImported',
+      'InvitationToAppearOnAPreprintReviewAddedToTheList',
     ],
     predicates: { invitationId },
   })
@@ -33,11 +34,16 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result => {
     return Result.fail(new InvitationNotFound())
   }
 
-  if (latestEvent.value._tag === 'AuthorInviteForAPreprintReviewImported') {
-    return Result.succeed({ type: 'preprint', id: latestEvent.value.preprintReviewId })
-  }
-
-  return Result.succeed({ type: 'dataset', id: latestEvent.value.datasetReviewId })
+  return Result.succeed(
+    Match.valueTags(latestEvent.value, {
+      AuthorInviteForAPreprintReviewImported: ({ preprintReviewId }) =>
+        ({ type: 'preprint', id: preprintReviewId }) as const,
+      InvitationToAppearOnAPreprintReviewAddedToTheList: ({ preprintReviewId }) =>
+        ({ type: 'preprint', id: preprintReviewId }) as const,
+      InvitationToAppearOnADatasetReviewAddedToTheList: ({ datasetReviewId }) =>
+        ({ type: 'dataset', id: datasetReviewId }) as const,
+    }),
+  )
 }
 
 export const Query: Queries.OnDemandQuery<
