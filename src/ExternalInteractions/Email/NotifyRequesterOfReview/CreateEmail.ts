@@ -4,7 +4,7 @@ import type { Nodemailer } from '../../../ExternalApis/index.ts'
 import { html, mjmlToHtml, plainText } from '../../../html.ts'
 import { forRoute, type PublicUrl } from '../../../public-url.ts'
 import * as Routes from '../../../routes.ts'
-import { EmailAddress, type Name } from '../../../types/index.ts'
+import { EmailAddress, type Name, type Uuid } from '../../../types/index.ts'
 
 export interface Requester {
   readonly name: Option.Option<Name.Name>
@@ -13,7 +13,7 @@ export interface Requester {
 
 export interface Review {
   readonly author: Option.Option<Name.Name>
-  readonly id: number
+  readonly id: Uuid.Uuid | number
   readonly preprint: Preprints.PreprintTitle
 }
 

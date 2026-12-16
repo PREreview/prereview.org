@@ -26,7 +26,7 @@ export const NotifyPreprintServerOfReview = Workflow.make('NotifyPreprintServerO
 export const NotifyReviewRequestersOfReview = Workflow.make('NotifyReviewRequestersOfReview', {
   error: Errors.FailedToNotifyReviewRequesters,
   payload: {
-    reviewId: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+    reviewId: Schema.Union([UuidSchema, Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))]),
   },
   idempotencyKey: flow(Struct.get('reviewId'), String),
 })

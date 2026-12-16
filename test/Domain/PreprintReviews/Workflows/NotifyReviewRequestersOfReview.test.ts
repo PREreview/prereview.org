@@ -14,8 +14,8 @@ describe('NotifyReviewRequestersOfReview', () => {
       it.effect.prop(
         'sends an email',
         [
-          fc.integer(),
-          fc.prereview({ preprintId: fc.coarNotifyTargetPreprintId() }),
+          fc.oneof(fc.integer(), fc.uuid()),
+          fc.publishedPreprintReview({ preprintId: fc.coarNotifyTargetPreprintId() }),
           fc.hashSet(fc.orcidId(), { minLength: 1 }),
           fc.record({
             name: fc.maybe(fc.name()),
@@ -39,7 +39,7 @@ describe('NotifyReviewRequestersOfReview', () => {
               Effect.provide([
                 Layer.mock(Email.Email, { notifyRequesterOfReview }),
                 Layer.mock(PreprintReviews.PreprintReviews, {
-                  getPreprintReview: () => Effect.succeed(review),
+                  getPublishedPreprintReview: () => Effect.succeed(review),
                   hasAPrereviewerBeenNotifiedOfAReview: () => Effect.succeed(false),
                   recordEmailSentToNotifyPrereviewerOfAPrereview,
                 }),
@@ -65,7 +65,11 @@ describe('NotifyReviewRequestersOfReview', () => {
 
     it.effect.prop(
       'when there are no requesters needing to be notified',
-      [fc.integer(), fc.prereview({ preprintId: fc.coarNotifyTargetPreprintId() }), fc.hashSet(fc.orcidId())],
+      [
+        fc.oneof(fc.integer(), fc.uuid()),
+        fc.publishedPreprintReview({ preprintId: fc.coarNotifyTargetPreprintId() }),
+        fc.hashSet(fc.orcidId()),
+      ],
       ([reviewId, review, requesters]) =>
         Effect.gen(function* () {
           const actual = yield* pipe(_.NotifyReviewRequestersOfReview(reviewId), Effect.result)
@@ -75,7 +79,7 @@ describe('NotifyReviewRequestersOfReview', () => {
           Effect.provide([
             Layer.mock(Email.Email, {}),
             Layer.mock(PreprintReviews.PreprintReviews, {
-              getPreprintReview: () => Effect.succeed(review),
+              getPublishedPreprintReview: () => Effect.succeed(review),
               hasAPrereviewerBeenNotifiedOfAReview: () => Effect.succeed(true),
             }),
             Layer.mock(Prereviewers.Prereviewers, {}),
@@ -90,8 +94,8 @@ describe('NotifyReviewRequestersOfReview', () => {
     it.effect.prop(
       'uses the title that survives of a withdrawn preprint',
       [
-        fc.integer(),
-        fc.prereview(),
+        fc.oneof(fc.integer(), fc.uuid()),
+        fc.publishedPreprintReview(),
         fc.preprintId(),
         fc.languageCode(),
         fc.html(),
@@ -112,9 +116,9 @@ describe('NotifyReviewRequestersOfReview', () => {
             Effect.provide([
               Layer.mock(Email.Email, { notifyRequesterOfReview }),
               Layer.mock(PreprintReviews.PreprintReviews, {
-                getPreprintReview: () =>
+                getPublishedPreprintReview: () =>
                   Effect.succeed(
-                    new PreprintReviews.Prereview({
+                    new PreprintReviews.PublishedPreprintReview({
                       ...review,
                       preprint: new PreprintReviews.WithdrawnPreprint({
                         id: preprintId,
@@ -140,7 +144,12 @@ describe('NotifyReviewRequestersOfReview', () => {
           expect(notifyRequesterOfReview).toHaveBeenCalledWith({
             requester: { name: contactDetails.name, emailAddress: contactDetails.email },
             review: {
-              author: Option.some(Array.headNonEmpty(review.authors.named).name),
+              author: Option.some(
+                Prereviewers.matchPersona(Array.headNonEmpty(review.authors.named), {
+                  onPublic: persona => persona.displayName,
+                  onPseudonym: persona => persona.pseudonym,
+                }),
+              ),
               id: review.id,
               preprint: Preprints.PreprintTitle({ id: preprintId, language, title }),
             },
@@ -151,8 +160,8 @@ describe('NotifyReviewRequestersOfReview', () => {
     it.effect.prop(
       "when the preprint's title isn't known",
       [
-        fc.integer(),
-        fc.prereview(),
+        fc.oneof(fc.integer(), fc.uuid()),
+        fc.publishedPreprintReview(),
         fc.oneof(
           fc.preprintId().map(id => new PreprintReviews.WithdrawnPreprint({ id })),
           fc.indeterminatePreprintId().map(id => new PreprintReviews.NoLongerAvailablePreprint({ id })),
@@ -167,7 +176,8 @@ describe('NotifyReviewRequestersOfReview', () => {
           Effect.provide([
             Layer.mock(Email.Email, {}),
             Layer.mock(PreprintReviews.PreprintReviews, {
-              getPreprintReview: () => Effect.succeed(new PreprintReviews.Prereview({ ...review, preprint })),
+              getPublishedPreprintReview: () =>
+                Effect.succeed(new PreprintReviews.PublishedPreprintReview({ ...review, preprint })),
             }),
             Layer.mock(Prereviewers.Prereviewers, {}),
             Layer.mock(ReviewRequests, {}),
@@ -179,7 +189,7 @@ describe('NotifyReviewRequestersOfReview', () => {
   it.effect.prop(
     "when the review can't be loaded",
     [
-      fc.integer(),
+      fc.oneof(fc.integer(), fc.uuid()),
       fc.constantFrom(
         new PreprintReviews.PrereviewIsNotFound(),
         new PreprintReviews.PrereviewIsUnavailable({}),
@@ -194,7 +204,7 @@ describe('NotifyReviewRequestersOfReview', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(Email.Email, {}),
-          Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => error }),
+          Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => error }),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(ReviewRequests, {}),
         ]),

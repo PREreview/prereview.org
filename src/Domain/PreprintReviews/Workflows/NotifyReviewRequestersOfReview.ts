@@ -1,6 +1,6 @@
 import { Array, Boolean, Effect, Match, Option, pipe, UndefinedOr } from 'effect'
 import { Email } from '../../../ExternalInteractions/index.ts'
-import { Temporal } from '../../../types/index.ts'
+import { Temporal, type Uuid } from '../../../types/index.ts'
 import * as Preprints from '../../Preprints/index.ts'
 import * as Prereviewers from '../../Prereviewers/index.ts'
 import { ReviewRequests } from '../../ReviewRequests/index.ts'
@@ -8,8 +8,8 @@ import * as Errors from '../Errors.ts'
 import * as PreprintReviews from '../PreprintReviews.ts'
 
 export const NotifyReviewRequestersOfReview = Effect.fn('PreprintReviews.notifyReviewRequestersOfReview')(
-  function* (reviewId: number) {
-    const prereview = yield* PreprintReviews.getPreprintReview(reviewId)
+  function* (reviewId: Uuid.Uuid | number) {
+    const prereview = yield* PreprintReviews.PreprintReviews.getPublishedPreprintReview(reviewId)
 
     const preprint = Match.valueTags(prereview.preprint, {
       AvailablePreprint: preprint =>
@@ -52,7 +52,12 @@ export const NotifyReviewRequestersOfReview = Effect.fn('PreprintReviews.notifyR
             emailAddress: requester.email,
           },
           review: {
-            author: Option.some(Array.headNonEmpty(prereview.authors.named).name),
+            author: Option.some(
+              Prereviewers.matchPersona(Array.headNonEmpty(prereview.authors.named), {
+                onPublic: persona => persona.displayName,
+                onPseudonym: persona => persona.pseudonym,
+              }),
+            ),
             id: prereview.id,
             preprint: preprint.value,
           },
