@@ -54,6 +54,20 @@ const datasetReviewWasPublished = (
   publicationDate: Temporal.Instant | Temporal.PlainDate,
 ) => new Events.DatasetReviewWasPublished({ datasetReviewId, publicationDate })
 
+const preprintReviewWasCategorized = ({
+  preprintReviewId,
+  language = 'en',
+  topics = [],
+}: {
+  preprintReviewId: Uuid.Uuid
+  language?: LanguageCode
+  topics?: ReadonlyArray<TopicId>
+}) => new Events.PreprintReviewWasCategorized({ preprintReviewId, language, topics })
+
+const preprintReviewWasPublished = (preprintReviewId: Uuid.Uuid, publicationDate: Temporal.Instant) =>
+  new Events.PreprintReviewWasPublished({ preprintReviewId, publicationDate })
+
+const preprintReviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
 const datasetReviewId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
 
 const sevenReviews = Array.makeBy(7, index =>
@@ -88,6 +102,63 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
         _.MatchingPrereviewId.PreprintReview({ id: 1 }),
       ],
     }),
+  ],
+  [
+    'preprint reviews with a UUID mixed with others by publication time',
+    { page: 1 },
+    [
+      preprintReviewImported({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+      preprintReviewWasCategorized({ preprintReviewId }),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-03T09:00:00Z')),
+      datasetReviewWasPublished(datasetReviewId, Temporal.Instant.from('2026-11-02T09:00:00Z')),
+    ],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      ids: [
+        _.MatchingPrereviewId.PreprintReview({ id: preprintReviewId }),
+        _.MatchingPrereviewId.DatasetReview({ id: datasetReviewId }),
+        _.MatchingPrereviewId.PreprintReview({ id: 1 }),
+      ],
+    }),
+  ],
+  [
+    'a preprint review with a UUID that has not been published',
+    { page: 1 },
+    [preprintReviewWasCategorized({ preprintReviewId })],
+    Result.fail(new _.PageNotFound()),
+  ],
+  [
+    'without a withdrawn preprint review with a UUID',
+    { page: 1 },
+    [
+      preprintReviewWasCategorized({ preprintReviewId }),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-03T09:00:00Z')),
+      preprintReviewWasWithdrawn(preprintReviewId),
+    ],
+    Result.fail(new _.PageNotFound()),
+  ],
+  [
+    'a preprint review with a UUID filtered by field and language',
+    { field: '27', language: 'pt', page: 1 },
+    [
+      preprintReviewWasCategorized({ preprintReviewId, language: 'pt', topics: ['11251'] }),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-03T09:00:00Z')),
+    ],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      ids: [_.MatchingPrereviewId.PreprintReview({ id: preprintReviewId })],
+    }),
+  ],
+  [
+    'a preprint review with a UUID that does not match the filters',
+    { field: '27', language: 'pt', page: 1 },
+    [
+      preprintReviewWasCategorized({ preprintReviewId, language: 'en', topics: ['11251'] }),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-03T09:00:00Z')),
+    ],
+    Result.fail(new _.PageNotFound()),
   ],
   [
     'the first page',

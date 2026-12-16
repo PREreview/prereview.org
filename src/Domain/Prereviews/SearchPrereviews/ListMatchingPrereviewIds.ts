@@ -1,4 +1,4 @@
-import { Array, Data, HashMap, Match, Order, pipe, Result, Schema, Struct } from 'effect'
+import { Array, Data, HashMap, Match, Option, Order, pipe, Result, Schema, Struct } from 'effect'
 import type { LanguageCode } from 'iso-639-1'
 import { type FieldId, FieldIdSchema } from '../../../types/field.ts'
 import { Temporal, type Uuid } from '../../../types/index.ts'
@@ -16,7 +16,7 @@ const Input = Schema.Struct({
 })
 
 export type MatchingPrereviewId = Data.TaggedEnum<{
-  PreprintReview: { readonly id: number }
+  PreprintReview: { readonly id: Uuid.Uuid | number }
   DatasetReview: { readonly id: Uuid.Uuid }
 }>
 
@@ -39,6 +39,8 @@ type PertinentEvent = Events.EventsForFilter<typeof filter>
 const filter = Events.EventFilter({
   types: [
     'PreprintReviewImported',
+    'PreprintReviewWasCategorized',
+    'PreprintReviewWasPublished',
     'PreprintReviewWasWithdrawn',
     'PreprintReviewWithdrawalImported',
     'DatasetReviewWasPublished',
@@ -47,7 +49,7 @@ const filter = Events.EventFilter({
 
 interface PreprintReview {
   readonly _tag: 'PreprintReview'
-  readonly id: number
+  readonly id: Uuid.Uuid | number
   readonly published: Temporal.Instant
   readonly language: LanguageCode
   readonly fields: ReadonlyArray<FieldId>
@@ -61,8 +63,14 @@ interface DatasetReview {
 
 type Review = PreprintReview | DatasetReview
 
+interface Categories {
+  readonly language: LanguageCode
+  readonly fields: ReadonlyArray<FieldId>
+}
+
 interface State {
-  readonly preprintReviews: HashMap.HashMap<number, PreprintReview>
+  readonly preprintReviews: HashMap.HashMap<Uuid.Uuid | number, PreprintReview>
+  readonly categorizedPreprintReviews: HashMap.HashMap<Uuid.Uuid, Categories>
   readonly datasetReviews: HashMap.HashMap<Uuid.Uuid, DatasetReview>
   readonly newestFirst: ReadonlyArray<Review>
 }
@@ -90,13 +98,30 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
       ...state,
       preprintReviews: HashMap.set(state.preprintReviews, event.id, toPreprintReview(event)),
     }),
-    PreprintReviewWasWithdrawn: ({ preprintReviewId }) => {
-      if (typeof preprintReviewId !== 'number') {
-        return state
-      }
-
-      return { ...state, preprintReviews: HashMap.remove(state.preprintReviews, preprintReviewId) }
-    },
+    PreprintReviewWasCategorized: event => ({
+      ...state,
+      categorizedPreprintReviews: HashMap.set(state.categorizedPreprintReviews, event.preprintReviewId, {
+        language: event.language,
+        fields: Array.dedupe(Array.map(event.topics, getTopicField)),
+      }),
+    }),
+    PreprintReviewWasPublished: event =>
+      Option.match(HashMap.get(state.categorizedPreprintReviews, event.preprintReviewId), {
+        onNone: () => state,
+        onSome: categories => ({
+          ...state,
+          preprintReviews: HashMap.set(state.preprintReviews, event.preprintReviewId, {
+            _tag: 'PreprintReview',
+            id: event.preprintReviewId,
+            published: event.publicationDate,
+            ...categories,
+          }),
+        }),
+      }),
+    PreprintReviewWasWithdrawn: ({ preprintReviewId }) => ({
+      ...state,
+      preprintReviews: HashMap.remove(state.preprintReviews, preprintReviewId),
+    }),
     PreprintReviewWithdrawalImported: event => ({
       ...state,
       preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),
@@ -168,6 +193,7 @@ export const ListMatchingPrereviewIds = Queries.StatefulQuery({
   inputSchema: Input,
   initialState: {
     preprintReviews: HashMap.empty(),
+    categorizedPreprintReviews: HashMap.empty(),
     datasetReviews: HashMap.empty(),
     newestFirst: [],
   } satisfies State,
