@@ -354,6 +354,23 @@ const MakeReviewRequestRoute = (page: string, route: Routes.Route<{ reviewReques
     ),
   )
 
+const MakeRedirectRoute = <A extends { readonly [K in keyof A]: unknown }>(
+  path: `/${string}`,
+  route: Routes.Route<A>,
+) =>
+  MakeRoute(
+    path,
+    Effect.map(HttpRouter.schemaParams(route.schema), params => RedirectResponse({ location: route.href(params) })),
+  )
+
+const redirectToLegacyAuthorInvite = (route: Routes.Route<{ invitationId: Uuid }>) =>
+  Effect.map(HttpRouter.schemaParams(Schema.Struct({ id: UuidSchema })), ({ id }) =>
+    RedirectResponse({ location: route.href({ invitationId: id }) }),
+  )
+
+const MakeLegacyAuthorInviteRoute = (page: string, route: Routes.Route<{ invitationId: Uuid }>) =>
+  MakeRoute(`/author-invite/:id${page}`, redirectToLegacyAuthorInvite(route))
+
 const LegacyRoutesRequiringAUser = [
   MakeReviewRequestRoute('choose-name', Routes.RequestAReviewChooseYourPersona),
   MakeReviewRequestRoute('enter-email-address', Routes.RequestAReviewEnterEmailAddress),
@@ -393,19 +410,52 @@ export const LegacyRouter = [
   MakeRoute('/admin', showRemovedForNowMessage),
   MakeRoute('/api/*', showRemovedForNowMessage),
   MakeRoute('/author/:author', showRemovedPermanentlyMessage),
-  MakeQueryRoute('/author-invite/:id/verify-email-address', Schema.Struct({ verify: UuidSchema }), ({ verify }) =>
+  MakeLegacyAuthorInviteRoute('', Routes.AuthorInviteStartNow),
+  MakeLegacyAuthorInviteRoute('/check-your-prereview', Routes.AuthorInviteAcceptInvite),
+  MakeLegacyAuthorInviteRoute('/choose-name', Routes.AuthorInviteAcceptInvite),
+  MakeLegacyAuthorInviteRoute('/decline', Routes.AuthorInviteDecline),
+  MakeLegacyAuthorInviteRoute('/enter-email-address', Routes.AuthorInviteAcceptInvite),
+  MakeLegacyAuthorInviteRoute('/name-published', Routes.AuthorInviteAcceptInvite),
+  MakeLegacyAuthorInviteRoute('/start-now', Routes.AuthorInviteAcceptInvite),
+  MakeRoute(
+    '/author-invite/:id/verify-email-address',
     pipe(
-      HttpRouter.schemaParams(Schema.Struct({ id: UuidSchema })),
-      Effect.andThen(({ id }) =>
-        movedPermanently(
-          Routes.VerifyEmailAddress.href({
-            verificationToken: verify,
-            redirectTo: format(Routes.authorInviteCheckMatch.formatter, { id }) as `/${string}`,
-          }),
-        ),
+      HttpServerRequest.schemaSearchParams(Schema.Struct({ verify: Schema.optional(UuidSchema) })),
+      Effect.catchTag('SchemaError', () => Effect.succeed({ verify: undefined })),
+      Effect.andThen(({ verify }) =>
+        verify === undefined
+          ? redirectToLegacyAuthorInvite(Routes.AuthorInviteAcceptInvite)
+          : pipe(
+              HttpRouter.schemaParams(Schema.Struct({ id: UuidSchema })),
+              Effect.andThen(({ id }) =>
+                movedPermanently(
+                  Routes.VerifyEmailAddress.href({
+                    verificationToken: verify,
+                    redirectTo: format(Routes.authorInviteCheckMatch.formatter, { id }) as `/${string}`,
+                  }),
+                ),
+              ),
+            ),
       ),
     ),
   ),
+  MakeRedirectRoute('/dataset-review-author-invite/:invitationId/start-now', Routes.AuthorInviteStartNow),
+  MakeRedirectRoute('/dataset-review-author-invite/:invitationId/accept-invite', Routes.AuthorInviteAcceptInvite),
+  MakeRedirectRoute('/dataset-review-author-invite/:invitationId/decline', Routes.AuthorInviteDecline),
+  MakeRedirectRoute('/dataset-review-author-invite/:reviewId/choose-name', Routes.AuthorInviteChooseYourPersona),
+  MakeRedirectRoute(
+    '/dataset-review-author-invite/:reviewId/enter-email-address',
+    Routes.AuthorInviteEnterEmailAddress,
+  ),
+  MakeRedirectRoute(
+    '/dataset-review-author-invite/:reviewId/verify-email-address',
+    Routes.AuthorInviteNeedToVerifyEmailAddress,
+  ),
+  MakeRedirectRoute(
+    '/dataset-review-author-invite/:reviewId/check-your-prereview',
+    Routes.AuthorInviteConfirmAuthorChoices,
+  ),
+  MakeRedirectRoute('/dataset-review-author-invite/:reviewId/name-published', Routes.AuthorInvitePublished),
   MakeRoute('/coc', movedPermanently(Routes.CodeOfConduct)),
   MakeRoute('/communities', movedPermanently(Routes.Clubs)),
   MakeRoute(

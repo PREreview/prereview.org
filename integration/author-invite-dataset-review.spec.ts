@@ -202,7 +202,7 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 test.extend(canLogIn).extend(areLoggedIn).extend(invitedToBeADatasetReviewAuthor)(
   'have to choose a name',
   async ({ javaScriptEnabled, page }) => {
-    await page.goto('/dataset-review-author-invite/ccc27378-d568-42a5-b8e6-a7830478165d/start-now', {
+    await page.goto('/author-invites/ccc27378-d568-42a5-b8e6-a7830478165d/start-now', {
       waitUntil: 'commit',
     })
     await page.getByRole('button', { name: 'Start now' }).click()

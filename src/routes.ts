@@ -536,50 +536,50 @@ export const ReviewADatasetReviewPublished = Route({
 })
 
 export const AuthorInviteStartNow = Route({
-  path: '/dataset-review-author-invite/:invitationId/start-now',
-  href: params => `/dataset-review-author-invite/${params.invitationId}/start-now`,
+  path: '/author-invites/:invitationId/start-now',
+  href: params => `/author-invites/${params.invitationId}/start-now`,
   schema: Schema.Struct({ invitationId: Uuid.UuidSchema }),
 })
 
 export const AuthorInviteAcceptInvite = Route({
-  path: '/dataset-review-author-invite/:invitationId/accept-invite',
-  href: params => `/dataset-review-author-invite/${params.invitationId}/accept-invite`,
+  path: '/author-invites/:invitationId/accept-invite',
+  href: params => `/author-invites/${params.invitationId}/accept-invite`,
   schema: Schema.Struct({ invitationId: Uuid.UuidSchema }),
 })
 
 export const AuthorInviteDecline = Route({
-  path: '/dataset-review-author-invite/:invitationId/decline',
-  href: params => `/dataset-review-author-invite/${params.invitationId}/decline`,
+  path: '/author-invites/:invitationId/decline',
+  href: params => `/author-invites/${params.invitationId}/decline`,
   schema: Schema.Struct({ invitationId: Uuid.UuidSchema }),
 })
 
 export const AuthorInviteChooseYourPersona = Route({
-  path: '/dataset-review-author-invite/:reviewId/choose-name',
-  href: params => `/dataset-review-author-invite/${params.reviewId}/choose-name`,
+  path: '/author-invites/:reviewId/choose-name',
+  href: params => `/author-invites/${params.reviewId}/choose-name`,
   schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const AuthorInviteEnterEmailAddress = Route({
-  path: '/dataset-review-author-invite/:reviewId/enter-email-address',
-  href: params => `/dataset-review-author-invite/${params.reviewId}/enter-email-address`,
+  path: '/author-invites/:reviewId/enter-email-address',
+  href: params => `/author-invites/${params.reviewId}/enter-email-address`,
   schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const AuthorInviteNeedToVerifyEmailAddress = Route({
-  path: '/dataset-review-author-invite/:reviewId/verify-email-address',
-  href: params => `/dataset-review-author-invite/${params.reviewId}/verify-email-address`,
+  path: '/author-invites/:reviewId/verify-email-address',
+  href: params => `/author-invites/${params.reviewId}/verify-email-address`,
   schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const AuthorInviteConfirmAuthorChoices = Route({
-  path: '/dataset-review-author-invite/:reviewId/check-your-prereview',
-  href: params => `/dataset-review-author-invite/${params.reviewId}/check-your-prereview`,
+  path: '/author-invites/:reviewId/check-your-prereview',
+  href: params => `/author-invites/${params.reviewId}/check-your-prereview`,
   schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const AuthorInvitePublished = Route({
-  path: '/dataset-review-author-invite/:reviewId/name-published',
-  href: params => `/dataset-review-author-invite/${params.reviewId}/name-published`,
+  path: '/author-invites/:reviewId/name-published',
+  href: params => `/author-invites/${params.reviewId}/name-published`,
   schema: Schema.Struct({ reviewId: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 

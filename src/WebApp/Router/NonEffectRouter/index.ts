@@ -50,7 +50,6 @@ import * as Response from '../../Response/index.ts'
 import { reviewAPreprint } from '../../review-a-preprint-page/index.ts'
 import { reviewsPage } from '../../reviews-page/index.ts'
 import type { TemplatePage } from '../../TemplatePage.ts'
-import { AuthorInviteFlowRouter } from './AuthorInviteFlowRouter.ts'
 import { DataRouter } from './DataRouter.ts'
 import { withLegacyReadErrors } from './LegacyStoreErrors.ts'
 import { MyDetailsRouter } from './MyDetailsRouter.ts'
@@ -305,7 +304,6 @@ const routerWithoutHyperTs = pipe(
             }),
       ),
     ),
-    AuthorInviteFlowRouter,
     MyDetailsRouter,
     WriteReviewRouter,
   ],

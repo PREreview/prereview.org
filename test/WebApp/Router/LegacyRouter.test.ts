@@ -183,6 +183,95 @@ describe('LegacyRouter', () => {
     ),
   )
 
+  it.effect.each<[string, string]>([
+    [
+      '/author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/start-now',
+    ],
+    [
+      '/author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/decline',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/decline',
+    ],
+    [
+      '/author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/start-now',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/accept-invite',
+    ],
+    [
+      '/author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/enter-email-address',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/accept-invite',
+    ],
+    [
+      '/author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/verify-email-address',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/accept-invite',
+    ],
+    [
+      '/author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/choose-name',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/accept-invite',
+    ],
+    [
+      '/author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/check-your-prereview',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/accept-invite',
+    ],
+    [
+      '/author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/name-published',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/accept-invite',
+    ],
+    [
+      '/dataset-review-author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/start-now',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/start-now',
+    ],
+    [
+      '/dataset-review-author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/accept-invite',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/accept-invite',
+    ],
+    [
+      '/dataset-review-author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/decline',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/decline',
+    ],
+    [
+      '/dataset-review-author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/choose-name',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/choose-name',
+    ],
+    [
+      '/dataset-review-author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/enter-email-address',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/enter-email-address',
+    ],
+    [
+      '/dataset-review-author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/verify-email-address',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/verify-email-address',
+    ],
+    [
+      '/dataset-review-author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/check-your-prereview',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/check-your-prereview',
+    ],
+    [
+      '/dataset-review-author-invite/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/name-published',
+      '/author-invites/ee9dd955-7b3b-4ad2-8a61-25dd42cb70f0/name-published',
+    ],
+    ['/dataset-review-author-invite/1055806/choose-name', '/author-invites/1055806/choose-name'],
+    ['/dataset-review-author-invite/1055806/enter-email-address', '/author-invites/1055806/enter-email-address'],
+    ['/dataset-review-author-invite/1055806/verify-email-address', '/author-invites/1055806/verify-email-address'],
+    ['/dataset-review-author-invite/1055806/check-your-prereview', '/author-invites/1055806/check-your-prereview'],
+    ['/dataset-review-author-invite/1055806/name-published', '/author-invites/1055806/name-published'],
+  ])('redirects the author invite page %s', ([path, expected]) =>
+    Effect.gen(function* () {
+      const request = HttpServerRequest.fromWeb(new Request(`http://localhost${path}`, { method: 'POST' }))
+
+      const response = yield* handleRequest(request)
+
+      expect(response).toStrictEqual(HttpServerResponse.redirect(expected, { status: StatusCodes.SeeOther }))
+    }).pipe(
+      Effect.provideService(TemplatePage, shouldNotBeCalled),
+      Effect.provideService(Locale, DefaultLocale),
+      Effect.provideService(EnabledLocales, HashSet.empty()),
+      Effect.provide(
+        OrcidOauth.layer({ url: new URL('http://orcid.test'), clientId: 'id', clientSecret: Redacted.make('secret') }),
+      ),
+      Effect.provideService(PublicUrl, new URL('http://example.com')),
+      Effect.provide([FeatureFlags.layerDefaults, Layer.mock(ReviewRequests, {}), Layer.mock(SpotlightBanners, {})]),
+    ),
+  )
+
   it.effect.prop(
     'redirects a page for requesting a review of a preprint to the review request',
     [
