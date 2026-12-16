@@ -1,10 +1,10 @@
-import { Array, Effect, flow, pipe, Redacted } from 'effect'
+import { Array, Effect, flow, Option, pipe, Redacted } from 'effect'
 import * as P from 'fp-ts-routing'
 import type { Json } from 'fp-ts/lib/Json.js'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
 import type * as T from 'fp-ts/lib/Task.js'
 import type { OpenAuthorInvite } from '../../../author-invite.ts'
-import * as AuthorInviteStore from '../../../AuthorInviteStore.ts'
+import { AuthorInvites } from '../../../Domain/AuthorInvites/index.ts'
 import { publishPrereview } from '../../../Domain/PreprintReviews/index.ts'
 import { hasDoi, type PreprintId } from '../../../Domain/Preprints/index.ts'
 import { ReviewRequests } from '../../../Domain/ReviewRequests/index.ts'
@@ -409,7 +409,20 @@ export const WriteReviewRouter = pipe(
         publishPrereview: withEnv(publishPrereview, {
           createAuthorInvite: EffectToFpts.toTaskEitherK(
             (authorInvite: OpenAuthorInvite) =>
-              Effect.tap(Uuid.v4(), uuid => AuthorInviteStore.save(uuid, authorInvite)),
+              Effect.tap(Uuid.v4(), invitationId =>
+                pipe(
+                  AuthorInvites.use(authorInvites =>
+                    authorInvites.importAuthorInviteForAPreprintReview({
+                      invitationId,
+                      preprintReviewId: authorInvite.review,
+                      status: { _tag: 'Open', emailAddress: Option.some(authorInvite.emailAddress) },
+                    }),
+                  ),
+                  Effect.catchTag(['UnexpectedPreviousImport', 'UnableToHandleCommand'], () =>
+                    Effect.fail('unavailable' as const),
+                  ),
+                ),
+              ),
             env.runtime,
           ),
           fetch: env.fetch,
