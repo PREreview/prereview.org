@@ -80,7 +80,7 @@
     "oxc-parser": "^0.162.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "postcss-font-display": "^0.3.0",
     "postcss-preset-env": "^11.6.3",
     "postcss-rtlcss": "^6.1.0",
