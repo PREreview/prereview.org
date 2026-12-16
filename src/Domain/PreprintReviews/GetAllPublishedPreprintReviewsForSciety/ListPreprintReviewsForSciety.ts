@@ -1,6 +1,7 @@
 import { Array, Filter, flow, HashMap, Match, Option, Order, pipe, Result } from 'effect'
 import type { Doi } from '../../../types/Doi.ts'
 import type { OrcidId } from '../../../types/OrcidId.ts'
+import type { Uuid } from '../../../types/Uuid.ts'
 import { Temporal } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
@@ -9,7 +10,7 @@ import type { IndeterminatePreprintId } from '../../Preprints/index.ts'
 export interface PreprintReviewForSciety {
   readonly authors: ReadonlyArray<{ orcidId: OrcidId; persona: 'public' | 'pseudonym' }>
   readonly doi: Doi
-  readonly id: number
+  readonly id: Uuid | number
   readonly preprint: IndeterminatePreprintId
   readonly published: Temporal.Instant | Temporal.PlainDate
 }
@@ -19,6 +20,9 @@ export type Result = ReadonlyArray<PreprintReviewForSciety>
 const filter = Events.EventFilter({
   types: [
     'PreprintReviewImported',
+    'UnpublishedPreprintReviewImported',
+    'PreprintReviewWasAssignedADoi',
+    'PreprintReviewWasPublished',
     'AuthorChoicesForAReviewImported',
     'AuthorInviteForAPreprintReviewImported',
     'PersonaForAReviewChosen',
@@ -28,17 +32,32 @@ const filter = Events.EventFilter({
   ],
 })
 
-interface State {
-  readonly reviews: HashMap.HashMap<number, PreprintReviewForSciety>
-  readonly authorChoices: HashMap.HashMap<number, PreprintReviewForSciety['authors']>
-  readonly personas: HashMap.HashMap<number, HashMap.HashMap<OrcidId, 'public' | 'pseudonym'>>
+interface UnpublishedReview {
+  readonly authors: PreprintReviewForSciety['authors']
+  readonly doi?: Doi
+  readonly preprint: IndeterminatePreprintId
 }
 
-const initialState: State = { reviews: HashMap.empty(), authorChoices: HashMap.empty(), personas: HashMap.empty() }
+interface State {
+  readonly reviews: HashMap.HashMap<Uuid | number, PreprintReviewForSciety>
+  readonly unpublishedReviews: HashMap.HashMap<Uuid, UnpublishedReview>
+  readonly authorChoices: HashMap.HashMap<Uuid | number, PreprintReviewForSciety['authors']>
+  readonly personas: HashMap.HashMap<Uuid | number, HashMap.HashMap<OrcidId, 'public' | 'pseudonym'>>
+}
+
+const initialState: State = {
+  reviews: HashMap.empty(),
+  unpublishedReviews: HashMap.empty(),
+  authorChoices: HashMap.empty(),
+  personas: HashMap.empty(),
+}
+
+const isAPreprintReview = (state: State, reviewId: Uuid | number): boolean =>
+  typeof reviewId === 'number' ? HashMap.has(state.reviews, reviewId) : HashMap.has(state.unpublishedReviews, reviewId)
 
 const addAuthorChoice = (
   state: State,
-  reviewId: number,
+  reviewId: Uuid | number,
   authorChoice: PreprintReviewForSciety['authors'][number],
 ): State => ({
   ...state,
@@ -49,7 +68,12 @@ const addAuthorChoice = (
   ),
 })
 
-const setPersona = (state: State, reviewId: number, orcidId: OrcidId, persona: 'public' | 'pseudonym'): State => ({
+const setPersona = (
+  state: State,
+  reviewId: Uuid | number,
+  orcidId: OrcidId,
+  persona: 'public' | 'pseudonym',
+): State => ({
   ...state,
   personas: HashMap.set(
     state.personas,
@@ -85,6 +109,37 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
         }),
         authorChoices: HashMap.remove(currentState.authorChoices, imported.id),
       }),
+      UnpublishedPreprintReviewImported: imported => ({
+        ...currentState,
+        unpublishedReviews: HashMap.set(currentState.unpublishedReviews, imported.preprintReviewId, {
+          authors: [{ orcidId: imported.authorId, persona: imported.persona }],
+          preprint: imported.preprintId,
+        }),
+      }),
+      PreprintReviewWasAssignedADoi: ({ preprintReviewId, doi }) => ({
+        ...currentState,
+        unpublishedReviews: HashMap.modify(currentState.unpublishedReviews, preprintReviewId, review => ({
+          ...review,
+          doi,
+        })),
+      }),
+      PreprintReviewWasPublished: ({ preprintReviewId, publicationDate }) =>
+        Option.match(HashMap.get(currentState.unpublishedReviews, preprintReviewId), {
+          onNone: () => currentState,
+          onSome: ({ authors, doi, preprint }) =>
+            doi === undefined
+              ? currentState
+              : {
+                  ...currentState,
+                  reviews: HashMap.set(currentState.reviews, preprintReviewId, {
+                    authors,
+                    doi,
+                    id: preprintReviewId,
+                    preprint,
+                    published: publicationDate,
+                  }),
+                },
+        }),
       AuthorChoicesForAReviewImported: authorChoice =>
         addAuthorChoice(currentState, authorChoice.reviewId, {
           orcidId: authorChoice.orcidId,
@@ -95,9 +150,11 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
           ? setPersona(currentState, preprintReviewId, status.orcidId, status.persona)
           : currentState,
       PersonaForAReviewChosen: ({ reviewId, orcidId, persona }) =>
-        typeof reviewId === 'number' ? setPersona(currentState, reviewId, orcidId, persona) : currentState,
+        typeof reviewId === 'number' || HashMap.has(currentState.unpublishedReviews, reviewId)
+          ? setPersona(currentState, reviewId, orcidId, persona)
+          : currentState,
       AuthorChoicesForAReviewConfirmed: ({ reviewId, orcidId }) => {
-        if (typeof reviewId !== 'number' || !HashMap.has(currentState.reviews, reviewId)) {
+        if (!isAPreprintReview(currentState, reviewId)) {
           return currentState
         }
 
@@ -106,17 +163,11 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
           onSome: persona => addAuthorChoice(currentState, reviewId, { orcidId, persona }),
         })
       },
-      PreprintReviewWasWithdrawn: ({ preprintReviewId }) => {
-        if (typeof preprintReviewId !== 'number') {
-          return currentState
-        }
-
-        return {
-          ...currentState,
-          reviews: HashMap.remove(currentState.reviews, preprintReviewId),
-          authorChoices: HashMap.remove(currentState.authorChoices, preprintReviewId),
-        }
-      },
+      PreprintReviewWasWithdrawn: ({ preprintReviewId }) => ({
+        ...currentState,
+        reviews: HashMap.remove(currentState.reviews, preprintReviewId),
+        authorChoices: HashMap.remove(currentState.authorChoices, preprintReviewId),
+      }),
       PreprintReviewWithdrawalImported: withdrawn => ({
         ...currentState,
         reviews: HashMap.remove(currentState.reviews, withdrawn.preprintReviewId),

@@ -61,6 +61,45 @@ const expected = ({
   published,
 })
 
+const preprintReviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+const invitedOrcidId = OrcidId.OrcidId('0000-0002-6109-0367')
+
+const unpublishedPreprintReviewImported = new Events.UnpublishedPreprintReviewImported({
+  preprintReviewId,
+  authorId: OrcidId.OrcidId('0000-0002-1825-0097'),
+  persona: 'pseudonym',
+  otherAuthors: [],
+  preprintId: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/abcde') }),
+  license: 'CC-BY-4.0',
+  useOfAi: { _tag: 'No' },
+  competingInterests: { _tag: 'No' },
+  content: { _tag: 'Full', text: html`<p>Hello</p>` },
+})
+
+const preprintReviewWasAssignedADoi = new Events.PreprintReviewWasAssignedADoi({
+  preprintReviewId,
+  doi: Doi.Doi('10.5281/zenodo.67890'),
+})
+
+const preprintReviewWasPublished = new Events.PreprintReviewWasPublished({
+  preprintReviewId,
+  publicationDate: Temporal.Instant.from('2026-11-02T09:00:00Z'),
+})
+
+const uuidReviewPublished = [
+  unpublishedPreprintReviewImported,
+  preprintReviewWasAssignedADoi,
+  preprintReviewWasPublished,
+]
+
+const expectedUuidReview = {
+  authors: [{ orcidId: OrcidId.OrcidId('0000-0002-1825-0097'), persona: 'pseudonym' }],
+  doi: Doi.Doi('10.5281/zenodo.67890'),
+  id: preprintReviewId,
+  preprint: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/abcde') }),
+  published: Temporal.Instant.from('2026-11-02T09:00:00Z'),
+} satisfies _.PreprintReviewForSciety
+
 test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', [], []],
   [
@@ -85,6 +124,47 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
       preprintReviewWithdrawalImported(2),
     ],
     [expected({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z') })],
+  ],
+  [
+    'a preprint review with a UUID, mixed with others by publication time',
+    [
+      preprintReviewImported({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+      ...uuidReviewPublished,
+      preprintReviewImported({ id: 3, published: Temporal.Instant.from('2026-11-03T09:00:00Z') }),
+    ],
+    [
+      expected({ id: 3, published: Temporal.Instant.from('2026-11-03T09:00:00Z') }),
+      expectedUuidReview,
+      expected({ id: 1, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+    ],
+  ],
+  [
+    'a preprint review with a UUID that has not been published',
+    [unpublishedPreprintReviewImported, preprintReviewWasAssignedADoi],
+    [],
+  ],
+  [
+    'without a withdrawn preprint review with a UUID',
+    [...uuidReviewPublished, preprintReviewWasWithdrawn(preprintReviewId)],
+    [],
+  ],
+  [
+    'a preprint review with a UUID with authors who confirmed their choices',
+    [
+      ...uuidReviewPublished,
+      new Events.PersonaForAReviewChosen({ reviewId: preprintReviewId, orcidId: invitedOrcidId, persona: 'public' }),
+      new Events.AuthorChoicesForAReviewConfirmed({
+        reviewId: preprintReviewId,
+        orcidId: invitedOrcidId,
+        confirmedAt: Temporal.Instant.from('2026-11-04T09:00:00Z'),
+      }),
+    ],
+    [
+      {
+        ...expectedUuidReview,
+        authors: [...expectedUuidReview.authors, { orcidId: invitedOrcidId, persona: 'public' }],
+      },
+    ],
   ],
   [
     'all preprint reviews, newest first',
