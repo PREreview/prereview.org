@@ -218,8 +218,8 @@ importers:
         specifier: ^4.7.10
         version: 4.7.10
       html-validate:
-        specifier: ^11.27.0
-        version: 11.27.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.2(@types/node@26.6.6)(yaml@2.9.0)))
+        specifier: ^11.29.0
+        version: 11.29.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.2(@types/node@26.6.6)(yaml@2.9.0)))
       iso-639-3:
         specifier: ^2.2.0
         version: 2.2.0
@@ -810,8 +810,8 @@ packages:
   '@hapi/hoek@11.0.4':
     resolution: {integrity: sha512-PnsP5d4q7289pS2T2EgGz147BFJ2Jpb4yrEdkpz2IhgEUzos1S7HTl7ezWh1yfYzYlj89KzLdCRkqsP6SIryeQ==}
 
-  '@html-validate/stylish@6.0.0':
-    resolution: {integrity: sha512-d1/lI3qIXhGVJF3+MmKEBn1dRX6U4Z+BDaOdDI3E6SXcO+OQ7hC/3mSo6BIjwQlcuV6NdDOKm6QCrzIQL1EezQ==}
+  '@html-validate/stylish@6.2.0':
+    resolution: {integrity: sha512-KBuDUKbUGGQ2BE5Ld2dYB5vrs7OHga5mm5igrafdK8qySPWV0fhsV8uKfsBb6TYSMtzPrM8/7+EaZ6i15R78bQ==}
     engines: {node: ^22.16.0 || >= 24.0.0}
 
   '@huggingface/tokenizers@0.2.0':
@@ -2761,8 +2761,8 @@ packages:
   html-entities@2.6.0:
     resolution: {integrity: sha512-kig+rMn/QOVRvr7c86gQ8lWXq+Hkv6CbAH1hLu+RG338StTpE8Z0b44SDVaqVu7HGKf27frdmUYEs9hTUX/cLQ==}
 
-  html-validate@11.27.0:
-    resolution: {integrity: sha512-8kFz2rH71q58mnoRgcTq8cKYniGX0q14JuZMJunUMiTSmkWL7zMmTFBK7DRBIZgGGNF1h6bJzlumRyCjinnHEw==}
+  html-validate@11.29.0:
+    resolution: {integrity: sha512-5rSDIABzf72W8MmfMdZJy/B4PjVFJHESH7IzrWc42tHbo9P7VibNXHDH7i1cWlAXkepHG8hLIx0Qn4NPcU5eEQ==}
     engines: {node: ^22.22.0 || >= 24.8.0}
     hasBin: true
     peerDependencies:
@@ -2993,10 +2993,6 @@ packages:
 
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
-    engines: {node: '>=6'}
-
-  kleur@4.1.5:
-    resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
 
   launder@1.7.2:
@@ -5069,7 +5065,7 @@ snapshots:
 
   '@hapi/hoek@11.0.4': {}
 
-  '@html-validate/stylish@6.0.0': {}
+  '@html-validate/stylish@6.2.0': {}
 
   '@huggingface/tokenizers@0.2.0(patch_hash=74b97a1ea6747b1ff2a4ca48c01fac051409def3dd6b918c1ebe5eb262d51d84)': {}
 
@@ -6725,12 +6721,11 @@ snapshots:
 
   html-entities@2.6.0: {}
 
-  html-validate@11.27.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.2(@types/node@26.6.6)(yaml@2.9.0))):
+  html-validate@11.29.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.2(@types/node@26.6.6)(yaml@2.9.0))):
     dependencies:
-      '@html-validate/stylish': 6.0.0
+      '@html-validate/stylish': 6.2.0
       '@sidvind/better-ajv-errors': 7.0.0(ajv@8.20.0)
       ajv: 8.20.0
-      kleur: 4.1.5
       prompts: 2.4.2
       semver: 7.8.5
     optionalDependencies:
@@ -6920,8 +6915,6 @@ snapshots:
       '@keyv/serialize': 1.1.1
 
   kleur@3.0.3: {}
-
-  kleur@4.1.5: {}
 
   launder@1.7.2:
     dependencies:
