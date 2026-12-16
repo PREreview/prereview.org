@@ -6,6 +6,7 @@ import type { IndeterminatePreprintId } from '../Preprints/index.ts'
 import * as Prereviewers from '../Prereviewers/index.ts'
 import { AddPublishedReviewToAClub } from './AddPublishedReviewToAClub.ts'
 import { AddReviewToAClub } from './AddReviewToAClub.ts'
+import { CategorizePreprintReview } from './CategorizePreprintReview/index.ts'
 import * as CheckIfUserCanAddToAClub from './CheckIfUserCanAddToAClub.ts'
 import { DeclareUseOfAi } from './DeclareUseOfAi.ts'
 import type * as Errors from './Errors.ts'
@@ -21,6 +22,7 @@ import {
 } from './GetAllPublishedPreprintReviewsForSciety/index.ts'
 import * as GetNextExpectedCommand from './GetNextExpectedCommand.ts'
 import { GetPreprintReviewIdForADoi } from './GetPreprintReviewIdForADoi/index.ts'
+import { GetPreprintReviewToCategorize } from './GetPreprintReviewToCategorize/index.ts'
 import {
   GetPublishedPreprintReview,
   PrereviewIsNotFound,
@@ -30,8 +32,6 @@ import {
 import { GetPublishedPreprintReviewsForAPreprint } from './GetPublishedPreprintReviewsForAPreprint/index.ts'
 import { GetRapidPrereviewsForAPreprint, type RapidPrereviewForAPreprint } from './GetRapidPrereviewsForAPreprint.ts'
 import * as GetUseOfAiDetails from './GetUseOfAiDetails.ts'
-import { CategorizePreprintReview } from './CategorizePreprintReview/index.ts'
-import { GetPreprintReviewToCategorize } from './GetPreprintReviewToCategorize/index.ts'
 import { GetZenodoRecordIdForAPreprintReview } from './GetZenodoRecordIdForAPreprintReview/index.ts'
 import { HasAPrereviewerBeenNotifiedOfAReview } from './HasAPrereviewerBeenNotifiedOfAReview.ts'
 import { ImportPreprintReview } from './ImportPreprintReview.ts'
