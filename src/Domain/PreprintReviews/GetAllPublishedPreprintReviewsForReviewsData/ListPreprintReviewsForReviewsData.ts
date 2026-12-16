@@ -118,13 +118,16 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
           onSome: persona => addAuthorChoice(currentState, reviewId, { orcidId, persona }),
         })
       },
-      PreprintReviewWasAddedToAClub: added => ({
-        ...currentState,
-        reviews: HashMap.modify(currentState.reviews, added.preprintReviewId, review => ({
-          ...review,
-          club: added.clubId,
-        })),
-      }),
+      PreprintReviewWasAddedToAClub: ({ preprintReviewId, clubId }) => {
+        if (typeof preprintReviewId !== 'number') {
+          return currentState
+        }
+
+        return {
+          ...currentState,
+          reviews: HashMap.modify(currentState.reviews, preprintReviewId, review => ({ ...review, club: clubId })),
+        }
+      },
       PreprintReviewWasWithdrawn: withdrawn => ({
         ...currentState,
         reviews: HashMap.remove(currentState.reviews, withdrawn.preprintReviewId),

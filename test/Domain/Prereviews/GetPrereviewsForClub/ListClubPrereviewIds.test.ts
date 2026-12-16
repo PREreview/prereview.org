@@ -32,7 +32,7 @@ const preprintReviewImported = ({
     ...(club !== undefined ? { club } : {}),
   })
 
-const preprintReviewWasAddedToAClub = (preprintReviewId: number, clubId: Uuid.Uuid) =>
+const preprintReviewWasAddedToAClub = (preprintReviewId: Uuid.Uuid | number, clubId: Uuid.Uuid) =>
   new Events.PreprintReviewWasAddedToAClub({ preprintReviewId, clubId })
 
 const preprintReviewWithdrawalImported = (preprintReviewId: number) =>
@@ -112,6 +112,11 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
       preprintReviewWasAddedToAClub(1, clubId),
     ],
     [_.ClubPrereviewId.PreprintReview({ id: 1 })],
+  ],
+  [
+    'ignores a preprint review with a UUID added to the club',
+    [preprintReviewWasAddedToAClub(Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'), clubId)],
+    [],
   ],
   [
     'a preprint review added to another club',

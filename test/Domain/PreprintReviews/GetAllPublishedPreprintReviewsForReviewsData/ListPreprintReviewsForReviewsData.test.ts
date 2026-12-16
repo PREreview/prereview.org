@@ -328,6 +328,16 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
     ],
   ],
   [
+    'ignores a preprint review with a UUID added to a club',
+    [
+      new Events.PreprintReviewWasAddedToAClub({
+        preprintReviewId: Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'),
+        clubId: Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753'),
+      }),
+    ],
+    [],
+  ],
+  [
     'ignores dataset reviews',
     [
       new Events.DatasetReviewWasPublished({

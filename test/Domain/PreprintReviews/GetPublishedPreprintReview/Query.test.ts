@@ -303,6 +303,15 @@ const otherReviewPublished = [
   new Events.PreprintReviewWasPublished({ ...published, preprintReviewId: otherUuid }),
 ]
 
+const uuidReviewAddedToAClub = new Events.PreprintReviewWasAddedToAClub({ preprintReviewId: uuidInput, clubId })
+
+const uuidReviewAddedToAnotherClub = new Events.PreprintReviewWasAddedToAClub({
+  preprintReviewId: uuidInput,
+  clubId: otherClubId,
+})
+
+const otherUuidReviewAddedToAClub = new Events.PreprintReviewWasAddedToAClub({ preprintReviewId: otherUuid, clubId })
+
 const uuidPersonaChosen = new Events.PersonaForAReviewChosen({ ...personaChosen, reviewId: uuidInput })
 
 const uuidPseudonymPersonaChosen = new Events.PersonaForAReviewChosen({
@@ -523,6 +532,24 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
     uuidInput,
     [unpublishedReviewInAClubImported, categorized, assignedADoi, published],
     Result.succeed({ ...uuidPrereview, clubId }),
+  ],
+  [
+    'UUID: review added to a club',
+    uuidInput,
+    [...uuidReviewPublished, uuidReviewAddedToAClub],
+    Result.succeed({ ...uuidPrereview, clubId }),
+  ],
+  [
+    'UUID: review moved to another club',
+    uuidInput,
+    [unpublishedReviewInAClubImported, categorized, assignedADoi, published, uuidReviewAddedToAnotherClub],
+    Result.succeed({ ...uuidPrereview, clubId: otherClubId }),
+  ],
+  [
+    'UUID: another review added to a club',
+    uuidInput,
+    [...uuidReviewPublished, otherUuidReviewAddedToAClub],
+    Result.succeed(uuidPrereview),
   ],
   [
     'UUID: author choices confirmed',

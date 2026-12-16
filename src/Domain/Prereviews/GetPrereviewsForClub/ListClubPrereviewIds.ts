@@ -56,10 +56,13 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
           : HashMap.set(state.preprintReviewClubs, event.id, event.club),
       preprintReviewsPublished: HashMap.set(state.preprintReviewsPublished, event.id, toInstant(event.published)),
     }),
-    PreprintReviewWasAddedToAClub: event => ({
-      ...state,
-      preprintReviewClubs: HashMap.set(state.preprintReviewClubs, event.preprintReviewId, event.clubId),
-    }),
+    PreprintReviewWasAddedToAClub: ({ preprintReviewId, clubId }) => {
+      if (typeof preprintReviewId !== 'number') {
+        return state
+      }
+
+      return { ...state, preprintReviewClubs: HashMap.set(state.preprintReviewClubs, preprintReviewId, clubId) }
+    },
     PreprintReviewWasWithdrawn: event => ({
       ...state,
       preprintReviewClubs: HashMap.remove(state.preprintReviewClubs, event.preprintReviewId),

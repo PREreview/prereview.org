@@ -51,6 +51,7 @@ const createUuidFilter = (id: Uuid) =>
         'PreprintReviewWasCategorized',
         'PreprintReviewWasAssignedADoi',
         'PreprintReviewWasPublished',
+        'PreprintReviewWasAddedToAClub',
       ],
       predicates: { preprintReviewId: id },
     },
@@ -180,6 +181,7 @@ interface UuidState {
   readonly categorized: Option.Option<Events.PreprintReviewWasCategorized>
   readonly doi: Option.Option<Events.PreprintReviewWasAssignedADoi['doi']>
   readonly publicationDate: Option.Option<Events.PreprintReviewWasPublished['publicationDate']>
+  readonly clubId: Option.Option<Uuid>
   readonly authorChoices: ReadonlyArray<{ orcidId: OrcidId; persona: 'public' | 'pseudonym' }>
   readonly personas: Readonly<Record<OrcidId, 'public' | 'pseudonym'>>
 }
@@ -189,6 +191,7 @@ const initialUuidState: UuidState = {
   categorized: Option.none(),
   doi: Option.none(),
   publicationDate: Option.none(),
+  clubId: Option.none(),
   authorChoices: [],
   personas: {},
 }
@@ -202,7 +205,12 @@ const queryUuid = (
 
     const state = Array.reduce(filteredEvents, initialUuidState, (state, event): UuidState =>
       Match.valueTags(event, {
-        UnpublishedPreprintReviewImported: imported => ({ ...state, imported: Option.some(imported) }),
+        UnpublishedPreprintReviewImported: imported => ({
+          ...state,
+          imported: Option.some(imported),
+          clubId: Option.orElse(state.clubId, () => Option.fromUndefinedOr(imported.club)),
+        }),
+        PreprintReviewWasAddedToAClub: ({ clubId }) => ({ ...state, clubId: Option.some(clubId) }),
         PreprintReviewWasCategorized: categorized => ({ ...state, categorized: Option.some(categorized) }),
         PreprintReviewWasAssignedADoi: ({ doi }) => ({ ...state, doi: Option.some(doi) }),
         PreprintReviewWasPublished: ({ publicationDate }) => ({
@@ -246,7 +254,7 @@ const queryUuid = (
         named: Array.prepend(state.authorChoices, { orcidId: imported.authorId, persona: imported.persona }),
         anonymous: Array.length(imported.otherAuthors) - Array.length(state.authorChoices),
       },
-      ...(imported.club !== undefined ? { clubId: imported.club } : {}),
+      ...Option.match(state.clubId, { onNone: () => ({}), onSome: clubId => ({ clubId }) }),
       competingInterests: imported.competingInterests,
       doi,
       id: imported.preprintReviewId,

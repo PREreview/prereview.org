@@ -194,7 +194,7 @@ export class PreprintReviewWasAddedToAClub extends Schema.TaggedClass<PreprintRe
   'PreprintReviewWasAddedToAClub',
   {
     clubId: UuidSchema,
-    preprintReviewId: Schema.Int,
+    preprintReviewId: Schema.Union([UuidSchema, Schema.Int]),
   },
 ) {}
 
