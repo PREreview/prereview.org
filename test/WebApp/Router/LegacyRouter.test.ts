@@ -1,4 +1,4 @@
-import { Effect, HashSet, Layer, Redacted } from 'effect'
+import { Effect, Exit, HashSet, Layer, Redacted, Scope } from 'effect'
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from 'effect/http'
 import { EnabledLocales, Locale } from '../../../src/Context.ts'
 import { ReviewRequests } from '../../../src/Domain/ReviewRequests/index.ts'
@@ -14,12 +14,16 @@ import * as _ from '../../../src/WebApp/Router/LegacyRouter.ts'
 import { TemplatePage } from '../../../src/WebApp/TemplatePage.ts'
 import * as fc from '../../fc.ts'
 import { shouldNotBeCalled } from '../../should-not-be-called.ts'
-import { describe, expect, it } from '../../vitest.ts'
+import { afterAll, describe, expect, it } from '../../vitest.ts'
+
+const scope = Effect.runSync(Scope.make())
+
+afterAll(() => Effect.runPromise(Scope.close(scope, Exit.void)))
+
+const router = await Effect.runPromise(Scope.provide(HttpRouter.toHttpEffect(HttpRouter.addAll(_.LegacyRouter)), scope))
 
 const handleRequest = (request: HttpServerRequest.HttpServerRequest) =>
-  Effect.flatMap(HttpRouter.toHttpEffect(HttpRouter.addAll(_.LegacyRouter)), handler =>
-    Effect.provideService(handler, HttpServerRequest.HttpServerRequest, request),
-  )
+  Effect.provideService(router, HttpServerRequest.HttpServerRequest, request)
 
 describe('LegacyRouter', () => {
   it.effect.each<[string, string]>([

@@ -121,8 +121,8 @@ export const publishPrereview = (newPrereview: NewPrereview) =>
                 ),
               ),
               RTE.matchEW(
-                () => RT.of(undefined),
                 () => RT.fromReaderIO(L.error('Failed to invite author to a review')),
+                () => RT.of(undefined),
               ),
             ),
           ),
