@@ -1,4 +1,5 @@
 import { Context, Effect, pipe, Scope } from 'effect'
+import type { Uuid } from '../../../types/Uuid.ts'
 import type { Clubs } from '../../Clubs/index.ts'
 import { type EventStore, Queries, type StatefulQueries } from '../../Events/index.ts'
 import type { Preprints } from '../../Preprints/index.ts'
@@ -14,7 +15,7 @@ import {
 import { WasAReviewRequested } from './WasAReviewRequested.ts'
 
 export type GetPublishedPreprintReview = (
-  id: number,
+  id: Uuid | number,
 ) => Effect.Effect<PublishedPreprintReview, PrereviewIsNotFound | PrereviewIsUnavailable | PrereviewWasRemoved>
 
 export const GetPublishedPreprintReview: Effect.Effect<
@@ -27,7 +28,7 @@ export const GetPublishedPreprintReview: Effect.Effect<
   const query = yield* Queries.makeOnDemandQuery(Query)
   const wasAReviewRequested = yield* Queries.makeStatefulQuery(WasAReviewRequested)
 
-  return (id: number) =>
+  return (id: Uuid | number) =>
     pipe(
       query(id),
       Effect.andThen(Enrich(wasAReviewRequested)),

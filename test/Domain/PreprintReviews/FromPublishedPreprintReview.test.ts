@@ -11,6 +11,7 @@ import { Name } from '../../../src/types/Name.ts'
 import { NonEmptyString } from '../../../src/types/NonEmptyString.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
 import { Pseudonym } from '../../../src/types/Pseudonym.ts'
+import { Uuid } from '../../../src/types/Uuid.ts'
 import { expect, test } from '../../vitest.ts'
 
 const review = new PublishedPreprintReview({
@@ -45,34 +46,38 @@ test('converts a full review', () => {
   const actual = _.fromPublishedPreprintReview(review)
 
   expect(actual).toStrictEqual(
-    new Prereview({
-      addendum: review.addendum,
-      authors: {
-        named: [
-          { name: Name('Josiah Carberry'), orcid: OrcidId('0000-0002-1825-0097') },
-          { name: Pseudonym('Orange Panda') },
-        ],
-        anonymous: 1,
-      },
-      club: undefined,
-      doi: review.doi,
-      id: review.id,
-      language: review.language,
-      license: review.license,
-      live: review.live,
-      preprint: review.preprint,
-      published: Temporal.PlainDate.from('2026-11-10'),
-      requested: review.requested,
-      structured: false,
-      text: html`<p>Hello</p>`,
-      topics: review.topics,
-    }),
+    Option.some(
+      new Prereview({
+        addendum: review.addendum,
+        authors: {
+          named: [
+            { name: Name('Josiah Carberry'), orcid: OrcidId('0000-0002-1825-0097') },
+            { name: Pseudonym('Orange Panda') },
+          ],
+          anonymous: 1,
+        },
+        club: undefined,
+        doi: review.doi,
+        id: 12345,
+        language: review.language,
+        license: review.license,
+        live: review.live,
+        preprint: review.preprint,
+        published: Temporal.PlainDate.from('2026-11-10'),
+        requested: review.requested,
+        structured: false,
+        text: html`<p>Hello</p>`,
+        topics: review.topics,
+      }),
+    ),
   )
 })
 
 test('converts when a review was published to a date', () => {
-  const actual = _.fromPublishedPreprintReview(
-    new PublishedPreprintReview({ ...review, published: Temporal.Instant.from('2026-11-10T23:30:00-02:00') }),
+  const actual = Option.getOrThrow(
+    _.fromPublishedPreprintReview(
+      new PublishedPreprintReview({ ...review, published: Temporal.Instant.from('2026-11-10T23:30:00-02:00') }),
+    ),
   )
 
   expect(actual.published).toStrictEqual(Temporal.PlainDate.from('2026-11-11'))
@@ -97,7 +102,7 @@ const structuredReview = new PublishedPreprintReview({
 })
 
 test('converts a structured review', () => {
-  const actual = _.fromPublishedPreprintReview(structuredReview)
+  const actual = Option.getOrThrow(_.fromPublishedPreprintReview(structuredReview))
 
   expect(actual.structured).toBe(true)
   expect(actual.text.toString()).toContain(translate('en-US', 'write-review', 'doesIntroductionExplain')())
@@ -106,26 +111,30 @@ test('converts a structured review', () => {
 })
 
 test("uses the review's language for a structured review's labels", () => {
-  const actual = _.fromPublishedPreprintReview(new PublishedPreprintReview({ ...structuredReview, language: 'pt' }))
+  const actual = Option.getOrThrow(
+    _.fromPublishedPreprintReview(new PublishedPreprintReview({ ...structuredReview, language: 'pt' })),
+  )
 
   expect(actual.text.toString()).toContain(translate('pt-BR', 'write-review', 'doesIntroductionExplain')())
 })
 
 test("falls back to the default locale when a structured review's language isn't known", () => {
-  const actual = _.fromPublishedPreprintReview(
-    new PublishedPreprintReview({ ...structuredReview, language: undefined }),
+  const actual = Option.getOrThrow(
+    _.fromPublishedPreprintReview(new PublishedPreprintReview({ ...structuredReview, language: undefined })),
   )
 
   expect(actual.text.toString()).toContain(translate('en-US', 'write-review', 'doesIntroductionExplain')())
 })
 
 test('adds competing interests and use of AI', () => {
-  const actual = _.fromPublishedPreprintReview(
-    new PublishedPreprintReview({
-      ...review,
-      competingInterests: { _tag: 'Yes', comment: NonEmptyString('A competing interest') },
-      useOfAi: { _tag: 'Yes', comment: Option.some(NonEmptyString('A use of AI')) },
-    }),
+  const actual = Option.getOrThrow(
+    _.fromPublishedPreprintReview(
+      new PublishedPreprintReview({
+        ...review,
+        competingInterests: { _tag: 'Yes', comment: NonEmptyString('A competing interest') },
+        useOfAi: { _tag: 'Yes', comment: Option.some(NonEmptyString('A use of AI')) },
+      }),
+    ),
   )
 
   expect(actual.text.toString()).toContain(translate('en-US', 'write-review', 'competingInterests')())
@@ -136,8 +145,10 @@ test('adds competing interests and use of AI', () => {
 })
 
 test('says when there are no competing interests or use of AI for several authors', () => {
-  const actual = _.fromPublishedPreprintReview(
-    new PublishedPreprintReview({ ...review, competingInterests: { _tag: 'No' }, useOfAi: { _tag: 'No' } }),
+  const actual = Option.getOrThrow(
+    _.fromPublishedPreprintReview(
+      new PublishedPreprintReview({ ...review, competingInterests: { _tag: 'No' }, useOfAi: { _tag: 'No' } }),
+    ),
   )
 
   expect(actual.text.toString()).toContain(translate('en-US', 'write-review', 'competingInterestsAuthorsNo')())
@@ -145,33 +156,53 @@ test('says when there are no competing interests or use of AI for several author
 })
 
 test('says when there are no competing interests or use of AI for a single author', () => {
-  const actual = _.fromPublishedPreprintReview(
-    new PublishedPreprintReview({
-      ...review,
-      authors: { named: [review.authors.named[0]], anonymous: 0 },
-      competingInterests: { _tag: 'No' },
-      useOfAi: { _tag: 'No' },
-    }),
+  const actual = Option.getOrThrow(
+    _.fromPublishedPreprintReview(
+      new PublishedPreprintReview({
+        ...review,
+        authors: { named: [review.authors.named[0]], anonymous: 0 },
+        competingInterests: { _tag: 'No' },
+        useOfAi: { _tag: 'No' },
+      }),
+    ),
   )
 
   expect(actual.text.toString()).toContain(translate('en-US', 'write-review', 'competingInterestsNo')())
   expect(actual.text.toString()).toContain(translate('en-US', 'write-review', 'noAiIdeasStatement')())
 })
 
+test("doesn't convert a review with a UUID", () => {
+  const actual = _.fromPublishedPreprintReview(
+    new PublishedPreprintReview({ ...review, id: Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5') }),
+  )
+
+  expect(actual).toStrictEqual(Option.none())
+})
+
 test('converts a review for a list of reviews of a preprint', () => {
   const actual = _.toPreprintPrereview(review)
 
-  expect(actual).toStrictEqual({
-    authors: {
-      named: [
-        { name: Name('Josiah Carberry'), orcid: OrcidId('0000-0002-1825-0097') },
-        { name: Pseudonym('Orange Panda') },
-      ],
-      anonymous: 1,
-    },
-    club: undefined,
-    id: review.id,
-    language: review.language,
-    text: html`<p>Hello</p>`,
-  })
+  expect(actual).toStrictEqual(
+    Option.some({
+      authors: {
+        named: [
+          { name: Name('Josiah Carberry'), orcid: OrcidId('0000-0002-1825-0097') },
+          { name: Pseudonym('Orange Panda') },
+        ],
+        anonymous: 1,
+      },
+      club: undefined,
+      id: review.id,
+      language: review.language,
+      text: html`<p>Hello</p>`,
+    }),
+  )
+})
+
+test("doesn't convert a review with a UUID for a list of reviews of a preprint", () => {
+  const actual = _.toPreprintPrereview(
+    new PublishedPreprintReview({ ...review, id: Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5') }),
+  )
+
+  expect(actual).toStrictEqual(Option.none())
 })

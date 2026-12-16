@@ -1,6 +1,6 @@
 import { Array, Filter, Match, Option, Result, Schema, Struct } from 'effect'
 import type { OrcidId } from '../../../types/OrcidId.ts'
-import type { Uuid } from '../../../types/Uuid.ts'
+import { type Uuid, UuidSchema } from '../../../types/Uuid.ts'
 import * as Events from '../../Events/index.ts'
 import { Queries } from '../../Events/index.ts'
 import type { IndeterminatePreprintId } from '../../Preprints/index.ts'
@@ -13,7 +13,7 @@ import {
 
 export type Input = typeof Input.Type
 
-const Input = Schema.Number
+const Input = Schema.Union([UuidSchema, Schema.Number])
 
 export type PublishedPreprintReviewDetails = Omit<
   PublishedPreprintReview,
@@ -29,7 +29,9 @@ export type PublishedPreprintReviewDetails = Omit<
 
 export type Error = PrereviewIsNotFound | PrereviewIsUnavailable | PrereviewWasRemoved
 
-const createFilter = (id: Input) =>
+const createFilter = (id: Input) => (typeof id === 'number' ? createImportedFilter(id) : createUuidFilter(id))
+
+const createImportedFilter = (id: number) =>
   Events.EventFilter([
     { types: ['PreprintReviewImported'], predicates: { id } },
     { types: ['AuthorChoicesForAReviewImported'], predicates: { reviewId: id } },
@@ -39,6 +41,20 @@ const createFilter = (id: Input) =>
       types: ['PreprintReviewWasAddedToAClub', 'PreprintReviewWasWithdrawn', 'PreprintReviewWithdrawalImported'],
       predicates: { preprintReviewId: id },
     },
+  ])
+
+const createUuidFilter = (id: Uuid) =>
+  Events.EventFilter([
+    {
+      types: [
+        'UnpublishedPreprintReviewImported',
+        'PreprintReviewWasCategorized',
+        'PreprintReviewWasAssignedADoi',
+        'PreprintReviewWasPublished',
+      ],
+      predicates: { preprintReviewId: id },
+    },
+    { types: ['PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed'], predicates: { reviewId: id } },
   ])
 
 interface State {
@@ -56,8 +72,14 @@ const query = (
   events: ReadonlyArray<Events.Event>,
   input: Input,
 ): Result.Result<PublishedPreprintReviewDetails, Error> =>
+  typeof input === 'number' ? queryImported(events, input) : queryUuid(events, input)
+
+const queryImported = (
+  events: ReadonlyArray<Events.Event>,
+  input: number,
+): Result.Result<PublishedPreprintReviewDetails, Error> =>
   Result.gen(function* () {
-    const filteredEvents = Array.filter(events, Events.matches(createFilter(input)))
+    const filteredEvents = Array.filter(events, Events.matches(createImportedFilter(input)))
 
     if (
       Array.some(
@@ -149,6 +171,92 @@ const query = (
       published: imported.published,
       content,
       topics: imported.topics,
+      useOfAi: imported.useOfAi,
+    }
+  })
+
+interface UuidState {
+  readonly imported: Option.Option<Events.UnpublishedPreprintReviewImported>
+  readonly categorized: Option.Option<Events.PreprintReviewWasCategorized>
+  readonly doi: Option.Option<Events.PreprintReviewWasAssignedADoi['doi']>
+  readonly publicationDate: Option.Option<Events.PreprintReviewWasPublished['publicationDate']>
+  readonly authorChoices: ReadonlyArray<{ orcidId: OrcidId; persona: 'public' | 'pseudonym' }>
+  readonly personas: Readonly<Record<OrcidId, 'public' | 'pseudonym'>>
+}
+
+const initialUuidState: UuidState = {
+  imported: Option.none(),
+  categorized: Option.none(),
+  doi: Option.none(),
+  publicationDate: Option.none(),
+  authorChoices: [],
+  personas: {},
+}
+
+const queryUuid = (
+  events: ReadonlyArray<Events.Event>,
+  input: Uuid,
+): Result.Result<PublishedPreprintReviewDetails, Error> =>
+  Result.gen(function* () {
+    const filteredEvents = Array.filter(events, Events.matches(createUuidFilter(input)))
+
+    const state = Array.reduce(filteredEvents, initialUuidState, (state, event): UuidState =>
+      Match.valueTags(event, {
+        UnpublishedPreprintReviewImported: imported => ({ ...state, imported: Option.some(imported) }),
+        PreprintReviewWasCategorized: categorized => ({ ...state, categorized: Option.some(categorized) }),
+        PreprintReviewWasAssignedADoi: ({ doi }) => ({ ...state, doi: Option.some(doi) }),
+        PreprintReviewWasPublished: ({ publicationDate }) => ({
+          ...state,
+          publicationDate: Option.some(publicationDate),
+        }),
+        PersonaForAReviewChosen: ({ orcidId, persona }) => ({
+          ...state,
+          personas: { ...state.personas, [orcidId]: persona },
+        }),
+        AuthorChoicesForAReviewConfirmed: ({ orcidId }) => {
+          const persona = state.personas[orcidId]
+
+          if (persona === undefined) {
+            return state
+          }
+
+          return { ...state, authorChoices: Array.append(state.authorChoices, { orcidId, persona }) }
+        },
+      }),
+    )
+
+    const publicationDate = yield* Result.fromOption(state.publicationDate, () => new PrereviewIsNotFound())
+    const imported = yield* Result.fromOption(
+      state.imported,
+      () => new PrereviewIsUnavailable({ cause: 'not imported' }),
+    )
+    const categorized = yield* Result.fromOption(
+      state.categorized,
+      () => new PrereviewIsUnavailable({ cause: 'not categorized' }),
+    )
+    const doi = yield* Result.fromOption(state.doi, () => new PrereviewIsUnavailable({ cause: 'no DOI' }))
+
+    const content = Match.valueTags(imported.content, {
+      Full: ({ text }) => ({ _tag: 'Full' as const, text }),
+      Structured: content => ({ _tag: 'Structured' as const, questions: Struct.omit(content, ['_tag']) }),
+    })
+
+    return {
+      authors: {
+        named: Array.prepend(state.authorChoices, { orcidId: imported.authorId, persona: imported.persona }),
+        anonymous: Array.length(imported.otherAuthors) - Array.length(state.authorChoices),
+      },
+      ...(imported.club !== undefined ? { clubId: imported.club } : {}),
+      competingInterests: imported.competingInterests,
+      doi,
+      id: imported.preprintReviewId,
+      language: categorized.language,
+      license: imported.license,
+      live: true,
+      preprintId: imported.preprintId,
+      published: publicationDate,
+      content,
+      topics: categorized.topics,
       useOfAi: imported.useOfAi,
     }
   })

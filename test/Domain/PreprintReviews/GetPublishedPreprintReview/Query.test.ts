@@ -195,6 +195,133 @@ const otherReviewWithdrawalImported = new Events.PreprintReviewWithdrawalImporte
   preprintReviewId: 67890,
 })
 
+const uuidInput = Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5') satisfies _.Input
+
+const otherUuid = Uuid('1d8a3b0c-70a5-4c73-a8b3-e4e2bd4c6a59')
+
+const uuidPrereview = {
+  authors: {
+    named: [{ persona: 'public', orcidId: OrcidId('0000-0002-1825-0097') }],
+    anonymous: 1,
+  },
+  doi: Doi('10.5281/zenodo.67890'),
+  id: uuidInput,
+  language: 'en',
+  license: 'CC-BY-4.0',
+  live: true,
+  preprintId: new BiorxivOrMedrxivPreprintId({ value: Doi('10.1101/abcde') }),
+  published: Temporal.Instant.from('2026-12-16T14:25:00Z'),
+  content: { _tag: 'Full', text: html`<p>Hello</p>` },
+  competingInterests: { _tag: 'No' },
+  topics: ['11251', '12030'],
+  useOfAi: { _tag: 'No' },
+} satisfies _.PublishedPreprintReviewDetails
+
+const unpublishedReviewImported = new Events.UnpublishedPreprintReviewImported({
+  preprintReviewId: uuidInput,
+  authorId: uuidPrereview.authors.named[0].orcidId,
+  persona: uuidPrereview.authors.named[0].persona,
+  otherAuthors: [
+    {
+      invitationId,
+      contactDetails: Option.some({
+        name: Name('Josiah Carberry'),
+        emailAddress: EmailAddress('jcarberry@example.com'),
+      }),
+    },
+  ],
+  preprintId: uuidPrereview.preprintId,
+  license: uuidPrereview.license,
+  useOfAi: uuidPrereview.useOfAi,
+  competingInterests: uuidPrereview.competingInterests,
+  content: uuidPrereview.content,
+})
+
+const unpublishedReviewWithPseudonymImported = new Events.UnpublishedPreprintReviewImported({
+  ...unpublishedReviewImported,
+  persona: 'pseudonym',
+})
+
+const unpublishedReviewWithDeclarationsImported = new Events.UnpublishedPreprintReviewImported({
+  ...unpublishedReviewImported,
+  competingInterests: { _tag: 'Yes', comment: NonEmptyString('A competing interest') },
+  useOfAi: { _tag: 'Yes', comment: Option.some(NonEmptyString('A use of AI')) },
+})
+
+const unpublishedStructuredReviewImported = new Events.UnpublishedPreprintReviewImported({
+  ...unpublishedReviewImported,
+  content: { _tag: 'Structured', ...structuredQuestions },
+})
+
+const unpublishedReviewInAClubImported = new Events.UnpublishedPreprintReviewImported({
+  ...unpublishedReviewImported,
+  club: clubId,
+})
+
+const categorized = new Events.PreprintReviewWasCategorized({
+  preprintReviewId: uuidInput,
+  language: uuidPrereview.language,
+  topics: uuidPrereview.topics,
+})
+
+const publicationRequested = new Events.PublicationOfPreprintReviewWasRequested({
+  preprintReviewId: uuidInput,
+  requestedAt: Temporal.Instant.from('2026-12-16T14:20:00Z'),
+})
+
+const zenodoRecordCreated = new Events.ZenodoRecordForPreprintReviewWasCreated({
+  preprintReviewId: uuidInput,
+  recordId: 67890,
+})
+
+const assignedADoi = new Events.PreprintReviewWasAssignedADoi({ preprintReviewId: uuidInput, doi: uuidPrereview.doi })
+
+const zenodoRecordPublished = new Events.ZenodoRecordForPreprintReviewWasPublished({ preprintReviewId: uuidInput })
+
+const published = new Events.PreprintReviewWasPublished({
+  preprintReviewId: uuidInput,
+  publicationDate: uuidPrereview.published,
+})
+
+const doiActivated = new Events.PreprintReviewDoiWasActivated({ preprintReviewId: uuidInput })
+
+const uuidReviewPublished = [
+  unpublishedReviewImported,
+  categorized,
+  publicationRequested,
+  zenodoRecordCreated,
+  assignedADoi,
+  zenodoRecordPublished,
+  published,
+  doiActivated,
+]
+
+const otherReviewPublished = [
+  new Events.UnpublishedPreprintReviewImported({ ...unpublishedReviewImported, preprintReviewId: otherUuid }),
+  new Events.PreprintReviewWasCategorized({ ...categorized, preprintReviewId: otherUuid }),
+  new Events.PreprintReviewWasAssignedADoi({ ...assignedADoi, preprintReviewId: otherUuid }),
+  new Events.PreprintReviewWasPublished({ ...published, preprintReviewId: otherUuid }),
+]
+
+const uuidPersonaChosen = new Events.PersonaForAReviewChosen({ ...personaChosen, reviewId: uuidInput })
+
+const uuidPseudonymPersonaChosen = new Events.PersonaForAReviewChosen({
+  ...pseudonymPersonaChosen,
+  reviewId: uuidInput,
+})
+
+const uuidAuthorChoicesConfirmed = new Events.AuthorChoicesForAReviewConfirmed({
+  ...authorChoicesConfirmed,
+  reviewId: uuidInput,
+})
+
+const otherUuidReviewPersonaChosen = new Events.PersonaForAReviewChosen({ ...personaChosen, reviewId: otherUuid })
+
+const otherUuidReviewAuthorChoicesConfirmed = new Events.AuthorChoicesForAReviewConfirmed({
+  ...authorChoicesConfirmed,
+  reviewId: otherUuid,
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.PublishedPreprintReviewDetails, _.Error>]>([
   ['no events', input, [], Result.fail(new PrereviewIsNotFound())],
   ['review imported', input, [reviewImported], Result.succeed(prereview)],
@@ -333,6 +460,112 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
     input,
     [reviewWithUnknownAuthorImported],
     Result.fail(new PrereviewIsUnavailable({ cause: 'no named authors' })),
+  ],
+  ['UUID: no events', uuidInput, [], Result.fail(new PrereviewIsNotFound())],
+  ['UUID: review published', uuidInput, uuidReviewPublished, Result.succeed(uuidPrereview)],
+  [
+    'UUID: review published in another order',
+    uuidInput,
+    [published, assignedADoi, categorized, unpublishedReviewImported],
+    Result.succeed(uuidPrereview),
+  ],
+  [
+    'UUID: review imported but not published',
+    uuidInput,
+    [unpublishedReviewImported, categorized, publicationRequested, zenodoRecordCreated, assignedADoi],
+    Result.fail(new PrereviewIsNotFound()),
+  ],
+  [
+    'UUID: review published without being imported',
+    uuidInput,
+    [categorized, assignedADoi, published],
+    Result.fail(new PrereviewIsUnavailable({ cause: 'not imported' })),
+  ],
+  [
+    'UUID: review published without being categorized',
+    uuidInput,
+    [unpublishedReviewImported, assignedADoi, published],
+    Result.fail(new PrereviewIsUnavailable({ cause: 'not categorized' })),
+  ],
+  [
+    'UUID: review published without a DOI',
+    uuidInput,
+    [unpublishedReviewImported, categorized, published],
+    Result.fail(new PrereviewIsUnavailable({ cause: 'no DOI' })),
+  ],
+  [
+    'UUID: review published with a pseudonym persona',
+    uuidInput,
+    [unpublishedReviewWithPseudonymImported, categorized, assignedADoi, published],
+    Result.succeed({
+      ...uuidPrereview,
+      authors: { named: [{ persona: 'pseudonym', orcidId: OrcidId('0000-0002-1825-0097') }], anonymous: 1 },
+    }),
+  ],
+  [
+    'UUID: review published with competing interests and use of AI',
+    uuidInput,
+    [unpublishedReviewWithDeclarationsImported, categorized, assignedADoi, published],
+    Result.succeed({
+      ...uuidPrereview,
+      competingInterests: unpublishedReviewWithDeclarationsImported.competingInterests,
+      useOfAi: unpublishedReviewWithDeclarationsImported.useOfAi,
+    }),
+  ],
+  [
+    'UUID: structured review published',
+    uuidInput,
+    [unpublishedStructuredReviewImported, categorized, assignedADoi, published],
+    Result.succeed({ ...uuidPrereview, content: { _tag: 'Structured', questions: structuredQuestions } }),
+  ],
+  [
+    'UUID: review published in a club',
+    uuidInput,
+    [unpublishedReviewInAClubImported, categorized, assignedADoi, published],
+    Result.succeed({ ...uuidPrereview, clubId }),
+  ],
+  [
+    'UUID: author choices confirmed',
+    uuidInput,
+    [...uuidReviewPublished, uuidPersonaChosen, uuidAuthorChoicesConfirmed],
+    Result.succeed({ ...uuidPrereview, authors: updatedAuthors }),
+  ],
+  [
+    'UUID: author choices confirmed with a pseudonym persona',
+    uuidInput,
+    [...uuidReviewPublished, uuidPseudonymPersonaChosen, uuidAuthorChoicesConfirmed],
+    Result.succeed({
+      ...uuidPrereview,
+      authors: {
+        named: [...uuidPrereview.authors.named, { orcidId: invitedOrcidId, persona: 'pseudonym' }],
+        anonymous: 0,
+      },
+    }),
+  ],
+  [
+    'UUID: author choices confirmed before publication',
+    uuidInput,
+    [unpublishedReviewImported, uuidPersonaChosen, uuidAuthorChoicesConfirmed, categorized, assignedADoi, published],
+    Result.succeed({ ...uuidPrereview, authors: updatedAuthors }),
+  ],
+  [
+    'UUID: persona chosen but not confirmed',
+    uuidInput,
+    [...uuidReviewPublished, uuidPersonaChosen],
+    Result.succeed(uuidPrereview),
+  ],
+  [
+    'UUID: author choices confirmed for another review',
+    uuidInput,
+    [...uuidReviewPublished, otherUuidReviewPersonaChosen, otherUuidReviewAuthorChoicesConfirmed],
+    Result.succeed(uuidPrereview),
+  ],
+  ['UUID: another review published', uuidInput, otherReviewPublished, Result.fail(new PrereviewIsNotFound())],
+  [
+    'UUID: another review published alongside',
+    uuidInput,
+    [...otherReviewPublished, ...uuidReviewPublished],
+    Result.succeed(uuidPrereview),
   ],
 ])('%s', (_name, input, events, expected) => {
   const { query } = _.Query

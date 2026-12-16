@@ -3,6 +3,7 @@ import type { LanguageCode } from 'iso-639-1'
 import type { Html } from '../../../html.ts'
 import type { Doi } from '../../../types/Doi.ts'
 import type { TopicId } from '../../../types/Topic.ts'
+import type { Uuid } from '../../../types/Uuid.ts'
 import type { ClubName } from '../../Clubs/index.ts'
 import type * as Events from '../../Events/index.ts'
 import type { IndeterminatePreprintId, PreprintId } from '../../Preprints/index.ts'
@@ -20,7 +21,7 @@ export class PublishedPreprintReview extends Data.TaggedClass('PublishedPreprint
     | { readonly _tag: 'Full'; readonly text: Html }
     | { readonly _tag: 'Structured'; readonly questions: typeof Events.StructuredPrereviewSchema.Type }
   doi: Doi
-  id: number
+  id: Uuid | number
   language?: LanguageCode
   license: 'CC0-1.0' | 'CC-BY-4.0'
   published: Temporal.Instant | Temporal.PlainDate

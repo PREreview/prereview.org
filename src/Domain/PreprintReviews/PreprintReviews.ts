@@ -22,7 +22,7 @@ import * as GetNextExpectedCommand from './GetNextExpectedCommand.ts'
 import { GetPreprintReviewIdForADoi } from './GetPreprintReviewIdForADoi/index.ts'
 import {
   GetPublishedPreprintReview,
-  type PrereviewIsNotFound,
+  PrereviewIsNotFound,
   type PrereviewIsUnavailable,
   type PrereviewWasRemoved,
 } from './GetPublishedPreprintReview/index.ts'
@@ -158,11 +158,14 @@ export const layer = Layer.effect(
 
     const getPublishedPreprintReview = yield* GetPublishedPreprintReview
 
-    const getPreprintReview = flow(getPublishedPreprintReview, Effect.map(fromPublishedPreprintReview))
+    const getPreprintReview = flow(
+      getPublishedPreprintReview,
+      Effect.flatMap(review => Effect.fromOption(fromPublishedPreprintReview(review), () => new PrereviewIsNotFound())),
+    )
 
     const getForPreprint = flow(
       yield* GetPublishedPreprintReviewsForAPreprint(getPublishedPreprintReview),
-      Effect.map(Array.map(toPreprintPrereview)),
+      Effect.map(flow(Array.map(toPreprintPrereview), Array.getSomes)),
     )
 
     const getAllPublishedPreprintReviewsForReviewsData = yield* GetAllPublishedPreprintReviewsForReviewsData
