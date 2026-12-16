@@ -1,10 +1,10 @@
-import type { OrcidId, Temporal } from '../../types/index.ts'
+import type { OrcidId, Temporal, Uuid } from '../../types/index.ts'
 import * as Events from '../Events/index.ts'
 import { Commands } from '../Events/index.ts'
 
 export interface Input {
   readonly orcidId: OrcidId.OrcidId
-  readonly prereviewId: number
+  readonly prereviewId: Uuid.Uuid | number
   readonly sentAt: Temporal.Instant
 }
 

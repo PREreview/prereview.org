@@ -226,6 +226,6 @@ export class EmailToNotifyPrereviewerOfAPrereviewWasSent extends Schema.TaggedCl
   {
     sentAt: Temporal.InstantSchema,
     orcidId: OrcidId.OrcidIdSchema,
-    prereviewId: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+    prereviewId: Schema.Union([UuidSchema, Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))]),
   },
 ) {}

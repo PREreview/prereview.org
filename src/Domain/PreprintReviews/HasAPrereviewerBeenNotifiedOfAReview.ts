@@ -1,11 +1,11 @@
 import { Array, Result, flow } from 'effect'
-import type { OrcidId } from '../../types/index.ts'
+import type { OrcidId, Uuid } from '../../types/index.ts'
 import * as Events from '../Events/index.ts'
 import { Queries } from '../Events/index.ts'
 
 export interface Input {
   readonly orcidId: OrcidId.OrcidId
-  readonly prereviewId: number
+  readonly prereviewId: Uuid.Uuid | number
 }
 
 export type Result = boolean
