@@ -23,6 +23,8 @@ export const TopicIdFromOpenAlexUrlSchema = Schema.URL.pipe(
   }),
 )
 
+export const getTopicName = (id: TopicId): string => topics[id].name
+
 export const getTopicDomain = (id: TopicId) => topics[id].domain as DomainId
 
 export const getTopicField = (id: TopicId) => topics[id].field as FieldId

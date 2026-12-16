@@ -20,6 +20,8 @@ export const DomainIdFromOpenAlexUrlSchema = Schema.URLFromString.pipe(
   }),
 )
 
+export const getDomainName = (id: DomainId): string => domains[id].name
+
 export function isDomainId(value: string): value is DomainId {
   return (domainIds as ReadonlyArray<string>).includes(value)
 }

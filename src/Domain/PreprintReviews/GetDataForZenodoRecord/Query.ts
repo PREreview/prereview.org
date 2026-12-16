@@ -10,7 +10,7 @@ import type { PublishedPreprintReview } from '../GetPublishedPreprintReview/inde
 
 export type Input = Uuid
 
-export interface DataForZenodoRecord {
+export interface DataForZenodoRecordDetails {
   readonly author: { readonly orcidId: OrcidId; readonly persona: 'public' | 'pseudonym' }
   readonly anonymousAuthors: number
   readonly clubId: Option.Option<Uuid>
@@ -39,7 +39,7 @@ export type Error =
   | PreprintReviewHasNotBeenCategorized
   | PreprintReviewHasBeenPublished
 
-export type Result = Result.Result<DataForZenodoRecord, Error>
+export type Result = Result.Result<DataForZenodoRecordDetails, Error>
 
 const createFilter = (preprintReviewId: Input) =>
   Events.EventFilter({
@@ -128,7 +128,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
   })
 
 export const Query = Queries.OnDemandQuery({
-  name: 'PreprintReviews.getDataForZenodoRecord.Query',
+  name: 'PreprintReviews.getDataForZenodoRecordDetails.Query',
   inputSchema: UuidSchema,
   createFilter,
   query,

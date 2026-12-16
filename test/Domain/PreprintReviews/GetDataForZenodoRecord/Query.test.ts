@@ -35,7 +35,7 @@ const structuredQuestions = {
   languageEditing: { answer: 'no', comment: Option.none() },
   wouldRecommend: { answer: 'yes', comment: Option.none() },
   readyForAttention: { answer: 'yes-as-is', comment: Option.none() },
-} satisfies Extract<_.DataForZenodoRecord['content'], { _tag: 'Structured' }>['questions']
+} satisfies Extract<_.DataForZenodoRecordDetails['content'], { _tag: 'Structured' }>['questions']
 
 const invited = (invitationId: Uuid.Uuid, preprintReviewId = input) =>
   new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
@@ -71,7 +71,7 @@ const expected = {
   useOfAi: imported.useOfAi,
   license: imported.license,
   preprintId: imported.preprintId,
-} satisfies _.DataForZenodoRecord
+} satisfies _.DataForZenodoRecordDetails
 
 test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', [], Result.fail(new _.UnknownPreprintReview())],
