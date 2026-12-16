@@ -63,10 +63,13 @@ const authorChoicesForAReviewImported = (reviewId: number, orcidId: OrcidId.Orci
     confirmedAt: Temporal.Instant.from('2026-11-10T09:00:00Z'),
   })
 
-const personaForAPreprintReviewChosen = (reviewId: number, orcidId: OrcidId.OrcidId, persona: 'public' | 'pseudonym') =>
-  new Events.PersonaForAReviewChosen({ reviewId, orcidId, persona })
+const personaForAPreprintReviewChosen = (
+  reviewId: Uuid.Uuid | number,
+  orcidId: OrcidId.OrcidId,
+  persona: 'public' | 'pseudonym',
+) => new Events.PersonaForAReviewChosen({ reviewId, orcidId, persona })
 
-const authorChoicesForAPreprintReviewConfirmed = (reviewId: number, orcidId: OrcidId.OrcidId) =>
+const authorChoicesForAPreprintReviewConfirmed = (reviewId: Uuid.Uuid | number, orcidId: OrcidId.OrcidId) =>
   new Events.AuthorChoicesForAReviewConfirmed({
     reviewId,
     orcidId,
@@ -88,6 +91,26 @@ const assignedAuthorInviteImported = (
       persona,
     },
   })
+
+const preprintReviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+
+const unpublishedPreprintReviewImported = (authorId: OrcidId.OrcidId, persona: 'public' | 'pseudonym') =>
+  new Events.UnpublishedPreprintReviewImported({
+    preprintReviewId,
+    authorId,
+    persona,
+    otherAuthors: [],
+    preprintId: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/12345') }),
+    license: 'CC-BY-4.0',
+    useOfAi: { _tag: 'No' },
+    competingInterests: { _tag: 'No' },
+    content: { _tag: 'Full', text: html`<p>Hello</p>` },
+  })
+
+const preprintReviewWasPublished = new Events.PreprintReviewWasPublished({
+  preprintReviewId,
+  publicationDate: Temporal.Instant.from('2026-11-05T09:00:00Z'),
+})
 
 const datasetReviewId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
 const datasetId = new Datasets.DryadDatasetId({ value: Doi.Doi('10.5061/dryad.wstqjq2n3') })
@@ -244,6 +267,45 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, _.Result]>([
     [...reviews, personaForAPreprintReviewChosen(3, orcidId, 'pseudonym')],
     { orcidId, persona: 'pseudonym' },
     [_.ProfilePrereviewId.PreprintReview({ id: 2 })],
+  ],
+  [
+    'a review with a UUID they wrote with the persona, mixed with others by publication time',
+    [...reviews, unpublishedPreprintReviewImported(orcidId, 'pseudonym'), preprintReviewWasPublished],
+    { orcidId, persona: 'pseudonym' },
+    [_.ProfilePrereviewId.PreprintReview({ id: preprintReviewId }), _.ProfilePrereviewId.PreprintReview({ id: 2 })],
+  ],
+  [
+    'a review with a UUID they wrote with another persona',
+    [unpublishedPreprintReviewImported(orcidId, 'pseudonym'), preprintReviewWasPublished],
+    { orcidId, persona: 'public' },
+    [],
+  ],
+  [
+    'a review with a UUID they wrote that is not published',
+    [unpublishedPreprintReviewImported(orcidId, 'public')],
+    { orcidId, persona: 'public' },
+    [],
+  ],
+  [
+    'a review with a UUID they confirmed their choices on',
+    [
+      unpublishedPreprintReviewImported(otherOrcidId, 'public'),
+      personaForAPreprintReviewChosen(preprintReviewId, orcidId, 'pseudonym'),
+      authorChoicesForAPreprintReviewConfirmed(preprintReviewId, orcidId),
+      preprintReviewWasPublished,
+    ],
+    { orcidId, persona: 'pseudonym' },
+    [_.ProfilePrereviewId.PreprintReview({ id: preprintReviewId })],
+  ],
+  [
+    'without a withdrawn review with a UUID',
+    [
+      unpublishedPreprintReviewImported(orcidId, 'public'),
+      preprintReviewWasPublished,
+      preprintReviewWasWithdrawn(preprintReviewId),
+    ],
+    { orcidId, persona: 'public' },
+    [],
   ],
   ['someone with no reviews', reviews, { orcidId: OrcidId.OrcidId('0000-0003-4921-6155'), persona: 'public' }, []],
   [
