@@ -163,6 +163,15 @@ export class PreprintReviewWasCategorized extends Schema.TaggedClass<PreprintRev
   },
 ) {}
 
+export class FailedToCategorizeAPreprintReview extends Schema.TaggedClass<FailedToCategorizeAPreprintReview>()(
+  'FailedToCategorizeAPreprintReview',
+  {
+    failedAt: Temporal.InstantSchema,
+    preprintReviewId: UuidSchema,
+    failureMessage: Schema.String,
+  },
+) {}
+
 export class PublicationOfPreprintReviewWasRequested extends Schema.TaggedClass<PublicationOfPreprintReviewWasRequested>()(
   'PublicationOfPreprintReviewWasRequested',
   { preprintReviewId: UuidSchema, requestedAt: Temporal.InstantSchema },
