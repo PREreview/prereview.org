@@ -2,7 +2,7 @@ import { Schema } from 'effect'
 import { SensitiveData } from '../../EventSourcing/index.ts'
 import { HtmlSchema } from '../../html.ts'
 import { DoiSchema } from '../../types/Doi.ts'
-import { NonEmptyString, OrcidId, Temporal, Uuid } from '../../types/index.ts'
+import { EmailAddress, NonEmptyString, OrcidId, Temporal, Uuid } from '../../types/index.ts'
 import { Iso6391Schema } from '../../types/iso639.ts'
 import { NameSchema } from '../../types/Name.ts'
 import { InstantSchema, PlainDateSchema } from '../../types/Temporal.ts'
@@ -118,6 +118,77 @@ export class PreprintReviewImported extends Schema.TaggedClass<PreprintReviewImp
   }),
   topics: Schema.Array(TopicIdSchema),
 }) {}
+
+export class UnpublishedPreprintReviewImported extends Schema.TaggedClass<UnpublishedPreprintReviewImported>()(
+  'UnpublishedPreprintReviewImported',
+  {
+    preprintReviewId: UuidSchema,
+    authorId: OrcidId.OrcidIdSchema,
+    persona: Schema.Literals(['public', 'pseudonym']),
+    otherAuthors: Schema.Array(
+      Schema.Struct({
+        invitationId: UuidSchema,
+        contactDetails: SensitiveData.SensitiveData(
+          Schema.Struct({ name: NameSchema, emailAddress: EmailAddress.EmailAddressSchema }),
+        ),
+      }),
+    ),
+    club: Schema.optional(UuidSchema),
+    preprintId: IndeterminatePreprintId,
+    license: Schema.Literals(['CC0-1.0', 'CC-BY-4.0']),
+    useOfAi: Schema.TaggedUnion({
+      Yes: { comment: Schema.OptionFromNullOr(NonEmptyString.NonEmptyStringSchema) },
+      No: {},
+    }),
+    competingInterests: Schema.TaggedUnion({
+      Yes: { comment: NonEmptyString.NonEmptyStringSchema },
+      No: {},
+    }),
+    content: Schema.TaggedUnion({
+      Structured: StructuredPrereviewSchema.fields,
+      Full: { text: HtmlSchema },
+    }),
+  },
+) {}
+
+export class PreprintReviewWasCategorized extends Schema.TaggedClass<PreprintReviewWasCategorized>()(
+  'PreprintReviewWasCategorized',
+  {
+    preprintReviewId: UuidSchema,
+    language: Iso6391Schema,
+    topics: Schema.Array(TopicIdSchema),
+  },
+) {}
+
+export class PublicationOfPreprintReviewWasRequested extends Schema.TaggedClass<PublicationOfPreprintReviewWasRequested>()(
+  'PublicationOfPreprintReviewWasRequested',
+  { preprintReviewId: UuidSchema, requestedAt: Temporal.InstantSchema },
+) {}
+
+export class ZenodoRecordForPreprintReviewWasCreated extends Schema.TaggedClass<ZenodoRecordForPreprintReviewWasCreated>()(
+  'ZenodoRecordForPreprintReviewWasCreated',
+  { preprintReviewId: UuidSchema, recordId: Schema.Number },
+) {}
+
+export class PreprintReviewWasAssignedADoi extends Schema.TaggedClass<PreprintReviewWasAssignedADoi>()(
+  'PreprintReviewWasAssignedADoi',
+  { preprintReviewId: UuidSchema, doi: DoiSchema },
+) {}
+
+export class ZenodoRecordForPreprintReviewWasPublished extends Schema.TaggedClass<ZenodoRecordForPreprintReviewWasPublished>()(
+  'ZenodoRecordForPreprintReviewWasPublished',
+  { preprintReviewId: UuidSchema },
+) {}
+
+export class PreprintReviewWasPublished extends Schema.TaggedClass<PreprintReviewWasPublished>()(
+  'PreprintReviewWasPublished',
+  { preprintReviewId: UuidSchema, publicationDate: Temporal.InstantSchema },
+) {}
+
+export class PreprintReviewDoiWasActivated extends Schema.TaggedClass<PreprintReviewDoiWasActivated>()(
+  'PreprintReviewDoiWasActivated',
+  { preprintReviewId: UuidSchema },
+) {}
 
 export class PreprintReviewWasAddedToAClub extends Schema.TaggedClass<PreprintReviewWasAddedToAClub>()(
   'PreprintReviewWasAddedToAClub',
