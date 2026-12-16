@@ -1,4 +1,4 @@
-import { Array, Function, Match, Option, String, flow, identity, pipe } from 'effect'
+import { Array, Match, Option, String, flow, identity, pipe } from 'effect'
 import * as R from 'fp-ts/lib/Reader.js'
 import type * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
@@ -11,29 +11,20 @@ import { P, match } from 'ts-pattern'
 import {
   type DepositMetadata,
   type EmptyDeposition,
-  type InProgressDeposition,
-  type Record,
   type ZenodoAuthenticatedEnv,
   createEmptyDeposition,
-  depositionIsSubmitted,
-  getDeposition,
   publishDeposition,
-  unlockDeposition,
   updateDeposition,
   uploadFile,
 } from 'zenodo-ts'
 import type { ClubName } from '../../Domain/Clubs/index.ts'
 import type { NewPrereview } from '../../Domain/PreprintReviews/index.ts'
-import type * as PreprintReview from '../../Domain/PreprintReviews/Prereview.ts' // oxlint-disable-line module-boundaries/use-index
 import type { IndeterminatePreprintId, PreprintId } from '../../Domain/Preprints/index.ts'
-import type * as Prereviewers from '../../Domain/Prereviewers/index.ts'
 import { plainText } from '../../html.ts'
 import { type PublicUrlEnv, toUrl } from '../../public-url.ts'
-import { FptsToEffect } from '../../RefactoringUtilities/index.ts'
 import * as Routes from '../../routes.ts'
 import { type Doi, isDoi } from '../../types/Doi.ts'
-import { Name } from '../../types/Name.ts'
-import { OrcidId } from '../../types/OrcidId.ts'
+import type { Name } from '../../types/Name.ts'
 
 export interface GetPreprintSubjectsEnv {
   getPreprintSubjects: (preprint: PreprintId) => T.Task<ReadonlyArray<{ id: URL; name: Name }>>
@@ -50,43 +41,6 @@ const getPreprintSubjects = (
 
 const isReviewRequested = (preprint: PreprintId): RTE.ReaderTaskEither<IsReviewRequestedEnv, 'unavailable', boolean> =>
   R.asks(({ isReviewRequested }) => isReviewRequested(preprint))
-
-export const addAuthorToRecordOnZenodo = (
-  id: number,
-  persona: Prereviewers.Persona,
-): RTE.ReaderTaskEither<ZenodoAuthenticatedEnv, 'unavailable', void> =>
-  pipe(
-    getDeposition(id),
-    RTE.filterOrElseW(depositionIsSubmitted, () => 'not published' as const),
-    RTE.chainW(unlockDeposition),
-    RTE.chainW(deposition =>
-      updateDeposition(
-        {
-          ...deposition.metadata,
-          creators: pipe(getAuthors(deposition), ({ named, anonymous }) =>
-            pipe(
-              named,
-              Array.append(
-                Match.valueTags(persona, {
-                  PublicPersona: persona => ({ name: persona.displayName, orcid: persona.orcidId }),
-                  PseudonymPersona: persona => ({ name: persona.pseudonym }),
-                }),
-              ),
-              Array.appendAll(
-                match(anonymous)
-                  .with(P.number.gt(2), anonymous => [{ name: `${anonymous - 1} other authors` }])
-                  .with(2, () => [{ name: '1 other author' }])
-                  .otherwise(() => []),
-              ),
-            ),
-          ),
-        },
-        deposition,
-      ),
-    ),
-    RTE.chainW(publishDeposition),
-    RTE.bimap(() => 'unavailable', Function.constVoid),
-  )
 
 export const createRecordOnZenodo: (
   newPrereview: Omit<NewPrereview, 'club'> & { club: Option.Option<ClubName> },
@@ -228,30 +182,4 @@ export function toExternalIdentifier(preprint: IndeterminatePreprintId) {
       identifier: preprint.value,
     }))
     .exhaustive()
-}
-
-function getAuthors(record: Record | InProgressDeposition): PreprintReview.Prereview['authors'] {
-  const authors = Array.map(FptsToEffect.array(record.metadata.creators), ({ name, orcid }) => ({
-    name: Name(name),
-    orcid: orcid ? OrcidId(orcid) : undefined,
-  }))
-
-  const [named, last] = Array.unappend(authors)
-
-  if (!Array.isReadonlyArrayNonEmpty(named)) {
-    return { named: authors, anonymous: 0 }
-  }
-
-  const anonymous = pipe(
-    Option.fromNullishOr(/^([1-9][0-9]*) other authors?$/.exec(last.name)),
-    Option.flatMap(Array.get(1)),
-    Option.match({
-      onNone: () => 0,
-      onSome: number => parseInt(number, 10),
-    }),
-  )
-
-  return match(anonymous)
-    .with(P.number.positive(), anonymous => ({ named, anonymous }))
-    .otherwise(() => ({ named: authors, anonymous: 0 }))
 }
