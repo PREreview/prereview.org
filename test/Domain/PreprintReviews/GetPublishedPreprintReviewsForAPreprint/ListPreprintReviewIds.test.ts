@@ -50,13 +50,74 @@ const reviewWithdrawn = (id: Uuid.Uuid | number) =>
     reason: 'requested-by-author',
   })
 
+const unpublishedReviewImported = ({ id, preprint }: { id: Uuid.Uuid; preprint: Preprints.IndeterminatePreprintId }) =>
+  new Events.UnpublishedPreprintReviewImported({
+    preprintReviewId: id,
+    authorId: OrcidId.OrcidId('0000-0002-1825-0097'),
+    persona: 'public',
+    otherAuthors: [],
+    preprintId: preprint,
+    license: 'CC-BY-4.0',
+    useOfAi: { _tag: 'No' },
+    competingInterests: { _tag: 'No' },
+    content: { _tag: 'Full', text: html`<p>Hello</p>` },
+  })
+
+const reviewPublished = ({ id, publicationDate }: { id: Uuid.Uuid; publicationDate: Temporal.Instant }) =>
+  new Events.PreprintReviewWasPublished({ preprintReviewId: id, publicationDate })
+
+const uuid1 = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+
+const uuid2 = Uuid.Uuid('1d8a3b0c-70a5-4c73-a8b3-e4e2bd4c6a59')
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', preprintId, [], []],
   [
-    'ignores a withdrawn preprint review with a UUID',
+    'review with a UUID',
     preprintId,
-    [reviewWithdrawn(Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'))],
+    [
+      unpublishedReviewImported({ id: uuid1, preprint: preprintId }),
+      reviewPublished({ id: uuid1, publicationDate: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+    ],
+    [uuid1],
+  ],
+  [
+    'review with a UUID that has not been published',
+    preprintId,
+    [unpublishedReviewImported({ id: uuid1, preprint: preprintId })],
     [],
+  ],
+  [
+    'review with a UUID of another preprint',
+    preprintId,
+    [
+      unpublishedReviewImported({ id: uuid1, preprint: otherPreprintId }),
+      reviewPublished({ id: uuid1, publicationDate: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+    ],
+    [],
+  ],
+  [
+    'review with a UUID withdrawn',
+    preprintId,
+    [
+      unpublishedReviewImported({ id: uuid1, preprint: preprintId }),
+      reviewPublished({ id: uuid1, publicationDate: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+      reviewWithdrawn(uuid1),
+    ],
+    [],
+  ],
+  [
+    'reviews with a UUID and imported reviews, newest first',
+    preprintId,
+    [
+      reviewImported({ id: 1, preprint: preprintId, published: Temporal.Instant.from('2026-11-01T09:00:00Z') }),
+      unpublishedReviewImported({ id: uuid1, preprint: preprintId }),
+      unpublishedReviewImported({ id: uuid2, preprint: preprintId }),
+      reviewPublished({ id: uuid2, publicationDate: Temporal.Instant.from('2026-11-02T09:00:00Z') }),
+      reviewImported({ id: 2, preprint: preprintId, published: Temporal.Instant.from('2026-11-03T09:00:00Z') }),
+      reviewPublished({ id: uuid1, publicationDate: Temporal.Instant.from('2026-11-04T09:00:00Z') }),
+    ],
+    [uuid1, 2, uuid2, 1],
   ],
   [
     'one review',
