@@ -1,4 +1,4 @@
-import { Data, Effect, Option, Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { ZenodoRecords } from '../../../ExternalInteractions/ZenodoRecords/index.ts'
 import type { OrcidId } from '../../../types/OrcidId.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
@@ -11,24 +11,18 @@ export class FailedToAddAuthorToZenodoRecord extends Schema.TaggedError<FailedTo
   { cause: Schema.optional(Schema.Defect()) },
 ) {}
 
-class PersonaHasNotBeenChosen extends Data.TaggedError('PersonaHasNotBeenChosen') {}
-
 export const AddAuthorToZenodoRecord = Effect.fn('AuthorInvites.addAuthorToZenodoRecord')(
   function* ({ reviewId, orcidId }: { reviewId: Uuid | number; orcidId: OrcidId }) {
     const authorInvites = yield* AuthorInvites
 
-    const personaChoice = yield* authorInvites.getPersonaChoice({ reviewId, orcidId })
-
-    if (Option.isNone(personaChoice)) {
-      return yield* new PersonaHasNotBeenChosen()
-    }
+    const personaChoice = yield* authorInvites.getConfirmedPersonaChoice({ reviewId, orcidId })
 
     const recordId =
       typeof reviewId === 'number'
         ? reviewId
         : yield* DatasetReviewQueries.use(queries => queries.getZenodoRecordId(reviewId))
 
-    const persona = yield* Prereviewers.getPersona({ orcidId, persona: personaChoice.value })
+    const persona = yield* Prereviewers.getPersona({ orcidId, persona: personaChoice })
 
     yield* ZenodoRecords.addAuthorToRecord(recordId, persona)
   },

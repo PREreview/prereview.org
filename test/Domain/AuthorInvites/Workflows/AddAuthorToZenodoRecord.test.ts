@@ -1,4 +1,5 @@
-import { Effect, Layer, Option, pipe, Result } from 'effect'
+import { Effect, Layer, pipe, Result } from 'effect'
+import { PersonaHasNotBeenChosen } from '../../../../src/Domain/AuthorInvites/GetConfirmedPersonaChoice/Query.ts'
 import * as AuthorInvites from '../../../../src/Domain/AuthorInvites/index.ts'
 import * as _ from '../../../../src/Domain/AuthorInvites/Workflows/AddAuthorToZenodoRecord.ts'
 import * as DatasetReviews from '../../../../src/Domain/DatasetReviews/index.ts'
@@ -27,7 +28,7 @@ describe('AddAuthorToZenodoRecord', () => {
         expect(addAuthorToRecord).toHaveBeenCalledWith(reviewId, persona)
       }).pipe(
         Effect.provide([
-          Layer.mock(AuthorInvites.AuthorInvites, { getPersonaChoice: () => Effect.succeed(Option.some('public')) }),
+          Layer.mock(AuthorInvites.AuthorInvites, { getConfirmedPersonaChoice: () => Effect.succeed('public') }),
           Layer.mock(DatasetReviews.DatasetReviewQueries, {}),
           Layer.mock(Prereviewers.Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
         ]),
@@ -54,7 +55,7 @@ describe('AddAuthorToZenodoRecord', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(AuthorInvites.AuthorInvites, {
-            getPersonaChoice: () => Effect.succeed(Option.some('pseudonym')),
+            getConfirmedPersonaChoice: () => Effect.succeed('pseudonym'),
           }),
           Layer.mock(DatasetReviews.DatasetReviewQueries, { getZenodoRecordId: () => Effect.succeed(recordId) }),
           Layer.mock(Prereviewers.Prereviewers, { getPseudonymPersona: () => Effect.succeed(persona) }),
@@ -72,7 +73,7 @@ describe('AddAuthorToZenodoRecord', () => {
         expect(actual).toStrictEqual(Result.fail(new _.FailedToAddAuthorToZenodoRecord({ cause: expect.anything() })))
       }).pipe(
         Effect.provide([
-          Layer.mock(AuthorInvites.AuthorInvites, { getPersonaChoice: () => Effect.succeed(Option.none()) }),
+          Layer.mock(AuthorInvites.AuthorInvites, { getConfirmedPersonaChoice: () => new PersonaHasNotBeenChosen() }),
           Layer.mock(DatasetReviews.DatasetReviewQueries, {}),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(ZenodoRecords.ZenodoRecords, {}),
@@ -90,7 +91,7 @@ describe('AddAuthorToZenodoRecord', () => {
         expect(actual).toStrictEqual(Result.fail(new _.FailedToAddAuthorToZenodoRecord({ cause: expect.anything() })))
       }).pipe(
         Effect.provide([
-          Layer.mock(AuthorInvites.AuthorInvites, { getPersonaChoice: () => Effect.succeed(Option.some('public')) }),
+          Layer.mock(AuthorInvites.AuthorInvites, { getConfirmedPersonaChoice: () => Effect.succeed('public') }),
           Layer.mock(DatasetReviews.DatasetReviewQueries, {}),
           Layer.mock(Prereviewers.Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
           Layer.mock(ZenodoRecords.ZenodoRecords, {
