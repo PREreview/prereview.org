@@ -1,8 +1,10 @@
 import { Context, Effect, flow, Layer, Scope } from 'effect'
 import type { Zenodo as ZenodoApi } from '../../ExternalApis/index.ts'
+import type { PublicUrl } from '../../public-url.ts'
 import { AddAuthorToRecord } from './AddAuthorToRecord/index.ts'
 import { CreateRecordForComment } from './CreateRecordForComment/index.ts'
 import { CreateRecordForDatasetReview } from './CreateRecordForDatasetReview/index.ts'
+import { CreateRecordForPreprintReview } from './CreateRecordForPreprintReview/index.ts'
 import { GetDoiForDatasetReviewRecord } from './GetDoiForDatasetReviewRecord/index.ts'
 import { PublishRecord } from './PublishRecord/index.ts'
 import { PublishRecordForComment } from './PublishRecordForComment/index.ts'
@@ -17,6 +19,8 @@ export { FailedToAddAuthorToRecord } from './AddAuthorToRecord/index.ts'
 export { FailedToCreateRecordForComment, type Comment } from './CreateRecordForComment/index.ts'
 
 export { FailedToCreateRecordForDatasetReview } from './CreateRecordForDatasetReview/index.ts'
+
+export { FailedToCreateRecordForPreprintReview, type PreprintReview } from './CreateRecordForPreprintReview/index.ts'
 
 export { FailedToGetRecordForDatasetReview } from './GetDoiForDatasetReviewRecord/index.ts'
 
@@ -51,6 +55,12 @@ export class ZenodoRecords extends Context.Service<
     ) => Effect.Effect<
       Effect.Success<ReturnType<typeof CreateRecordForDatasetReview>>,
       Effect.Error<ReturnType<typeof CreateRecordForDatasetReview>>
+    >
+    createRecordForPreprintReview: (
+      ...args: Parameters<typeof CreateRecordForPreprintReview>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof CreateRecordForPreprintReview>>,
+      Effect.Error<ReturnType<typeof CreateRecordForPreprintReview>>
     >
     /** @deprecated Uses Zenodo's legacy deposit API. */
     getDoiForDatasetReviewRecord: (
@@ -95,6 +105,10 @@ export const createRecordForDatasetReview = (
   ...args: Parameters<(typeof ZenodoRecords.Service)['createRecordForDatasetReview']>
 ) => ZenodoRecords.use(service => service.createRecordForDatasetReview(...args))
 
+export const createRecordForPreprintReview = (
+  ...args: Parameters<(typeof ZenodoRecords.Service)['createRecordForPreprintReview']>
+) => ZenodoRecords.use(service => service.createRecordForPreprintReview(...args))
+
 /** @deprecated Uses Zenodo's legacy deposit API. */
 export const getDoiForDatasetReviewRecord = (
   ...args: Parameters<(typeof ZenodoRecords.Service)['getDoiForDatasetReviewRecord']>
@@ -116,23 +130,27 @@ export const withdrawRecordForPreprintReview = (
   ...args: Parameters<(typeof ZenodoRecords.Service)['withdrawRecordForPreprintReview']>
 ) => ZenodoRecords.use(service => service.withdrawRecordForPreprintReview(...args))
 
-export const make: Effect.Effect<typeof ZenodoRecords.Service, never, ZenodoApi.Zenodo | ZenodoRecordsConfig> =
-  Effect.gen(function* () {
-    const context = yield* Effect.map(
-      Effect.context<ZenodoApi.Zenodo | ZenodoRecordsConfig>(),
-      Context.omit(Scope.Scope),
-    )
+export const make: Effect.Effect<
+  typeof ZenodoRecords.Service,
+  never,
+  ZenodoApi.Zenodo | ZenodoRecordsConfig | PublicUrl
+> = Effect.gen(function* () {
+  const context = yield* Effect.map(
+    Effect.context<ZenodoApi.Zenodo | ZenodoRecordsConfig | PublicUrl>(),
+    Context.omit(Scope.Scope),
+  )
 
-    return {
-      addAuthorToRecord: flow(AddAuthorToRecord, Effect.provide(context)),
-      createRecordForComment: flow(CreateRecordForComment, Effect.provide(context)),
-      createRecordForDatasetReview: flow(CreateRecordForDatasetReview, Effect.provide(context)),
-      getDoiForDatasetReviewRecord: flow(GetDoiForDatasetReviewRecord, Effect.provide(context)),
-      publishRecord: flow(PublishRecord, Effect.provide(context)),
-      publishRecordForComment: flow(PublishRecordForComment, Effect.provide(context)),
-      withdrawRecordForComment: flow(WithdrawRecordForComment, Effect.provide(context)),
-      withdrawRecordForPreprintReview: flow(WithdrawRecordForPreprintReview, Effect.provide(context)),
-    }
-  })
+  return {
+    addAuthorToRecord: flow(AddAuthorToRecord, Effect.provide(context)),
+    createRecordForComment: flow(CreateRecordForComment, Effect.provide(context)),
+    createRecordForDatasetReview: flow(CreateRecordForDatasetReview, Effect.provide(context)),
+    createRecordForPreprintReview: flow(CreateRecordForPreprintReview, Effect.provide(context)),
+    getDoiForDatasetReviewRecord: flow(GetDoiForDatasetReviewRecord, Effect.provide(context)),
+    publishRecord: flow(PublishRecord, Effect.provide(context)),
+    publishRecordForComment: flow(PublishRecordForComment, Effect.provide(context)),
+    withdrawRecordForComment: flow(WithdrawRecordForComment, Effect.provide(context)),
+    withdrawRecordForPreprintReview: flow(WithdrawRecordForPreprintReview, Effect.provide(context)),
+  }
+})
 
 export const layer = Layer.effect(ZenodoRecords, make)
