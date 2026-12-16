@@ -10,7 +10,7 @@ import {
   type PlaywrightTestArgs,
   type PlaywrightTestOptions,
 } from '@playwright/test'
-import { Config, Effect, Fiber, Layer, Logger, Option, pipe, Redacted, References, Schedule } from 'effect'
+import { Config, Effect, Fiber, Layer, Logger, Option, pipe, Redacted, References, Schedule, Schema } from 'effect'
 import { LanguageModel } from 'effect/ai'
 import { TestRunner } from 'effect/cluster'
 import { FetchHttpClient, HttpClient, HttpClientResponse, Url } from 'effect/http'
@@ -23,7 +23,6 @@ import { URL } from 'node:url'
 import { createTransport, type SendMailOptions } from 'nodemailer'
 import { OAuth2Server, type MutableRedirectUri } from 'oauth2-mock-server'
 import { v4 } from 'uuid'
-import { SubmittedDepositionC, UnsubmittedDepositionC, type Record as ZenodoRecord } from 'zenodo-ts'
 import * as CachingHttpClient from '../src/CachingHttpClient/index.ts'
 import { AllowSiteCrawlers, EnabledLocales, Locale, ScietyListToken, SessionSecret } from '../src/Context.ts'
 import * as Clubs from '../src/Domain/Clubs/index.ts'
@@ -39,7 +38,7 @@ import { ContentfulConfig, ContentfulId, type Entries } from '../src/ExternalApi
 import { Cloudinary, Ghost, Nodemailer, OpenAlex, Orcid, Slack, Zenodo } from '../src/ExternalApis/index.ts'
 import { CommunitySlack, Email, ZenodoRecords } from '../src/ExternalInteractions/index.ts'
 import * as FeatureFlags from '../src/FeatureFlags.ts'
-import { html, rawHtml } from '../src/html.ts'
+import { html, plainText, rawHtml } from '../src/html.ts'
 import { DefaultLocale, UserSelectableLocales } from '../src/locales/index.ts'
 import { OrcidOauth } from '../src/OrcidOauth.ts'
 import * as OrcidTokens from '../src/OrcidTokens.ts'
@@ -2818,85 +2817,40 @@ export const willPublishAReview: Fixtures<Pick<AppFixtures, 'fetch'>, NoFixtures
 
 export const willPublishADatasetReview: Fixtures<Pick<AppFixtures, 'fetch'>, NoFixtures, Pick<AppFixtures, 'fetch'>> = {
   fetch: async ({ fetch }, use) => {
-    const record = {
-      conceptdoi: Doi('10.5072/zenodo.1055805'),
-      conceptrecid: 1055805,
-      files: [
+    const metadata = {
+      creators: [{ name: 'Josiah Carberry', orcid: OrcidId('0000-0002-1825-0097') }],
+      description: rawHtml('<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>'),
+      title: plainText('PREreview of "Metadata collected from 500 articles in the field of ecology and evolution"'),
+      communities: [{ identifier: 'prereview-reviews' }],
+      license: 'cc-by-4.0',
+      relatedIdentifiers: [
         {
-          links: {
-            self: new URL('http://example.com/review.html/content'),
-          },
-          key: 'review.html',
-          size: 58,
+          identifier: Doi('10.5061/dryad.wstqjq2n3'),
+          relation: 'reviews',
+          resourceType: 'dataset',
+          scheme: 'doi',
+        },
+        {
+          identifier: new URL('http://example.com/review-1055806'),
+          relation: 'isIdenticalTo',
+          resourceType: 'publication-peerreview',
+          scheme: 'url',
         },
       ],
+      uploadType: 'publication',
+      publicationType: 'peerreview',
+    } satisfies Zenodo.DepositMetadata
+
+    const unsubmittedDeposition = Schema.encodeSync(Zenodo.UnsubmittedDeposition)({
       id: 1055806,
-      links: {
-        latest: new URL('http://example.com/latest'),
-        latest_html: new URL('http://example.com/latest_html'),
-      },
-      metadata: {
-        access_right: 'open',
-        communities: [{ id: 'prereview-reviews' }],
-        creators: [
-          {
-            name: 'Josiah Carberry',
-            orcid: OrcidId('0000-0002-1825-0097'),
-          },
-        ],
-        description: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>',
-        doi: Doi('10.5072/zenodo.1055806'),
-        license: { id: 'cc-by-4.0' },
-        publication_date: new Date('2022-07-05'),
-        related_identifiers: [
-          {
-            identifier: '10.5061/dryad.wstqjq2n3',
-            relation: 'reviews',
-            resource_type: 'dataset',
-            scheme: 'doi',
-          },
-          {
-            identifier: 'http://example.com/review-1055806',
-            relation: 'isIdenticalTo',
-            resource_type: 'publication-peerreview',
-            scheme: 'url',
-          },
-          {
-            identifier: '10.5072/zenodo.1061863',
-            relation: 'isVersionOf',
-            scheme: 'doi',
-          },
-        ],
-        resource_type: {
-          type: 'publication',
-          subtype: 'peerreview',
-        },
-        title: 'PREreview of "Metadata collected from 500 articles in the field of ecology and evolution"',
-      },
-    } satisfies ZenodoRecord
+      links: { bucket: new URL('http://example.com/bucket'), publish: new URL('http://example.com/publish') },
+      metadata: { ...metadata, prereserveDoi: { doi: Doi('10.5072/zenodo.1055806') } },
+      state: 'unsubmitted',
+      submitted: false,
+    })
 
     fetch.postOnce('http://zenodo.test/api/deposit/depositions', {
-      body: UnsubmittedDepositionC.encode({
-        ...record,
-        links: {
-          bucket: new URL('http://example.com/bucket'),
-          publish: new URL('http://example.com/publish'),
-          self: new URL('http://example.com/self'),
-        },
-        metadata: {
-          ...record.metadata,
-          communities: [{ identifier: 'prereview-reviews' }],
-          license: record.metadata.license.id,
-          prereserve_doi: {
-            doi: record.metadata.doi,
-          },
-          related_identifiers: [record.metadata.related_identifiers[0], record.metadata.related_identifiers[1]],
-          upload_type: 'publication',
-          publication_type: 'peerreview',
-        },
-        state: 'unsubmitted',
-        submitted: false,
-      }),
+      body: unsubmittedDeposition,
       status: StatusCodes.Created,
     })
 
@@ -2905,47 +2859,15 @@ export const willPublishADatasetReview: Fixtures<Pick<AppFixtures, 'fetch'>, NoF
     })
 
     fetch.getOnce(
-      `http://zenodo.test/api/deposit/depositions/${record.id}`,
-      {
-        body: UnsubmittedDepositionC.encode({
-          ...record,
-          links: {
-            bucket: new URL('http://example.com/bucket'),
-            publish: new URL('http://example.com/publish'),
-            self: new URL('http://example.com/self'),
-          },
-          metadata: {
-            ...record.metadata,
-            communities: [{ identifier: 'prereview-reviews' }],
-            license: record.metadata.license.id,
-            prereserve_doi: {
-              doi: record.metadata.doi,
-            },
-            related_identifiers: [record.metadata.related_identifiers[0], record.metadata.related_identifiers[1]],
-            upload_type: 'publication',
-            publication_type: 'peerreview',
-          },
-          state: 'unsubmitted',
-          submitted: false,
-        }),
-        status: StatusCodes.OK,
-      },
+      'http://zenodo.test/api/deposit/depositions/1055806',
+      { body: unsubmittedDeposition, status: StatusCodes.OK },
       { delay: 100 },
     )
 
     fetch.postOnce('http://example.com/publish', {
-      body: SubmittedDepositionC.encode({
-        ...record,
-        links: {
-          edit: new URL('http://example.com/edit'),
-        },
-        metadata: {
-          ...record.metadata,
-          communities: [{ identifier: 'prereview-reviews' }],
-          license: record.metadata.license.id,
-          upload_type: 'publication',
-          publication_type: 'peerreview',
-        },
+      body: Schema.encodeSync(Zenodo.SubmittedDeposition)({
+        id: 1055806,
+        metadata: { ...metadata, doi: Doi('10.5072/zenodo.1055806') },
         state: 'done',
         submitted: true,
       }),

@@ -43,8 +43,7 @@
     "striptags": "^3.2.0",
     "ts-pattern": "^5.9.2",
     "turndown": "^7.2.5",
-    "uuid": "^14.0.3",
-    "zenodo-ts": "^0.1.22"
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@csstools/postcss-global-data": "^4.0.0",
