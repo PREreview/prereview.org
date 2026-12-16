@@ -19,7 +19,7 @@ export interface RecentPrereviews {
 }
 
 export class RecentPreprintPrereview extends Data.TaggedClass('RecentPreprintPrereview')<{
-  id: number
+  id: Uuid.Uuid | number
   club?: ClubName
   reviewers: {
     named: Array.NonEmptyReadonlyArray<Name>

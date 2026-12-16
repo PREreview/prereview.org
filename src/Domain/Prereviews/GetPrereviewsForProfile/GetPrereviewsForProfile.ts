@@ -1,11 +1,12 @@
 import { Array, Context, Effect, flow, Option, pipe, Result, Scope, Struct } from 'effect'
+import { Temporal } from '../../../types/index.ts'
 import * as ProfileId from '../../../types/profile-id.ts'
 import { getTopicField, getTopicSubfield } from '../../../types/Topic.ts'
 import { DatasetReviewQueries } from '../../DatasetReviews/index.ts'
 import * as Datasets from '../../Datasets/index.ts'
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
-import { getPreprintReview, type PreprintReviews, type Prereview } from '../../PreprintReviews/index.ts'
-import { Prereviewers } from '../../Prereviewers/index.ts'
+import { PreprintReviews, type PublishedPreprintReview } from '../../PreprintReviews/index.ts'
+import { matchPersona, Prereviewers } from '../../Prereviewers/index.ts'
 import { RecentDatasetPrereview, RecentPreprintPrereview } from '../Prereview.ts'
 import { type Input, ListProfilePrereviewIds, ProfilePrereviewId } from './ListProfilePrereviewIds.ts'
 import { PrereviewsAreUnavailable } from './Types.ts'
@@ -78,20 +79,26 @@ const toInput = ProfileId.match({
 })
 
 const getRecentPreprintPrereview = flow(
-  getPreprintReview,
+  PreprintReviews.getPublishedPreprintReview,
   Effect.map(
-    (prereview: Prereview) =>
+    (review: PublishedPreprintReview) =>
       new RecentPreprintPrereview({
-        id: prereview.id,
-        club: prereview.club,
+        id: review.id,
+        club: review.club,
         reviewers: {
-          named: Array.map(prereview.authors.named, Struct.get('name')),
-          anonymous: prereview.authors.anonymous,
+          named: Array.map(
+            review.authors.named,
+            matchPersona({ onPublic: Struct.get('displayName'), onPseudonym: Struct.get('pseudonym') }),
+          ),
+          anonymous: review.authors.anonymous,
         },
-        published: prereview.published,
-        fields: Array.dedupe(Array.map(prereview.topics ?? [], getTopicField)),
-        subfields: Array.dedupe(Array.map(prereview.topics ?? [], getTopicSubfield)),
-        preprint: prereview.preprint,
+        published:
+          review.published instanceof Temporal.Instant
+            ? review.published.toZonedDateTimeISO('UTC').toPlainDate()
+            : review.published,
+        fields: Array.dedupe(Array.map(review.topics, getTopicField)),
+        subfields: Array.dedupe(Array.map(review.topics, getTopicSubfield)),
+        preprint: review.preprint,
       }),
   ),
 )

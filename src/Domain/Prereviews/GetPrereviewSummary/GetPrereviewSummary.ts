@@ -1,9 +1,12 @@
-import { Array, Context, Effect, flow, Option, pipe, Scope, Struct } from 'effect'
-import type { Uuid } from '../../../types/index.ts'
+import { Array, Context, Effect, flow, Match, Option, pipe, Scope, Struct } from 'effect'
+import { Temporal, type Uuid } from '../../../types/index.ts'
 import { getTopicField, getTopicSubfield } from '../../../types/Topic.ts'
 import { DatasetReviewQueries } from '../../DatasetReviews/index.ts'
 import * as Datasets from '../../Datasets/index.ts'
-import { getPreprintReview, type PreprintReviews, type Prereview } from '../../PreprintReviews/index.ts'
+import type { EventStore } from '../../Events/index.ts'
+import { PreprintReviews, type PublishedPreprintReview } from '../../PreprintReviews/index.ts'
+import { matchPersona } from '../../Prereviewers/index.ts'
+import { GetPrereviewType } from '../GetPrereviewType/index.ts'
 import {
   PrereviewIsNotFound,
   PrereviewIsUnavailable,
@@ -19,44 +22,51 @@ export type GetPrereviewSummary = (
   PrereviewIsNotFound | PrereviewIsUnavailable | PrereviewWasRemoved
 >
 
-export const GetPrereviewSummary: Effect.Effect<GetPrereviewSummary, never, DatasetReviewQueries | PreprintReviews> =
-  Effect.gen(function* () {
-    const context = yield* Effect.map(
-      Effect.context<DatasetReviewQueries | PreprintReviews>(),
-      Context.omit(Scope.Scope),
-    )
+export const GetPrereviewSummary: Effect.Effect<
+  GetPrereviewSummary,
+  never,
+  DatasetReviewQueries | EventStore.EventStore | PreprintReviews
+> = Effect.gen(function* () {
+  const context = yield* Effect.map(Effect.context<DatasetReviewQueries | PreprintReviews>(), Context.omit(Scope.Scope))
+  const getPrereviewType = yield* GetPrereviewType
 
-    return id =>
-      pipe(
-        Effect.gen(function* () {
-          if (typeof id === 'number') {
-            return yield* getRecentPreprintPrereview(id)
-          }
-
-          return yield* getRecentDatasetPrereview(id)
+  return id =>
+    pipe(
+      getPrereviewType(id),
+      Effect.andThen(
+        Match.valueTags({
+          PreprintReview: ({ id }) => getRecentPreprintPrereview(id),
+          DatasetReview: ({ id }) => getRecentDatasetPrereview(id),
         }),
-        Effect.catchTag(['UnknownDatasetReview', 'DatasetReviewHasNotBeenPublished'], () => new PrereviewIsNotFound()),
-        Effect.catchTag('DatasetReviewIsUnavailable', error => new PrereviewIsUnavailable({ cause: error })),
-        Effect.provideContext(context),
-        Effect.withSpan('Prereviews.getPrereviewSummary', { attributes: { id } }),
-      )
-  })
+      ),
+      Effect.catchTag(['UnknownDatasetReview', 'DatasetReviewHasNotBeenPublished'], () => new PrereviewIsNotFound()),
+      Effect.catchTag('DatasetReviewIsUnavailable', error => new PrereviewIsUnavailable({ cause: error })),
+      Effect.provideContext(context),
+      Effect.withSpan('Prereviews.getPrereviewSummary', { attributes: { id } }),
+    )
+})
 
 const getRecentPreprintPrereview = flow(
-  getPreprintReview,
+  PreprintReviews.getPublishedPreprintReview,
   Effect.map(
-    (prereview: Prereview) =>
+    (review: PublishedPreprintReview) =>
       new RecentPreprintPrereview({
-        id: prereview.id,
-        club: prereview.club,
+        id: review.id,
+        club: review.club,
         reviewers: {
-          named: Array.map(prereview.authors.named, Struct.get('name')),
-          anonymous: prereview.authors.anonymous,
+          named: Array.map(
+            review.authors.named,
+            matchPersona({ onPublic: Struct.get('displayName'), onPseudonym: Struct.get('pseudonym') }),
+          ),
+          anonymous: review.authors.anonymous,
         },
-        published: prereview.published,
-        fields: Array.dedupe(Array.map(prereview.topics ?? [], getTopicField)),
-        subfields: Array.dedupe(Array.map(prereview.topics ?? [], getTopicSubfield)),
-        preprint: prereview.preprint,
+        published:
+          review.published instanceof Temporal.Instant
+            ? review.published.toZonedDateTimeISO('UTC').toPlainDate()
+            : review.published,
+        fields: Array.dedupe(Array.map(review.topics, getTopicField)),
+        subfields: Array.dedupe(Array.map(review.topics, getTopicSubfield)),
+        preprint: review.preprint,
       }),
   ),
 )
