@@ -108,6 +108,10 @@ export class PreprintReviews extends Context.Service<
     PreprintReviews.use(service => service.getAllPublishedPreprintReviewsForSciety),
   )
 
+  static readonly getPublishedPreprintReview = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['getPublishedPreprintReview']>
+  ) => PreprintReviews.use(service => service.getPublishedPreprintReview(...args))
+
   static readonly getZenodoRecordIdForAPreprintReview = (
     ...args: Parameters<(typeof PreprintReviews.Service)['getZenodoRecordIdForAPreprintReview']>
   ) => PreprintReviews.use(service => service.getZenodoRecordIdForAPreprintReview(...args))

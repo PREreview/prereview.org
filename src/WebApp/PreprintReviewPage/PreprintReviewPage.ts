@@ -1,19 +1,23 @@
 import { Array, flow, identity, Match, Option, pipe, Struct, UndefinedOr } from 'effect'
 import { format } from 'fp-ts-routing'
 import type { PublishedCommentWithAuthor } from '../../Domain/Comments/index.ts'
-import type { Prereview } from '../../Domain/PreprintReviews/index.ts'
+import type { PublishedPreprintReview } from '../../Domain/PreprintReviews/index.ts'
 import { matchPersona } from '../../Domain/Prereviewers/index.ts'
 import { fixHeadingLevels, type Html, html, plainText, rawHtml } from '../../html.ts'
 import { languageAttributesFor } from '../../Locales.ts'
-import { type SupportedLocale, translate } from '../../locales/index.ts'
+import {
+  DefaultLocale,
+  getLocaleForLanguage,
+  isUserSelectableLanguage,
+  type SupportedLocale,
+  translate,
+} from '../../locales/index.ts'
 import * as Routes from '../../routes.ts'
 import { profileMatch } from '../../routes.ts'
 import { renderDate } from '../../time.ts'
 import { toUrl } from '../../types/Doi.ts'
-import { ProfileId } from '../../types/index.ts'
-import type { Name } from '../../types/Name.ts'
-import type { OrcidId } from '../../types/OrcidId.ts'
-import { isPseudonym } from '../../types/Pseudonym.ts'
+import { ProfileId, Temporal } from '../../types/index.ts'
+import type { NonEmptyString } from '../../types/NonEmptyString.ts'
 import { PageResponse } from '../Response/index.ts'
 
 export const createPreprintReviewPage = ({
@@ -24,22 +28,26 @@ export const createPreprintReviewPage = ({
 }: {
   id: number
   locale: SupportedLocale
-  review: Prereview
+  review: PublishedPreprintReview
   comments: ReadonlyArray<PublishedCommentWithAuthor>
 }) => {
   const t = translate(locale, 'review-page')
+  const structured = review.content._tag === 'Structured'
+  const published =
+    review.published instanceof Temporal.Instant
+      ? review.published.toZonedDateTimeISO('UTC').toPlainDate()
+      : review.published
 
   return PageResponse({
     title: plainText(
       Match.valueTags(review.preprint, {
         AvailablePreprint: preprint =>
-          t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: preprint.title }),
-        NoLongerAvailablePreprint: () => titleForAPreprintThatIsNoLongerAvailable(review.structured),
+          t(structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: preprint.title }),
+        NoLongerAvailablePreprint: () => titleForAPreprintThatIsNoLongerAvailable(structured),
         WithdrawnPreprint: preprint =>
           UndefinedOr.match(preprint.title, {
-            onUndefined: () => titleForAWithdrawnPreprint(review.structured),
-            onDefined: title =>
-              t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: title.text }),
+            onUndefined: () => titleForAWithdrawnPreprint(structured),
+            onDefined: title => t(structured ? 'structuredReviewTitle' : 'reviewTitle')({ preprint: title.text }),
           }),
       }),
     ),
@@ -48,7 +56,7 @@ export const createPreprintReviewPage = ({
         ? t('clubReviewAuthors')({
             authors: pipe(
               review.authors.named,
-              Array.map(displayAuthor),
+              Array.map(displayPersona),
               Array.appendAll(
                 review.authors.anonymous > 0 ? [t('otherAuthors')({ otherAuthors: review.authors.anonymous })] : [],
               ),
@@ -60,7 +68,7 @@ export const createPreprintReviewPage = ({
         : t('reviewAuthors')({
             authors: pipe(
               review.authors.named,
-              Array.map(displayAuthor),
+              Array.map(displayPersona),
               Array.appendAll(
                 review.authors.anonymous > 0 ? [t('otherAuthors')({ otherAuthors: review.authors.anonymous })] : [],
               ),
@@ -91,19 +99,17 @@ export const createPreprintReviewPage = ({
         <h1>
           ${Match.valueTags(review.preprint, {
             AvailablePreprint: preprint =>
-              t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({
+              t(structured ? 'structuredReviewTitle' : 'reviewTitle')({
                 preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
               }),
             NoLongerAvailablePreprint: () =>
-              html`<span ${languageAttributesFor('en')}
-                >${titleForAPreprintThatIsNoLongerAvailable(review.structured)}</span
-              >`,
+              html`<span ${languageAttributesFor('en')}>${titleForAPreprintThatIsNoLongerAvailable(structured)}</span>`,
             WithdrawnPreprint: preprint =>
               UndefinedOr.match(preprint.title, {
                 onUndefined: () =>
-                  html`<span ${languageAttributesFor('en')}>${titleForAWithdrawnPreprint(review.structured)}</span>`,
+                  html`<span ${languageAttributesFor('en')}>${titleForAWithdrawnPreprint(structured)}</span>`,
                 onDefined: title =>
-                  t(review.structured ? 'structuredReviewTitle' : 'reviewTitle')({
+                  t(structured ? 'structuredReviewTitle' : 'reviewTitle')({
                     preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
                   }),
               }),
@@ -116,7 +122,7 @@ export const createPreprintReviewPage = ({
               ? t('clubReviewAuthors')({
                   authors: pipe(
                     review.authors.named,
-                    Array.map(displayAuthor),
+                    Array.map(displayPersona),
                     Array.appendAll(
                       review.authors.anonymous > 0
                         ? [t('otherAuthors')({ otherAuthors: review.authors.anonymous })]
@@ -134,7 +140,7 @@ export const createPreprintReviewPage = ({
               : t('reviewAuthors')({
                   authors: pipe(
                     review.authors.named,
-                    Array.map(displayAuthor),
+                    Array.map(displayPersona),
                     Array.appendAll(
                       review.authors.anonymous > 0
                         ? [t('otherAuthors')({ otherAuthors: review.authors.anonymous })]
@@ -150,7 +156,7 @@ export const createPreprintReviewPage = ({
         <dl>
           <div>
             <dt>${t('published')()}</dt>
-            <dd>${renderDate(locale)(review.published)}</dd>
+            <dd>${renderDate(locale)(published)}</dd>
           </div>
           <div>
             <dt translate="no">DOI</dt>
@@ -192,7 +198,9 @@ export const createPreprintReviewPage = ({
         `,
       })}
 
-      <div ${review.language ? languageAttributesFor(review.language) : ''}>${fixHeadingLevels(1, review.text)}</div>
+      <div ${review.language ? languageAttributesFor(review.language) : ''}>
+        ${fixHeadingLevels(1, renderText(review))}
+      </div>
 
       ${
         review.addendum
@@ -313,24 +321,159 @@ const displayPersona = matchPersona({
     >`,
 })
 
-function displayAuthor({ name, orcid }: { name: Name; orcid?: OrcidId }) {
-  if (orcid) {
-    return html`<a
-      href="${format(profileMatch.formatter, { profile: ProfileId.forOrcid(orcid) })}"
-      class="orcid"
-      dir="auto"
-      >${name}</a
-    >`
-  }
+const renderText = (review: PublishedPreprintReview) => {
+  const locale =
+    review.language !== undefined && isUserSelectableLanguage(review.language)
+      ? getLocaleForLanguage(review.language)
+      : DefaultLocale
 
-  if (isPseudonym(name)) {
-    return html`<a href="${format(profileMatch.formatter, { profile: ProfileId.forPseudonym(name) })}" dir="auto"
-      >${name}</a
-    >`
-  }
-
-  return html`<bdi>${name}</bdi>`
+  return html`${Match.valueTags(review.content, {
+    Full: ({ text }) => text,
+    Structured: ({ questions }) => renderStructuredQuestions(questions, locale),
+  })}${renderCompetingInterests(review, locale)}${renderUseOfAi(review, locale)}`
 }
+
+type StructuredQuestions = Extract<PublishedPreprintReview['content'], { _tag: 'Structured' }>['questions']
+
+const hasOtherAuthors = (review: PublishedPreprintReview) => review.authors.named.length + review.authors.anonymous > 1
+
+const renderCompetingInterests = (review: PublishedPreprintReview, locale: SupportedLocale) => {
+  const t = translate(locale, 'write-review')
+
+  return Match.valueTags(review.competingInterests, {
+    Yes: ({ comment }) => html`
+      <h2>${t('competingInterests')()}</h2>
+      <p>${comment}</p>
+    `,
+    No: () => html`
+      <h2>${t('competingInterests')()}</h2>
+      <p>${hasOtherAuthors(review) ? t('competingInterestsAuthorsNo')() : t('competingInterestsNo')()}</p>
+    `,
+    NotAnswered: () => '',
+  })
+}
+
+const renderUseOfAi = (review: PublishedPreprintReview, locale: SupportedLocale) => {
+  const t = translate(locale, 'write-review')
+
+  return Match.valueTags(review.useOfAi, {
+    Yes: ({ comment }) => html`
+      <h2>${t('useOfAi')()}</h2>
+      <p>${hasOtherAuthors(review) ? t('aiIdeasAuthorsStatement')() : t('aiIdeasStatement')()}</p>
+      ${Option.match(comment, { onNone: () => '', onSome: comment => html`<p>${comment}</p>` })}
+    `,
+    No: () => html`
+      <h2>${t('useOfAi')()}</h2>
+      <p>${hasOtherAuthors(review) ? t('noAiIdeasAuthorsStatement')() : t('noAiIdeasStatement')()}</p>
+    `,
+    NotAnswered: () => '',
+  })
+}
+
+const renderStructuredQuestions = (questions: StructuredQuestions, locale: SupportedLocale) => {
+  const t = translate(locale, 'write-review')
+
+  return html`<dl>
+    ${renderQuestion(
+      t('doesIntroductionExplain')(),
+      { yes: t('yes'), partly: t('partly'), no: t('no'), skip: t('iDoNotKnow') }[
+        questions.introductionMatches.answer
+      ](),
+      questions.introductionMatches.comment,
+    )}
+    ${renderQuestion(
+      t('methodsWellSuited')(),
+      {
+        'highly-inappropriate': t('methodsHighlyInappropriate'),
+        'somewhat-inappropriate': t('methodsSomewhatInappropriate'),
+        neither: t('methodsNeitherAppropriateNorInappropriate'),
+        'somewhat-appropriate': t('methodsSomewhatAppropriate'),
+        'highly-appropriate': t('methodsHighlyAppropriate'),
+        skip: t('iDoNotKnow'),
+      }[questions.methodsAppropriate.answer](),
+      questions.methodsAppropriate.comment,
+    )}
+    ${renderQuestion(
+      t('conclusionsSupported')(),
+      {
+        'highly-unsupported': t('conclusionsHighlyUnsupported'),
+        'somewhat-unsupported': t('conclusionsSomewhatUnsupported'),
+        neither: t('conclusionsNeitherSupportedNorUnsupported'),
+        'somewhat-supported': t('conclusionsSomewhatSupported'),
+        'highly-supported': t('conclusionsHighlySupported'),
+        skip: t('iDoNotKnow'),
+      }[questions.conclusionsSupported.answer](),
+      questions.conclusionsSupported.comment,
+    )}
+    ${renderQuestion(
+      t('dataPresentationWellSuited')(),
+      {
+        'highly-inappropriate-or-unclear': t('highlyInappropriate'),
+        'somewhat-inappropriate-or-unclear': t('somewhatInappropriate'),
+        neither: t('neitherAppropriateOrClear'),
+        'somewhat-appropriate-and-clear': t('somewhatAppropriate'),
+        'highly-appropriate-and-clear': t('highlyAppropriateAndClear'),
+        skip: t('iDoNotKnow'),
+      }[questions.dataPresentation.answer](),
+      questions.dataPresentation.comment,
+    )}
+    ${renderQuestion(
+      t('clearDiscussion')(),
+      {
+        'very-unclearly': t('veryUnclearly'),
+        'somewhat-unclearly': t('somewhatUnclearly'),
+        neither: t('neitherClearlyNorUnclearly'),
+        'somewhat-clearly': t('somewhatClearly'),
+        'very-clearly': t('veryClearly'),
+        skip: t('iDoNotKnow'),
+      }[questions.findingsNextSteps.answer](),
+      questions.findingsNextSteps.comment,
+    )}
+    ${renderQuestion(
+      t('advanceKnowledge')(),
+      {
+        'not-at-all': t('advanceKnowledgeNotAtAllLikely'),
+        not: t('advanceKnowledgeNotLikely'),
+        moderately: t('advanceKnowledgeModeratelyLikely'),
+        somewhat: t('advanceKnowledgeSomewhatLikely'),
+        highly: t('advanceKnowledgeHighlyLikely'),
+        skip: t('iDoNotKnow'),
+      }[questions.advancingKnowledge.answer](),
+      questions.advancingKnowledge.comment,
+    )}
+    ${renderQuestion(
+      t('benefitFromEditing')(),
+      { no: t('no'), yes: t('yes') }[questions.languageEditing.answer](),
+      questions.languageEditing.comment,
+    )}
+    ${renderQuestion(
+      t('wouldRecommend')(),
+      {
+        no: t('wouldRecommendNo'),
+        'yes-but': t('wouldRecommendYesImproved'),
+        yes: t('wouldRecommendYes'),
+      }[questions.wouldRecommend.answer](),
+      questions.wouldRecommend.comment,
+    )}
+    ${renderQuestion(
+      t('readyForAttention')(),
+      {
+        'no-need-major-revision': t('readyForAttentionNo'),
+        'yes-needs-minor-changes': t('readyForAttentionMinorChanges'),
+        'yes-as-is': t('readyForAttentionYes'),
+      }[questions.readyForAttention.answer](),
+      questions.readyForAttention.comment,
+    )}
+  </dl>`
+}
+
+const renderQuestion = (question: Html, answer: Html, comment: Option.Option<NonEmptyString>) => html`
+  <div>
+    <dt>${question}</dt>
+    <dd>${answer}</dd>
+    ${Option.match(comment, { onNone: () => '', onSome: comment => html`<dd>${comment}</dd>` })}
+  </div>
+`
 
 function formatList(
   ...args: ConstructorParameters<typeof Intl.ListFormat>
