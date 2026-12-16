@@ -2,15 +2,15 @@ import { Option, Result } from 'effect'
 import {
   AcceptedInvitationIsNotFound,
   ContactEmailAddressHasAlreadyBeenVerified,
-} from '../../../src/Domain/ContactEmailAddresses/Errors.ts'
-import * as _ from '../../../src/Domain/ContactEmailAddresses/UseAuthorInviteEmailAddressUsingEvents.ts'
-import * as Events from '../../../src/Domain/Events/Events.ts'
-import type * as Commands from '../../../src/EventSourcing/Commands.ts'
-import { EmailAddress } from '../../../src/types/EmailAddress.ts'
-import { Name } from '../../../src/types/Name.ts'
-import { OrcidId } from '../../../src/types/OrcidId.ts'
-import { Uuid } from '../../../src/types/Uuid.ts'
-import { expect, test } from '../../vitest.ts'
+} from '../../../../src/Domain/ContactEmailAddresses/Errors.ts'
+import * as _ from '../../../../src/Domain/ContactEmailAddresses/UseAuthorInviteEmailAddress/Command.ts'
+import * as Events from '../../../../src/Domain/Events/Events.ts'
+import type * as Commands from '../../../../src/EventSourcing/Commands.ts'
+import { EmailAddress } from '../../../../src/types/EmailAddress.ts'
+import { Name } from '../../../../src/types/Name.ts'
+import { OrcidId } from '../../../../src/types/OrcidId.ts'
+import { Uuid } from '../../../../src/types/Uuid.ts'
+import { expect, test } from '../../../vitest.ts'
 
 const inviteId = Uuid('47c7ab91-0935-4b5c-9c50-b260047315b0')
 
@@ -287,7 +287,7 @@ test.each<
     Result.fail(new ContactEmailAddressHasAlreadyBeenVerified()),
   ],
 ])('%s', (_name, events, input, expected) => {
-  const { foldState, decide } = _.UseAuthorInviteEmailAddressUsingEvents
+  const { foldState, decide } = _.Command
 
   const state = foldState(events, input)
 

@@ -1,10 +1,10 @@
 import { Array, Match, Option, pipe, Result, type Types } from 'effect'
-import type { EmailAddress } from '../../types/EmailAddress.ts'
-import type { OrcidId } from '../../types/OrcidId.ts'
-import type { Uuid } from '../../types/Uuid.ts'
-import * as Events from '../Events/index.ts'
-import { Commands } from '../Events/index.ts'
-import { AcceptedInvitationIsNotFound, ContactEmailAddressHasAlreadyBeenVerified } from './Errors.ts'
+import type { EmailAddress } from '../../../types/EmailAddress.ts'
+import type { OrcidId } from '../../../types/OrcidId.ts'
+import type { Uuid } from '../../../types/Uuid.ts'
+import * as Events from '../../Events/index.ts'
+import { Commands } from '../../Events/index.ts'
+import { AcceptedInvitationIsNotFound, ContactEmailAddressHasAlreadyBeenVerified } from '../Errors.ts'
 
 export interface Input {
   readonly orcidId: OrcidId
@@ -146,7 +146,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
     )
   })
 
-export const UseAuthorInviteEmailAddressUsingEvents = Commands.Command({
+export const Command = Commands.Command({
   name: 'ContactEmailAddresses.useAuthorInviteEmailAddress',
   createFilter,
   foldState,

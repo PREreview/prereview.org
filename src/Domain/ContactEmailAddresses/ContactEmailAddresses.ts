@@ -6,7 +6,7 @@ import { Commands, type EventStore, Queries } from '../Events/index.ts'
 import { GetContactEmailAddress } from './GetContactEmailAddress.ts'
 import * as ResendVerificationEmail from './ResendVerificationEmail.ts'
 import * as StartVerificationOfContactEmailAddress from './StartVerificationOfContactEmailAddress.ts'
-import * as UseAuthorInviteEmailAddress from './UseAuthorInviteEmailAddress.ts'
+import { UseAuthorInviteEmailAddress } from './UseAuthorInviteEmailAddress/index.ts'
 import { VerifyContactEmailAddress } from './VerifyContactEmailAddress.ts'
 
 export class ContactEmailAddresses extends Context.Service<
@@ -14,9 +14,7 @@ export class ContactEmailAddresses extends Context.Service<
   {
     getContactEmailAddress: Queries.FromOnDemandQuery<typeof GetContactEmailAddress>
     verifyContactEmailAddress: Commands.FromCommand<typeof VerifyContactEmailAddress>
-    useAuthorInviteEmailAddress: (
-      args: UseAuthorInviteEmailAddress.Input,
-    ) => Effect.Effect<void, UseAuthorInviteEmailAddress.Error>
+    useAuthorInviteEmailAddress: UseAuthorInviteEmailAddress
     startVerificationOfContactEmailAddress: (
       args: StartVerificationOfContactEmailAddress.Input,
     ) => Effect.Effect<void, StartVerificationOfContactEmailAddress.Error, Locale>
@@ -37,10 +35,7 @@ export const layer = Layer.effect(
     return {
       getContactEmailAddress: yield* Queries.makeOnDemandQuery(GetContactEmailAddress),
       verifyContactEmailAddress: yield* Commands.makeCommand(VerifyContactEmailAddress),
-      useAuthorInviteEmailAddress: flow(
-        UseAuthorInviteEmailAddress.UseAuthorInviteEmailAddress,
-        Effect.provide(context),
-      ),
+      useAuthorInviteEmailAddress: yield* UseAuthorInviteEmailAddress,
       startVerificationOfContactEmailAddress: flow(
         StartVerificationOfContactEmailAddress.StartVerificationOfContactEmailAddress,
         Effect.provide(context),
