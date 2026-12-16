@@ -128,11 +128,17 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
           reviews: HashMap.modify(currentState.reviews, preprintReviewId, review => ({ ...review, club: clubId })),
         }
       },
-      PreprintReviewWasWithdrawn: withdrawn => ({
-        ...currentState,
-        reviews: HashMap.remove(currentState.reviews, withdrawn.preprintReviewId),
-        authorChoices: HashMap.remove(currentState.authorChoices, withdrawn.preprintReviewId),
-      }),
+      PreprintReviewWasWithdrawn: ({ preprintReviewId }) => {
+        if (typeof preprintReviewId !== 'number') {
+          return currentState
+        }
+
+        return {
+          ...currentState,
+          reviews: HashMap.remove(currentState.reviews, preprintReviewId),
+          authorChoices: HashMap.remove(currentState.authorChoices, preprintReviewId),
+        }
+      },
       PreprintReviewWithdrawalImported: withdrawn => ({
         ...currentState,
         reviews: HashMap.remove(currentState.reviews, withdrawn.preprintReviewId),

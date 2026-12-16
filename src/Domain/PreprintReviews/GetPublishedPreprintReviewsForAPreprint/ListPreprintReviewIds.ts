@@ -48,7 +48,10 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
   withdrawn: HashSet.union(
     state.withdrawn,
     HashSet.fromIterable(
-      Array.map(Array.filter(events, Events.matches(withdrawnFilter)), event => event.preprintReviewId),
+      Array.filter(
+        Array.map(Array.filter(events, Events.matches(withdrawnFilter)), event => event.preprintReviewId),
+        id => typeof id === 'number',
+      ),
     ),
   ),
 })

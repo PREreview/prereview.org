@@ -201,7 +201,7 @@ export class PreprintReviewWasAddedToAClub extends Schema.TaggedClass<PreprintRe
 export class PreprintReviewWasWithdrawn extends Schema.TaggedClass<PreprintReviewWasWithdrawn>()(
   'PreprintReviewWasWithdrawn',
   {
-    preprintReviewId: Schema.Int,
+    preprintReviewId: Schema.Union([UuidSchema, Schema.Int]),
     withdrawnAt: Temporal.InstantSchema,
     reason: Schema.Literals(['requested-by-author']),
   },

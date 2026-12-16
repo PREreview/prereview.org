@@ -312,6 +312,10 @@ const uuidReviewAddedToAnotherClub = new Events.PreprintReviewWasAddedToAClub({
 
 const otherUuidReviewAddedToAClub = new Events.PreprintReviewWasAddedToAClub({ preprintReviewId: otherUuid, clubId })
 
+const uuidReviewWithdrawn = new Events.PreprintReviewWasWithdrawn({ ...withdrawn, preprintReviewId: uuidInput })
+
+const otherUuidReviewWithdrawn = new Events.PreprintReviewWasWithdrawn({ ...withdrawn, preprintReviewId: otherUuid })
+
 const uuidPersonaChosen = new Events.PersonaForAReviewChosen({ ...personaChosen, reviewId: uuidInput })
 
 const uuidPseudonymPersonaChosen = new Events.PersonaForAReviewChosen({
@@ -549,6 +553,18 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
     'UUID: another review added to a club',
     uuidInput,
     [...uuidReviewPublished, otherUuidReviewAddedToAClub],
+    Result.succeed(uuidPrereview),
+  ],
+  [
+    'UUID: review withdrawn',
+    uuidInput,
+    [...uuidReviewPublished, uuidReviewWithdrawn],
+    Result.fail(new PrereviewWasRemoved()),
+  ],
+  [
+    'UUID: another review withdrawn',
+    uuidInput,
+    [...uuidReviewPublished, otherUuidReviewWithdrawn],
     Result.succeed(uuidPrereview),
   ],
   [

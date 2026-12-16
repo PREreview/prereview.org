@@ -41,10 +41,13 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
       ...state,
       preprintReviews: HashMap.set(state.preprintReviews, event.id, toInstant(event.published)),
     }),
-    PreprintReviewWasWithdrawn: event => ({
-      ...state,
-      preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),
-    }),
+    PreprintReviewWasWithdrawn: ({ preprintReviewId }) => {
+      if (typeof preprintReviewId !== 'number') {
+        return state
+      }
+
+      return { ...state, preprintReviews: HashMap.remove(state.preprintReviews, preprintReviewId) }
+    },
     PreprintReviewWithdrawalImported: event => ({
       ...state,
       preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),

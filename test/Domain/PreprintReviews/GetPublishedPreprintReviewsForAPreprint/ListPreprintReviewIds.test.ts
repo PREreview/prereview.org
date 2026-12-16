@@ -3,7 +3,7 @@ import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as _ from '../../../../src/Domain/PreprintReviews/GetPublishedPreprintReviewsForAPreprint/ListPreprintReviewIds.ts'
 import * as Preprints from '../../../../src/Domain/Preprints/index.ts'
 import { html } from '../../../../src/html.ts'
-import { Doi, OrcidId } from '../../../../src/types/index.ts'
+import { Doi, OrcidId, Uuid } from '../../../../src/types/index.ts'
 import { expect, test } from '../../../vitest.ts'
 
 const preprintId = new Preprints.BiorxivPreprintId({ value: Doi.Doi('10.1101/12345') })
@@ -43,7 +43,7 @@ const reviewWithdrawalImported = (id: number) =>
     reason: { _tag: 'CodeOfConductViolation' },
   })
 
-const reviewWithdrawn = (id: number) =>
+const reviewWithdrawn = (id: Uuid.Uuid | number) =>
   new Events.PreprintReviewWasWithdrawn({
     preprintReviewId: id,
     withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
@@ -52,6 +52,12 @@ const reviewWithdrawn = (id: number) =>
 
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', preprintId, [], []],
+  [
+    'ignores a withdrawn preprint review with a UUID',
+    preprintId,
+    [reviewWithdrawn(Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'))],
+    [],
+  ],
   [
     'one review',
     preprintId,

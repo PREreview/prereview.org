@@ -139,11 +139,17 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
       status._tag === 'Assigned' && status.persona !== undefined
         ? setPreprintReviewPersona(state, preprintReviewId, status.orcidId, status.persona)
         : state,
-    PreprintReviewWasWithdrawn: event => ({
-      ...state,
-      preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),
-      authorChoices: HashMap.remove(state.authorChoices, event.preprintReviewId),
-    }),
+    PreprintReviewWasWithdrawn: ({ preprintReviewId }) => {
+      if (typeof preprintReviewId !== 'number') {
+        return state
+      }
+
+      return {
+        ...state,
+        preprintReviews: HashMap.remove(state.preprintReviews, preprintReviewId),
+        authorChoices: HashMap.remove(state.authorChoices, preprintReviewId),
+      }
+    },
     PreprintReviewWithdrawalImported: event => ({
       ...state,
       preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),

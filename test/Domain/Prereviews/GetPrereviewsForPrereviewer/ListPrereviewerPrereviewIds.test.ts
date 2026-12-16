@@ -48,7 +48,7 @@ const preprintReviewWithdrawalImported = (preprintReviewId: number) =>
     reason: { _tag: 'CodeOfConductViolation' },
   })
 
-const preprintReviewWasWithdrawn = (preprintReviewId: number) =>
+const preprintReviewWasWithdrawn = (preprintReviewId: Uuid.Uuid | number) =>
   new Events.PreprintReviewWasWithdrawn({
     preprintReviewId,
     withdrawnAt: Temporal.Instant.from('2026-12-03T12:00:00Z'),
@@ -166,6 +166,12 @@ const id = (prereviewId: number | Uuid.Uuid) =>
 
 test.each<[string, ReadonlyArray<Events.Event>, _.Input, _.Result]>([
   ['no events', [], orcidId, []],
+  [
+    'ignores a withdrawn preprint review with a UUID',
+    [preprintReviewWasWithdrawn(Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'))],
+    orcidId,
+    [],
+  ],
   ['all their preprint reviews, whatever the persona, newest first', reviews, orcidId, [id(4), id(2), id(1)]],
   ['without withdrawn preprint reviews', [...reviews, preprintReviewWasWithdrawn(2)], orcidId, [id(4), id(1)]],
   [

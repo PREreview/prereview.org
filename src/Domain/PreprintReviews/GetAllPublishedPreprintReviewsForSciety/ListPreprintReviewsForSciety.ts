@@ -106,11 +106,17 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
           onSome: persona => addAuthorChoice(currentState, reviewId, { orcidId, persona }),
         })
       },
-      PreprintReviewWasWithdrawn: withdrawn => ({
-        ...currentState,
-        reviews: HashMap.remove(currentState.reviews, withdrawn.preprintReviewId),
-        authorChoices: HashMap.remove(currentState.authorChoices, withdrawn.preprintReviewId),
-      }),
+      PreprintReviewWasWithdrawn: ({ preprintReviewId }) => {
+        if (typeof preprintReviewId !== 'number') {
+          return currentState
+        }
+
+        return {
+          ...currentState,
+          reviews: HashMap.remove(currentState.reviews, preprintReviewId),
+          authorChoices: HashMap.remove(currentState.authorChoices, preprintReviewId),
+        }
+      },
       PreprintReviewWithdrawalImported: withdrawn => ({
         ...currentState,
         reviews: HashMap.remove(currentState.reviews, withdrawn.preprintReviewId),

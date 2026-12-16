@@ -52,6 +52,7 @@ const createUuidFilter = (id: Uuid) =>
         'PreprintReviewWasAssignedADoi',
         'PreprintReviewWasPublished',
         'PreprintReviewWasAddedToAClub',
+        'PreprintReviewWasWithdrawn',
       ],
       predicates: { preprintReviewId: id },
     },
@@ -203,6 +204,10 @@ const queryUuid = (
   Result.gen(function* () {
     const filteredEvents = Array.filter(events, Events.matches(createUuidFilter(input)))
 
+    if (Array.some(filteredEvents, event => event._tag === 'PreprintReviewWasWithdrawn')) {
+      return yield* Result.fail(new PrereviewWasRemoved())
+    }
+
     const state = Array.reduce(filteredEvents, initialUuidState, (state, event): UuidState =>
       Match.valueTags(event, {
         UnpublishedPreprintReviewImported: imported => ({
@@ -211,6 +216,7 @@ const queryUuid = (
           clubId: Option.orElse(state.clubId, () => Option.fromUndefinedOr(imported.club)),
         }),
         PreprintReviewWasAddedToAClub: ({ clubId }) => ({ ...state, clubId: Option.some(clubId) }),
+        PreprintReviewWasWithdrawn: () => state,
         PreprintReviewWasCategorized: categorized => ({ ...state, categorized: Option.some(categorized) }),
         PreprintReviewWasAssignedADoi: ({ doi }) => ({ ...state, doi: Option.some(doi) }),
         PreprintReviewWasPublished: ({ publicationDate }) => ({
