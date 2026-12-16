@@ -11,7 +11,7 @@ import type { SupportedLocale } from '../../locales/index.ts'
 import { EffectToFpts } from '../../RefactoringUtilities/index.ts'
 import type { Doi } from '../../types/Doi.ts'
 import type { EmailAddress } from '../../types/EmailAddress.ts'
-import type { OrcidId, Pseudonym } from '../../types/index.ts'
+import { Temporal, type OrcidId, type Pseudonym } from '../../types/index.ts'
 import type { Name } from '../../types/Name.ts'
 import type { Uuid } from '../../types/Uuid.ts'
 import { Clubs, type ClubName } from '../Clubs/index.ts'
@@ -26,6 +26,7 @@ import {
   guessLanguage,
   type CompletedForm,
 } from './legacy-completed-form.ts'
+import { PreprintReviews } from './PreprintReviews.ts'
 import {
   NotifyCommunitySlackOfPreprintReview,
   NotifyPreprintServerOfReview,
@@ -97,6 +98,7 @@ export const publishPrereview = (newPrereview: NewPrereview) =>
       }).pipe(Effect.catchTag('ClubNotFound', () => Effect.fail('unavailable' as const))),
     ),
     RTE.chainW(newPrereview => EffectToFpts.toReaderTaskEither(createAndPublishRecord(newPrereview))),
+    RTE.chainFirstW(([doi, id]) => EffectToFpts.toReaderTaskEither(importPublishedPrereview(newPrereview, doi, id))),
     RTE.chainFirstReaderTaskKW(([, review]) =>
       RT.asksReaderTaskW((env: EffectToFpts.EffectEnv<Locale | Email.Email> & L.LoggerEnv) =>
         pipe(
@@ -142,6 +144,42 @@ export const publishPrereview = (newPrereview: NewPrereview) =>
       ),
     ),
   )
+
+const importPublishedPrereview = (newPrereview: NewPrereview, doi: Doi, id: number) =>
+  Effect.gen(function* () {
+    const preprintReviews = yield* PreprintReviews
+    const language = yield* Effect.fromOption(newPrereview.language)
+    const topics = hasDoi(newPrereview.preprint.id)
+      ? yield* OpenAlexWorks.OpenAlexWorks.getTopics(newPrereview.preprint.id)
+      : []
+    const published = yield* Temporal.currentInstant
+
+    yield* preprintReviews.importPreprintReview({
+      id,
+      doi,
+      authors: [
+        Prereviewers.matchPersona(newPrereview.persona, {
+          onPublic: persona => ({
+            _tag: 'PublicPersona' as const,
+            name: Option.some(persona.displayName),
+            orcidId: persona.orcidId,
+          }),
+          onPseudonym: () => ({ _tag: 'PseudonymPersona' as const, orcidId: newPrereview.user.orcidId }),
+        }),
+      ],
+      otherAuthors: newPrereview.otherAuthors.length,
+      ...Option.match(newPrereview.club, { onNone: () => ({}), onSome: club => ({ club }) }),
+      language,
+      topics,
+      published,
+      license: newPrereview.license,
+      preprint: newPrereview.preprint.id,
+      live: false,
+      useOfAi: newPrereview.useOfAi,
+      competingInterests: newPrereview.competingInterests,
+      content: newPrereview.content,
+    })
+  }).pipe(Effect.ignore({ message: 'Failed to import preprint review after publication', log: 'Error' }))
 
 const createAndPublishRecord = (newPrereview: Omit<NewPrereview, 'club'> & { club: Option.Option<ClubName> }) =>
   pipe(

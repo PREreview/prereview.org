@@ -13,16 +13,10 @@ import {
   type Form,
   type FormStore,
   type NewPrereview,
-  PreprintReviews,
   type PublishPrereviewEnv,
   completedFormToNewPrereview,
   deleteForm,
-  formToCompetingInterests,
-  formToContent,
-  formToUseOfAi,
   getForm,
-  getLicense,
-  guessLanguage,
   nextFormPath,
   saveForm,
 } from '../../../Domain/PreprintReviews/index.ts'
@@ -31,17 +25,14 @@ import {
   type PreprintTitle,
   type Preprints,
   getPreprintTitle,
-  hasDoi,
 } from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import type { LanguageDetection } from '../../../ExternalInteractions/index.ts'
-import { OpenAlexWorks } from '../../../ExternalInteractions/OpenAlexWorks/index.ts'
 import { FeatureFlags } from '../../../FeatureFlags.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import * as Routes from '../../../routes.ts'
 import { writeReviewEnterEmailAddressMatch, writeReviewMatch, writeReviewPublishedMatch } from '../../../routes.ts'
-import { Temporal } from '../../../types/index.ts'
 import type { User } from '../../../user.ts'
 import { havingProblemsPage, pageNotFound } from '../../http-error.ts'
 import { type PageResponse, RedirectResponse, type Response } from '../../Response/index.ts'
@@ -73,8 +64,6 @@ export const writeReviewPublish = ({
       | Locale
       | Prereviewers.Prereviewers
       | Preprints
-      | PreprintReviews
-      | OpenAlexWorks
     >,
   Response
 > =>
@@ -244,49 +233,6 @@ const handlePublishForm = ({
             }),
           ),
         ),
-      ),
-    ),
-    RTE.chainFirstW(([doi, id]) =>
-      EffectToFpts.toReaderTaskEither(
-        Effect.gen(function* () {
-          const preprintReviews = yield* PreprintReviews
-          const openAlex = yield* OpenAlexWorks
-          const prereviewers = yield* Prereviewers.Prereviewers
-
-          const author =
-            form.persona === 'public'
-              ? {
-                  _tag: 'PublicPersona' as const,
-                  name: yield* pipe(
-                    user.orcid,
-                    prereviewers.getPublicPersona,
-                    Effect.map(persona => persona.displayName),
-                    Effect.asSome,
-                  ),
-                  orcidId: user.orcid,
-                }
-              : { _tag: 'PseudonymPersona' as const, orcidId: user.orcid }
-          const language = yield* pipe(guessLanguage(form), Effect.andThen(Effect.fromOption))
-          const topics = hasDoi(preprint.id) ? yield* openAlex.getTopics(preprint.id) : []
-          const published = yield* Temporal.currentInstant
-
-          yield* preprintReviews.importPreprintReview({
-            id,
-            doi,
-            authors: [author],
-            otherAuthors: form.moreAuthors === 'yes' ? form.otherAuthors.length : 0,
-            ...(typeof form.club === 'string' ? { club: form.club } : {}),
-            language,
-            topics,
-            published,
-            license: getLicense(form),
-            preprint: preprint.id,
-            live: false,
-            useOfAi: formToUseOfAi(form),
-            competingInterests: formToCompetingInterests(form),
-            content: formToContent(form),
-          })
-        }).pipe(Effect.ignore({ message: 'Failed to import preprint review after publication', log: 'Error' })),
       ),
     ),
     RTE.chainFirstW(([doi, id]) =>
