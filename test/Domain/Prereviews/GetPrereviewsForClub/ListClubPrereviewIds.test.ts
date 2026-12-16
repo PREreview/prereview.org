@@ -57,6 +57,24 @@ const datasetReviewWasPublished = (
   publicationDate: Temporal.Instant | Temporal.PlainDate,
 ) => new Events.DatasetReviewWasPublished({ datasetReviewId, publicationDate })
 
+const unpublishedPreprintReviewImported = (preprintReviewId: Uuid.Uuid, club?: Uuid.Uuid) =>
+  new Events.UnpublishedPreprintReviewImported({
+    preprintReviewId,
+    authorId: OrcidId.OrcidId('0000-0002-1825-0097'),
+    persona: 'public',
+    otherAuthors: [],
+    preprintId: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/12345') }),
+    license: 'CC-BY-4.0',
+    useOfAi: { _tag: 'No' },
+    competingInterests: { _tag: 'No' },
+    content: { _tag: 'Full', text: html`<p>Hello</p>` },
+    ...(club !== undefined ? { club } : {}),
+  })
+
+const preprintReviewWasPublished = (preprintReviewId: Uuid.Uuid, publicationDate: Temporal.Instant) =>
+  new Events.PreprintReviewWasPublished({ preprintReviewId, publicationDate })
+
+const preprintReviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
 const clubId = Uuid.Uuid('4f8076fc-2219-49fc-be5f-6682ca7cc009')
 const otherClubId = Uuid.Uuid('998f32b4-ced9-49f8-8042-ce8fe41e62ec')
 const datasetReviewId = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
@@ -121,6 +139,46 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   [
     'ignores a preprint review with a UUID added to the club',
     [preprintReviewWasAddedToAClub(Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'), clubId)],
+    [],
+  ],
+  [
+    'a preprint review with a UUID in the club',
+    [
+      unpublishedPreprintReviewImported(preprintReviewId, clubId),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-01T09:00:00Z')),
+    ],
+    [_.ClubPrereviewId.PreprintReview({ id: preprintReviewId })],
+  ],
+  [
+    'a preprint review with a UUID that has not been published',
+    [unpublishedPreprintReviewImported(preprintReviewId, clubId)],
+    [],
+  ],
+  [
+    'a preprint review with a UUID added to the club',
+    [
+      unpublishedPreprintReviewImported(preprintReviewId),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-01T09:00:00Z')),
+      preprintReviewWasAddedToAClub(preprintReviewId, clubId),
+    ],
+    [_.ClubPrereviewId.PreprintReview({ id: preprintReviewId })],
+  ],
+  [
+    'a preprint review with a UUID moved to another club',
+    [
+      unpublishedPreprintReviewImported(preprintReviewId, clubId),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-01T09:00:00Z')),
+      preprintReviewWasAddedToAClub(preprintReviewId, otherClubId),
+    ],
+    [],
+  ],
+  [
+    'without a withdrawn preprint review with a UUID',
+    [
+      unpublishedPreprintReviewImported(preprintReviewId, clubId),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-01T09:00:00Z')),
+      preprintReviewWasWithdrawn(preprintReviewId),
+    ],
     [],
   ],
   [

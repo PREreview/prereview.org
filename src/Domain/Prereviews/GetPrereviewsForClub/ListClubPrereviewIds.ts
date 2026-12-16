@@ -8,7 +8,7 @@ export type Input = typeof Input.Type
 const Input = Uuid.UuidSchema
 
 export type ClubPrereviewId = Data.TaggedEnum<{
-  PreprintReview: { readonly id: number }
+  PreprintReview: { readonly id: Uuid.Uuid | number }
   DatasetReview: { readonly id: Uuid.Uuid }
 }>
 
@@ -21,6 +21,8 @@ type PertinentEvent = Events.EventsForFilter<typeof filter>
 const filter = Events.EventFilter({
   types: [
     'PreprintReviewImported',
+    'UnpublishedPreprintReviewImported',
+    'PreprintReviewWasPublished',
     'PreprintReviewWasAddedToAClub',
     'PreprintReviewWasWithdrawn',
     'PreprintReviewWithdrawalImported',
@@ -30,8 +32,8 @@ const filter = Events.EventFilter({
 })
 
 interface State {
-  readonly preprintReviewClubs: HashMap.HashMap<number, Uuid.Uuid>
-  readonly preprintReviewsPublished: HashMap.HashMap<number, Temporal.Instant>
+  readonly preprintReviewClubs: HashMap.HashMap<Uuid.Uuid | number, Uuid.Uuid>
+  readonly preprintReviewsPublished: HashMap.HashMap<Uuid.Uuid | number, Temporal.Instant>
   readonly datasetReviewClubs: HashMap.HashMap<Uuid.Uuid, Uuid.Uuid>
   readonly datasetReviewsPublished: HashMap.HashMap<Uuid.Uuid, Temporal.Instant>
 }
@@ -56,24 +58,24 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
           : HashMap.set(state.preprintReviewClubs, event.id, event.club),
       preprintReviewsPublished: HashMap.set(state.preprintReviewsPublished, event.id, toInstant(event.published)),
     }),
-    PreprintReviewWasAddedToAClub: ({ preprintReviewId, clubId }) => {
-      if (typeof preprintReviewId !== 'number') {
-        return state
-      }
-
-      return { ...state, preprintReviewClubs: HashMap.set(state.preprintReviewClubs, preprintReviewId, clubId) }
-    },
-    PreprintReviewWasWithdrawn: ({ preprintReviewId }) => {
-      if (typeof preprintReviewId !== 'number') {
-        return state
-      }
-
-      return {
-        ...state,
-        preprintReviewClubs: HashMap.remove(state.preprintReviewClubs, preprintReviewId),
-        preprintReviewsPublished: HashMap.remove(state.preprintReviewsPublished, preprintReviewId),
-      }
-    },
+    UnpublishedPreprintReviewImported: ({ preprintReviewId, club }) => ({
+      ...state,
+      preprintReviewClubs:
+        club === undefined ? state.preprintReviewClubs : HashMap.set(state.preprintReviewClubs, preprintReviewId, club),
+    }),
+    PreprintReviewWasPublished: ({ preprintReviewId, publicationDate }) => ({
+      ...state,
+      preprintReviewsPublished: HashMap.set(state.preprintReviewsPublished, preprintReviewId, publicationDate),
+    }),
+    PreprintReviewWasAddedToAClub: ({ preprintReviewId, clubId }) => ({
+      ...state,
+      preprintReviewClubs: HashMap.set(state.preprintReviewClubs, preprintReviewId, clubId),
+    }),
+    PreprintReviewWasWithdrawn: ({ preprintReviewId }) => ({
+      ...state,
+      preprintReviewClubs: HashMap.remove(state.preprintReviewClubs, preprintReviewId),
+      preprintReviewsPublished: HashMap.remove(state.preprintReviewsPublished, preprintReviewId),
+    }),
     PreprintReviewWithdrawalImported: event => ({
       ...state,
       preprintReviewClubs: HashMap.remove(state.preprintReviewClubs, event.preprintReviewId),
