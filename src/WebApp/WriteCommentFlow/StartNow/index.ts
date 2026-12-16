@@ -12,7 +12,7 @@ import { RouteForCommand } from '../Routes.ts'
 import { CarryOnPage } from './CarryOnPage.ts'
 
 export const StartNow: (input: {
-  id: number
+  id: Uuid.Uuid | number
 }) => Effect.Effect<
   Response.PageResponse | Response.RedirectResponse | Response.LogInResponse,
   never,

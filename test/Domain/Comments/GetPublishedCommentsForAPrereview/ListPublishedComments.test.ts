@@ -166,3 +166,22 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
 
   expect(actual).toStrictEqual(expected)
 })
+
+test('there are no comments for a preprint review with a UUID', () => {
+  const { initialState, updateStateWithEvents, query } = _.ListPublishedComments
+
+  const state = updateStateWithEvents(
+    initialState,
+    Array.append(
+      writtenComment({ commentId: commentId1, id: 1 }),
+      new Events.CommentWasPublished({
+        commentId: commentId1,
+        publishedAt: Temporal.Instant.from('2026-11-01T09:00:00Z'),
+      }),
+    ),
+  )
+
+  const actual = query(state, Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'))
+
+  expect(actual).toStrictEqual(Result.succeed([]))
+})

@@ -18,6 +18,7 @@ import { renderDate } from '../../time.ts'
 import { toUrl } from '../../types/Doi.ts'
 import { ProfileId, Temporal } from '../../types/index.ts'
 import type { NonEmptyString } from '../../types/NonEmptyString.ts'
+import type { Uuid } from '../../types/Uuid.ts'
 import { PageResponse } from '../Response/index.ts'
 
 export const createPreprintReviewPage = ({
@@ -26,7 +27,7 @@ export const createPreprintReviewPage = ({
   review,
   comments,
 }: {
-  id: number
+  id: Uuid | number
   locale: SupportedLocale
   review: PublishedPreprintReview
   comments: ReadonlyArray<PublishedCommentWithAuthor>

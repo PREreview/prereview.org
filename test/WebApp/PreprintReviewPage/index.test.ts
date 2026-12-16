@@ -52,7 +52,7 @@ const review = new PreprintReviews.PublishedPreprintReview({
 describe('PreprintReviewPage', () => {
   it.effect.prop(
     'when the review can be loaded',
-    [fc.supportedLocale(), fc.integer(), fc.array(publishedComment)],
+    [fc.supportedLocale(), fc.oneof(fc.integer(), fc.uuid()), fc.array(publishedComment)],
     ([locale, id, comments]) =>
       Effect.gen(function* () {
         const actual = yield* _.PreprintReviewPage({ id })

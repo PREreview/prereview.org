@@ -120,7 +120,7 @@ const byPublishedAt: Order.Order<PublishedComment> = Order.mapInput(
   comment => comment.publishedAt,
 )
 
-const query = (state: State, prereviewId: number): Result =>
+const query = (state: State, prereviewId: Uuid.Uuid | number): Result =>
   pipe(
     Array.fromIterable(state),
     Array.filter(([, details]) => details.published && !details.withdrawn && details.prereviewId === prereviewId),

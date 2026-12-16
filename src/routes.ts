@@ -586,13 +586,13 @@ export const AuthorInvitePublished = Route({
 export const WriteComment = Route({
   path: '/reviews/:id/write-a-comment',
   href: params => `/reviews/${params.id}/write-a-comment`,
-  schema: Schema.Struct({ id: NumberFromStringSchema }),
+  schema: Schema.Struct({ id: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const WriteCommentStartNow = Route({
   path: '/reviews/:id/write-a-comment/start-now',
   href: params => `/reviews/${params.id}/write-a-comment/start-now`,
-  schema: Schema.Struct({ id: NumberFromStringSchema }),
+  schema: Schema.Struct({ id: Schema.Union([Uuid.UuidSchema, NumberFromStringSchema.check(Schema.isInt())]) }),
 })
 
 export const WriteCommentEnterComment = Route({

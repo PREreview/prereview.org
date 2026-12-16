@@ -1,4 +1,5 @@
 import { Array, Context, Effect, flow, Layer, pipe, Struct, type Result } from 'effect'
+import type { Uuid } from '../../types/index.ts'
 import { Clubs } from '../Clubs/index.ts'
 import { Commands, Queries } from '../Events/index.ts'
 import type { IndeterminatePreprintId } from '../Preprints/index.ts'
@@ -61,7 +62,7 @@ export class PreprintReviews extends Context.Service<
       id: IndeterminatePreprintId,
     ) => Effect.Effect<ReadonlyArray<PreprintPrereview>, Errors.PrereviewsAreUnavailable>
     getPreprintReview: (
-      id: number,
+      id: Uuid.Uuid | number,
     ) => Effect.Effect<Prereview, PrereviewIsNotFound | PrereviewIsUnavailable | PrereviewWasRemoved>
     getPreprintReviewIdForADoi: GetPreprintReviewIdForADoi
     getPublishedPreprintReview: GetPublishedPreprintReview

@@ -1,6 +1,7 @@
 import { Effect, Option } from 'effect'
 import { Locale } from '../../../Context.ts'
 import * as PreprintReviews from '../../../Domain/PreprintReviews/index.ts'
+import type { Uuid } from '../../../types/index.ts'
 import { LoggedInUser } from '../../../user.ts'
 import { HavingProblemsPage } from '../../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../../PageNotFound/index.ts'
@@ -8,7 +9,7 @@ import type * as Response from '../../Response/index.ts'
 import { WriteCommentPage as MakeResponse } from './WriteCommentPage.ts'
 
 export const WriteCommentPage: (input: {
-  id: number
+  id: Uuid.Uuid | number
 }) => Effect.Effect<Response.PageResponse, never, PreprintReviews.PreprintReviews | Locale> = Effect.fn(
   'WriteCommentFlow.WriteCommentPage',
 )(

@@ -2,13 +2,14 @@ import { Effect } from 'effect'
 import { Locale } from '../../Context.ts'
 import { Comments } from '../../Domain/Comments/index.ts'
 import { PreprintReviews } from '../../Domain/PreprintReviews/index.ts'
+import type { Uuid } from '../../types/Uuid.ts'
 import { PageNotFound } from '../PageNotFound/index.ts'
 import { createFailureMessage } from './FailureMessage.ts'
 import { createPreprintReviewPage } from './PreprintReviewPage.ts'
 import { createRemovedMessage } from './RemovedMessage.ts'
 
 export const PreprintReviewPage = Effect.fn('PreprintReviewPage')(
-  function* ({ id }: { id: number }) {
+  function* ({ id }: { id: Uuid | number }) {
     const locale = yield* Locale
 
     const review = yield* PreprintReviews.getPublishedPreprintReview(id)

@@ -1,5 +1,6 @@
 import { Context, Effect, pipe, Scope } from 'effect'
 import type { LanguageDetection } from '../../../ExternalInteractions/index.ts'
+import type { Uuid } from '../../../types/Uuid.ts'
 import { Queries, type StatefulQueries } from '../../Events/index.ts'
 import type { Prereviewers } from '../../Prereviewers/index.ts'
 import { Enrich } from './Enrich.ts'
@@ -7,7 +8,7 @@ import { ListPublishedComments } from './ListPublishedComments.ts'
 import { CommentsAreUnavailable, type PublishedCommentWithAuthor } from './Types.ts'
 
 export type GetPublishedCommentsForAPrereview = (
-  prereviewId: number,
+  prereviewId: Uuid | number,
 ) => Effect.Effect<ReadonlyArray<PublishedCommentWithAuthor>, CommentsAreUnavailable>
 
 export const GetPublishedCommentsForAPrereview: Effect.Effect<
@@ -22,7 +23,7 @@ export const GetPublishedCommentsForAPrereview: Effect.Effect<
 
   const listPublishedComments = yield* Queries.makeStatefulQuery(ListPublishedComments)
 
-  return (prereviewId: number) =>
+  return (prereviewId: Uuid | number) =>
     pipe(
       listPublishedComments(prereviewId),
       Effect.andThen(Effect.forEach(Enrich, { concurrency: 'unbounded' })),
