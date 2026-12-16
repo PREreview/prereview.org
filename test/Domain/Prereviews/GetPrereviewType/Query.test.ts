@@ -62,6 +62,12 @@ const datasetReviewStarted = new Events.DatasetReviewWasStarted({
   datasetId: new DryadDatasetId({ value: Doi('10.5061/dryad.12345') }),
 })
 
+const withdrawalImported = new Events.PreprintReviewWithdrawalImported({
+  preprintReviewId: 67890,
+  withdrawnAt: 'not available from import source',
+  reason: { _tag: 'CodeOfConductViolation' },
+})
+
 const allEvents = [preprintReviewImported, unpublishedPreprintReviewImported, datasetReviewStarted]
 
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Result, _.Error>]>([
@@ -75,6 +81,12 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Result,
     Result.succeed({ _tag: 'PreprintReview', id: preprintReviewId }),
   ],
   ['dataset review', datasetReviewId, allEvents, Result.succeed({ _tag: 'DatasetReview', id: datasetReviewId })],
+  [
+    'imported withdrawal without the review',
+    67890,
+    [withdrawalImported],
+    Result.succeed({ _tag: 'PreprintReview', id: 67890 }),
+  ],
   ['another number', 67890, allEvents, Result.fail(new PrereviewIsNotFound())],
   ['another UUID', otherUuid, allEvents, Result.fail(new PrereviewIsNotFound())],
 ])('%s', (_name, input, events, expected) => {

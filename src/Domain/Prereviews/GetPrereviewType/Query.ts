@@ -17,7 +17,10 @@ export type Error = PrereviewIsNotFound
 const createFilter = (id: Input) => (typeof id === 'number' ? createImportedFilter(id) : createUuidFilter(id))
 
 const createImportedFilter = (id: number) =>
-  Events.EventFilter({ types: ['PreprintReviewImported'], predicates: { id } })
+  Events.EventFilter([
+    { types: ['PreprintReviewImported'], predicates: { id } },
+    { types: ['PreprintReviewWithdrawalImported'], predicates: { preprintReviewId: id } },
+  ])
 
 const createUuidFilter = (id: Uuid) =>
   Events.EventFilter([
