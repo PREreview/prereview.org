@@ -8,6 +8,7 @@ import { CreateRecordForPreprintReview } from './CreateRecordForPreprintReview/i
 import { GetDoiForDatasetReviewRecord } from './GetDoiForDatasetReviewRecord/index.ts'
 import { PublishRecord } from './PublishRecord/index.ts'
 import { PublishRecordForComment } from './PublishRecordForComment/index.ts'
+import { PublishRecordForPreprintReview } from './PublishRecordForPreprintReview/index.ts'
 import { WithdrawRecordForComment } from './WithdrawRecordForComment/index.ts'
 import { WithdrawRecordForPreprintReview } from './WithdrawRecordForPreprintReview/index.ts'
 import type { ZenodoRecordsConfig } from './ZenodoRecordsConfig.ts'
@@ -27,6 +28,8 @@ export { FailedToGetRecordForDatasetReview } from './GetDoiForDatasetReviewRecor
 export { FailedToPublishRecord } from './PublishRecord/index.ts'
 
 export { FailedToPublishRecordForComment } from './PublishRecordForComment/index.ts'
+
+export { FailedToPublishRecordForPreprintReview } from './PublishRecordForPreprintReview/index.ts'
 
 export { FailedToWithdrawRecordForComment } from './WithdrawRecordForComment/index.ts'
 
@@ -79,6 +82,12 @@ export class ZenodoRecords extends Context.Service<
       Effect.Success<ReturnType<typeof PublishRecordForComment>>,
       Effect.Error<ReturnType<typeof PublishRecordForComment>>
     >
+    publishRecordForPreprintReview: (
+      ...args: Parameters<typeof PublishRecordForPreprintReview>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof PublishRecordForPreprintReview>>,
+      Effect.Error<ReturnType<typeof PublishRecordForPreprintReview>>
+    >
     withdrawRecordForComment: (
       ...args: Parameters<typeof WithdrawRecordForComment>
     ) => Effect.Effect<
@@ -122,6 +131,10 @@ export const publishRecordForComment = (
   ...args: Parameters<(typeof ZenodoRecords.Service)['publishRecordForComment']>
 ) => ZenodoRecords.use(service => service.publishRecordForComment(...args))
 
+export const publishRecordForPreprintReview = (
+  ...args: Parameters<(typeof ZenodoRecords.Service)['publishRecordForPreprintReview']>
+) => ZenodoRecords.use(service => service.publishRecordForPreprintReview(...args))
+
 export const withdrawRecordForComment = (
   ...args: Parameters<(typeof ZenodoRecords.Service)['withdrawRecordForComment']>
 ) => ZenodoRecords.use(service => service.withdrawRecordForComment(...args))
@@ -148,6 +161,7 @@ export const make: Effect.Effect<
     getDoiForDatasetReviewRecord: flow(GetDoiForDatasetReviewRecord, Effect.provide(context)),
     publishRecord: flow(PublishRecord, Effect.provide(context)),
     publishRecordForComment: flow(PublishRecordForComment, Effect.provide(context)),
+    publishRecordForPreprintReview: flow(PublishRecordForPreprintReview, Effect.provide(context)),
     withdrawRecordForComment: flow(WithdrawRecordForComment, Effect.provide(context)),
     withdrawRecordForPreprintReview: flow(WithdrawRecordForPreprintReview, Effect.provide(context)),
   }
