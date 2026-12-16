@@ -95,6 +95,21 @@ const acceptedOnTheDatasetReview = new Events.AuthorInviteAccepted({
   acceptedAt: Temporal.Instant.from('2026-12-15T10:00:00Z'),
 })
 
+const preprintReviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
+
+const addedToAPreprintReview = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  preprintReviewId,
+  invitationId,
+  contactDetails: Option.none(),
+})
+
+const acceptedOnTheUuidPreprintReview = new Events.AuthorInviteAccepted({
+  invitationId,
+  reviewId: preprintReviewId,
+  orcidId: otherOrcidId,
+  acceptedAt: Temporal.Instant.from('2026-12-15T10:00:00Z'),
+})
+
 test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', [], Result.fail(new _.InvitationNotFound())],
   ['another invitation imported', [importedOpenForAnotherInvitation], Result.fail(new _.InvitationNotFound())],
@@ -126,6 +141,12 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
     'added to a dataset review, then removed',
     [addedToADatasetReview, removedFromADatasetReview],
     Result.fail(new _.InvitationNotFound()),
+  ],
+  ['added to a preprint review', [addedToAPreprintReview], Result.succeed(false)],
+  [
+    'added to a preprint review, then accepted by someone',
+    [addedToAPreprintReview, acceptedOnTheUuidPreprintReview],
+    Result.succeed(true),
   ],
 ])('%s', (_name, events, expected) => {
   const { query } = _.Query
