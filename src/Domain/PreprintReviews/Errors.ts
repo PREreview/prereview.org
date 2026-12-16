@@ -1,5 +1,10 @@
 import { Data, Schema } from 'effect'
 
+export class FailedToCategorizePreprintReview extends Schema.TaggedError<FailedToCategorizePreprintReview>()(
+  'FailedToCategorizePreprintReview',
+  { cause: Schema.optional(Schema.Defect()) },
+) {}
+
 export class FailedToNotifyCommunitySlack extends Schema.TaggedError<FailedToNotifyCommunitySlack>()(
   'FailedToNotifyCommunitySlack',
   { cause: Schema.optional(Schema.Defect()) },

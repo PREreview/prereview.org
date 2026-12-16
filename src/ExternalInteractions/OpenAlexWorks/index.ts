@@ -31,7 +31,10 @@ export class OpenAlexWorks extends Context.Service<
       ...args: Parameters<typeof GetTopics>
     ) => Effect.Effect<Effect.Success<ReturnType<typeof GetTopics>>, Effect.Error<ReturnType<typeof GetTopics>>>
   }
->()('OpenAlexWorks') {}
+>()('OpenAlexWorks') {
+  static readonly getTopics = (...args: Parameters<(typeof OpenAlexWorks.Service)['getTopics']>) =>
+    OpenAlexWorks.use(service => service.getTopics(...args))
+}
 
 export const getCategories = (...args: Parameters<(typeof OpenAlexWorks.Service)['getCategories']>) =>
   OpenAlexWorks.use(service => service.getCategories(...args))
