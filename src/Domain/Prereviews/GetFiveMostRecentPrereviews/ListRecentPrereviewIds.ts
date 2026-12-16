@@ -8,7 +8,7 @@ export type Input = typeof Input.Type
 const Input = Schema.Int
 
 export type RecentPrereviewId = Data.TaggedEnum<{
-  PreprintReview: { readonly id: number }
+  PreprintReview: { readonly id: Uuid.Uuid | number }
   DatasetReview: { readonly id: Uuid.Uuid }
 }>
 
@@ -21,6 +21,7 @@ type PertinentEvent = Events.EventsForFilter<typeof filter>
 const filter = Events.EventFilter({
   types: [
     'PreprintReviewImported',
+    'PreprintReviewWasPublished',
     'PreprintReviewWasWithdrawn',
     'PreprintReviewWithdrawalImported',
     'DatasetReviewWasPublished',
@@ -28,7 +29,7 @@ const filter = Events.EventFilter({
 })
 
 interface State {
-  readonly preprintReviews: HashMap.HashMap<number, Temporal.Instant>
+  readonly preprintReviews: HashMap.HashMap<Uuid.Uuid | number, Temporal.Instant>
   readonly datasetReviews: HashMap.HashMap<Uuid.Uuid, Temporal.Instant>
 }
 
@@ -41,13 +42,14 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
       ...state,
       preprintReviews: HashMap.set(state.preprintReviews, event.id, toInstant(event.published)),
     }),
-    PreprintReviewWasWithdrawn: ({ preprintReviewId }) => {
-      if (typeof preprintReviewId !== 'number') {
-        return state
-      }
-
-      return { ...state, preprintReviews: HashMap.remove(state.preprintReviews, preprintReviewId) }
-    },
+    PreprintReviewWasPublished: ({ preprintReviewId, publicationDate }) => ({
+      ...state,
+      preprintReviews: HashMap.set(state.preprintReviews, preprintReviewId, publicationDate),
+    }),
+    PreprintReviewWasWithdrawn: ({ preprintReviewId }) => ({
+      ...state,
+      preprintReviews: HashMap.remove(state.preprintReviews, preprintReviewId),
+    }),
     PreprintReviewWithdrawalImported: event => ({
       ...state,
       preprintReviews: HashMap.remove(state.preprintReviews, event.preprintReviewId),

@@ -42,16 +42,45 @@ const datasetReviewWasPublished = (
   publicationDate: Temporal.Instant | Temporal.PlainDate,
 ) => new Events.DatasetReviewWasPublished({ datasetReviewId, publicationDate })
 
+const preprintReviewWasPublished = (preprintReviewId: Uuid.Uuid, publicationDate: Temporal.Instant) =>
+  new Events.PreprintReviewWasPublished({ preprintReviewId, publicationDate })
+
+const preprintReviewId1 = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
 const datasetReviewId1 = Uuid.Uuid('475434b4-3c0d-4b70-a5f4-8af7baf55753')
 const datasetReviewId2 = Uuid.Uuid('7bb629bd-9616-4e0f-bab7-f2ab07b95340')
 
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', 5, [], []],
   [
-    'ignores a withdrawn preprint review with a UUID',
+    'a preprint review with a UUID',
     5,
-    [preprintReviewWasWithdrawn(Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'))],
+    [preprintReviewWasPublished(preprintReviewId1, Temporal.Instant.from('2026-11-01T09:00:00Z'))],
+    [_.RecentPrereviewId.PreprintReview({ id: preprintReviewId1 })],
+  ],
+  [
+    'without a withdrawn preprint review with a UUID',
+    5,
+    [
+      preprintReviewWasPublished(preprintReviewId1, Temporal.Instant.from('2026-11-01T09:00:00Z')),
+      preprintReviewWasWithdrawn(preprintReviewId1),
+    ],
     [],
+  ],
+  [
+    'preprint reviews with a UUID mixed with others by publication time',
+    5,
+    [
+      preprintReviewImported(1, Temporal.Instant.from('2026-11-01T09:00:00Z')),
+      preprintReviewWasPublished(preprintReviewId1, Temporal.Instant.from('2026-11-03T09:00:00Z')),
+      datasetReviewWasPublished(datasetReviewId1, Temporal.Instant.from('2026-11-02T09:00:00Z')),
+      preprintReviewImported(2, Temporal.Instant.from('2026-11-04T09:00:00Z')),
+    ],
+    [
+      _.RecentPrereviewId.PreprintReview({ id: 2 }),
+      _.RecentPrereviewId.PreprintReview({ id: preprintReviewId1 }),
+      _.RecentPrereviewId.DatasetReview({ id: datasetReviewId1 }),
+      _.RecentPrereviewId.PreprintReview({ id: 1 }),
+    ],
   ],
   [
     'preprint reviews, newest first',
