@@ -2,7 +2,7 @@ import { Data, Effect, Exit } from 'effect'
 import { Zenodo } from '../../../ExternalApis/index.ts'
 import { PublicUrl } from '../../../public-url.ts'
 import * as Routes from '../../../routes.ts'
-import { Temporal } from '../../../types/index.ts'
+import { Temporal, type Uuid } from '../../../types/index.ts'
 import {
   type PreprintReview,
   PreprintReviewToTitle,
@@ -16,7 +16,7 @@ export class FailedToCreateRecordForPreprintReview extends Data.TaggedError('Fai
 }> {}
 
 export const CreateRecordForPreprintReview = Effect.fn('ZenodoRecords.createRecordForPreprintReview')(
-  function* (review: Omit<PreprintReview, 'publicationDate'>) {
+  function* (review: Omit<PreprintReview, 'publicationDate'> & { readonly preprintReviewId?: Uuid.Uuid }) {
     const publicationDate = yield* Temporal.currentPlainDate
     const publicUrl = yield* PublicUrl
 
@@ -33,7 +33,7 @@ export const CreateRecordForPreprintReview = Effect.fn('ZenodoRecords.createReco
       Effect.fnUntraced(function* (draft) {
         const record = PreprintReviewToZenodoRecord(
           { ...review, publicationDate },
-          new URL(Routes.Review.href({ id: draft.id }), publicUrl),
+          new URL(Routes.Review.href({ id: review.preprintReviewId ?? draft.id }), publicUrl),
         )
 
         const updatedDraft = yield* Zenodo.updateDraft({
