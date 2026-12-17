@@ -1,6 +1,7 @@
 import { Array, Context, Effect, flow, Layer, Scope } from 'effect'
 import { HttpClient } from 'effect/http'
 import { RateLimiter } from 'effect/persistence'
+import { GetPeerReviews } from './GetPeerReviews/index.ts'
 import { GetPersonalDetails } from './GetPersonalDetails/index.ts'
 import { OrcidApi } from './OrcidApi.ts'
 
@@ -9,6 +10,12 @@ export * from './OrcidApi.ts'
 export class Orcid extends Context.Service<
   Orcid,
   {
+    getPeerReviews: (
+      ...args: Parameters<typeof GetPeerReviews>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof GetPeerReviews>>,
+      Effect.Error<ReturnType<typeof GetPeerReviews>>
+    >
     getPersonalDetails: (
       ...args: Parameters<typeof GetPersonalDetails>
     ) => Effect.Effect<
@@ -18,6 +25,9 @@ export class Orcid extends Context.Service<
   }
 >()('Orcid') {}
 
+export const getPeerReviews = (...args: Parameters<(typeof Orcid.Service)['getPeerReviews']>) =>
+  Orcid.use(service => service.getPeerReviews(...args))
+
 export const getPersonalDetails = (...args: Parameters<(typeof Orcid.Service)['getPersonalDetails']>) =>
   Orcid.use(service => service.getPersonalDetails(...args))
 
@@ -25,6 +35,7 @@ const make: Effect.Effect<typeof Orcid.Service, never, HttpClient.HttpClient | O
   const context = yield* Effect.map(Effect.context<HttpClient.HttpClient | OrcidApi>(), Context.omit(Scope.Scope))
 
   return {
+    getPeerReviews: flow(GetPeerReviews, Effect.provide(context)),
     getPersonalDetails: flow(GetPersonalDetails, Effect.provide(context)),
   }
 })

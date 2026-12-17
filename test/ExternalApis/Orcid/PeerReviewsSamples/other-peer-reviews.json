@@ -1,0 +1,114 @@
+{
+  "last-modified-date": {
+    "value": 1457039326294
+  },
+  "group": [
+    {
+      "last-modified-date": {
+        "value": 1457039326294
+      },
+      "external-ids": {
+        "external-id": [
+          {
+            "external-id-type": "peer-review",
+            "external-id-value": "issn:1234-5678",
+            "external-id-normalized": null,
+            "external-id-normalized-error": null,
+            "external-id-url": null,
+            "external-id-relationship": null
+          }
+        ]
+      },
+      "peer-review-group": [
+        {
+          "last-modified-date": {
+            "value": 1457039326294
+          },
+          "external-ids": {
+            "external-id": [
+              {
+                "external-id-type": "source-work-id",
+                "external-id-value": "12345678",
+                "external-id-normalized": {
+                  "value": "12345678",
+                  "transient": true
+                },
+                "external-id-normalized-error": null,
+                "external-id-url": null,
+                "external-id-relationship": "self"
+              }
+            ]
+          },
+          "peer-review-summary": [
+            {
+              "created-date": {
+                "value": 1443402117509
+              },
+              "last-modified-date": {
+                "value": 1457039326294
+              },
+              "source": {
+                "source-orcid": null,
+                "source-client-id": {
+                  "uri": "https://orcid.org/client/0000-0001-8203-3567",
+                  "path": "0000-0001-8203-3567",
+                  "host": "orcid.org"
+                },
+                "source-name": {
+                  "value": "ORCID"
+                },
+                "assertion-origin-orcid": null,
+                "assertion-origin-client-id": null,
+                "assertion-origin-name": null
+              },
+              "reviewer-role": "reviewer",
+              "external-ids": {
+                "external-id": [
+                  {
+                    "external-id-type": "source-work-id",
+                    "external-id-value": "12345678",
+                    "external-id-normalized": {
+                      "value": "12345678",
+                      "transient": true
+                    },
+                    "external-id-normalized-error": null,
+                    "external-id-url": null,
+                    "external-id-relationship": "self"
+                  }
+                ]
+              },
+              "review-url": null,
+              "review-type": "review",
+              "completion-date": {
+                "year": {
+                  "value": "2004"
+                },
+                "month": {
+                  "value": "02"
+                },
+                "day": {
+                  "value": "02"
+                }
+              },
+              "review-group-id": "issn:1234-5678",
+              "convening-organization": {
+                "name": "The Psychoceramics Society",
+                "address": {
+                  "city": "London",
+                  "region": null,
+                  "country": "GB"
+                },
+                "disambiguated-organization": null
+              },
+              "visibility": "public",
+              "put-code": 1005,
+              "path": "/0000-0002-1825-0097/peer-review/1005",
+              "display-index": "0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "path": "/0000-0002-1825-0097/peer-reviews"
+}
