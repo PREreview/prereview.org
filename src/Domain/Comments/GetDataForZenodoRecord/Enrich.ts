@@ -3,7 +3,7 @@ import { LanguageDetection } from '../../../ExternalInteractions/index.ts'
 import { isUserSelectableLanguage, UserSelectableLanguages } from '../../../locales/index.ts'
 import * as PublicUrl from '../../../public-url.ts'
 import * as Routes from '../../../routes.ts'
-import * as PreprintReviews from '../../PreprintReviews/index.ts'
+import { PreprintReviews } from '../../PreprintReviews/index.ts'
 import { Prereviewers } from '../../Prereviewers/index.ts'
 import type { DataForZenodoRecordDetails } from './Query.ts'
 import type { DataForZenodoRecord } from './Types.ts'
@@ -14,7 +14,7 @@ export const Enrich = Effect.fn('Comments.getDataForZenodoRecord.Enrich')(functi
   const { author, prereview, language } = yield* Effect.all(
     {
       author: Prereviewers.getPersona({ orcidId: details.authorId, persona: details.persona }),
-      prereview: PreprintReviews.getPreprintReview(details.prereviewId),
+      prereview: PreprintReviews.getPublishedPreprintReview(details.prereviewId),
       language: Effect.option(LanguageDetection.detectLanguageFrom([...UserSelectableLanguages], details.comment)),
     },
     { concurrency: 'unbounded' },

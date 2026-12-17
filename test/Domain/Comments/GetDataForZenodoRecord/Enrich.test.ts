@@ -4,10 +4,10 @@ import type { DataForZenodoRecordDetails } from '../../../../src/Domain/Comments
 import {
   NoLongerAvailablePreprint,
   PreprintReviews,
-  Prereview,
   PrereviewIsNotFound,
   PrereviewIsUnavailable,
   PrereviewWasRemoved,
+  PublishedPreprintReview,
   WithdrawnPreprint,
 } from '../../../../src/Domain/PreprintReviews/index.ts'
 import { Prereviewers, UnableToGetPersona } from '../../../../src/Domain/Prereviewers/index.ts'
@@ -28,12 +28,12 @@ const details = {
 
 it.effect.prop(
   'enriches the details',
-  [fc.publicPersona(), fc.prereview(), fc.availablePreprint()],
+  [fc.publicPersona(), fc.publishedPreprintReview(), fc.availablePreprint()],
   ([persona, prereview, preprint]) =>
     Effect.gen(function* () {
       const getPublicPersona = vi.fn<(typeof Prereviewers.Service)['getPublicPersona']>(() => Effect.succeed(persona))
-      const getPreprintReview = vi.fn<(typeof PreprintReviews.Service)['getPreprintReview']>(() =>
-        Effect.succeed(new Prereview({ ...prereview, preprint })),
+      const getPublishedPreprintReview = vi.fn<(typeof PreprintReviews.Service)['getPublishedPreprintReview']>(() =>
+        Effect.succeed(new PublishedPreprintReview({ ...prereview, preprint })),
       )
       const detectLanguageFrom = vi.fn<(typeof LanguageDetection.LanguageDetection.Service)['detectLanguageFrom']>(() =>
         Effect.succeed('es'),
@@ -42,7 +42,7 @@ it.effect.prop(
       const actual = yield* _.Enrich(details).pipe(
         Effect.provide([
           Layer.mock(Prereviewers, { getPublicPersona }),
-          Layer.mock(PreprintReviews, { getPreprintReview }),
+          Layer.mock(PreprintReviews, { getPublishedPreprintReview }),
           Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom }),
           Layer.succeed(PublicUrl, new URL('http://example.com')),
         ]),
@@ -60,7 +60,7 @@ it.effect.prop(
         },
       })
       expect(getPublicPersona).toHaveBeenCalledWith(details.authorId)
-      expect(getPreprintReview).toHaveBeenCalledWith(details.prereviewId)
+      expect(getPublishedPreprintReview).toHaveBeenCalledWith(details.prereviewId)
       expect(detectLanguageFrom).toHaveBeenCalledWith(
         expect.toSatisfy(
           (languages: ReadonlyArray<string>) => [...languages].sort().join() === ['ar', 'en', 'es', 'fr', 'pt'].join(),
@@ -72,16 +72,16 @@ it.effect.prop(
 
 it.effect.prop(
   'when the preprint has been withdrawn',
-  [fc.publicPersona(), fc.prereview(), fc.preprintId(), fc.languageCode(), fc.html()],
+  [fc.publicPersona(), fc.publishedPreprintReview(), fc.preprintId(), fc.languageCode(), fc.html()],
   ([persona, prereview, preprintId, language, title]) =>
     Effect.gen(function* () {
       const actual = yield* _.Enrich(details).pipe(
         Effect.provide([
           Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
           Layer.mock(PreprintReviews, {
-            getPreprintReview: () =>
+            getPublishedPreprintReview: () =>
               Effect.succeed(
-                new Prereview({
+                new PublishedPreprintReview({
                   ...prereview,
                   preprint: new WithdrawnPreprint({ id: preprintId, title: { language, text: title } }),
                 }),
@@ -100,7 +100,7 @@ it.effect.prop(
   "when the preprint's title isn't known",
   [
     fc.publicPersona(),
-    fc.prereview(),
+    fc.publishedPreprintReview(),
     fc.oneof(
       fc.preprintId().map(id => new WithdrawnPreprint({ id })),
       fc.indeterminatePreprintId().map(id => new NoLongerAvailablePreprint({ id })),
@@ -112,7 +112,7 @@ it.effect.prop(
         Effect.provide([
           Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
           Layer.mock(PreprintReviews, {
-            getPreprintReview: () => Effect.succeed(new Prereview({ ...prereview, preprint })),
+            getPublishedPreprintReview: () => Effect.succeed(new PublishedPreprintReview({ ...prereview, preprint })),
           }),
           Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom: () => Effect.succeed('en') }),
           Layer.succeed(PublicUrl, new URL('http://example.com')),
@@ -123,14 +123,14 @@ it.effect.prop(
     }),
 )
 
-it.effect.prop("when the persona can't be found", [fc.prereview()], ([prereview]) =>
+it.effect.prop("when the persona can't be found", [fc.publishedPreprintReview()], ([prereview]) =>
   Effect.gen(function* () {
     const error = new UnableToGetPersona({})
 
     const actual = yield* Effect.flip(_.Enrich(details)).pipe(
       Effect.provide([
         Layer.mock(Prereviewers, { getPublicPersona: () => Effect.fail(error) }),
-        Layer.mock(PreprintReviews, { getPreprintReview: () => Effect.succeed(prereview) }),
+        Layer.mock(PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(prereview) }),
         Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom: () => Effect.succeed('en') }),
         Layer.succeed(PublicUrl, new URL('http://example.com')),
       ]),
@@ -151,7 +151,7 @@ it.effect.prop(
       const actual = yield* Effect.flip(_.Enrich(details)).pipe(
         Effect.provide([
           Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
-          Layer.mock(PreprintReviews, { getPreprintReview: () => Effect.fail(error) }),
+          Layer.mock(PreprintReviews, { getPublishedPreprintReview: () => Effect.fail(error) }),
           Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom: () => Effect.succeed('en') }),
           Layer.succeed(PublicUrl, new URL('http://example.com')),
         ]),
@@ -165,7 +165,7 @@ it.effect.prop(
   "when the language isn't one we support",
   [
     fc.publicPersona(),
-    fc.prereview(),
+    fc.publishedPreprintReview(),
     fc.constantFrom(Effect.succeed('de' as const), Effect.fail(new LanguageDetection.UnableToDetectLanguage({}))),
   ],
   ([persona, prereview, detected]) =>
@@ -173,7 +173,7 @@ it.effect.prop(
       const actual = yield* _.Enrich(details).pipe(
         Effect.provide([
           Layer.mock(Prereviewers, { getPublicPersona: () => Effect.succeed(persona) }),
-          Layer.mock(PreprintReviews, { getPreprintReview: () => Effect.succeed(prereview) }),
+          Layer.mock(PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(prereview) }),
           Layer.mock(LanguageDetection.LanguageDetection, { detectLanguageFrom: () => detected }),
           Layer.succeed(PublicUrl, new URL('http://example.com')),
         ]),
