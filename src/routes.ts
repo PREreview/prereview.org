@@ -134,6 +134,18 @@ const EmptyStringAsOptional = <A, R>(schema: Schema.Codec<A, string, R, R>) =>
     }),
   )
 
+const PartialSchema = Schema.optionalKey(Schema.String).pipe(
+  Schema.decodeTo(Schema.optionalKey(Schema.Boolean), {
+    decode: SchemaGetter.transformOptional(Option.as(true)),
+    encode: SchemaGetter.transformOptional(
+      flow(
+        Option.filter(partial => partial),
+        Option.as(''),
+      ),
+    ),
+  }),
+)
+
 const PositiveInt = Schema.Number.check(Schema.isGreaterThan(0))
   .pipe(Schema.check(Schema.isInt()))
   .annotate({ identifier: 'PositiveInt' })
@@ -386,7 +398,7 @@ export const ReviewAPreprintUseOfAi = Route({
 export const ReviewAPreprintReviewBeingPublished = Route({
   path: '/review-a-preprint/:preprintReviewId/review-being-published',
   href: params => `/review-a-preprint/${params.preprintReviewId}/review-being-published`,
-  schema: Schema.Struct({ preprintReviewId: Uuid.UuidSchema }),
+  schema: Schema.Struct({ preprintReviewId: Uuid.UuidSchema, partial: PartialSchema }),
 })
 
 export const ReviewAPreprintReviewPublished = Route({

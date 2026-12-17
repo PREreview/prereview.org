@@ -5,7 +5,15 @@ import { Uuid } from '../../../src/types/index.ts'
 import { expect, test } from '../../base.ts'
 
 test('content looks right', async ({ showPage }) => {
-  const response = _.ReviewBeingPublishedPage({ preprintReviewId, locale: DefaultLocale })
+  const response = _.ReviewBeingPublishedPage({ preprintReviewId, waitTime: 'Short', locale: DefaultLocale })
+
+  const content = await showPage(response)
+
+  await expect(content).toHaveScreenshot()
+})
+
+test('content looks right when it is taking longer than usual', async ({ showPage }) => {
+  const response = _.ReviewBeingPublishedPage({ preprintReviewId, waitTime: 'Long', locale: DefaultLocale })
 
   const content = await showPage(response)
 

@@ -1,20 +1,26 @@
-import { Effect, Equal, Match } from 'effect'
+import { Boolean, Duration, Effect, Equal, Match } from 'effect'
 import { Locale } from '../../../Context.ts'
 import { PreprintReviews } from '../../../Domain/PreprintReviews/index.ts'
 import * as Routes from '../../../routes.ts'
-import type { Uuid } from '../../../types/index.ts'
+import { Temporal, type Uuid } from '../../../types/index.ts'
 import { LoggedInUser } from '../../../user.ts'
 import { HavingProblemsPage } from '../../HavingProblemsPage/index.ts'
 import { PageNotFound } from '../../PageNotFound/index.ts'
 import * as Response from '../../Response/index.ts'
-import { ReviewBeingPublishedPage as MakeResponse } from './ReviewBeingPublishedPage.ts'
+import {
+  ReviewBeingPublishedPage as MakeResponse,
+  ReviewBeingPublishedPartial,
+  ReviewPublishedPartial,
+  type WaitTime,
+} from './ReviewBeingPublishedPage.ts'
 
 export const ReviewBeingPublishedPage: (input: {
   preprintReviewId: Uuid.Uuid
+  partial?: boolean
 }) => Effect.Effect<Response.Response, never, PreprintReviews | Locale | LoggedInUser> = Effect.fn(
   'ReviewAPreprintFlow.ReviewBeingPublishedPage',
 )(
-  function* ({ preprintReviewId }) {
+  function* ({ preprintReviewId, partial = false }) {
     const user = yield* LoggedInUser
     const locale = yield* Locale
     const { authorId, status } = yield* PreprintReviews.getPublicationStatusOfAPreprintReview(preprintReviewId)
@@ -25,10 +31,22 @@ export const ReviewBeingPublishedPage: (input: {
 
     return yield* Match.valueTags(status, {
       NotRequested: () => PageNotFound,
-      BeingPublished: () => Effect.succeed(MakeResponse({ preprintReviewId, locale })),
+      BeingPublished: ({ requestedAt }) =>
+        Effect.map(Temporal.currentInstant, now => {
+          const waitTime = toWaitTime(requestedAt, now)
+
+          return Boolean.match(partial, {
+            onTrue: () => ReviewBeingPublishedPartial({ preprintReviewId, waitTime, locale }),
+            onFalse: () => MakeResponse({ preprintReviewId, waitTime, locale }),
+          })
+        }),
       Published: () =>
         Effect.succeed(
-          Response.RedirectResponse({ location: Routes.ReviewAPreprintReviewPublished.href({ preprintReviewId }) }),
+          Boolean.match(partial, {
+            onTrue: () => ReviewPublishedPartial({ preprintReviewId, locale }),
+            onFalse: () =>
+              Response.RedirectResponse({ location: Routes.ReviewAPreprintReviewPublished.href({ preprintReviewId }) }),
+          }),
         ),
     })
   },
@@ -37,3 +55,8 @@ export const ReviewBeingPublishedPage: (input: {
     UnknownPreprintReview: () => PageNotFound,
   }),
 )
+
+const toWaitTime = (requestedAt: Temporal.Instant, now: Temporal.Instant): WaitTime =>
+  Duration.isLessThan(Duration.millis(now.epochMilliseconds - requestedAt.epochMilliseconds), Duration.seconds(30))
+    ? 'Short'
+    : 'Long'
