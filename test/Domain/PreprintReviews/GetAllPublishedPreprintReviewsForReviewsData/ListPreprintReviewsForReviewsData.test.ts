@@ -419,6 +419,30 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
     ],
   ],
   [
+    'a preprint review with a UUID recategorized before publication',
+    [
+      unpublishedPreprintReviewImported,
+      preprintReviewWasCategorized,
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId, language: 'es', topics: ['10009'] }),
+      preprintReviewWasAssignedADoi,
+      preprintReviewWasPublished,
+    ],
+    [{ ...expectedUuidReview, language: 'es', topics: ['10009'] }],
+  ],
+  [
+    'a preprint review with a UUID recategorized after publication',
+    [
+      ...uuidReviewPublished,
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId, language: 'es', topics: ['10009'] }),
+    ],
+    [{ ...expectedUuidReview, language: 'es', topics: ['10009'] }],
+  ],
+  [
+    'a preprint review with a UUID with recategorized topics',
+    [...uuidReviewPublished, new Events.PreprintReviewWasRecategorized({ preprintReviewId, topics: ['10009'] })],
+    [{ ...expectedUuidReview, topics: ['10009'] }],
+  ],
+  [
     'a preprint review with a UUID that has not been published',
     [unpublishedPreprintReviewImported, preprintReviewWasCategorized, preprintReviewWasAssignedADoi],
     [],

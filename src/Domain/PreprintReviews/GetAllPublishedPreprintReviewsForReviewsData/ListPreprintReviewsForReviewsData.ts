@@ -27,6 +27,7 @@ const filter = Events.EventFilter({
     'PreprintReviewImported',
     'UnpublishedPreprintReviewImported',
     'PreprintReviewWasCategorized',
+    'PreprintReviewWasRecategorized',
     'PreprintReviewWasAssignedADoi',
     'PreprintReviewWasPublished',
     'AuthorChoicesForAReviewImported',
@@ -141,6 +142,19 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
           language,
           topics,
         })),
+      }),
+      PreprintReviewWasRecategorized: ({ preprintReviewId, language, topics }) => ({
+        ...currentState,
+        reviews: HashMap.modify(currentState.reviews, preprintReviewId, review => ({
+          ...review,
+          language: language ?? review.language,
+          topics: topics ?? review.topics,
+        })),
+        unpublishedReviews: HashMap.modify(currentState.unpublishedReviews, preprintReviewId, review =>
+          review.language === undefined || review.topics === undefined
+            ? review
+            : { ...review, language: language ?? review.language, topics: topics ?? review.topics },
+        ),
       }),
       PreprintReviewWasAssignedADoi: ({ preprintReviewId, doi }) => ({
         ...currentState,
