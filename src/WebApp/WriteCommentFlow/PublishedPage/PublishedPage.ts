@@ -13,7 +13,7 @@ export const PublishedPage = ({
   commentId: Uuid.Uuid
   doi: Doi.Doi
   locale: SupportedLocale
-  prereviewId: number
+  prereviewId: Uuid.Uuid | number
 }) =>
   StreamlinePageResponse({
     title: plainText(translate(locale, 'write-comment-flow', 'publishedTitle')()),

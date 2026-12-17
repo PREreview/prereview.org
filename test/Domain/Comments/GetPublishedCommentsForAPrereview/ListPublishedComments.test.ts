@@ -17,7 +17,7 @@ const writtenComment = ({
   id,
 }: {
   commentId: Uuid.Uuid
-  forPrereview?: number
+  forPrereview?: Uuid.Uuid | number
   id: number
 }) => [
   new Events.CommentWasStarted({ commentId, prereviewId: forPrereview, authorId }),
@@ -167,21 +167,35 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   expect(actual).toStrictEqual(expected)
 })
 
-test('there are no comments for a preprint review with a UUID', () => {
+test('comments for a preprint review with a UUID', () => {
   const { initialState, updateStateWithEvents, query } = _.ListPublishedComments
+  const uuidPrereviewId = Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5')
 
   const state = updateStateWithEvents(
     initialState,
-    Array.append(
-      writtenComment({ commentId: commentId1, id: 1 }),
-      new Events.CommentWasPublished({
-        commentId: commentId1,
-        publishedAt: Temporal.Instant.from('2026-11-01T09:00:00Z'),
-      }),
+    Array.appendAll(
+      Array.append(
+        writtenComment({ commentId: commentId1, id: 1 }),
+        new Events.CommentWasPublished({
+          commentId: commentId1,
+          publishedAt: Temporal.Instant.from('2026-11-01T09:00:00Z'),
+        }),
+      ),
+      Array.append(
+        writtenComment({ commentId: commentId2, forPrereview: uuidPrereviewId, id: 2 }),
+        new Events.CommentWasPublished({
+          commentId: commentId2,
+          publishedAt: Temporal.Instant.from('2026-11-02T09:00:00Z'),
+        }),
+      ),
     ),
   )
 
-  const actual = query(state, Uuid.Uuid('bbb3a8bd-0d50-4bd8-a0e3-7e7c8ca8b4b5'))
+  const actual = query(state, uuidPrereviewId)
 
-  expect(actual).toStrictEqual(Result.succeed([]))
+  expect(actual).toStrictEqual(
+    Result.succeed([
+      expected({ commentId: commentId2, id: 2, publishedAt: Temporal.Instant.from('2026-11-02T09:00:00Z') }),
+    ]),
+  )
 })

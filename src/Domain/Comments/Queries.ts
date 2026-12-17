@@ -14,7 +14,7 @@ export const GetNextExpectedCommandForUser =
     prereviewId,
   }: {
     readonly authorId: OrcidId
-    readonly prereviewId: number
+    readonly prereviewId: Uuid.Uuid | number
   }): ExpectedCommand.ExpectedCommandForUser => {
     const [commentId, comment] = pipe(
       Array.reduce(events, Record.empty<Uuid.Uuid, ReadonlyArray<Events.CommentEvent>>(), (candidates, event) =>

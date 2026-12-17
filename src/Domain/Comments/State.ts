@@ -1,14 +1,14 @@
 import { Data, type Option } from 'effect'
 import type { Html } from '../../html.ts'
 import type { Doi } from '../../types/Doi.ts'
-import type { NonEmptyString } from '../../types/index.ts'
+import type { NonEmptyString, Uuid } from '../../types/index.ts'
 import type { OrcidId } from '../../types/OrcidId.ts'
 
 export class CommentNotStarted extends Data.TaggedClass('CommentNotStarted') {}
 
 export class CommentInProgress extends Data.TaggedClass('CommentInProgress')<{
   authorId: OrcidId
-  prereviewId: number
+  prereviewId: Uuid.Uuid | number
   comment?: Html
   persona?: 'public' | 'pseudonym'
   codeOfConductAgreed?: true
@@ -21,7 +21,7 @@ export class CommentReadyForPublishing extends Data.TaggedClass('CommentReadyFor
   competingInterests: Option.Option<NonEmptyString.NonEmptyString>
   comment: Html
   persona: 'public' | 'pseudonym'
-  prereviewId: number
+  prereviewId: Uuid.Uuid | number
 }> {}
 
 export class CommentBeingPublished extends Data.TaggedClass('CommentBeingPublished')<{
@@ -31,7 +31,7 @@ export class CommentBeingPublished extends Data.TaggedClass('CommentBeingPublish
   id?: number
   comment: Html
   persona: 'public' | 'pseudonym'
-  prereviewId: number
+  prereviewId: Uuid.Uuid | number
 }> {}
 
 export class CommentPublished extends Data.TaggedClass('CommentPublished')<{
@@ -41,7 +41,7 @@ export class CommentPublished extends Data.TaggedClass('CommentPublished')<{
   id: number
   comment: Html
   persona: 'public' | 'pseudonym'
-  prereviewId: number
+  prereviewId: Uuid.Uuid | number
 }> {}
 
 export type CommentState =

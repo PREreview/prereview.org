@@ -18,7 +18,7 @@ export const EnterCommentPage = ({
   commentId: Uuid.Uuid
   form: EnterCommentForm.EnterCommentForm
   locale: SupportedLocale
-  prereviewId: number
+  prereviewId: Uuid.Uuid | number
 }) =>
   StreamlinePageResponse({
     status: form._tag === 'InvalidForm' ? StatusCodes.BadRequest : StatusCodes.OK,

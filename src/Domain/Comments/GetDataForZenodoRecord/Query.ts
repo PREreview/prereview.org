@@ -10,7 +10,7 @@ export type Input = Uuid.Uuid
 export interface DataForZenodoRecordDetails {
   readonly authorId: OrcidId.OrcidId
   readonly persona: 'public' | 'pseudonym'
-  readonly prereviewId: number
+  readonly prereviewId: Uuid.Uuid | number
   readonly comment: Html
   readonly competingInterests: Option.Option<NonEmptyString.NonEmptyString>
 }

@@ -3,7 +3,7 @@ import { HtmlSchema } from '../../html.ts'
 import { Doi, NonEmptyString, OrcidId, Temporal, Uuid } from '../../types/index.ts'
 
 export class CommentWasStarted extends Schema.TaggedClass<CommentWasStarted>()('CommentWasStarted', {
-  prereviewId: Schema.Number,
+  prereviewId: Schema.Union([Uuid.UuidSchema, Schema.Number]),
   authorId: OrcidId.OrcidIdSchema,
   commentId: Uuid.UuidSchema,
 }) {}

@@ -34,7 +34,7 @@ const filter = Events.EventFilter({
 })
 
 interface CommentDetails {
-  readonly prereviewId?: number
+  readonly prereviewId?: Uuid.Uuid | number
   readonly authorId?: OrcidId
   readonly comment?: Html
   readonly persona?: 'public' | 'pseudonym'

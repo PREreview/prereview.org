@@ -5,7 +5,7 @@ import type { NonEmptyString, Temporal, Uuid } from '../../types/index.ts'
 import type { OrcidId } from '../../types/OrcidId.ts'
 
 export class StartComment extends Data.TaggedClass('StartComment')<{
-  prereviewId: number
+  prereviewId: Uuid.Uuid | number
   authorId: OrcidId
   commentId: Uuid.Uuid
 }> {}
