@@ -49,6 +49,12 @@ const invitationForAnotherReview = new Events.InvitationToAppearOnAPreprintRevie
   preprintReviewId: otherPreprintReviewId,
 })
 
+const details = (invitations: _.InvitationsToAppearDetails['invitations']): _.InvitationsToAppearDetails => ({
+  author: { orcidId: imported.authorId, persona: imported.persona },
+  preprintId: imported.preprintId,
+  invitations,
+})
+
 test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   ['no events', [], Result.fail(new _.UnknownPreprintReview())],
   [
@@ -56,35 +62,39 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
     [new Events.UnpublishedPreprintReviewImported({ ...imported, preprintReviewId: otherPreprintReviewId })],
     Result.fail(new _.UnknownPreprintReview()),
   ],
-  ['no invitations', [imported], Result.succeed([])],
+  ['no invitations', [imported], Result.succeed(details([]))],
   [
     'invitations',
     [imported, invitation1, invitation2],
-    Result.succeed([
-      {
-        invitationId: invitation1.invitationId,
-        name: Name.Name('Jean-Baptiste Botul'),
-        emailAddress: EmailAddress.EmailAddress('jbbotul@example.com'),
-      },
-      {
-        invitationId: invitation2.invitationId,
-        name: Name.Name('Arne Saknussemm'),
-        emailAddress: EmailAddress.EmailAddress('asaknussemm@example.com'),
-      },
-    ]),
+    Result.succeed(
+      details([
+        {
+          invitationId: invitation1.invitationId,
+          name: Name.Name('Jean-Baptiste Botul'),
+          emailAddress: EmailAddress.EmailAddress('jbbotul@example.com'),
+        },
+        {
+          invitationId: invitation2.invitationId,
+          name: Name.Name('Arne Saknussemm'),
+          emailAddress: EmailAddress.EmailAddress('asaknussemm@example.com'),
+        },
+      ]),
+    ),
   ],
   [
     'an invitation without contact details',
     [imported, invitation1, invitationWithoutContactDetails],
-    Result.succeed([
-      {
-        invitationId: invitation1.invitationId,
-        name: Name.Name('Jean-Baptiste Botul'),
-        emailAddress: EmailAddress.EmailAddress('jbbotul@example.com'),
-      },
-    ]),
+    Result.succeed(
+      details([
+        {
+          invitationId: invitation1.invitationId,
+          name: Name.Name('Jean-Baptiste Botul'),
+          emailAddress: EmailAddress.EmailAddress('jbbotul@example.com'),
+        },
+      ]),
+    ),
   ],
-  ['an invitation for another review', [imported, invitationForAnotherReview], Result.succeed([])],
+  ['an invitation for another review', [imported, invitationForAnotherReview], Result.succeed(details([]))],
 ])('%s', (_name, events, expected) => {
   const { query } = _.Query
 
