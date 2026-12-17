@@ -223,6 +223,7 @@ const ReviewAPreprintFlowRouter = useMiddleware(
         Effect.andThen(ReviewAPreprintFlow.UseOfAiSubmission),
       ),
     ),
+    MakeRoute('GET', Routes.ReviewAPreprintReviewPublished, ReviewAPreprintFlow.ReviewPublishedPage),
   ],
   HttpMiddleware.ensureUserIsLoggedIn,
 )

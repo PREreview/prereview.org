@@ -383,6 +383,12 @@ export const ReviewAPreprintUseOfAi = Route({
   schema: Schema.Struct({ preprintId: PreprintIdSchema }),
 })
 
+export const ReviewAPreprintReviewPublished = Route({
+  path: '/review-a-preprint/:preprintReviewId/review-published',
+  href: params => `/review-a-preprint/${params.preprintReviewId}/review-published`,
+  schema: Schema.Struct({ preprintReviewId: Uuid.UuidSchema }),
+})
+
 export const ReviewADataset = '/review-a-dataset'
 
 export const ReviewThisDataset = Route({
