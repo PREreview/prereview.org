@@ -29,6 +29,9 @@ describe('HandleResponse', () => {
                   id: 650679,
                   pids: { doi: { identifier: Doi('10.5072/zenodo.650679') } },
                   parent: { communities: { ids: [Uuid('fa23f142-2b05-4a2a-a559-3b955e5a2923')] } },
+                  metadata: {
+                    creators: [{ person_or_org: { type: 'personal', name: 'Anonymous', family_name: 'Anonymous' } }],
+                  },
                 }),
               ),
             )
