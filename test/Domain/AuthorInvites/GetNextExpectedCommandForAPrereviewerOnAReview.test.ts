@@ -2,6 +2,8 @@ import { Option, Result } from 'effect'
 import * as _ from '../../../src/Domain/AuthorInvites/GetNextExpectedCommandForAPrereviewerOnAReview.ts'
 import { DryadDatasetId } from '../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../src/Domain/Events/Events.ts'
+import { BiorxivOrMedrxivPreprintId } from '../../../src/Domain/Preprints/index.ts'
+import { html } from '../../../src/html.ts'
 import { Doi } from '../../../src/types/Doi.ts'
 import { EmailAddress } from '../../../src/types/EmailAddress.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
@@ -35,6 +37,22 @@ const startedDifferentOrcidId = new Events.DatasetReviewWasStarted({
   datasetReviewId: input.reviewId,
   authorId: inputDifferentOrcidId.orcidId,
   datasetId: new DryadDatasetId({ value: Doi('10.5061/dryad.12345') }),
+})
+
+const imported = new Events.UnpublishedPreprintReviewImported({
+  preprintReviewId: started.datasetReviewId,
+  authorId: started.authorId,
+  persona: 'public',
+  preprintId: new BiorxivOrMedrxivPreprintId({ value: Doi('10.1101/abcde') }),
+  license: 'CC-BY-4.0',
+  useOfAi: { _tag: 'No' },
+  competingInterests: { _tag: 'No' },
+  content: { _tag: 'Full', text: html`<p>Hello</p>` },
+})
+
+const importedDifferentOrcidId = new Events.UnpublishedPreprintReviewImported({
+  ...imported,
+  authorId: startedDifferentOrcidId.authorId,
 })
 
 const added = new Events.InvitationToAppearOnADatasetReviewAddedToTheList({
@@ -197,6 +215,13 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     'different ORCID iD started the review',
     input,
     [startedDifferentOrcidId, added, accepted],
+    Result.succeed('ChoosePersona'),
+  ],
+  ['imported the preprint review', input, [imported, added, accepted], Result.fail(new _.NothingToDo())],
+  [
+    'different ORCID iD imported the preprint review',
+    input,
+    [importedDifferentOrcidId, added, accepted],
     Result.succeed('ChoosePersona'),
   ],
   ['persona chosen', input, [added, accepted, persona], Result.succeed('ConfirmAuthorChoices')],

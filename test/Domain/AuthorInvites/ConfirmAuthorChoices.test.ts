@@ -2,6 +2,8 @@ import { Option, Result } from 'effect'
 import * as _ from '../../../src/Domain/AuthorInvites/ConfirmAuthorChoices.ts'
 import { DryadDatasetId } from '../../../src/Domain/Datasets/index.ts'
 import * as Events from '../../../src/Domain/Events/Events.ts'
+import { BiorxivOrMedrxivPreprintId } from '../../../src/Domain/Preprints/index.ts'
+import { html } from '../../../src/html.ts'
 import { Doi } from '../../../src/types/Doi.ts'
 import { EmailAddress } from '../../../src/types/EmailAddress.ts'
 import { OrcidId } from '../../../src/types/OrcidId.ts'
@@ -55,6 +57,22 @@ const startedDifferentOrcidId = new Events.DatasetReviewWasStarted({
   datasetReviewId: input.reviewId,
   authorId: inputWithDifferentOrcidId.orcidId,
   datasetId: new DryadDatasetId({ value: Doi('10.5061/dryad.12345') }),
+})
+
+const imported = new Events.UnpublishedPreprintReviewImported({
+  preprintReviewId: started.datasetReviewId,
+  authorId: started.authorId,
+  persona: 'public',
+  preprintId: new BiorxivOrMedrxivPreprintId({ value: Doi('10.1101/abcde') }),
+  license: 'CC-BY-4.0',
+  useOfAi: { _tag: 'No' },
+  competingInterests: { _tag: 'No' },
+  content: { _tag: 'Full', text: html`<p>Hello</p>` },
+})
+
+const importedDifferentOrcidId = new Events.UnpublishedPreprintReviewImported({
+  ...imported,
+  authorId: startedDifferentOrcidId.authorId,
 })
 
 const preprintReviewInput = {
@@ -161,6 +179,13 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, Result.Result<Option.Op
   [
     'someone else started the review',
     [startedDifferentOrcidId, inviteAccepted],
+    input,
+    Result.fail(new _.ChoicesDoNotNeedToBeConfirmed()),
+  ],
+  ['imported the preprint review', [imported, inviteAccepted], input, Result.fail(new _.ChoicesCannotBeChanged())],
+  [
+    'someone else imported the preprint review',
+    [importedDifferentOrcidId, inviteAccepted],
     input,
     Result.fail(new _.ChoicesDoNotNeedToBeConfirmed()),
   ],

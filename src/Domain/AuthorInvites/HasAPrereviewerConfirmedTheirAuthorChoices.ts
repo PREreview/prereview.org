@@ -42,6 +42,10 @@ const createFilter = (input: Input) => {
       types: ['DatasetReviewWasStarted'],
       predicates: { datasetReviewId: input.reviewId, authorId: input.orcidId },
     },
+    {
+      types: ['UnpublishedPreprintReviewImported'],
+      predicates: { preprintReviewId: input.reviewId, authorId: input.orcidId },
+    },
   ])
 }
 
@@ -58,7 +62,7 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
       return yield* Result.fail(new PrereviewerIsNotListedOnTheReview())
     }
 
-    if (Array.some(filteredEvents, hasTag('DatasetReviewWasStarted'))) {
+    if (Array.some(filteredEvents, hasTag('DatasetReviewWasStarted', 'UnpublishedPreprintReviewImported'))) {
       return true
     }
 

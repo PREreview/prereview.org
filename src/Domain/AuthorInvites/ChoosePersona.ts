@@ -51,6 +51,10 @@ const createFilter = (input: Input) => {
       types: ['DatasetReviewWasStarted'],
       predicates: { datasetReviewId: input.reviewId, authorId: input.orcidId },
     },
+    {
+      types: ['UnpublishedPreprintReviewImported'],
+      predicates: { preprintReviewId: input.reviewId, authorId: input.orcidId },
+    },
   ])
 }
 
@@ -60,7 +64,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
     event => event._tag !== 'AuthorInviteForAPreprintReviewImported' || isFor(event, input.orcidId),
   )
 
-  if (Array.some(filteredEvents, hasTag('DatasetReviewWasStarted'))) {
+  if (Array.some(filteredEvents, hasTag('DatasetReviewWasStarted', 'UnpublishedPreprintReviewImported'))) {
     return new StartedTheReview()
   }
 
