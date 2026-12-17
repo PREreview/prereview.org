@@ -1,9 +1,11 @@
-import { Effect, Schema } from 'effect'
+import { Effect, Match, Schema } from 'effect'
 import { ZenodoRecords } from '../../../ExternalInteractions/ZenodoRecords/index.ts'
 import type { OrcidId } from '../../../types/OrcidId.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
 import { DatasetReviewQueries } from '../../DatasetReviews/index.ts'
+import { PreprintReviews } from '../../PreprintReviews/index.ts'
 import { Prereviewers } from '../../Prereviewers/index.ts'
+import { Prereviews } from '../../Prereviews/index.ts'
 import { AuthorInvites } from '../AuthorInvites.ts'
 
 export class FailedToAddAuthorToZenodoRecord extends Schema.TaggedError<FailedToAddAuthorToZenodoRecord>()(
@@ -17,10 +19,13 @@ export const AddAuthorToZenodoRecord = Effect.fn('AuthorInvites.addAuthorToZenod
 
     const personaChoice = yield* authorInvites.getConfirmedPersonaChoice({ reviewId, orcidId })
 
-    const recordId =
-      typeof reviewId === 'number'
-        ? reviewId
-        : yield* DatasetReviewQueries.use(queries => queries.getZenodoRecordId(reviewId))
+    const recordId = yield* Effect.flatMap(
+      Prereviews.getPrereviewType(reviewId),
+      Match.valueTags({
+        DatasetReview: ({ id }) => DatasetReviewQueries.use(queries => queries.getZenodoRecordId(id)),
+        PreprintReview: ({ id }) => PreprintReviews.getZenodoRecordIdForAPreprintReview(id),
+      }),
+    )
 
     const persona = yield* Prereviewers.getPersona({ orcidId, persona: personaChoice })
 
