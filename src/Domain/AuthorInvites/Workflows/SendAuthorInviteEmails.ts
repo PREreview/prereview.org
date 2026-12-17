@@ -1,9 +1,11 @@
-import { Effect, Schema } from 'effect'
+import { Effect, Match, Schema } from 'effect'
 import { Email } from '../../../ExternalInteractions/index.ts'
 import { Temporal } from '../../../types/index.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
 import { DatasetReviewQueries } from '../../DatasetReviews/index.ts'
+import { PreprintReviews } from '../../PreprintReviews/index.ts'
 import * as Prereviewers from '../../Prereviewers/index.ts'
+import { Prereviews } from '../../Prereviews/index.ts'
 import { AuthorInvites } from '../AuthorInvites.ts'
 
 export class FailedToSendAuthorInviteEmails extends Schema.TaggedError<FailedToSendAuthorInviteEmails>()(
@@ -16,7 +18,13 @@ export const SendAuthorInviteEmails = Effect.fn('AuthorInvites.sendAuthorInviteE
     const authorInvites = yield* AuthorInvites
     const email = yield* Email.Email
 
-    const { inviter, subject, invitations } = yield* DatasetReviewQueries.getDataForAuthorInviteEmails(reviewId)
+    const { inviter, subject, invitations } = yield* Effect.flatMap(
+      Prereviews.getPrereviewType(reviewId),
+      Match.valueTags({
+        DatasetReview: () => DatasetReviewQueries.getDataForAuthorInviteEmails(reviewId),
+        PreprintReview: () => PreprintReviews.getListOfInvitationsToAppearOnAPreprintReview(reviewId),
+      }),
+    )
 
     yield* Effect.forEach(
       invitations,
