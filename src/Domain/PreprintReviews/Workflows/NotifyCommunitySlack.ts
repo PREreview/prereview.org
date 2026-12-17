@@ -19,5 +19,8 @@ export const NotifyCommunitySlack = Effect.fn('PreprintReviews.notifyCommunitySl
 
     yield* CommunitySlack.sharePreprintReview({ author, url })
   },
+  Effect.tapError(error =>
+    Effect.logError('Failed to notify the Community Slack of a preprint review').pipe(Effect.annotateLogs({ error })),
+  ),
   Effect.catch(error => new Errors.FailedToNotifyCommunitySlack({ cause: error })),
 )

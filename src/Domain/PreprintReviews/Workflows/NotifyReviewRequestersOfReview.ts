@@ -72,5 +72,8 @@ export const NotifyReviewRequestersOfReview = Effect.fn('PreprintReviews.notifyR
       { concurrency: 'unbounded', discard: true },
     )
   },
+  Effect.tapError(error =>
+    Effect.logError('Failed to notify review requesters of a review').pipe(Effect.annotateLogs({ error })),
+  ),
   Effect.catch(error => new Errors.FailedToNotifyReviewRequesters({ cause: error })),
 )

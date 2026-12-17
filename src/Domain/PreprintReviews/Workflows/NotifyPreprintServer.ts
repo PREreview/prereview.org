@@ -76,5 +76,8 @@ export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintSer
       },
     })
   },
+  Effect.tapError(error =>
+    Effect.logError('Failed to notify a preprint server of a review').pipe(Effect.annotateLogs({ error })),
+  ),
   Effect.catch(error => new Errors.FailedToNotifyPreprintServer({ cause: error })),
 )
