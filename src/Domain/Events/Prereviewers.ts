@@ -59,6 +59,15 @@ export class PrereviewerReconnectedTheirOrcidRecord extends Schema.TaggedClass<P
   },
 ) {}
 
+export class OrcidRecordConnectionImported extends Schema.TaggedClass<OrcidRecordConnectionImported>()(
+  'OrcidRecordConnectionImported',
+  {
+    orcidId: OrcidId.OrcidIdSchema,
+    scopes: Schema.toCodecJson(Schema.HashSet(NonEmptyString.NonEmptyStringSchema)),
+    accessToken: SensitiveData.LazySensitiveData(NonEmptyString.NonEmptyStringSchema),
+  },
+) {}
+
 export class PrereviewerDisconnectedTheirOrcidRecord extends Schema.TaggedClass<PrereviewerDisconnectedTheirOrcidRecord>()(
   'PrereviewerDisconnectedTheirOrcidRecord',
   {
@@ -73,6 +82,7 @@ export const PrereviewerEvent = Schema.Union([
   PrereviewerOptedInToNotificationsForReviewsPublishedInResponseToTheirRequests,
   PrereviewerOptedOutOfNotificationsForReviewsPublishedInResponseToTheirRequests,
   LegacyPseudonymReplaced,
+  OrcidRecordConnectionImported,
   PrereviewerConnectedTheirOrcidRecord,
   PrereviewerReconnectedTheirOrcidRecord,
   PrereviewerDisconnectedTheirOrcidRecord,

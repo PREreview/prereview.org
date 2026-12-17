@@ -21,6 +21,7 @@ class Connected extends Data.TaggedClass('Connected') {}
 const createFilter = (input: Input) =>
   Events.EventFilter({
     types: [
+      'OrcidRecordConnectionImported',
       'PrereviewerConnectedTheirOrcidRecord',
       'PrereviewerReconnectedTheirOrcidRecord',
       'PrereviewerDisconnectedTheirOrcidRecord',
@@ -34,6 +35,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
   return Option.match(lastEvent, {
     onNone: () => new NotConnected(),
     onSome: Match.valueTags({
+      OrcidRecordConnectionImported: () => new Connected(),
       PrereviewerConnectedTheirOrcidRecord: () => new Connected(),
       PrereviewerReconnectedTheirOrcidRecord: () => new Connected(),
       PrereviewerDisconnectedTheirOrcidRecord: () => new NotConnected(),

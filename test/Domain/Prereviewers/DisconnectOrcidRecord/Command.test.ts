@@ -33,6 +33,12 @@ const reconnected = new Events.PrereviewerReconnectedTheirOrcidRecord({
   accessToken: Option.some(NonEmptyString.NonEmptyString('another-access-token')),
 })
 
+const imported = new Events.OrcidRecordConnectionImported({
+  orcidId,
+  scopes: HashSet.make(NonEmptyString.NonEmptyString('/read-limited')),
+  accessToken: Option.some(NonEmptyString.NonEmptyString('imported-access-token')),
+})
+
 const disconnected = new Events.PrereviewerDisconnectedTheirOrcidRecord({
   orcidId,
   disconnectedAt: now.subtract({ hours: 1 }),
@@ -48,6 +54,8 @@ const connectedDifferentPrereviewer = new Events.PrereviewerConnectedTheirOrcidR
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['connected', [connected]],
   ['reconnected', [connected, reconnected]],
+  ['imported', [imported]],
+  ['reconnected after being imported', [imported, reconnected]],
   ['connected again', [connected, disconnected, connected]],
 ])('connected (%s)', (_case, events) => {
   it('disconnects the ORCID record', () => {
@@ -65,6 +73,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['no events', []],
   ['disconnected', [connected, disconnected]],
   ['disconnected after reconnecting', [connected, reconnected, disconnected]],
+  ['disconnected after being imported', [imported, disconnected]],
   ['a different PREreviewer connected', [connectedDifferentPrereviewer]],
 ])('not connected (%s)', (_case, events) => {
   it('does nothing', () => {
