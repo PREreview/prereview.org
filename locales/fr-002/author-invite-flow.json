@@ -62,18 +62,6 @@
   "asYouHaveAlreadyStartedWeWillTakeYouToTheNextStep": {
     "message": "Puisque vous avez déjà commencé, nous vous conduirons à l’étape suivante pour que vous puissiez continuer."
   },
-  "sorryHavingProblems": {
-    "message": "Désolé, nous rencontrons des problèmes"
-  },
-  "unableToAddYourNameWorkHasBeenSaved": {
-    "message": "Nous n'avons pas pu ajouter votre nom à la PREreview. Nous avons sauvegardé votre travail."
-  },
-  "comeBackLater": {
-    "message": "Veuillez réessayer plus tard en revenant sur cette page."
-  },
-  "getInTouch": {
-    "message": "Si le problème persiste, s'il vous plaît <link>contactez-nous</link>."
-  },
   "invitationDeclined": {
     "message": "Invitation refusée"
   },
