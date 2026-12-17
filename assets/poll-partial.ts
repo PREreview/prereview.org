@@ -16,7 +16,7 @@ export class PollPartial extends HTMLElement {
     }
 
     this.setAttribute('aria-live', 'polite')
-    hideWhenPolling(this)
+    prepareForPolling(this)
 
     this.abortController = new AbortController()
     this.schedulePoll(interval, this.abortController.signal)
@@ -57,7 +57,7 @@ export class PollPartial extends HTMLElement {
 
       const interval = parseInterval(root.getAttribute('interval'))
 
-      hideWhenPolling(root)
+      prepareForPolling(root)
       this.swap(root)
 
       if (interval !== undefined) {
@@ -86,9 +86,13 @@ function parseInterval(value: string | null): number | undefined {
   return Number.isInteger(interval) && interval > 0 ? interval : undefined
 }
 
-function hideWhenPolling(element: ParentNode) {
+function prepareForPolling(element: ParentNode) {
   element.querySelectorAll<HTMLElement>('[data-poll-partial-hide-when-polling="true"]').forEach(element => {
     element.hidden = true
+  })
+
+  element.querySelectorAll<HTMLElement>('[data-poll-partial-class-when-polling]').forEach(element => {
+    element.classList.add(...(element.dataset['pollPartialClassWhenPolling'] ?? '').split(' ').filter(Boolean))
   })
 }
 
