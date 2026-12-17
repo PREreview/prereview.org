@@ -14,7 +14,6 @@ export { writeReviewNeedToVerifyEmailAddress } from './need-to-verify-email-addr
 export { writeReviewNovel } from './novel-page/index.ts'
 export { writeReviewPersona } from './persona/index.ts'
 export { writeReviewPublish } from './publish-page/index.ts'
-export { writeReviewPublished } from './published-page/index.ts'
 export { writeReviewReadyFullReview } from './ready-full-review-page/index.ts'
 export { writeReviewRemoveAuthor } from './remove-author-page/index.ts'
 export { writeReviewResultsSupported } from './results-supported-page/index.ts'

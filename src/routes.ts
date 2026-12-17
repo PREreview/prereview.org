@@ -972,12 +972,6 @@ export const writeReviewPublishMatch = pipe(
   P.andThen(P.end),
 )
 
-export const writeReviewPublishedMatch = pipe(
-  writeReviewBaseMatch,
-  P.andThen(P.lit('prereview-published')),
-  P.andThen(P.end),
-)
-
 export const authorInviteMatch = pipe(P.lit('author-invite'), P.andThen(type('id', UuidC)), P.andThen(P.end))
 
 export const authorInviteDeclineMatch = pipe(

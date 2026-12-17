@@ -1,8 +1,7 @@
-import { Effect, pipe } from 'effect'
+import { pipe } from 'effect'
 import * as P from 'fp-ts-routing'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
 import type * as T from 'fp-ts/lib/Task.js'
-import * as LegacySessionStore from '../../../legacy-session-store.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import * as Routes from '../../../routes.ts'
 import type * as Response from '../../Response/index.ts'
@@ -24,7 +23,6 @@ import {
   writeReviewNovel,
   writeReviewPersona,
   writeReviewPublish,
-  writeReviewPublished,
   writeReviewReadyFullReview,
   writeReviewRemoveAuthor,
   writeReviewResultsSupported,
@@ -369,27 +367,11 @@ export const WriteReviewRouter = pipe(
             }),
       ),
     ),
-    pipe(
-      Routes.writeReviewPublishedMatch.parser,
-      P.map(
-        ({ id }) =>
-          (env: Env) =>
-            writeReviewPublished({ id, locale: env.locale, user: env.loggedInUser }),
-      ),
-    ),
   ],
   concatAll(P.getParserMonoid()),
   P.map(
     handler => (env: Env) =>
       handler(env)({
-        popFromSession: EffectToFpts.toTaskEitherK(
-          (key: string) =>
-            typeof env.sessionId === 'string'
-              ? LegacySessionStore.popFromSession(env.sessionId, key)
-              : Effect.fail('unavailable' as const),
-          env.runtime,
-        ),
-        publicUrl: env.publicUrl,
         runtime: env.runtime,
       }),
   ),
