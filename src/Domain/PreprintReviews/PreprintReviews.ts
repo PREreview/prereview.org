@@ -25,6 +25,7 @@ import { GetListOfInvitationsToAppearOnAPreprintReview } from './GetListOfInvita
 import * as GetNextExpectedCommand from './GetNextExpectedCommand.ts'
 import { GetPreprintReviewIdForADoi } from './GetPreprintReviewIdForADoi/index.ts'
 import { GetPreprintReviewToCategorize } from './GetPreprintReviewToCategorize/index.ts'
+import { GetPublicationStatusOfAPreprintReview } from './GetPublicationStatusOfAPreprintReview/index.ts'
 import {
   GetPublishedPreprintReview,
   PrereviewIsNotFound,
@@ -75,6 +76,7 @@ export class PreprintReviews extends Context.Service<
     ) => Effect.Effect<Prereview, PrereviewIsNotFound | PrereviewIsUnavailable | PrereviewWasRemoved>
     getPreprintReviewIdForADoi: GetPreprintReviewIdForADoi
     getPublishedPreprintReview: GetPublishedPreprintReview
+    getPublicationStatusOfAPreprintReview: GetPublicationStatusOfAPreprintReview
     getRapidPrereviewsForAPreprint: (
       preprintId: IndeterminatePreprintId,
     ) => Effect.Effect<ReadonlyArray<RapidPrereview>, Queries.UnableToQuery>
@@ -138,6 +140,10 @@ export class PreprintReviews extends Context.Service<
   static readonly categorizePreprintReview = (
     ...args: Parameters<(typeof PreprintReviews.Service)['categorizePreprintReview']>
   ) => PreprintReviews.use(service => service.categorizePreprintReview(...args))
+
+  static readonly getPublicationStatusOfAPreprintReview = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['getPublicationStatusOfAPreprintReview']>
+  ) => PreprintReviews.use(service => service.getPublicationStatusOfAPreprintReview(...args))
 
   static readonly getDataForZenodoRecord = (
     ...args: Parameters<(typeof PreprintReviews.Service)['getDataForZenodoRecord']>
@@ -265,6 +271,7 @@ export const layer = Layer.effect(
       getPreprintReviewToCategorize: yield* GetPreprintReviewToCategorize,
       categorizePreprintReview: yield* CategorizePreprintReview,
       getDataForZenodoRecord: yield* GetDataForZenodoRecord,
+      getPublicationStatusOfAPreprintReview: yield* GetPublicationStatusOfAPreprintReview,
       getListOfInvitationsToAppearOnAPreprintReview: yield* GetListOfInvitationsToAppearOnAPreprintReview,
       markRecordCreatedOnZenodo: yield* MarkRecordCreatedOnZenodo,
       markDoiAsAssigned: yield* MarkDoiAsAssigned,
