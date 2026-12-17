@@ -1,4 +1,4 @@
-import { Array, Data, HashSet, Match, Option, Result, Schema } from 'effect'
+import { Array, Data, HashSet, Match, Option, Redacted, Result, Schema } from 'effect'
 import { NonEmptyString, OrcidId } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
@@ -8,7 +8,7 @@ export type Input = typeof Input.Type
 const Input = Schema.Struct({
   orcidId: OrcidId.OrcidIdSchema,
   scopes: Schema.HashSet(NonEmptyString.NonEmptyStringSchema),
-  accessToken: NonEmptyString.NonEmptyStringSchema,
+  accessToken: Schema.Redacted(NonEmptyString.NonEmptyStringSchema, { disallowJsonEncode: true }),
 })
 
 export type Error = OrcidRecordConnectionIsMissingScopes
@@ -45,7 +45,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
               new Events.OrcidRecordConnectionImported({
                 orcidId: input.orcidId,
                 scopes: input.scopes,
-                accessToken: Option.some(input.accessToken),
+                accessToken: Option.some(Redacted.value(input.accessToken)),
               }),
             ),
           ),

@@ -1,4 +1,4 @@
-import { Array, Console, Effect, pipe, Record, Result } from 'effect'
+import { Array, Console, Effect, pipe, Record, Redacted, Result } from 'effect'
 import { Command } from 'effect/cli'
 import { Prereviewers } from '../Domain/Prereviewers/index.ts'
 import * as OrcidTokens from '../OrcidTokens.ts'
@@ -15,7 +15,7 @@ const program = Effect.fnUntraced(function* () {
       prereviewers.importOrcidRecordConnection({
         orcidId,
         scopes: orcidToken.scopes,
-        accessToken: orcidToken.accessToken,
+        accessToken: Redacted.make(orcidToken.accessToken),
       }),
       Effect.as('imported' as const),
       Effect.catchTag('OrcidRecordConnectionIsMissingScopes', () => Effect.succeed('skipped' as const)),

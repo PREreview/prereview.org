@@ -214,7 +214,7 @@ export const MyDetailsRouter = pipe(
                   orcidId,
                   connectedAt,
                   scopes: orcidToken.scopes,
-                  accessToken: orcidToken.accessToken,
+                  accessToken: Redacted.make(orcidToken.accessToken),
                 }),
               ),
               Effect.catchTag('UnableToHandleCommand', () => Effect.fail('unavailable' as const)),

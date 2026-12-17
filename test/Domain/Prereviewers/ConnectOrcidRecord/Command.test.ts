@@ -1,4 +1,4 @@
-import { HashSet, Option, Result } from 'effect'
+import { HashSet, Option, Redacted, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as _ from '../../../../src/Domain/Prereviewers/ConnectOrcidRecord/Command.ts'
 import { NonEmptyString, OrcidId } from '../../../../src/types/index.ts'
@@ -15,7 +15,7 @@ const input = {
     NonEmptyString.NonEmptyString('/activities/update'),
     NonEmptyString.NonEmptyString('/read-limited'),
   ),
-  accessToken: NonEmptyString.NonEmptyString('new-access-token'),
+  accessToken: Redacted.make(NonEmptyString.NonEmptyString('new-access-token')),
 } satisfies _.Input
 
 const connected = new Events.PrereviewerConnectedTheirOrcidRecord({
@@ -71,7 +71,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
             orcidId: input.orcidId,
             connectedAt: input.connectedAt,
             scopes: input.scopes,
-            accessToken: Option.some(input.accessToken),
+            accessToken: Option.some(Redacted.value(input.accessToken)),
           }),
         ),
       ),
@@ -100,7 +100,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
             orcidId: input.orcidId,
             reconnectedAt: input.connectedAt,
             scopes: input.scopes,
-            accessToken: Option.some(input.accessToken),
+            accessToken: Option.some(Redacted.value(input.accessToken)),
           }),
         ),
       ),

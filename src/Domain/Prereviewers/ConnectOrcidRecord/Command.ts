@@ -1,4 +1,4 @@
-import { Array, Data, Match, Option, Result, Schema } from 'effect'
+import { Array, Data, Match, Option, Redacted, Result, Schema } from 'effect'
 import { NonEmptyString, OrcidId, Temporal } from '../../../types/index.ts'
 import * as Events from '../../Events/index.ts'
 import { Commands } from '../../Events/index.ts'
@@ -9,7 +9,7 @@ const Input = Schema.Struct({
   orcidId: OrcidId.OrcidIdSchema,
   connectedAt: Temporal.InstantSchema,
   scopes: Schema.HashSet(NonEmptyString.NonEmptyStringSchema),
-  accessToken: NonEmptyString.NonEmptyStringSchema,
+  accessToken: Schema.Redacted(NonEmptyString.NonEmptyStringSchema, { disallowJsonEncode: true }),
 })
 
 type State = NotConnected | Connected
@@ -52,7 +52,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
             orcidId: input.orcidId,
             connectedAt: input.connectedAt,
             scopes: input.scopes,
-            accessToken: Option.some(input.accessToken),
+            accessToken: Option.some(Redacted.value(input.accessToken)),
           }),
         ),
       ),
@@ -63,7 +63,7 @@ const decide = (state: State, input: Input): Result.Result<Option.Option<Events.
             orcidId: input.orcidId,
             reconnectedAt: input.connectedAt,
             scopes: input.scopes,
-            accessToken: Option.some(input.accessToken),
+            accessToken: Option.some(Redacted.value(input.accessToken)),
           }),
         ),
       ),
