@@ -30,7 +30,7 @@ import { DryadDatasetId } from '../src/Domain/Datasets/index.ts'
 import * as Events from '../src/Domain/Events/index.ts'
 import { EventStore, SqlEventStore, StatefulQueries } from '../src/Domain/Events/index.ts'
 import * as PreprintReviews from '../src/Domain/PreprintReviews/index.ts'
-import { BiorxivPreprintId, PreprintTitle } from '../src/Domain/Preprints/index.ts'
+import { BiorxivPreprintId } from '../src/Domain/Preprints/index.ts'
 import * as Prereviewers from '../src/Domain/Prereviewers/index.ts'
 import { Embeddings } from '../src/Embeddings/index.ts'
 import { SqlSensitiveDataStore } from '../src/EventSourcing/index.ts'
@@ -3013,19 +3013,13 @@ export const invitedToBeAnAuthor: Fixtures<
   page: async ({ baseURL, emails, nodemailer, page }, use) => {
     await Effect.runPromise(
       Effect.provide(
-        Email.inviteAuthor({
-          person: {
-            name: Name('Josiah Carberry'),
-            emailAddress: EmailAddress('jcarberry@example.com'),
-          },
-          authorInviteId: Uuid.Uuid('bec5727e-9992-4f3b-85be-6712df617b9d'),
-          newPrereview: {
-            author: Option.some(Name('Red Wolf')),
-            preprint: PreprintTitle({
-              id: new BiorxivPreprintId({ value: Doi('10.1101/2022.01.13.476201') }),
-              language: 'en',
-              title: rawHtml('The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>'),
-            }),
+        Email.inviteAuthorToReview({
+          invitationId: Uuid.Uuid('bec5727e-9992-4f3b-85be-6712df617b9d'),
+          inviter: Option.some(Name('Red Wolf')),
+          invitee: { name: Name('Josiah Carberry'), emailAddress: EmailAddress('jcarberry@example.com') },
+          subject: {
+            language: 'en',
+            title: rawHtml('The role of LHCBM1 in non-photochemical quenching in <i>Chlamydomonas reinhardtii</i>'),
           },
         }),
         [

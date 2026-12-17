@@ -3,7 +3,6 @@ import { Locale } from '../../Context.ts'
 import type { Nodemailer } from '../../ExternalApis/index.ts'
 import type { PublicUrl } from '../../public-url.ts'
 import { AcknowledgeReviewRequest } from './AcknowledgeReviewRequest/index.ts'
-import { InviteAuthor } from './InviteAuthor/index.ts'
 import { InviteAuthorToReview } from './InviteAuthorToReview/index.ts'
 import { NotifyRequesterOfReview } from './NotifyRequesterOfReview/index.ts'
 import { VerifyContactEmailAddress } from './VerifyContactEmailAddress/index.ts'
@@ -16,13 +15,6 @@ export class Email extends Context.Service<
     ) => Effect.Effect<
       Effect.Success<ReturnType<typeof AcknowledgeReviewRequest>>,
       Effect.Error<ReturnType<typeof AcknowledgeReviewRequest>>
-    >
-    inviteAuthor: (
-      ...args: Parameters<typeof InviteAuthor>
-    ) => Effect.Effect<
-      Effect.Success<ReturnType<typeof InviteAuthor>>,
-      Effect.Error<ReturnType<typeof InviteAuthor>>,
-      Locale
     >
     inviteAuthorToReview: (
       ...args: Parameters<typeof InviteAuthorToReview>
@@ -49,9 +41,6 @@ export class Email extends Context.Service<
 export const acknowledgeReviewRequest = (...args: Parameters<(typeof Email.Service)['acknowledgeReviewRequest']>) =>
   Email.use(service => service.acknowledgeReviewRequest(...args))
 
-export const inviteAuthor = (...args: Parameters<(typeof Email.Service)['inviteAuthor']>) =>
-  Email.use(service => service.inviteAuthor(...args))
-
 export const inviteAuthorToReview = (...args: Parameters<(typeof Email.Service)['inviteAuthorToReview']>) =>
   Email.use(service => service.inviteAuthorToReview(...args))
 
@@ -70,7 +59,6 @@ export const make: Effect.Effect<typeof Email.Service, never, Nodemailer.Nodemai
 
     return {
       acknowledgeReviewRequest: flow(AcknowledgeReviewRequest, Effect.provide(context)),
-      inviteAuthor: flow(InviteAuthor, Effect.provide(context)),
       inviteAuthorToReview: flow(InviteAuthorToReview, Effect.provide(context)),
       notifyRequesterOfReview: flow(NotifyRequesterOfReview, Effect.provide(context)),
       verifyContactEmailAddress: flow(VerifyContactEmailAddress, Effect.provide(context)),

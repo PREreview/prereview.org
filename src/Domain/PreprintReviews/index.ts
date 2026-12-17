@@ -13,7 +13,6 @@ export {
 } from './GetPublishedPreprintReview/index.ts'
 export * from './legacy-completed-form.ts'
 export * from './legacy-form.ts'
-export * from './legacy-publish-review.ts'
 export * from './NextExpectedCommand.ts'
 export * from './PreprintReviews.ts'
 export { Prereview, type PreprintPrereview } from './Prereview.ts'
