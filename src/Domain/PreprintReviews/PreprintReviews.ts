@@ -4,6 +4,7 @@ import { Clubs } from '../Clubs/index.ts'
 import { Commands, Queries } from '../Events/index.ts'
 import type { IndeterminatePreprintId } from '../Preprints/index.ts'
 import * as Prereviewers from '../Prereviewers/index.ts'
+import { AddInvitationToAppearOnAPreprintReview } from './AddInvitationToAppearOnAPreprintReview/index.ts'
 import { AddPublishedReviewToAClub } from './AddPublishedReviewToAClub.ts'
 import { AddReviewToAClub } from './AddReviewToAClub.ts'
 import { CategorizePreprintReview } from './CategorizePreprintReview/index.ts'
@@ -39,6 +40,7 @@ import { GetZenodoRecordIdForAPreprintReview } from './GetZenodoRecordIdForAPrep
 import { HasAPrereviewerBeenNotifiedOfAReview } from './HasAPrereviewerBeenNotifiedOfAReview.ts'
 import { ImportPreprintReview } from './ImportPreprintReview.ts'
 import { ImportPreprintReviewWithdrawal } from './ImportPreprintReviewWithdrawal.ts'
+import { ImportUnpublishedPreprintReview } from './ImportUnpublishedPreprintReview/index.ts'
 import { MarkDoiAsActivated } from './MarkDoiAsActivated/index.ts'
 import { MarkDoiAsAssigned } from './MarkDoiAsAssigned/index.ts'
 import { MarkPreprintReviewAsPublished } from './MarkPreprintReviewAsPublished/index.ts'
@@ -47,6 +49,7 @@ import { MarkRecordCreatedOnZenodo } from './MarkRecordCreatedOnZenodo/index.ts'
 import { MarkReviewAsNotInAClub } from './MarkReviewAsNotInAClub.ts'
 import type { PreprintPrereview, Prereview } from './Prereview.ts'
 import { RecordEmailSentToNotifyPrereviewerOfAPrereview } from './RecordEmailSentToNotifyPrereviewerOfAPrereview.ts'
+import { RequestPublicationOfPreprintReview } from './RequestPublicationOfPreprintReview/index.ts'
 import { WithdrawPreprintReview } from './WithdrawPreprintReview.ts'
 
 export interface RapidPrereview {
@@ -86,6 +89,9 @@ export class PreprintReviews extends Context.Service<
     getDataForZenodoRecord: GetDataForZenodoRecord
     getListOfInvitationsToAppearOnAPreprintReview: GetListOfInvitationsToAppearOnAPreprintReview
     markRecordCreatedOnZenodo: MarkRecordCreatedOnZenodo
+    importUnpublishedPreprintReview: ImportUnpublishedPreprintReview
+    addInvitationToAppearOnAPreprintReview: AddInvitationToAppearOnAPreprintReview
+    requestPublicationOfPreprintReview: RequestPublicationOfPreprintReview
     markDoiAsAssigned: MarkDoiAsAssigned
     markPreprintReviewAsPublished: MarkPreprintReviewAsPublished
     markRecordAsPublishedOnZenodo: MarkRecordAsPublishedOnZenodo
@@ -156,6 +162,18 @@ export class PreprintReviews extends Context.Service<
   static readonly markRecordCreatedOnZenodo = (
     ...args: Parameters<(typeof PreprintReviews.Service)['markRecordCreatedOnZenodo']>
   ) => PreprintReviews.use(service => service.markRecordCreatedOnZenodo(...args))
+
+  static readonly importUnpublishedPreprintReview = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['importUnpublishedPreprintReview']>
+  ) => PreprintReviews.use(service => service.importUnpublishedPreprintReview(...args))
+
+  static readonly addInvitationToAppearOnAPreprintReview = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['addInvitationToAppearOnAPreprintReview']>
+  ) => PreprintReviews.use(service => service.addInvitationToAppearOnAPreprintReview(...args))
+
+  static readonly requestPublicationOfPreprintReview = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['requestPublicationOfPreprintReview']>
+  ) => PreprintReviews.use(service => service.requestPublicationOfPreprintReview(...args))
 
   static readonly markDoiAsAssigned = (...args: Parameters<(typeof PreprintReviews.Service)['markDoiAsAssigned']>) =>
     PreprintReviews.use(service => service.markDoiAsAssigned(...args))
@@ -274,6 +292,9 @@ export const layer = Layer.effect(
       getPublicationStatusOfAPreprintReview: yield* GetPublicationStatusOfAPreprintReview,
       getListOfInvitationsToAppearOnAPreprintReview: yield* GetListOfInvitationsToAppearOnAPreprintReview,
       markRecordCreatedOnZenodo: yield* MarkRecordCreatedOnZenodo,
+      importUnpublishedPreprintReview: yield* ImportUnpublishedPreprintReview,
+      addInvitationToAppearOnAPreprintReview: yield* AddInvitationToAppearOnAPreprintReview,
+      requestPublicationOfPreprintReview: yield* RequestPublicationOfPreprintReview,
       markDoiAsAssigned: yield* MarkDoiAsAssigned,
       markPreprintReviewAsPublished: yield* MarkPreprintReviewAsPublished,
       markRecordAsPublishedOnZenodo: yield* MarkRecordAsPublishedOnZenodo,

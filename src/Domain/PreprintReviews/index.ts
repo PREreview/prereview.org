@@ -18,4 +18,8 @@ export * from './NextExpectedCommand.ts'
 export * from './PreprintReviews.ts'
 export { Prereview, type PreprintPrereview } from './Prereview.ts'
 export * from './Reactions.ts'
+export {
+  FailedToRequestPublicationOfNewPrereview,
+  RequestPublicationOfNewPrereview,
+} from './RequestPublicationOfNewPrereview.ts'
 export * from './Workflows/index.ts'
