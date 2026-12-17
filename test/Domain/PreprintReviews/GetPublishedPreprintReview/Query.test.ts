@@ -341,6 +341,30 @@ const otherUuidReviewAuthorChoicesConfirmed = new Events.AuthorChoicesForAReview
   reviewId: otherUuid,
 })
 
+const uuidInviteAccepted = new Events.AuthorInviteAccepted({
+  invitationId,
+  reviewId: uuidInput,
+  orcidId: invitedOrcidId,
+  acceptedAt: Temporal.Instant.from('2026-12-17T10:00:00Z'),
+})
+
+const secondInvitationId = Uuid('0b3e8a3c-6d7f-4b39-9c3f-2b6c8e1d4a5f')
+
+const uuidSecondInvited = new Events.InvitationToAppearOnAPreprintReviewAddedToTheList({
+  ...uuidInvited,
+  invitationId: secondInvitationId,
+})
+
+const uuidSecondInviteAcceptedBySamePerson = new Events.AuthorInviteAccepted({
+  ...uuidInviteAccepted,
+  invitationId: secondInvitationId,
+})
+
+const uuidInviteAcceptedByTheAuthor = new Events.AuthorInviteAccepted({
+  ...uuidInviteAccepted,
+  orcidId: uuidPrereview.authors.named[0].orcidId,
+})
+
 test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.PublishedPreprintReviewDetails, _.Error>]>([
   ['no events', input, [], Result.fail(new PrereviewIsNotFound())],
   ['review imported', input, [reviewImported], Result.succeed(prereview)],
@@ -576,13 +600,13 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   [
     'UUID: author choices confirmed',
     uuidInput,
-    [...uuidReviewPublished, uuidPersonaChosen, uuidAuthorChoicesConfirmed],
+    [...uuidReviewPublished, uuidInviteAccepted, uuidPersonaChosen, uuidAuthorChoicesConfirmed],
     Result.succeed({ ...uuidPrereview, authors: updatedAuthors }),
   ],
   [
     'UUID: author choices confirmed with a pseudonym persona',
     uuidInput,
-    [...uuidReviewPublished, uuidPseudonymPersonaChosen, uuidAuthorChoicesConfirmed],
+    [...uuidReviewPublished, uuidInviteAccepted, uuidPseudonymPersonaChosen, uuidAuthorChoicesConfirmed],
     Result.succeed({
       ...uuidPrereview,
       authors: {
@@ -597,6 +621,7 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
     [
       unpublishedReviewImported,
       uuidInvited,
+      uuidInviteAccepted,
       uuidPersonaChosen,
       uuidAuthorChoicesConfirmed,
       categorized,
@@ -608,13 +633,50 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
   [
     'UUID: persona chosen but not confirmed',
     uuidInput,
-    [...uuidReviewPublished, uuidPersonaChosen],
+    [...uuidReviewPublished, uuidInviteAccepted, uuidPersonaChosen],
     Result.succeed(uuidPrereview),
   ],
   [
     'UUID: author choices confirmed for another review',
     uuidInput,
     [...uuidReviewPublished, otherUuidReviewPersonaChosen, otherUuidReviewAuthorChoicesConfirmed],
+    Result.succeed(uuidPrereview),
+  ],
+  [
+    'UUID: invite accepted but not confirmed',
+    uuidInput,
+    [...uuidReviewPublished, uuidInviteAccepted],
+    Result.succeed(uuidPrereview),
+  ],
+  [
+    'UUID: invite accepted by the author',
+    uuidInput,
+    [...uuidReviewPublished, uuidInviteAcceptedByTheAuthor],
+    Result.succeed({ ...uuidPrereview, authors: { ...uuidPrereview.authors, anonymous: 0 } }),
+  ],
+  [
+    'UUID: two invites accepted by the same person, who confirmed',
+    uuidInput,
+    [
+      ...uuidReviewPublished,
+      uuidSecondInvited,
+      uuidInviteAccepted,
+      uuidPersonaChosen,
+      uuidAuthorChoicesConfirmed,
+      uuidSecondInviteAcceptedBySamePerson,
+    ],
+    Result.succeed({ ...uuidPrereview, authors: updatedAuthors }),
+  ],
+  [
+    'UUID: two invites accepted by the same person, who has not confirmed',
+    uuidInput,
+    [...uuidReviewPublished, uuidSecondInvited, uuidInviteAccepted, uuidSecondInviteAcceptedBySamePerson],
+    Result.succeed(uuidPrereview),
+  ],
+  [
+    'UUID: two invites, one accepted by the author',
+    uuidInput,
+    [...uuidReviewPublished, uuidSecondInvited, uuidInviteAcceptedByTheAuthor],
     Result.succeed(uuidPrereview),
   ],
   [

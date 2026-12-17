@@ -57,7 +57,10 @@ const createUuidFilter = (id: Uuid) =>
       ],
       predicates: { preprintReviewId: id },
     },
-    { types: ['PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed'], predicates: { reviewId: id } },
+    {
+      types: ['PersonaForAReviewChosen', 'AuthorChoicesForAReviewConfirmed', 'AuthorInviteAccepted'],
+      predicates: { reviewId: id },
+    },
   ])
 
 interface State {
@@ -184,7 +187,8 @@ interface UuidState {
   readonly doi: Option.Option<Events.PreprintReviewWasAssignedADoi['doi']>
   readonly publicationDate: Option.Option<Events.PreprintReviewWasPublished['publicationDate']>
   readonly clubId: Option.Option<Uuid>
-  readonly invitations: number
+  readonly invitations: ReadonlyArray<Uuid>
+  readonly acceptedBy: Readonly<Record<Uuid, OrcidId>>
   readonly authorChoices: ReadonlyArray<{ orcidId: OrcidId; persona: 'public' | 'pseudonym' }>
   readonly personas: Readonly<Record<OrcidId, 'public' | 'pseudonym'>>
 }
@@ -195,9 +199,28 @@ const initialUuidState: UuidState = {
   doi: Option.none(),
   publicationDate: Option.none(),
   clubId: Option.none(),
-  invitations: 0,
+  invitations: [],
+  acceptedBy: {},
   authorChoices: [],
   personas: {},
+}
+
+// Each invitation is someone else until it's accepted; after that, it's whoever accepted it, unless they're already
+// named. So invitations accepted by the author, or several accepted by the same person, don't add anyone.
+const countAnonymousAuthors = (state: UuidState, named: ReadonlyArray<{ readonly orcidId: OrcidId }>): number => {
+  const namedOrcidIds = Array.map(named, Struct.get('orcidId'))
+  const openInvitations = Array.filter(state.invitations, invitationId => state.acceptedBy[invitationId] === undefined)
+  const acceptedByUnnamedPeople = Array.dedupe(
+    Array.filter(
+      Array.filterMap(
+        state.invitations,
+        Filter.fromPredicateOption(invitationId => Option.fromUndefinedOr(state.acceptedBy[invitationId])),
+      ),
+      orcidId => !Array.contains(namedOrcidIds, orcidId),
+    ),
+  )
+
+  return Array.length(openInvitations) + Array.length(acceptedByUnnamedPeople)
 }
 
 const queryUuid = (
@@ -218,7 +241,14 @@ const queryUuid = (
           imported: Option.some(imported),
           clubId: Option.orElse(state.clubId, () => Option.fromUndefinedOr(imported.club)),
         }),
-        InvitationToAppearOnAPreprintReviewAddedToTheList: () => ({ ...state, invitations: state.invitations + 1 }),
+        InvitationToAppearOnAPreprintReviewAddedToTheList: ({ invitationId }) => ({
+          ...state,
+          invitations: Array.append(state.invitations, invitationId),
+        }),
+        AuthorInviteAccepted: ({ invitationId, orcidId }) => ({
+          ...state,
+          acceptedBy: { ...state.acceptedBy, [invitationId]: orcidId },
+        }),
         PreprintReviewWasAddedToAClub: ({ clubId }) => ({ ...state, clubId: Option.some(clubId) }),
         PreprintReviewWasWithdrawn: () => state,
         PreprintReviewWasCategorized: categorized => ({ ...state, categorized: Option.some(categorized) }),
@@ -259,11 +289,10 @@ const queryUuid = (
       Structured: content => ({ _tag: 'Structured' as const, questions: Struct.omit(content, ['_tag']) }),
     })
 
+    const named = Array.prepend(state.authorChoices, { orcidId: imported.authorId, persona: imported.persona })
+
     return {
-      authors: {
-        named: Array.prepend(state.authorChoices, { orcidId: imported.authorId, persona: imported.persona }),
-        anonymous: state.invitations - Array.length(state.authorChoices),
-      },
+      authors: { named, anonymous: countAnonymousAuthors(state, named) },
       ...Option.match(state.clubId, { onNone: () => ({}), onSome: clubId => ({ clubId }) }),
       competingInterests: imported.competingInterests,
       doi,
