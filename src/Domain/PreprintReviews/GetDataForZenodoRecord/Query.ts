@@ -48,6 +48,7 @@ const createFilter = (preprintReviewId: Input) =>
       'InvitationToAppearOnAPreprintReviewAddedToTheList',
       'PreprintReviewWasAddedToAClub',
       'PreprintReviewWasCategorized',
+      'PreprintReviewWasRecategorized',
       'PublicationOfPreprintReviewWasRequested',
       'PreprintReviewWasPublished',
     ],
@@ -89,6 +90,13 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result =>
           PreprintReviewWasCategorized: ({ language, topics }) => ({
             ...state,
             categories: Option.some({ language, topics }),
+          }),
+          PreprintReviewWasRecategorized: recategorized => ({
+            ...state,
+            categories: Option.map(state.categories, categories => ({
+              language: recategorized.language ?? categories.language,
+              topics: recategorized.topics ?? categories.topics,
+            })),
           }),
           PublicationOfPreprintReviewWasRequested: () => ({ ...state, requested: true }),
           PreprintReviewWasPublished: () => ({ ...state, published: true }),

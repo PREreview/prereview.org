@@ -85,6 +85,26 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
   ['published', [imported, categorized, requested, published], Result.fail(new _.PreprintReviewHasBeenPublished())],
   ['ready', [imported, categorized, requested], Result.succeed(expected)],
   [
+    'recategorized',
+    [
+      imported,
+      categorized,
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId: input, language: 'es', topics: ['10001'] }),
+      requested,
+    ],
+    Result.succeed({ ...expected, language: 'es', topics: ['10001'] }),
+  ],
+  [
+    'recategorized topics',
+    [
+      imported,
+      categorized,
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId: input, topics: ['10001'] }),
+      requested,
+    ],
+    Result.succeed({ ...expected, topics: ['10001'] }),
+  ],
+  [
     'with invites',
     [
       imported,
