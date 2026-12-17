@@ -279,10 +279,6 @@
     "message": "opens in a new tab",
     "description": "Text that appears alongside a link where it will open in a new tab."
   },
-  "letUsKnowAuthorDetails": {
-    "message": "Please let us know the other authors’ details (names and ORCID iDs), and we’ll add them to the PREreview. Our email address is {mailtoHelp}.",
-    "description": "Text that appears alongside the heading “What happens next” explaining that the user can let PREreview know the other authors’ details."
-  },
   "sentEmailsToAuthors": {
     "message": "We’ve sent emails to the other authors, inviting them to appear.",
     "description": "Text that appears alongside the heading “What happens next” explaining that PREreview has sent emails to the other authors."
