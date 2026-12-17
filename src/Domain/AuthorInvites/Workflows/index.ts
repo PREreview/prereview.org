@@ -10,6 +10,9 @@ import {
   SendAuthorInviteEmails as executeSendAuthorInviteEmails,
   FailedToSendAuthorInviteEmails,
 } from './SendAuthorInviteEmails.ts'
+import * as SetAuthorsOnZenodoRecord from './SetAuthorsOnZenodoRecord/index.ts'
+
+export { SetAuthorsOnZenodoRecord } from './SetAuthorsOnZenodoRecord/index.ts'
 
 export const SendAuthorInviteEmails = Workflow.make('SendAuthorInviteEmails', {
   error: FailedToSendAuthorInviteEmails,
@@ -29,6 +32,7 @@ export const AddAuthorToZenodoRecord = Workflow.make('AddAuthorToZenodoRecord', 
 })
 
 export const workflowsLayer = Layer.mergeAll(
+  SetAuthorsOnZenodoRecord.layer,
   AddAuthorToZenodoRecord.toLayer(payload =>
     pipe(
       Activity.make({
