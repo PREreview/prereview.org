@@ -2,12 +2,17 @@ import { Array, Effect, Layer, pipe, Result } from 'effect'
 import * as AuthorInvites from '../../../../src/Domain/AuthorInvites/index.ts'
 import * as _ from '../../../../src/Domain/AuthorInvites/Workflows/SendAuthorInviteEmails.ts'
 import * as DatasetReviews from '../../../../src/Domain/DatasetReviews/index.ts'
-import * as Datasets from '../../../../src/Domain/Datasets/index.ts'
-import * as Prereviewers from '../../../../src/Domain/Prereviewers/index.ts'
+import { DataForAuthorInviteEmailsIsUnavailable } from '../../../../src/Domain/DatasetReviews/Queries/GetDataForAuthorInviteEmails/index.ts'
 import * as Queries from '../../../../src/EventSourcing/Queries.ts'
 import { Email } from '../../../../src/ExternalInteractions/index.ts'
 import * as fc from '../../../fc.ts'
 import { describe, expect, it, vi } from '../../../vitest.ts'
+
+const data = () =>
+  fc.record({
+    inviter: fc.persona(),
+    subject: fc.record({ language: fc.languageCode(), title: fc.html() }),
+  })
 
 describe('SendAuthorInviteEmails', () => {
   describe('when the review can be loaded', () => {
@@ -16,10 +21,7 @@ describe('SendAuthorInviteEmails', () => {
         'sends an email',
         [
           fc.uuid(),
-          fc.publishedDatasetReview(),
-          fc.dataset(),
-          fc.publicPersona(),
-          fc.pseudonymPersona(),
+          data(),
           fc.nonEmptyArray(
             fc.record({
               invitationId: fc.uuid(),
@@ -28,7 +30,7 @@ describe('SendAuthorInviteEmails', () => {
             }),
           ),
         ],
-        ([reviewId, review, dataset, publicPersona, pseudonymPersona, invitations]) =>
+        ([reviewId, data, invitations]) =>
           Effect.gen(function* () {
             const inviteAuthorToReview = vi.fn<(typeof Email.Email.Service)['inviteAuthorToReview']>(() => Effect.void)
             const hasAnEmailToInviteAuthorBeenSent = vi.fn<
@@ -58,15 +60,9 @@ describe('SendAuthorInviteEmails', () => {
             Effect.provide([
               Layer.mock(AuthorInvites.AuthorInvites, {}),
               Layer.mock(DatasetReviews.DatasetReviewQueries, {
-                getPublishedReview: () => Effect.succeed(review),
-                getListOfInvitationsToAppearOnADatasetReview: () => Effect.succeed(invitations),
+                getDataForAuthorInviteEmails: () => Effect.succeed({ ...data, invitations }),
               }),
-              Layer.mock(Datasets.Datasets, { getDataset: () => Effect.succeed(dataset) }),
               Layer.mock(Email.Email, {}),
-              Layer.mock(Prereviewers.Prereviewers, {
-                getPublicPersona: () => Effect.succeed(publicPersona),
-                getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
-              }),
             ]),
           ),
       )
@@ -76,10 +72,7 @@ describe('SendAuthorInviteEmails', () => {
       'when there are no more invitations to send',
       [
         fc.uuid(),
-        fc.publishedDatasetReview(),
-        fc.dataset(),
-        fc.publicPersona(),
-        fc.pseudonymPersona(),
+        data(),
         fc.nonEmptyArray(
           fc.record({
             invitationId: fc.uuid(),
@@ -88,7 +81,7 @@ describe('SendAuthorInviteEmails', () => {
           }),
         ),
       ],
-      ([reviewId, review, dataset, publicPersona, pseudonymPersona, invitations]) =>
+      ([reviewId, data, invitations]) =>
         Effect.gen(function* () {
           const actual = yield* pipe(_.SendAuthorInviteEmails(reviewId), Effect.result)
 
@@ -99,42 +92,27 @@ describe('SendAuthorInviteEmails', () => {
               hasAnEmailToInviteAuthorBeenSent: () => Effect.succeed(true),
             }),
             Layer.mock(DatasetReviews.DatasetReviewQueries, {
-              getPublishedReview: () => Effect.succeed(review),
-              getListOfInvitationsToAppearOnADatasetReview: () => Effect.succeed(invitations),
+              getDataForAuthorInviteEmails: () => Effect.succeed({ ...data, invitations }),
             }),
-            Layer.mock(Datasets.Datasets, { getDataset: () => Effect.succeed(dataset) }),
             Layer.mock(Email.Email, {}),
-            Layer.mock(Prereviewers.Prereviewers, {
-              getPublicPersona: () => Effect.succeed(publicPersona),
-              getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
-            }),
           ]),
         ),
     )
 
-    it.effect.prop(
-      'when there are no invitations',
-      [fc.uuid(), fc.publishedDatasetReview(), fc.dataset(), fc.publicPersona(), fc.pseudonymPersona()],
-      ([reviewId, review, dataset, publicPersona, pseudonymPersona]) =>
-        Effect.gen(function* () {
-          const actual = yield* pipe(_.SendAuthorInviteEmails(reviewId), Effect.result)
+    it.effect.prop('when there are no invitations', [fc.uuid(), data()], ([reviewId, data]) =>
+      Effect.gen(function* () {
+        const actual = yield* pipe(_.SendAuthorInviteEmails(reviewId), Effect.result)
 
-          expect(actual).toStrictEqual(Result.void)
-        }).pipe(
-          Effect.provide([
-            Layer.mock(AuthorInvites.AuthorInvites, {}),
-            Layer.mock(DatasetReviews.DatasetReviewQueries, {
-              getPublishedReview: () => Effect.succeed(review),
-              getListOfInvitationsToAppearOnADatasetReview: () => Effect.succeed([]),
-            }),
-            Layer.mock(Datasets.Datasets, { getDataset: () => Effect.succeed(dataset) }),
-            Layer.mock(Email.Email, {}),
-            Layer.mock(Prereviewers.Prereviewers, {
-              getPublicPersona: () => Effect.succeed(publicPersona),
-              getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
-            }),
-          ]),
-        ),
+        expect(actual).toStrictEqual(Result.void)
+      }).pipe(
+        Effect.provide([
+          Layer.mock(AuthorInvites.AuthorInvites, {}),
+          Layer.mock(DatasetReviews.DatasetReviewQueries, {
+            getDataForAuthorInviteEmails: () => Effect.succeed({ ...data, invitations: [] }),
+          }),
+          Layer.mock(Email.Email, {}),
+        ]),
+      ),
     )
   })
 
@@ -147,7 +125,7 @@ describe('SendAuthorInviteEmails', () => {
         .chain(cause =>
           fc.constantFrom(
             new DatasetReviews.UnknownDatasetReview({ cause }),
-            new DatasetReviews.DatasetReviewHasNotBeenPublished({ cause }),
+            new DataForAuthorInviteEmailsIsUnavailable({ cause }),
             new Queries.UnableToQuery({ cause }),
           ),
         ),
@@ -160,10 +138,8 @@ describe('SendAuthorInviteEmails', () => {
       }).pipe(
         Effect.provide([
           Layer.mock(AuthorInvites.AuthorInvites, {}),
-          Layer.mock(DatasetReviews.DatasetReviewQueries, { getPublishedReview: () => error }),
-          Layer.mock(Datasets.Datasets, {}),
+          Layer.mock(DatasetReviews.DatasetReviewQueries, { getDataForAuthorInviteEmails: () => error }),
           Layer.mock(Email.Email, {}),
-          Layer.mock(Prereviewers.Prereviewers, {}),
         ]),
       ),
   )

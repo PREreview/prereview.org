@@ -3,7 +3,6 @@ import { Email } from '../../../ExternalInteractions/index.ts'
 import { Temporal } from '../../../types/index.ts'
 import type { Uuid } from '../../../types/Uuid.ts'
 import { DatasetReviewQueries } from '../../DatasetReviews/index.ts'
-import { Datasets } from '../../Datasets/index.ts'
 import * as Prereviewers from '../../Prereviewers/index.ts'
 import { AuthorInvites } from '../AuthorInvites.ts'
 
@@ -15,20 +14,9 @@ export class FailedToSendAuthorInviteEmails extends Schema.TaggedError<FailedToS
 export const SendAuthorInviteEmails = Effect.fn('AuthorInvites.sendAuthorInviteEmails')(
   function* (reviewId: Uuid) {
     const authorInvites = yield* AuthorInvites
-    const datasetReviewQueries = yield* DatasetReviewQueries
-    const datasets = yield* Datasets
     const email = yield* Email.Email
 
-    const review = yield* datasetReviewQueries.getPublishedReview(reviewId)
-
-    const { author, dataset, invitations } = yield* Effect.all(
-      {
-        author: Prereviewers.getPersona(review.author),
-        dataset: datasets.getDataset(review.dataset),
-        invitations: datasetReviewQueries.getListOfInvitationsToAppearOnADatasetReview({ datasetReviewId: review.id }),
-      },
-      { concurrency: 'unbounded' },
-    )
+    const { inviter, subject, invitations } = yield* DatasetReviewQueries.getDataForAuthorInviteEmails(reviewId)
 
     yield* Effect.forEach(
       invitations,
@@ -39,9 +27,9 @@ export const SendAuthorInviteEmails = Effect.fn('AuthorInvites.sendAuthorInviteE
 
         yield* email.inviteAuthorToReview({
           invitationId: invitation.invitationId,
-          inviter: Prereviewers.getPersonaName(author),
+          inviter: Prereviewers.getPersonaName(inviter),
           invitee: { name: invitation.name, emailAddress: invitation.emailAddress },
-          subject: { language: dataset.title.language, title: dataset.title.text },
+          subject,
         })
 
         yield* authorInvites.recordEmailSentToInviteAuthor({
