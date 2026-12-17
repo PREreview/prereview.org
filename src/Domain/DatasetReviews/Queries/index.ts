@@ -30,6 +30,7 @@ import { CheckIfUserCanRemoveInvitationToAppearOnADatasetReviewFromTheList } fro
 import { FindInProgressReviewForADataset } from './FindInProgressReviewForADataset.ts'
 import { FindPublishedReviewsForADataset } from './FindPublishedReviewsForADataset.ts'
 import { GetAuthor } from './GetAuthor.ts'
+import { GetDataForAuthorInviteEmails } from './GetDataForAuthorInviteEmails/index.ts'
 import { GetDataForZenodoRecord } from './GetDataForZenodoRecord.ts'
 import { GetListOfInvitationsToAppearOnADatasetReview } from './GetListOfInvitationsToAppearOnADatasetReview.ts'
 import { GetNextExpectedCommandForAUserOnADatasetReview } from './GetNextExpectedCommandForAUserOnADatasetReview.ts'
@@ -143,6 +144,7 @@ export class DatasetReviewQueries extends Context.Service<
     >
     getPublishedReview: Queries.FromOnDemandQuery<typeof GetPublishedReview>
     getPublishedDatasetReview: GetPublishedDatasetReview
+    getDataForAuthorInviteEmails: GetDataForAuthorInviteEmails
     getPublishedReviewDetails: Queries.Query<
       (datasetReviewId: Uuid.Uuid) => ReturnType<typeof GetPublishedReviewDetails>,
       Errors.UnknownDatasetReview
@@ -157,6 +159,10 @@ export class DatasetReviewQueries extends Context.Service<
   static readonly getPublishedDatasetReview = (
     ...args: Parameters<(typeof DatasetReviewQueries.Service)['getPublishedDatasetReview']>
   ) => DatasetReviewQueries.use(service => service.getPublishedDatasetReview(...args))
+
+  static readonly getDataForAuthorInviteEmails = (
+    ...args: Parameters<(typeof DatasetReviewQueries.Service)['getDataForAuthorInviteEmails']>
+  ) => DatasetReviewQueries.use(service => service.getDataForAuthorInviteEmails(...args))
 }
 
 export const checkIfReviewIsBeingPublished = (
@@ -522,6 +528,7 @@ const makeDatasetReviewQueries: Effect.Effect<
     ),
     getPublishedReview: yield* Queries.makeOnDemandQuery(GetPublishedReview),
     getPublishedDatasetReview: yield* GetPublishedDatasetReview,
+    getDataForAuthorInviteEmails: yield* GetDataForAuthorInviteEmails,
     getPublishedReviewDetails: Effect.fn('DatasetReviewQueries.getPublishedReviewDetails')(
       function* (datasetReviewId) {
         const { events } = yield* Effect.flatMap(
