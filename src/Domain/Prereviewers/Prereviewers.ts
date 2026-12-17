@@ -4,7 +4,9 @@ import { Temporal, type EmailAddress, type Name, type OrcidId } from '../../type
 import { possiblePseudonyms } from '../../types/Pseudonym.ts'
 import { ContactEmailAddresses } from '../ContactEmailAddresses/index.ts'
 import { Commands, Queries } from '../Events/index.ts'
+import { ConnectOrcidRecord } from './ConnectOrcidRecord/index.ts'
 import { CountAvailablePseudonyms } from './CountAvailablePseudonyms.ts'
+import { DisconnectOrcidRecord } from './DisconnectOrcidRecord/index.ts'
 import { GetAvailablePseudonym } from './GetAvailablePseudonym.ts'
 import { GetOrcidIdForPseudonym } from './GetOrcidIdForPseudonym.ts'
 import { GetPseudonym } from './GetPseudonym.ts'
@@ -43,6 +45,8 @@ export class Prereviewers extends Context.Service<
     optOutOfNotificationsForReviewsPublishedInResponseToRequests: (
       orcid: OrcidId.OrcidId,
     ) => ReturnType<Commands.FromCommand<typeof OptOutOfNotificationsForReviewsPublishedInResponseToRequests>>
+    connectOrcidRecord: ConnectOrcidRecord
+    disconnectOrcidRecord: DisconnectOrcidRecord
   }
 >()('Prereviewers') {
   static readonly register = (...args: Parameters<(typeof Prereviewers.Service)['register']>) =>
@@ -102,6 +106,13 @@ export class Prereviewers extends Context.Service<
   static readonly optOutOfNotificationsForReviewsPublishedInResponseToRequests = (
     ...args: Parameters<(typeof Prereviewers.Service)['optOutOfNotificationsForReviewsPublishedInResponseToRequests']>
   ) => Prereviewers.use(service => service.optOutOfNotificationsForReviewsPublishedInResponseToRequests(...args))
+
+  static readonly connectOrcidRecord = (...args: Parameters<(typeof Prereviewers.Service)['connectOrcidRecord']>) =>
+    Prereviewers.use(service => service.connectOrcidRecord(...args))
+
+  static readonly disconnectOrcidRecord = (
+    ...args: Parameters<(typeof Prereviewers.Service)['disconnectOrcidRecord']>
+  ) => Prereviewers.use(service => service.disconnectOrcidRecord(...args))
 }
 
 /** @deprecated */
@@ -251,6 +262,8 @@ export const layer = Layer.effect(
 
         yield* optOutOfNotificationsForReviewsPublishedInResponseToRequests(input)
       }),
+      connectOrcidRecord: yield* ConnectOrcidRecord,
+      disconnectOrcidRecord: yield* DisconnectOrcidRecord,
     }
   }),
 )

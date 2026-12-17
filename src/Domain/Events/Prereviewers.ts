@@ -1,5 +1,6 @@
 import { Schema } from 'effect'
-import { OrcidId, Pseudonym, Temporal } from '../../types/index.ts'
+import { SensitiveData } from '../../EventSourcing/index.ts'
+import { NonEmptyString, OrcidId, Pseudonym, Temporal } from '../../types/index.ts'
 
 export class RegisteredPrereviewerImported extends Schema.TaggedClass<RegisteredPrereviewerImported>()(
   'RegisteredPrereviewerImported',
@@ -38,10 +39,41 @@ export class PrereviewerOptedOutOfNotificationsForReviewsPublishedInResponseToTh
   },
 ) {}
 
+export class PrereviewerConnectedTheirOrcidRecord extends Schema.TaggedClass<PrereviewerConnectedTheirOrcidRecord>()(
+  'PrereviewerConnectedTheirOrcidRecord',
+  {
+    orcidId: OrcidId.OrcidIdSchema,
+    connectedAt: Temporal.InstantSchema,
+    scopes: Schema.Array(NonEmptyString.NonEmptyStringSchema),
+    accessToken: SensitiveData.LazySensitiveData(NonEmptyString.NonEmptyStringSchema),
+  },
+) {}
+
+export class PrereviewerReconnectedTheirOrcidRecord extends Schema.TaggedClass<PrereviewerReconnectedTheirOrcidRecord>()(
+  'PrereviewerReconnectedTheirOrcidRecord',
+  {
+    orcidId: OrcidId.OrcidIdSchema,
+    reconnectedAt: Temporal.InstantSchema,
+    scopes: Schema.Array(NonEmptyString.NonEmptyStringSchema),
+    accessToken: SensitiveData.LazySensitiveData(NonEmptyString.NonEmptyStringSchema),
+  },
+) {}
+
+export class PrereviewerDisconnectedTheirOrcidRecord extends Schema.TaggedClass<PrereviewerDisconnectedTheirOrcidRecord>()(
+  'PrereviewerDisconnectedTheirOrcidRecord',
+  {
+    orcidId: OrcidId.OrcidIdSchema,
+    disconnectedAt: Temporal.InstantSchema,
+  },
+) {}
+
 export const PrereviewerEvent = Schema.Union([
   RegisteredPrereviewerImported,
   PrereviewerRegistered,
   PrereviewerOptedInToNotificationsForReviewsPublishedInResponseToTheirRequests,
   PrereviewerOptedOutOfNotificationsForReviewsPublishedInResponseToTheirRequests,
   LegacyPseudonymReplaced,
+  PrereviewerConnectedTheirOrcidRecord,
+  PrereviewerReconnectedTheirOrcidRecord,
+  PrereviewerDisconnectedTheirOrcidRecord,
 ])
