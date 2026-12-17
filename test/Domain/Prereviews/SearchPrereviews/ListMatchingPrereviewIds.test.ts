@@ -161,6 +161,44 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, _.Result]>([
     Result.fail(new _.PageNotFound()),
   ],
   [
+    'a preprint review with a UUID recategorized after publication',
+    { field: '19', language: 'es', page: 1 },
+    [
+      preprintReviewWasCategorized({ preprintReviewId, language: 'en', topics: ['11251'] }),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-03T09:00:00Z')),
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId, language: 'es', topics: ['10001'] }),
+    ],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      ids: [_.MatchingPrereviewId.PreprintReview({ id: preprintReviewId })],
+    }),
+  ],
+  [
+    'a preprint review with a UUID recategorized away from a field',
+    { field: '27', page: 1 },
+    [
+      preprintReviewWasCategorized({ preprintReviewId, language: 'en', topics: ['11251'] }),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-03T09:00:00Z')),
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId, topics: ['10001'] }),
+    ],
+    Result.fail(new _.PageNotFound()),
+  ],
+  [
+    'a preprint review with a UUID recategorized before publication',
+    { field: '19', page: 1 },
+    [
+      preprintReviewWasCategorized({ preprintReviewId, language: 'en', topics: ['11251'] }),
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId, topics: ['10001'] }),
+      preprintReviewWasPublished(preprintReviewId, Temporal.Instant.from('2026-11-03T09:00:00Z')),
+    ],
+    Result.succeed({
+      currentPage: 1,
+      totalPages: 1,
+      ids: [_.MatchingPrereviewId.PreprintReview({ id: preprintReviewId })],
+    }),
+  ],
+  [
     'the first page',
     { page: 1 },
     sevenReviews,

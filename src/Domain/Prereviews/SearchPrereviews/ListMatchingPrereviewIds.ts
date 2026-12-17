@@ -40,6 +40,7 @@ const filter = Events.EventFilter({
   types: [
     'PreprintReviewImported',
     'PreprintReviewWasCategorized',
+    'PreprintReviewWasRecategorized',
     'PreprintReviewWasPublished',
     'PreprintReviewWasWithdrawn',
     'PreprintReviewWithdrawalImported',
@@ -105,6 +106,25 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
         fields: Array.dedupe(Array.map(event.topics, getTopicField)),
       }),
     }),
+    PreprintReviewWasRecategorized: event => {
+      const recategorize = (categories: Categories): Categories => ({
+        language: event.language ?? categories.language,
+        fields: event.topics === undefined ? categories.fields : Array.dedupe(Array.map(event.topics, getTopicField)),
+      })
+
+      return {
+        ...state,
+        categorizedPreprintReviews: HashMap.modify(
+          state.categorizedPreprintReviews,
+          event.preprintReviewId,
+          recategorize,
+        ),
+        preprintReviews: HashMap.modify(state.preprintReviews, event.preprintReviewId, review => ({
+          ...review,
+          ...recategorize(review),
+        })),
+      }
+    },
     PreprintReviewWasPublished: event =>
       Option.match(HashMap.get(state.categorizedPreprintReviews, event.preprintReviewId), {
         onNone: () => state,
