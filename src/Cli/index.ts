@@ -4,6 +4,7 @@ import { AddDatasetReviewToClub } from './AddDatasetReviewToClub.ts'
 import { AddPreprintReviewToClub } from './AddPreprintReviewToClub.ts'
 import { CategorizeReviewRequest } from './CategorizeReviewRequest.ts'
 import { ImportAuthorInvitesForPreprintReviews } from './ImportAuthorInvitesForPreprintReviews.ts'
+import { ImportOrcidRecordConnections } from './ImportOrcidRecordConnections.ts'
 import { ImportPreprintReviewWithdrawals } from './ImportPreprintReviewWithdrawals.ts'
 import { ImportPreprintReviews } from './ImportPreprintReviews.ts'
 import { PopulateRequestEmbeddings } from './PopulateRequestEmbeddings.ts'
@@ -25,6 +26,7 @@ const app = pipe(
     ImportPreprintReviews,
     ImportPreprintReviewWithdrawals,
     ImportAuthorInvitesForPreprintReviews,
+    ImportOrcidRecordConnections,
     RetryPublishDatasetReview,
     WithdrawComment,
     WithdrawPreprintReview,

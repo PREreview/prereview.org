@@ -11,6 +11,7 @@ import { GetAvailablePseudonym } from './GetAvailablePseudonym.ts'
 import { GetOrcidIdForPseudonym } from './GetOrcidIdForPseudonym.ts'
 import { GetPseudonym } from './GetPseudonym.ts'
 import { HasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests } from './HasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests.ts'
+import { ImportOrcidRecordConnection } from './ImportOrcidRecordConnection/index.ts'
 import { IsPseudonymInUse } from './IsPseudonymInUse.ts'
 import { IsRegistered } from './IsRegistered.ts'
 import { ListAllPrereviewersForStats } from './ListAllPrereviewersForStats.ts'
@@ -47,6 +48,7 @@ export class Prereviewers extends Context.Service<
     ) => ReturnType<Commands.FromCommand<typeof OptOutOfNotificationsForReviewsPublishedInResponseToRequests>>
     connectOrcidRecord: ConnectOrcidRecord
     disconnectOrcidRecord: DisconnectOrcidRecord
+    importOrcidRecordConnection: ImportOrcidRecordConnection
   }
 >()('Prereviewers') {
   static readonly register = (...args: Parameters<(typeof Prereviewers.Service)['register']>) =>
@@ -113,6 +115,10 @@ export class Prereviewers extends Context.Service<
   static readonly disconnectOrcidRecord = (
     ...args: Parameters<(typeof Prereviewers.Service)['disconnectOrcidRecord']>
   ) => Prereviewers.use(service => service.disconnectOrcidRecord(...args))
+
+  static readonly importOrcidRecordConnection = (
+    ...args: Parameters<(typeof Prereviewers.Service)['importOrcidRecordConnection']>
+  ) => Prereviewers.use(service => service.importOrcidRecordConnection(...args))
 }
 
 /** @deprecated */
@@ -264,6 +270,7 @@ export const layer = Layer.effect(
       }),
       connectOrcidRecord: yield* ConnectOrcidRecord,
       disconnectOrcidRecord: yield* DisconnectOrcidRecord,
+      importOrcidRecordConnection: yield* ImportOrcidRecordConnection,
     }
   }),
 )

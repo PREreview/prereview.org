@@ -29,6 +29,7 @@ import {
 import * as FeatureFlags from './FeatureFlags.ts'
 import * as LoggingHttpClient from './LoggingHttpClient.ts'
 import * as LoggingWorkflowEngine from './LoggingWorkflowEngine.ts'
+import * as OrcidTokens from './OrcidTokens.ts'
 import { PublicUrl } from './public-url.ts'
 import * as Redis from './Redis.ts'
 import * as RequestCollapsingHttpClient from './RequestCollapsingHttpClient.ts'
@@ -136,6 +137,7 @@ pipe(
           ),
         ),
       ]),
+      Layer.provideMerge(Layer.provide(OrcidTokens.layer, Redis.layerPersistenceFromDataStore)),
       Layer.provideMerge(
         Layer.mergeAll(
           SqlEventStore.layer,
