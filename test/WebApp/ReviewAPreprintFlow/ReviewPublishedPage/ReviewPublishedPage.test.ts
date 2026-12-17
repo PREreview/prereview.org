@@ -56,7 +56,7 @@ describe('ReviewPublishedPage', () => {
           Effect.provide(
             Layer.mock(PreprintReviews.PreprintReviews, {
               getPublicationStatusOfAPreprintReview: () =>
-                Effect.succeed({ authorId: user.orcid, status: 'Published' }),
+                Effect.succeed({ authorId: user.orcid, status: { _tag: 'Published' } }),
               getPublishedPreprintReview: () => Effect.succeed(review),
             }),
           ),
@@ -68,7 +68,16 @@ describe('ReviewPublishedPage', () => {
 
     it.effect.prop(
       "when the preprint review hasn't been published",
-      [fc.uuid(), fc.supportedLocale(), fc.user(), fc.origin(), fc.constantFrom('NotRequested', 'BeingPublished')],
+      [
+        fc.uuid(),
+        fc.supportedLocale(),
+        fc.user(),
+        fc.origin(),
+        fc.constantFrom(
+          { _tag: 'NotRequested' },
+          { _tag: 'BeingPublished', requestedAt: Temporal.Instant.from('2026-12-17T10:00:00Z') },
+        ),
+      ],
       ([preprintReviewId, locale, user, publicUrl, status]) =>
         Effect.gen(function* () {
           const actual = yield* _.ReviewPublishedPage({ preprintReviewId })
@@ -108,7 +117,7 @@ describe('ReviewPublishedPage', () => {
           Effect.provide(
             Layer.mock(PreprintReviews.PreprintReviews, {
               getPublicationStatusOfAPreprintReview: () =>
-                Effect.succeed({ authorId: user.orcid, status: 'Published' }),
+                Effect.succeed({ authorId: user.orcid, status: { _tag: 'Published' } }),
               getPublishedPreprintReview: () => error,
             }),
           ),
@@ -135,7 +144,8 @@ describe('ReviewPublishedPage', () => {
       }).pipe(
         Effect.provide(
           Layer.mock(PreprintReviews.PreprintReviews, {
-            getPublicationStatusOfAPreprintReview: () => Effect.succeed({ authorId: author, status: 'Published' }),
+            getPublicationStatusOfAPreprintReview: () =>
+              Effect.succeed({ authorId: author, status: { _tag: 'Published' } }),
           }),
         ),
         Effect.provideService(Locale, locale),

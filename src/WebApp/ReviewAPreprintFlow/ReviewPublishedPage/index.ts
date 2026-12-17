@@ -24,13 +24,11 @@ export const ReviewPublishedPage: (input: {
         return yield* PageNotFound
       }
 
-      return yield* Match.value(status).pipe(
-        Match.literalsExhaustive({
-          NotRequested: () => PageNotFound,
-          BeingPublished: () => PageNotFound,
-          Published: () => showPublishedReview(preprintReviewId),
-        }),
-      )
+      return yield* Match.valueTags(status, {
+        NotRequested: () => PageNotFound,
+        BeingPublished: () => PageNotFound,
+        Published: () => showPublishedReview(preprintReviewId),
+      })
     },
     Effect.catchTags({
       PreprintTitleIsUnavailable: () => HavingProblemsPage,

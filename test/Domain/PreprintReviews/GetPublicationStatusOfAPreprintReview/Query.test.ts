@@ -38,16 +38,27 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Result]>([
     [new Events.UnpublishedPreprintReviewImported({ ...imported, preprintReviewId: otherPreprintReviewId })],
     Result.fail(new _.UnknownPreprintReview()),
   ],
-  ['imported', [imported], Result.succeed({ authorId: imported.authorId, status: 'NotRequested' })],
-  ['requested', [imported, requested], Result.succeed({ authorId: imported.authorId, status: 'BeingPublished' })],
-  ['published', [imported, requested, published], Result.succeed({ authorId: imported.authorId, status: 'Published' })],
+  ['imported', [imported], Result.succeed({ authorId: imported.authorId, status: { _tag: 'NotRequested' } })],
+  [
+    'requested',
+    [imported, requested],
+    Result.succeed({
+      authorId: imported.authorId,
+      status: { _tag: 'BeingPublished', requestedAt: requested.requestedAt },
+    }),
+  ],
+  [
+    'published',
+    [imported, requested, published],
+    Result.succeed({ authorId: imported.authorId, status: { _tag: 'Published' } }),
+  ],
   [
     'requested for another review',
     [
       imported,
       new Events.PublicationOfPreprintReviewWasRequested({ ...requested, preprintReviewId: otherPreprintReviewId }),
     ],
-    Result.succeed({ authorId: imported.authorId, status: 'NotRequested' }),
+    Result.succeed({ authorId: imported.authorId, status: { _tag: 'NotRequested' } }),
   ],
 ])('%s', (_name, events, expected) => {
   const { query } = _.Query

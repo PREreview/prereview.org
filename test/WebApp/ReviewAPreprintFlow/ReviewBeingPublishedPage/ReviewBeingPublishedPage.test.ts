@@ -32,7 +32,10 @@ describe('ReviewBeingPublishedPage', () => {
           Effect.provide(
             Layer.mock(PreprintReviews.PreprintReviews, {
               getPublicationStatusOfAPreprintReview: () =>
-                Effect.succeed({ authorId: user.orcid, status: 'BeingPublished' }),
+                Effect.succeed({
+                  authorId: user.orcid,
+                  status: { _tag: 'BeingPublished', requestedAt: Temporal.Instant.from('2026-12-17T10:00:00Z') },
+                }),
             }),
           ),
           Effect.provideService(Locale, locale),
@@ -56,7 +59,7 @@ describe('ReviewBeingPublishedPage', () => {
           Effect.provide(
             Layer.mock(PreprintReviews.PreprintReviews, {
               getPublicationStatusOfAPreprintReview: () =>
-                Effect.succeed({ authorId: user.orcid, status: 'Published' }),
+                Effect.succeed({ authorId: user.orcid, status: { _tag: 'Published' } }),
             }),
           ),
           Effect.provideService(Locale, locale),
@@ -83,7 +86,7 @@ describe('ReviewBeingPublishedPage', () => {
           Effect.provide(
             Layer.mock(PreprintReviews.PreprintReviews, {
               getPublicationStatusOfAPreprintReview: () =>
-                Effect.succeed({ authorId: user.orcid, status: 'NotRequested' }),
+                Effect.succeed({ authorId: user.orcid, status: { _tag: 'NotRequested' } }),
             }),
           ),
           Effect.provideService(Locale, locale),
@@ -98,7 +101,11 @@ describe('ReviewBeingPublishedPage', () => {
       fc.uuid(),
       fc.supportedLocale(),
       fc.tuple(fc.user(), fc.orcidId()).filter(([user, author]) => !Equal.equals(user.orcid, author)),
-      fc.constantFrom('NotRequested', 'BeingPublished', 'Published'),
+      fc.constantFrom(
+        { _tag: 'NotRequested' },
+        { _tag: 'BeingPublished', requestedAt: Temporal.Instant.from('2026-12-17T10:00:00Z') },
+        { _tag: 'Published' },
+      ),
     ],
     ([preprintReviewId, locale, [user, author], status]) =>
       Effect.gen(function* () {

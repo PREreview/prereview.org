@@ -8,7 +8,10 @@ export type Input = Uuid
 
 export interface PublicationStatus {
   readonly authorId: OrcidId.OrcidId
-  readonly status: 'NotRequested' | 'BeingPublished' | 'Published'
+  readonly status:
+    | { readonly _tag: 'NotRequested' }
+    | { readonly _tag: 'BeingPublished'; readonly requestedAt: Temporal.Instant }
+    | { readonly _tag: 'Published' }
 }
 
 export class UnknownPreprintReview extends Data.TaggedError('UnknownPreprintReview') {}
@@ -40,17 +43,17 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result => {
 }
 
 const getStatus = (events: ReadonlyArray<Events.Event>): PublicationStatus['status'] => {
-  const tags = Array.map(events, event => event._tag)
-
-  if (Array.contains(tags, 'PreprintReviewWasPublished')) {
-    return 'Published'
+  if (Array.some(events, event => event._tag === 'PreprintReviewWasPublished')) {
+    return { _tag: 'Published' }
   }
 
-  if (Array.contains(tags, 'PublicationOfPreprintReviewWasRequested')) {
-    return 'BeingPublished'
+  const requested = Array.findLast(events, event => event._tag === 'PublicationOfPreprintReviewWasRequested')
+
+  if (Option.isSome(requested)) {
+    return { _tag: 'BeingPublished', requestedAt: requested.value.requestedAt }
   }
 
-  return 'NotRequested'
+  return { _tag: 'NotRequested' }
 }
 
 export const Query = Queries.OnDemandQuery({

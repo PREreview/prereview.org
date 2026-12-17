@@ -23,16 +23,14 @@ export const ReviewBeingPublishedPage: (input: {
       return yield* PageNotFound
     }
 
-    return yield* Match.value(status).pipe(
-      Match.literalsExhaustive({
-        NotRequested: () => PageNotFound,
-        BeingPublished: () => Effect.succeed(MakeResponse({ preprintReviewId, locale })),
-        Published: () =>
-          Effect.succeed(
-            Response.RedirectResponse({ location: Routes.ReviewAPreprintReviewPublished.href({ preprintReviewId }) }),
-          ),
-      }),
-    )
+    return yield* Match.valueTags(status, {
+      NotRequested: () => PageNotFound,
+      BeingPublished: () => Effect.succeed(MakeResponse({ preprintReviewId, locale })),
+      Published: () =>
+        Effect.succeed(
+          Response.RedirectResponse({ location: Routes.ReviewAPreprintReviewPublished.href({ preprintReviewId }) }),
+        ),
+    })
   },
   Effect.catchTags({
     UnableToQuery: () => HavingProblemsPage,
