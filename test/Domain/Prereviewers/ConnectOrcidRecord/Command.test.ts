@@ -1,4 +1,4 @@
-import { Option, Result } from 'effect'
+import { HashSet, Option, Result } from 'effect'
 import * as Events from '../../../../src/Domain/Events/Events.ts'
 import * as _ from '../../../../src/Domain/Prereviewers/ConnectOrcidRecord/Command.ts'
 import { NonEmptyString, OrcidId } from '../../../../src/types/index.ts'
@@ -11,21 +11,24 @@ const orcidId = OrcidId.OrcidId('0000-0002-1825-0097')
 const input = {
   orcidId,
   connectedAt: now,
-  scopes: [NonEmptyString.NonEmptyString('/activities/update'), NonEmptyString.NonEmptyString('/read-limited')],
+  scopes: HashSet.make(
+    NonEmptyString.NonEmptyString('/activities/update'),
+    NonEmptyString.NonEmptyString('/read-limited'),
+  ),
   accessToken: NonEmptyString.NonEmptyString('new-access-token'),
 } satisfies _.Input
 
 const connected = new Events.PrereviewerConnectedTheirOrcidRecord({
   orcidId,
   connectedAt: now.subtract({ hours: 3 }),
-  scopes: [NonEmptyString.NonEmptyString('/read-limited')],
+  scopes: HashSet.make(NonEmptyString.NonEmptyString('/read-limited')),
   accessToken: Option.some(NonEmptyString.NonEmptyString('access-token')),
 })
 
 const reconnected = new Events.PrereviewerReconnectedTheirOrcidRecord({
   orcidId,
   reconnectedAt: now.subtract({ hours: 2 }),
-  scopes: [NonEmptyString.NonEmptyString('/read-limited')],
+  scopes: HashSet.make(NonEmptyString.NonEmptyString('/read-limited')),
   accessToken: Option.some(NonEmptyString.NonEmptyString('another-access-token')),
 })
 

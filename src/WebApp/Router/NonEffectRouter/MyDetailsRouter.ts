@@ -1,4 +1,4 @@
-import { Array, Effect, flow, pipe, Redacted } from 'effect'
+import { Effect, flow, pipe, Redacted } from 'effect'
 import * as P from 'fp-ts-routing'
 import type { Json } from 'fp-ts/lib/Json.js'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
@@ -213,7 +213,7 @@ export const MyDetailsRouter = pipe(
                 Prereviewers.Prereviewers.connectOrcidRecord({
                   orcidId,
                   connectedAt,
-                  scopes: Array.fromIterable(orcidToken.scopes),
+                  scopes: orcidToken.scopes,
                   accessToken: orcidToken.accessToken,
                 }),
               ),

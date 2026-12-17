@@ -8,7 +8,7 @@ export type Input = typeof Input.Type
 const Input = Schema.Struct({
   orcidId: OrcidId.OrcidIdSchema,
   connectedAt: Temporal.InstantSchema,
-  scopes: Schema.Array(NonEmptyString.NonEmptyStringSchema),
+  scopes: Schema.HashSet(NonEmptyString.NonEmptyStringSchema),
   accessToken: NonEmptyString.NonEmptyStringSchema,
 })
 

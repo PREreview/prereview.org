@@ -44,7 +44,7 @@ export class PrereviewerConnectedTheirOrcidRecord extends Schema.TaggedClass<Pre
   {
     orcidId: OrcidId.OrcidIdSchema,
     connectedAt: Temporal.InstantSchema,
-    scopes: Schema.Array(NonEmptyString.NonEmptyStringSchema),
+    scopes: Schema.toCodecJson(Schema.HashSet(NonEmptyString.NonEmptyStringSchema)),
     accessToken: SensitiveData.LazySensitiveData(NonEmptyString.NonEmptyStringSchema),
   },
 ) {}
@@ -54,7 +54,7 @@ export class PrereviewerReconnectedTheirOrcidRecord extends Schema.TaggedClass<P
   {
     orcidId: OrcidId.OrcidIdSchema,
     reconnectedAt: Temporal.InstantSchema,
-    scopes: Schema.Array(NonEmptyString.NonEmptyStringSchema),
+    scopes: Schema.toCodecJson(Schema.HashSet(NonEmptyString.NonEmptyStringSchema)),
     accessToken: SensitiveData.LazySensitiveData(NonEmptyString.NonEmptyStringSchema),
   },
 ) {}
