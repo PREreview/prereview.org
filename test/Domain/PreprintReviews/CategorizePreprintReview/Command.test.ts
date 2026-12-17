@@ -26,13 +26,49 @@ test.each<[string, ReadonlyArray<Events.Event>, _.Input, ReturnType<typeof _.Com
     'already categorized with another language',
     [categorized],
     { ...input, language: 'pt' },
-    Result.fail(new _.PreprintReviewHasAlreadyBeenCategorized()),
+    Result.succeedSome(
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId: input.preprintReviewId, language: 'pt' }),
+    ),
   ],
   [
     'already categorized with other topics',
     [categorized],
     { ...input, topics: ['11251'] },
-    Result.fail(new _.PreprintReviewHasAlreadyBeenCategorized()),
+    Result.succeedSome(
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId: input.preprintReviewId, topics: ['11251'] }),
+    ),
+  ],
+  [
+    'already categorized with another language and other topics',
+    [categorized],
+    { ...input, language: 'pt', topics: ['11251'] },
+    Result.succeedSome(
+      new Events.PreprintReviewWasRecategorized({
+        preprintReviewId: input.preprintReviewId,
+        language: 'pt',
+        topics: ['11251'],
+      }),
+    ),
+  ],
+  [
+    'already recategorized the same way',
+    [
+      categorized,
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId: input.preprintReviewId, language: 'pt' }),
+    ],
+    { ...input, language: 'pt' },
+    Result.succeedNone,
+  ],
+  [
+    'recategorized back',
+    [
+      categorized,
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId: input.preprintReviewId, language: 'pt' }),
+    ],
+    input,
+    Result.succeedSome(
+      new Events.PreprintReviewWasRecategorized({ preprintReviewId: input.preprintReviewId, language: 'en' }),
+    ),
   ],
 ])('%s', (_name, events, input, expected) => {
   const { foldState, decide } = _.Command
