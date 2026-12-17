@@ -9,11 +9,13 @@ import { GetDoiForDatasetReviewRecord } from './GetDoiForDatasetReviewRecord/ind
 import { PublishRecord } from './PublishRecord/index.ts'
 import { PublishRecordForComment } from './PublishRecordForComment/index.ts'
 import { PublishRecordForPreprintReview } from './PublishRecordForPreprintReview/index.ts'
+import { SetAuthorsOnRecord } from './SetAuthorsOnRecord/index.ts'
 import { WithdrawRecordForComment } from './WithdrawRecordForComment/index.ts'
 import { WithdrawRecordForPreprintReview } from './WithdrawRecordForPreprintReview/index.ts'
 import type { ZenodoRecordsConfig } from './ZenodoRecordsConfig.ts'
 
 export { FailedToAddAuthorToRecord } from './AddAuthorToRecord/index.ts'
+export { FailedToSetAuthorsOnRecord, type Authors } from './SetAuthorsOnRecord/index.ts'
 
 export { FailedToCreateRecordForComment, type Comment } from './CreateRecordForComment/index.ts'
 
@@ -43,6 +45,12 @@ export class ZenodoRecords extends Context.Service<
     ) => Effect.Effect<
       Effect.Success<ReturnType<typeof AddAuthorToRecord>>,
       Effect.Error<ReturnType<typeof AddAuthorToRecord>>
+    >
+    setAuthorsOnRecord: (
+      ...args: Parameters<typeof SetAuthorsOnRecord>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof SetAuthorsOnRecord>>,
+      Effect.Error<ReturnType<typeof SetAuthorsOnRecord>>
     >
     createRecordForComment: (
       ...args: Parameters<typeof CreateRecordForComment>
@@ -102,6 +110,9 @@ export class ZenodoRecords extends Context.Service<
 >()('ZenodoRecords') {
   static readonly addAuthorToRecord = (...args: Parameters<(typeof ZenodoRecords.Service)['addAuthorToRecord']>) =>
     ZenodoRecords.use(service => service.addAuthorToRecord(...args))
+
+  static readonly setAuthorsOnRecord = (...args: Parameters<(typeof ZenodoRecords.Service)['setAuthorsOnRecord']>) =>
+    ZenodoRecords.use(service => service.setAuthorsOnRecord(...args))
 }
 
 export const createRecordForComment = (...args: Parameters<(typeof ZenodoRecords.Service)['createRecordForComment']>) =>
@@ -153,6 +164,7 @@ export const make: Effect.Effect<
 
   return {
     addAuthorToRecord: flow(AddAuthorToRecord, Effect.provide(context)),
+    setAuthorsOnRecord: flow(SetAuthorsOnRecord, Effect.provide(context)),
     createRecordForComment: flow(CreateRecordForComment, Effect.provide(context)),
     createRecordForDatasetReview: flow(CreateRecordForDatasetReview, Effect.provide(context)),
     createRecordForPreprintReview: flow(CreateRecordForPreprintReview, Effect.provide(context)),

@@ -10,17 +10,20 @@ export interface Authors {
 }
 
 export const DraftWithAuthors = (draft: Zenodo.Draft, authors: Authors): Option.Option<Zenodo.Draft> => {
-  const creators = [
-    ...Array.map(authors.named, toCreator),
-    ...(authors.anonymous > 0 ? [otherAuthorsCreator(authors.anonymous)] : []),
-  ]
-
-  if (haveTheSameAuthors(draft.metadata.creators ?? [], creators)) {
+  if (HasTheAuthors(draft.metadata.creators ?? [], authors)) {
     return Option.none()
   }
 
-  return Option.some({ ...draft, metadata: { ...draft.metadata, creators } })
+  return Option.some({ ...draft, metadata: { ...draft.metadata, creators: toCreators(authors) } })
 }
+
+export const HasTheAuthors = (creators: ReadonlyArray<Creator>, authors: Authors): boolean =>
+  haveTheSameAuthors(creators, toCreators(authors))
+
+const toCreators = (authors: Authors): ReadonlyArray<Creator> => [
+  ...Array.map(authors.named, toCreator),
+  ...(authors.anonymous > 0 ? [otherAuthorsCreator(authors.anonymous)] : []),
+]
 
 // Zenodo adds its own fields to each creator, so only compare the ones we set.
 const haveTheSameAuthors = (a: ReadonlyArray<Creator>, b: ReadonlyArray<Creator>): boolean =>
