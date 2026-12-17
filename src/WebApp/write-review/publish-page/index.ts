@@ -1,4 +1,4 @@
-import { Effect, Match, flow, pipe } from 'effect'
+import { Effect, Match, pipe } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as E from 'fp-ts/lib/Either.js'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
@@ -12,9 +12,8 @@ import {
   CompletedFormC,
   type Form,
   type FormStore,
-  type NewPrereview,
-  type PublishPrereviewEnv,
-  completedFormToNewPrereview,
+  type PreprintReviews,
+  RequestPublicationOfNewPrereview,
   deleteForm,
   getForm,
   nextFormPath,
@@ -27,18 +26,16 @@ import {
   getPreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
-import type { LanguageDetection } from '../../../ExternalInteractions/index.ts'
 import { FeatureFlags } from '../../../FeatureFlags.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import * as Routes from '../../../routes.ts'
-import { writeReviewEnterEmailAddressMatch, writeReviewMatch, writeReviewPublishedMatch } from '../../../routes.ts'
+import { writeReviewEnterEmailAddressMatch, writeReviewMatch } from '../../../routes.ts'
+import type { Uuid } from '../../../types/index.ts'
 import type { User } from '../../../user.ts'
 import { havingProblemsPage, pageNotFound } from '../../http-error.ts'
 import { type PageResponse, RedirectResponse, type Response } from '../../Response/index.ts'
-import type { AddToSessionEnv } from '../../session.ts'
 import { ensurePreprintTitleIsNotWithdrawn } from '../preprint-has-been-withdrawn.ts'
-import { storeInformationForWriteReviewPublishedPage } from '../published-review.ts'
 import { failureMessage } from './failure-message.ts'
 import { publishForm } from './publish-form.ts'
 
@@ -53,18 +50,17 @@ export const writeReviewPublish = ({
   method: string
   user?: User
 }): RT.ReaderTask<
-  PublishPrereviewEnv &
-    AddToSessionEnv &
-    EffectToFpts.EffectEnv<
-      | Clubs
-      | ContactEmailAddresses
-      | FeatureFlags
-      | FormStore.Store
-      | LanguageDetection.LanguageDetection
-      | Locale
-      | Prereviewers.Prereviewers
-      | Preprints
-    >,
+  EffectToFpts.EffectEnv<
+    | Clubs
+    | ContactEmailAddresses
+    | FeatureFlags
+    | FormStore.Store
+    | Locale
+    | Prereviewers.Prereviewers
+    | PreprintReviews
+    | Preprints
+    | Uuid.GenerateUuid
+  >,
   Response
 > =>
   pipe(
@@ -173,6 +169,12 @@ const decideNextStep = (state: {
   locale: SupportedLocale
 }) =>
   match(state)
+    .returnType<
+      RT.ReaderTask<
+        EffectToFpts.EffectEnv<FormStore.Store | PreprintReviews | Prereviewers.Prereviewers | Uuid.GenerateUuid>,
+        Response
+      >
+    >()
     .with(
       P.union({ form: P.when(E.isLeft) }, { originalForm: { alreadyWritten: P.optional(undefined) } }),
       ({ originalForm, preprint }) =>
@@ -222,31 +224,18 @@ const handlePublishForm = ({
 }) =>
   pipe(
     deleteForm(user.orcid, preprint.id),
-    RTE.chainW(() => completedFormToNewPrereview({ form, preprint, orcidId: user.orcid })),
-    RTE.chainW(
-      flow(
-        publishPrereview,
-        RTE.orElseFirstW(error =>
-          Match.value(error).pipe(
-            Match.literalsExhaustive({
-              unavailable: () => saveForm(user.orcid, preprint.id)(originalForm),
-            }),
-          ),
+    RTE.chainW(() =>
+      pipe(
+        EffectToFpts.toReaderTaskEither(
+          RequestPublicationOfNewPrereview({ form, preprintId: preprint.id, authorId: user.orcid }),
         ),
-      ),
-    ),
-    RTE.chainFirstW(([doi, id]) =>
-      storeInformationForWriteReviewPublishedPage(
-        doi,
-        form.moreAuthors,
-        form.moreAuthors === 'yes' ? form.otherAuthors.length : 0,
-        form.persona,
-        id,
+        RTE.orElseFirstW(() => saveForm(user.orcid, preprint.id)(originalForm)),
       ),
     ),
     RTE.matchW(
       () => failureMessage(locale),
-      () => RedirectResponse({ location: format(writeReviewPublishedMatch.formatter, { id: preprint.id }) }),
+      preprintReviewId =>
+        RedirectResponse({ location: Routes.ReviewAPreprintReviewBeingPublished.href({ preprintReviewId }) }),
     ),
   )
 
@@ -263,8 +252,3 @@ const showPublishForm = ({
   persona: Prereviewers.Persona
   locale: SupportedLocale
 }) => publishForm(preprint, form, club, persona, locale)
-
-const publishPrereview = (newPrereview: NewPrereview) =>
-  RTE.asksReaderTaskEither(
-    RTE.fromTaskEitherK(({ publishPrereview }: PublishPrereviewEnv) => publishPrereview(newPrereview)),
-  )

@@ -1,6 +1,5 @@
 import { Effect, Layer, Option } from 'effect'
 import { format } from 'fp-ts-routing'
-import * as TE from 'fp-ts/lib/TaskEither.js'
 import { merge } from 'ts-deepmerge'
 import { Locale } from '../../../src/Context.ts'
 import { Clubs } from '../../../src/Domain/Clubs/index.ts'
@@ -13,19 +12,17 @@ import {
   FormC,
   formKey,
   FormStore,
-  type PublishPrereviewEnv,
+  PreprintReviews,
 } from '../../../src/Domain/PreprintReviews/index.ts'
 import { PreprintIsNotFound, PreprintIsUnavailable, Preprints } from '../../../src/Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../src/Domain/Prereviewers/index.ts'
-import { LanguageDetection } from '../../../src/ExternalInteractions/index.ts'
+import { UnableToHandleCommand } from '../../../src/EventSourcing/Commands.ts'
 import * as FeatureFlags from '../../../src/FeatureFlags.ts'
 import * as Routes from '../../../src/routes.ts'
-import { writeReviewEnterEmailAddressMatch, writeReviewMatch, writeReviewPublishedMatch } from '../../../src/routes.ts'
+import { writeReviewEnterEmailAddressMatch, writeReviewMatch } from '../../../src/routes.ts'
 import * as StatusCodes from '../../../src/StatusCodes.ts'
-import { localeToIso6391 } from '../../../src/types/iso639.ts'
-import type { AddToSessionEnv } from '../../../src/WebApp/session.ts'
+import { Uuid } from '../../../src/types/index.ts'
 import * as _ from '../../../src/WebApp/write-review/index.ts'
-import { shouldNotBeCalled } from '../../should-not-be-called.ts'
 import { describe, expect, it, vi } from '../../vitest.ts'
 import * as fc from './fc.ts'
 
@@ -48,7 +45,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -58,8 +56,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -74,7 +70,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, { isPrereviewerAClubLead: () => Effect.succeed(true) }),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.fromResult(contactEmailAddress) }),
           FeatureFlags.layer({ canClubLeadsAddReviewsToClubs: true }),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
@@ -102,7 +99,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -112,8 +110,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -128,7 +124,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.succeed(contactEmailAddress) }),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
@@ -155,7 +152,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -165,8 +163,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -181,7 +177,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => new ContactEmailAddressIsNotFound() }),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
@@ -201,8 +198,7 @@ describe('writeReviewPublish', () => {
       fc.pseudonymPersona(),
       fc.supportedLocale(),
       fc.verifiedContactEmailAddress(),
-      fc.doi(),
-      fc.integer(),
+      fc.uuid(),
       fc.clubName(),
     ],
     ([
@@ -214,59 +210,45 @@ describe('writeReviewPublish', () => {
       pseudonymPersona,
       locale,
       contactEmailAddress,
-      reviewDoi,
-      reviewId,
+      preprintReviewId,
       club,
-    ]) =>
-      Effect.gen(function* () {
+    ]) => {
+      const importUnpublishedPreprintReview = vi.fn<typeof PreprintReviews.Service.importUnpublishedPreprintReview>(
+        () => Effect.void,
+      )
+      const requestPublicationOfPreprintReview = vi.fn<
+        typeof PreprintReviews.Service.requestPublicationOfPreprintReview
+      >(() => Effect.void)
+
+      return Effect.gen(function* () {
         const runtime = yield* Effect.context<
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
         >()
         const formStore = yield* FormStore.Store
         yield* formStore.set(formKey(user.orcid, preprintTitle.id), FormC.encode(CompletedFormC.encode(newReview)))
-        const publishPrereview = vi.fn<PublishPrereviewEnv['publishPrereview']>(() => TE.right([reviewDoi, reviewId]))
-        const addToSession = vi.fn<AddToSessionEnv['addToSession']>(() => TE.of(undefined))
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method: 'POST', user })({
-            addToSession,
-            publishPrereview,
             runtime,
           })(),
         )
 
-        expect(publishPrereview).toHaveBeenCalledWith({
-          conduct: 'yes',
-          otherAuthors: newReview.moreAuthors === 'yes' ? newReview.otherAuthors : [],
-          persona: newReview.persona === 'public' ? publicPersona : pseudonymPersona,
-          club: Option.fromNullishOr(newReview.club),
-          preprint: preprintTitle,
-          content: expect.objectContaining({ _tag: 'Structured' }),
-          competingInterests: expect.objectContaining({ _tag: newReview.competingInterests === 'yes' ? 'Yes' : 'No' }),
-          useOfAi: expect.objectContaining({ _tag: newReview.generativeAiIdeas === 'yes' ? 'Yes' : 'No' }),
-          language: localeToIso6391(locale),
-          license: newReview.generativeAiIdeas === 'yes' ? 'CC0-1.0' : 'CC-BY-4.0',
-          locale,
-          user: { orcidId: user.orcid, pseudonym: pseudonymPersona.pseudonym },
-        })
+        expect(importUnpublishedPreprintReview).toHaveBeenCalledWith(
+          expect.objectContaining({ preprintReviewId, authorId: user.orcid, preprintId: preprintTitle.id }),
+        )
+        expect(requestPublicationOfPreprintReview).toHaveBeenCalledWith(expect.objectContaining({ preprintReviewId }))
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: format(writeReviewPublishedMatch.formatter, { id: preprintTitle.id }),
-        })
-        expect(addToSession).toHaveBeenCalledWith('published-review', {
-          doi: reviewDoi,
-          moreAuthors: newReview.moreAuthors,
-          otherAuthors: newReview.moreAuthors === 'yes' ? newReview.otherAuthors.length : 0,
-          persona: newReview.persona,
-          id: reviewId,
+          location: Routes.ReviewAPreprintReviewBeingPublished.href({ preprintReviewId }),
         })
         expect(
           yield* Effect.map(formStore.get(formKey(user.orcid, preprintTitle.id)), Option.getOrUndefined),
@@ -276,7 +258,12 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.succeed(contactEmailAddress) }),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {
+            importUnpublishedPreprintReview,
+            addInvitationToAppearOnAPreprintReview: () => Effect.void,
+            requestPublicationOfPreprintReview,
+          }),
+          Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(preprintReviewId) }),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {
             getPublicPersona: () => Effect.succeed(publicPersona),
@@ -285,7 +272,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
           FormStore.layerInMemory,
         ]),
-      ),
+      )
+    },
   )
 
   it.effect.prop(
@@ -299,8 +287,7 @@ describe('writeReviewPublish', () => {
       fc.pseudonymPersona(),
       fc.supportedLocale(),
       fc.verifiedContactEmailAddress(),
-      fc.doi(),
-      fc.integer(),
+      fc.uuid(),
       fc.clubName(),
     ],
     ([
@@ -312,59 +299,45 @@ describe('writeReviewPublish', () => {
       pseudonymPersona,
       locale,
       contactEmailAddress,
-      reviewDoi,
-      reviewId,
+      preprintReviewId,
       club,
-    ]) =>
-      Effect.gen(function* () {
+    ]) => {
+      const importUnpublishedPreprintReview = vi.fn<typeof PreprintReviews.Service.importUnpublishedPreprintReview>(
+        () => Effect.void,
+      )
+      const requestPublicationOfPreprintReview = vi.fn<
+        typeof PreprintReviews.Service.requestPublicationOfPreprintReview
+      >(() => Effect.void)
+
+      return Effect.gen(function* () {
         const runtime = yield* Effect.context<
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
         >()
         const formStore = yield* FormStore.Store
         yield* formStore.set(formKey(user.orcid, preprintTitle.id), FormC.encode(newReview))
-        const publishPrereview = vi.fn<PublishPrereviewEnv['publishPrereview']>(() => TE.right([reviewDoi, reviewId]))
-        const addToSession = vi.fn<AddToSessionEnv['addToSession']>(() => TE.of(undefined))
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method: 'POST', user })({
-            addToSession,
-            publishPrereview,
             runtime,
           })(),
         )
 
-        expect(publishPrereview).toHaveBeenCalledWith({
-          conduct: 'yes',
-          otherAuthors: newReview.moreAuthors === 'yes' ? newReview.otherAuthors : [],
-          persona: newReview.persona === 'public' ? publicPersona : pseudonymPersona,
-          club: Option.fromNullishOr(newReview.club),
-          preprint: preprintTitle,
-          content: { _tag: 'Full', text: expect.htmlContaining(newReview.review) as never },
-          competingInterests: expect.objectContaining({ _tag: newReview.competingInterests === 'yes' ? 'Yes' : 'No' }),
-          useOfAi: expect.objectContaining({ _tag: newReview.generativeAiIdeas === 'yes' ? 'Yes' : 'No' }),
-          language: expect.anything(),
-          license: newReview.generativeAiIdeas === 'yes' ? 'CC0-1.0' : 'CC-BY-4.0',
-          locale,
-          user: { orcidId: user.orcid, pseudonym: pseudonymPersona.pseudonym },
-        })
+        expect(importUnpublishedPreprintReview).toHaveBeenCalledWith(
+          expect.objectContaining({ preprintReviewId, authorId: user.orcid, preprintId: preprintTitle.id }),
+        )
+        expect(requestPublicationOfPreprintReview).toHaveBeenCalledWith(expect.objectContaining({ preprintReviewId }))
         expect(actual).toStrictEqual({
           _tag: 'RedirectResponse',
           status: StatusCodes.SeeOther,
-          location: format(writeReviewPublishedMatch.formatter, { id: preprintTitle.id }),
-        })
-        expect(addToSession).toHaveBeenCalledWith('published-review', {
-          doi: reviewDoi,
-          moreAuthors: newReview.moreAuthors,
-          otherAuthors: newReview.moreAuthors === 'yes' ? newReview.otherAuthors.length : 0,
-          persona: newReview.persona,
-          id: reviewId,
+          location: Routes.ReviewAPreprintReviewBeingPublished.href({ preprintReviewId }),
         })
         expect(
           yield* Effect.map(formStore.get(formKey(user.orcid, preprintTitle.id)), Option.getOrUndefined),
@@ -374,7 +347,12 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.succeed(contactEmailAddress) }),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {
+            importUnpublishedPreprintReview,
+            addInvitationToAppearOnAPreprintReview: () => Effect.void,
+            requestPublicationOfPreprintReview,
+          }),
+          Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(preprintReviewId) }),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {
             getPublicPersona: () => Effect.succeed(publicPersona),
@@ -383,7 +361,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
           FormStore.layerInMemory,
         ]),
-      ),
+      )
+    },
   )
 
   it.effect.prop(
@@ -404,7 +383,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -414,8 +394,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -430,7 +408,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.fromResult(contactEmailAddress) }),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
@@ -449,7 +428,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -457,8 +437,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -473,7 +451,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
@@ -492,7 +471,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -500,8 +480,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -519,7 +497,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => new PreprintIsUnavailable({}) }),
@@ -538,7 +517,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -546,8 +526,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -562,7 +540,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(withdrawnPreprint) }),
@@ -581,7 +560,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -589,8 +569,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -608,7 +586,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => new PreprintIsNotFound({}) }),
@@ -627,7 +606,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -635,8 +615,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method, user: undefined })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: shouldNotBeCalled,
             runtime,
           })(),
         )
@@ -651,7 +629,8 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {}),
+          Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {}),
           Layer.mock(Preprints, { getPreprintTitle: () => Effect.succeed(preprintTitle) }),
@@ -674,6 +653,7 @@ describe('writeReviewPublish', () => {
       fc.supportedLocale(),
       fc.verifiedContactEmailAddress(),
       fc.clubName(),
+      fc.uuid(),
     ],
     ([
       preprintId,
@@ -685,6 +665,7 @@ describe('writeReviewPublish', () => {
       locale,
       contactEmailAddress,
       club,
+      preprintReviewId,
     ]) =>
       Effect.gen(function* () {
         const runtime = yield* Effect.context<
@@ -692,7 +673,8 @@ describe('writeReviewPublish', () => {
           | Clubs
           | ContactEmailAddresses
           | FeatureFlags.FeatureFlags
-          | LanguageDetection.LanguageDetection
+          | PreprintReviews
+          | Uuid.GenerateUuid
           | Locale
           | Prereviewers.Prereviewers
           | Preprints
@@ -702,8 +684,6 @@ describe('writeReviewPublish', () => {
 
         const actual = yield* Effect.promise(() =>
           _.writeReviewPublish({ id: preprintId, locale, method: 'POST', user })({
-            addToSession: shouldNotBeCalled,
-            publishPrereview: () => TE.left('unavailable'),
             runtime,
           })(),
         )
@@ -724,7 +704,12 @@ describe('writeReviewPublish', () => {
           Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.succeed(contactEmailAddress) }),
           FeatureFlags.layer({}),
-          LanguageDetection.layerCld,
+          Layer.mock(PreprintReviews, {
+            importUnpublishedPreprintReview: () => Effect.void,
+            addInvitationToAppearOnAPreprintReview: () => Effect.void,
+            requestPublicationOfPreprintReview: () => new UnableToHandleCommand({}),
+          }),
+          Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(preprintReviewId) }),
           Layer.succeed(Locale, locale),
           Layer.mock(Prereviewers.Prereviewers, {
             getPublicPersona: () => Effect.succeed(publicPersona),

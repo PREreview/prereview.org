@@ -1,16 +1,10 @@
-import { Effect, Option, pipe } from 'effect'
+import { Effect, pipe } from 'effect'
 import * as P from 'fp-ts-routing'
-import type { Json } from 'fp-ts/lib/Json.js'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
 import type * as T from 'fp-ts/lib/Task.js'
-import type { OpenAuthorInvite } from '../../../author-invite.ts'
-import { AuthorInvites } from '../../../Domain/AuthorInvites/index.ts'
-import { publishPrereview } from '../../../Domain/PreprintReviews/index.ts'
-import { withEnv } from '../../../Fpts.ts'
 import * as LegacySessionStore from '../../../legacy-session-store.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import * as Routes from '../../../routes.ts'
-import { Uuid } from '../../../types/index.ts'
 import type * as Response from '../../Response/index.ts'
 import {
   writeReview,
@@ -388,13 +382,6 @@ export const WriteReviewRouter = pipe(
   P.map(
     handler => (env: Env) =>
       handler(env)({
-        addToSession: EffectToFpts.toTaskEitherK(
-          (key: string, value: Json) =>
-            typeof env.sessionId === 'string'
-              ? LegacySessionStore.addToSession(env.sessionId, key, value)
-              : Effect.fail('unavailable' as const),
-          env.runtime,
-        ),
         popFromSession: EffectToFpts.toTaskEitherK(
           (key: string) =>
             typeof env.sessionId === 'string'
@@ -403,28 +390,6 @@ export const WriteReviewRouter = pipe(
           env.runtime,
         ),
         publicUrl: env.publicUrl,
-        publishPrereview: withEnv(publishPrereview, {
-          createAuthorInvite: EffectToFpts.toTaskEitherK(
-            (authorInvite: OpenAuthorInvite) =>
-              Effect.tap(Uuid.v4(), invitationId =>
-                pipe(
-                  AuthorInvites.use(authorInvites =>
-                    authorInvites.importAuthorInviteForAPreprintReview({
-                      invitationId,
-                      preprintReviewId: authorInvite.review,
-                      status: { _tag: 'Open', emailAddress: Option.some(authorInvite.emailAddress) },
-                    }),
-                  ),
-                  Effect.catchTag(['UnexpectedPreviousImport', 'UnableToHandleCommand'], () =>
-                    Effect.fail('unavailable' as const),
-                  ),
-                ),
-              ),
-            env.runtime,
-          ),
-          runtime: env.runtime,
-          ...env.logger,
-        }),
         runtime: env.runtime,
       }),
   ),

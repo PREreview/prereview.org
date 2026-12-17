@@ -87,6 +87,20 @@ test.extend(canLogIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview
 
     await page.getByRole('button', { name: 'Publish PREreview' }).click()
 
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We’re publishing your PREreview')
+
+    if (javaScriptEnabled) {
+      await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible()
+
+      await page.getByRole('link', { name: 'Continue' }).click()
+    } else {
+      await expect(async () => {
+        await page.getByRole('link', { name: 'Reload page' }).click()
+
+        await expect(page.getByRole('link', { name: 'Reload page' })).not.toBeVisible()
+      }).toPass()
+    }
+
     await expect(page.getByRole('heading', { level: 1 })).toContainText('PREreview published')
     await expect(page.getByRole('main')).toContainText('Your DOI 10.5072/zenodo.1055806')
     await expect(page.getByRole('main')).toContainText('Share your review')
@@ -112,7 +126,7 @@ test('can choose a locale before starting', async ({ page }) => {
 
 test.extend(canLogIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview)(
   'can publish a question-based PREreview',
-  async ({ page }) => {
+  async ({ javaScriptEnabled, page }) => {
     await page.goto('/', { waitUntil: 'commit' })
     await page.getByRole('link', { name: 'Review a preprint' }).click()
     await page.getByLabel('Which preprint are you reviewing?').fill('10.1101/2022.01.13.476201')
@@ -203,6 +217,20 @@ test.extend(canLogIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview
 
     await page.getByRole('button', { name: 'Publish PREreview' }).click()
 
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We’re publishing your PREreview')
+
+    if (javaScriptEnabled) {
+      await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible()
+
+      await page.getByRole('link', { name: 'Continue' }).click()
+    } else {
+      await expect(async () => {
+        await page.getByRole('link', { name: 'Reload page' }).click()
+
+        await expect(page.getByRole('link', { name: 'Reload page' })).not.toBeVisible()
+      }).toPass()
+    }
+
     await expect(page.getByRole('heading', { level: 1 })).toContainText('PREreview published')
     await expect(page.getByRole('main')).toContainText('Your DOI 10.5072/zenodo.1055806')
 
@@ -232,7 +260,7 @@ test.extend(canLogIn)('can write a PREreview for a specific preprint', async ({ 
 
 test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview)(
   'are taken to the start of the review process after successfully completing it',
-  async ({ page }) => {
+  async ({ javaScriptEnabled, page }) => {
     await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
     await page.getByRole('button', { name: 'Start now' }).click()
     await page.getByLabel('With a template').check()
@@ -260,9 +288,25 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
     await page.getByRole('button', { name: 'Save and continue' }).click()
     await page.getByRole('button', { name: 'Publish PREreview' }).click()
 
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We’re publishing your PREreview')
+
+    if (javaScriptEnabled) {
+      await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible()
+
+      await page.getByRole('link', { name: 'Continue' }).click()
+    } else {
+      await expect(async () => {
+        await page.getByRole('link', { name: 'Reload page' }).click()
+
+        await expect(page.getByRole('link', { name: 'Reload page' })).not.toBeVisible()
+      }).toPass()
+    }
+
     await expect(page.getByRole('heading', { level: 1 })).toContainText('PREreview published')
 
-    await page.goBack()
+    await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview/check-your-prereview', {
+      waitUntil: 'commit',
+    })
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Write a PREreview')
   },
@@ -505,7 +549,7 @@ test.extend(usePostgresDB).extend(canLogIn).extend(areLoggedIn).extend(hasAVerif
 
 test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview)(
   'can publish a PREreview with more authors',
-  async ({ emails, page }) => {
+  async ({ javaScriptEnabled, emails, page }) => {
     await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
     await page.getByRole('button', { name: 'Start now' }).click()
     await page.getByLabel('With a template').check()
@@ -583,10 +627,28 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 
     await page.getByRole('button', { name: 'Publish PREreview' }).click()
 
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We’re publishing your PREreview')
+
+    if (javaScriptEnabled) {
+      await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible()
+
+      await page.getByRole('link', { name: 'Continue' }).click()
+    } else {
+      await expect(async () => {
+        await page.getByRole('link', { name: 'Reload page' }).click()
+
+        await expect(page.getByRole('link', { name: 'Reload page' })).not.toBeVisible()
+      }).toPass()
+    }
+
     await expect(page.getByRole('heading', { level: 1 })).toContainText('PREreview published')
     await expect(page.getByRole('main')).toContainText('Your DOI 10.5072/zenodo.1055806')
     await expect(page.getByRole('main')).toContainText('We’ve sent emails to the other authors')
     await expect(page.getByRole('main')).not.toContainText('other authors’ details')
+
+    await expect(() => {
+      expect(emails[0]).toBeDefined()
+    }).toPass()
 
     await page.setContent(String(emails[0]?.html))
 
@@ -629,7 +691,7 @@ test.extend(canLogIn).extend(areLoggedIn).extend(canAddMultipleAuthors)(
 
 test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview)(
   "can publish a PREreview with more authors who don't want to be listed as authors",
-  async ({ page }) => {
+  async ({ javaScriptEnabled, page }) => {
     await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
     await page.getByRole('button', { name: 'Start now' }).click()
     await page.getByLabel('With a template').check()
@@ -665,6 +727,20 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 
     await page.getByRole('button', { name: 'Publish PREreview' }).click()
 
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We’re publishing your PREreview')
+
+    if (javaScriptEnabled) {
+      await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible()
+
+      await page.getByRole('link', { name: 'Continue' }).click()
+    } else {
+      await expect(async () => {
+        await page.getByRole('link', { name: 'Reload page' }).click()
+
+        await expect(page.getByRole('link', { name: 'Reload page' })).not.toBeVisible()
+      }).toPass()
+    }
+
     await expect(page.getByRole('heading', { level: 1 })).toContainText('PREreview published')
     await expect(page.getByRole('main')).toContainText('Your DOI 10.5072/zenodo.1055806')
     await expect(page.getByRole('main')).not.toContainText('other authors’ details')
@@ -673,7 +749,7 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 
 test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview)(
   'can publish a PREreview with details of the use of AI',
-  async ({ page }) => {
+  async ({ javaScriptEnabled, page }) => {
     await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
     await page.getByRole('button', { name: 'Start now' }).click()
     await page.getByLabel('With a template').check()
@@ -703,6 +779,20 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 
     await page.getByRole('button', { name: 'Publish PREreview' }).click()
 
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We’re publishing your PREreview')
+
+    if (javaScriptEnabled) {
+      await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible()
+
+      await page.getByRole('link', { name: 'Continue' }).click()
+    } else {
+      await expect(async () => {
+        await page.getByRole('link', { name: 'Reload page' }).click()
+
+        await expect(page.getByRole('link', { name: 'Reload page' })).not.toBeVisible()
+      }).toPass()
+    }
+
     await expect(page.getByRole('heading', { level: 1 })).toContainText('PREreview published')
     await expect(page.getByRole('main')).toContainText('Your DOI 10.5072/zenodo.1055806')
   },
@@ -710,7 +800,7 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 
 test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview)(
   'can publish a PREreview with competing interests',
-  async ({ page }) => {
+  async ({ javaScriptEnabled, page }) => {
     await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
     await page.getByRole('button', { name: 'Start now' }).click()
     await page.getByLabel('With a template').check()
@@ -741,6 +831,20 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 
     await page.getByRole('button', { name: 'Publish PREreview' }).click()
 
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We’re publishing your PREreview')
+
+    if (javaScriptEnabled) {
+      await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible()
+
+      await page.getByRole('link', { name: 'Continue' }).click()
+    } else {
+      await expect(async () => {
+        await page.getByRole('link', { name: 'Reload page' }).click()
+
+        await expect(page.getByRole('link', { name: 'Reload page' })).not.toBeVisible()
+      }).toPass()
+    }
+
     await expect(page.getByRole('heading', { level: 1 })).toContainText('PREreview published')
     await expect(page.getByRole('main')).toContainText('Your DOI 10.5072/zenodo.1055806')
   },
@@ -748,7 +852,7 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
 
 test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(willPublishAReview)(
   'can publish a PREreview using a pseudonym',
-  async ({ page }) => {
+  async ({ javaScriptEnabled, page }) => {
     await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
     await page.getByRole('button', { name: 'Start now' }).click()
     await page.getByLabel('With a template').check()
@@ -775,6 +879,20 @@ test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).exten
     await expect(page.getByRole('main')).toContainText('Published name Orange Panda')
 
     await page.getByRole('button', { name: 'Publish PREreview' }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We’re publishing your PREreview')
+
+    if (javaScriptEnabled) {
+      await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible()
+
+      await page.getByRole('link', { name: 'Continue' }).click()
+    } else {
+      await expect(async () => {
+        await page.getByRole('link', { name: 'Reload page' }).click()
+
+        await expect(page.getByRole('link', { name: 'Reload page' })).not.toBeVisible()
+      }).toPass()
+    }
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('PREreview published')
     await expect(page.getByRole('main')).toContainText('Your DOI 10.5072/zenodo.1055806')
@@ -2122,40 +2240,6 @@ test('might not authenticate with ORCID in time', async ({ fetch, page }) => {
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sorry, we’re having problems')
 })
-
-test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress)(
-  'are told if Zenodo is unavailable',
-  async ({ fetch, page }) => {
-    await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
-    await page.getByRole('button', { name: 'Start now' }).click()
-    await page.getByLabel('With a template').check()
-    await page.getByRole('button', { name: 'Continue' }).click()
-    await waitForEditor(page.getByLabel('Write your PREreview'))
-    await page.getByLabel('Write your PREreview').focus()
-    await waitForProseMirrorFocus(page.getByLabel('Write your PREreview'))
-    await page.getByLabel('Write your PREreview').fill('Lorem ipsum')
-    await page.getByRole('button', { name: 'Save and continue' }).click()
-    await page.getByLabel('Josiah Carberry').check()
-    await page.getByRole('button', { name: 'Save and continue' }).click()
-    await page.getByLabel('No, I reviewed it alone').check()
-    await page.getByRole('button', { name: 'Save and continue' }).click()
-    await page
-      .getByRole('group', { name: 'Did you use AI to generate ideas for this review?' })
-      .getByLabel('No')
-      .check()
-    await page.getByRole('button', { name: 'Save and continue' }).click()
-    await page.getByRole('group', { name: 'Do you have any competing interests?' }).getByLabel('No').check()
-    await page.getByRole('button', { name: 'Save and continue' }).click()
-    await page.getByLabel('I’m following the Code of Conduct').check()
-    await page.getByRole('button', { name: 'Save and continue' }).click()
-
-    fetch.postOnce('http://zenodo.test/api/deposit/depositions', { status: StatusCodes.ServiceUnavailable })
-
-    await page.getByRole('button', { name: 'Publish PREreview' }).click()
-
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sorry, we’re having problems')
-  },
-)
 
 test.extend(canLogIn).extend(areLoggedIn)(
   'have to say what type of review you want to do',
