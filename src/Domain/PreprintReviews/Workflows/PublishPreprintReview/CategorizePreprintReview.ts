@@ -1,4 +1,4 @@
-import { Array, Effect, Match, Record, Struct } from 'effect'
+import { Array, Effect, Match, pipe, Record, Struct } from 'effect'
 import { LanguageDetection } from '../../../../ExternalInteractions/index.ts'
 import { OpenAlexWorks } from '../../../../ExternalInteractions/OpenAlexWorks/index.ts'
 import type { Uuid } from '../../../../types/index.ts'
@@ -31,7 +31,17 @@ const getTopics = Effect.fnUntraced(function* (preprintId: Preprints.Indetermina
     return []
   }
 
-  return yield* OpenAlexWorks.getTopics(id)
+  return yield* pipe(
+    OpenAlexWorks.getTopics(id),
+    Effect.retry({ times: 2 }),
+    Effect.catch(error =>
+      pipe(
+        Effect.logError('Unable to get topics for a preprint review'),
+        Effect.annotateLogs({ error }),
+        Effect.as([]),
+      ),
+    ),
+  )
 })
 
 const textToDetect = Match.typeTags<PreprintReviewToCategorize['content']>()({

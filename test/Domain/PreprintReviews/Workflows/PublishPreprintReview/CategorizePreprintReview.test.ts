@@ -146,22 +146,53 @@ describe('CategorizePreprintReview', () => {
     }),
   )
 
-  it.effect('fails when the topics are unavailable', () =>
+  it.effect('tries again when the topics are unavailable', () =>
     Effect.gen(function* () {
-      const error = new OpenAlex.WorkIsUnavailable({})
+      const categorizePreprintReview = vi.fn<typeof PreprintReviews.PreprintReviews.Service.categorizePreprintReview>(
+        () => Effect.void,
+      )
+      const getTopics = vi.fn<typeof OpenAlexWorks.OpenAlexWorks.Service.getTopics>()
+      getTopics.mockReturnValueOnce(new OpenAlex.WorkIsUnavailable({})).mockReturnValueOnce(Effect.succeed(['11251']))
 
-      const actual = yield* Effect.result(_.CategorizePreprintReview(preprintReviewId)).pipe(
+      yield* _.CategorizePreprintReview(preprintReviewId).pipe(
         Effect.provide([
           Layer.mock(PreprintReviews.PreprintReviews, {
             getPreprintReviewToCategorize: () => Effect.succeed(fullReview),
+            categorizePreprintReview,
           }),
           Layer.mock(LanguageDetection.LanguageDetection, { detectLanguage: () => Effect.succeed('pt') }),
-          Layer.mock(OpenAlexWorks.OpenAlexWorks, { getTopics: () => error }),
+          Layer.mock(OpenAlexWorks.OpenAlexWorks, { getTopics }),
           Layer.mock(Preprints.Preprints, { getPreprintId: () => Effect.succeed(determinatePreprintId) }),
         ]),
       )
 
-      expect(actual).toStrictEqual(Result.fail(new PreprintReviews.FailedToCategorizePreprintReview({ cause: error })))
+      expect(categorizePreprintReview).toHaveBeenCalledWith({ preprintReviewId, language: 'pt', topics: ['11251'] })
+    }),
+  )
+
+  it.effect('has no topics when they stay unavailable', () =>
+    Effect.gen(function* () {
+      const categorizePreprintReview = vi.fn<typeof PreprintReviews.PreprintReviews.Service.categorizePreprintReview>(
+        () => Effect.void,
+      )
+      const getTopics = vi.fn<typeof OpenAlexWorks.OpenAlexWorks.Service.getTopics>(
+        () => new OpenAlex.WorkIsUnavailable({}),
+      )
+
+      yield* _.CategorizePreprintReview(preprintReviewId).pipe(
+        Effect.provide([
+          Layer.mock(PreprintReviews.PreprintReviews, {
+            getPreprintReviewToCategorize: () => Effect.succeed(fullReview),
+            categorizePreprintReview,
+          }),
+          Layer.mock(LanguageDetection.LanguageDetection, { detectLanguage: () => Effect.succeed('pt') }),
+          Layer.mock(OpenAlexWorks.OpenAlexWorks, { getTopics }),
+          Layer.mock(Preprints.Preprints, { getPreprintId: () => Effect.succeed(determinatePreprintId) }),
+        ]),
+      )
+
+      expect(getTopics).toHaveBeenCalledTimes(3)
+      expect(categorizePreprintReview).toHaveBeenCalledWith({ preprintReviewId, language: 'pt', topics: [] })
     }),
   )
 })
