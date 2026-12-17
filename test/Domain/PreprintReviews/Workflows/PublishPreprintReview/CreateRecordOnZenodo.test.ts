@@ -51,6 +51,7 @@ describe('CreateRecordOnZenodo', () => {
         Effect.provide(
           Layer.mergeAll(
             Layer.mock(PreprintReviews.PreprintReviews, {
+              getZenodoRecordIdForAPreprintReview: () => new PreprintReviews.PreprintReviewNotFound({}),
               getDataForZenodoRecord: () => Effect.succeed(data),
               markRecordCreatedOnZenodo,
             }),
@@ -66,6 +67,42 @@ describe('CreateRecordOnZenodo', () => {
         preprintReviewId,
       })
       expect(markRecordCreatedOnZenodo).toHaveBeenCalledWith({ preprintReviewId, recordId: record.recordId })
+    }),
+  )
+
+  it.effect('reuses a record that has already been created', () =>
+    Effect.gen(function* () {
+      const actual = yield* _.CreateRecordOnZenodo(preprintReviewId).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getZenodoRecordIdForAPreprintReview: () => Effect.succeed(record.recordId),
+            }),
+            Layer.mock(ZenodoRecords.ZenodoRecords, { getReservedDoi: () => Effect.succeed(record.doi) }),
+          ),
+        ),
+      )
+
+      expect(actual).toStrictEqual(record)
+    }),
+  )
+
+  it.effect("fails when an existing record's DOI can't be found", () =>
+    Effect.gen(function* () {
+      const actual = yield* Effect.result(_.CreateRecordOnZenodo(preprintReviewId)).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getZenodoRecordIdForAPreprintReview: () => Effect.succeed(record.recordId),
+            }),
+            Layer.mock(ZenodoRecords.ZenodoRecords, {
+              getReservedDoi: () => new ZenodoRecords.FailedToGetReservedDoi({}),
+            }),
+          ),
+        ),
+      )
+
+      expect(Result.isFailure(actual) && actual.failure._tag).toBe('FailedToCreateRecordOnZenodo')
     }),
   )
 
@@ -101,7 +138,11 @@ describe('CreateRecordOnZenodo', () => {
         const actual = yield* Effect.result(_.CreateRecordOnZenodo(preprintReviewId)).pipe(
           Effect.provide(
             Layer.mergeAll(
-              Layer.mock(PreprintReviews.PreprintReviews, { getDataForZenodoRecord, markRecordCreatedOnZenodo }),
+              Layer.mock(PreprintReviews.PreprintReviews, {
+                getZenodoRecordIdForAPreprintReview: () => new PreprintReviews.PreprintReviewNotFound({}),
+                getDataForZenodoRecord,
+                markRecordCreatedOnZenodo,
+              }),
               Layer.mock(ZenodoRecords.ZenodoRecords, { createRecordForPreprintReview }),
             ),
           ),

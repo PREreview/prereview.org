@@ -6,6 +6,7 @@ import { CreateRecordForComment } from './CreateRecordForComment/index.ts'
 import { CreateRecordForDatasetReview } from './CreateRecordForDatasetReview/index.ts'
 import { CreateRecordForPreprintReview } from './CreateRecordForPreprintReview/index.ts'
 import { GetDoiForDatasetReviewRecord } from './GetDoiForDatasetReviewRecord/index.ts'
+import { GetReservedDoi } from './GetReservedDoi/index.ts'
 import { PublishRecord } from './PublishRecord/index.ts'
 import { PublishRecordForComment } from './PublishRecordForComment/index.ts'
 import { PublishRecordForPreprintReview } from './PublishRecordForPreprintReview/index.ts'
@@ -15,6 +16,7 @@ import { WithdrawRecordForPreprintReview } from './WithdrawRecordForPreprintRevi
 import type { ZenodoRecordsConfig } from './ZenodoRecordsConfig.ts'
 
 export { FailedToAddAuthorToRecord } from './AddAuthorToRecord/index.ts'
+export { FailedToGetReservedDoi } from './GetReservedDoi/index.ts'
 export { FailedToSetAuthorsOnRecord, type Authors } from './SetAuthorsOnRecord/index.ts'
 
 export { FailedToCreateRecordForComment, type Comment } from './CreateRecordForComment/index.ts'
@@ -51,6 +53,12 @@ export class ZenodoRecords extends Context.Service<
     ) => Effect.Effect<
       Effect.Success<ReturnType<typeof SetAuthorsOnRecord>>,
       Effect.Error<ReturnType<typeof SetAuthorsOnRecord>>
+    >
+    getReservedDoi: (
+      ...args: Parameters<typeof GetReservedDoi>
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<typeof GetReservedDoi>>,
+      Effect.Error<ReturnType<typeof GetReservedDoi>>
     >
     createRecordForComment: (
       ...args: Parameters<typeof CreateRecordForComment>
@@ -113,6 +121,9 @@ export class ZenodoRecords extends Context.Service<
 
   static readonly setAuthorsOnRecord = (...args: Parameters<(typeof ZenodoRecords.Service)['setAuthorsOnRecord']>) =>
     ZenodoRecords.use(service => service.setAuthorsOnRecord(...args))
+
+  static readonly getReservedDoi = (...args: Parameters<(typeof ZenodoRecords.Service)['getReservedDoi']>) =>
+    ZenodoRecords.use(service => service.getReservedDoi(...args))
 }
 
 export const createRecordForComment = (...args: Parameters<(typeof ZenodoRecords.Service)['createRecordForComment']>) =>
@@ -165,6 +176,7 @@ export const make: Effect.Effect<
   return {
     addAuthorToRecord: flow(AddAuthorToRecord, Effect.provide(context)),
     setAuthorsOnRecord: flow(SetAuthorsOnRecord, Effect.provide(context)),
+    getReservedDoi: flow(GetReservedDoi, Effect.provide(context)),
     createRecordForComment: flow(CreateRecordForComment, Effect.provide(context)),
     createRecordForDatasetReview: flow(CreateRecordForDatasetReview, Effect.provide(context)),
     createRecordForPreprintReview: flow(CreateRecordForPreprintReview, Effect.provide(context)),
