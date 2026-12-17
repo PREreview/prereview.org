@@ -1,6 +1,6 @@
 import { Effect, Option } from 'effect'
 import { Locale } from '../../../Context.ts'
-import * as PreprintReviews from '../../../Domain/PreprintReviews/index.ts'
+import { PreprintReviews } from '../../../Domain/PreprintReviews/index.ts'
 import type { Uuid } from '../../../types/index.ts'
 import { LoggedInUser } from '../../../user.ts'
 import { HavingProblemsPage } from '../../HavingProblemsPage/index.ts'
@@ -10,7 +10,7 @@ import { WriteCommentPage as MakeResponse } from './WriteCommentPage.ts'
 
 export const WriteCommentPage: (input: {
   id: Uuid.Uuid | number
-}) => Effect.Effect<Response.PageResponse, never, PreprintReviews.PreprintReviews | Locale> = Effect.fn(
+}) => Effect.Effect<Response.PageResponse, never, PreprintReviews | Locale> = Effect.fn(
   'WriteCommentFlow.WriteCommentPage',
 )(
   function* ({ id }) {
@@ -18,7 +18,7 @@ export const WriteCommentPage: (input: {
 
     const locale = yield* Locale
 
-    const prereview = yield* PreprintReviews.getPreprintReview(id)
+    const prereview = yield* PreprintReviews.getPublishedPreprintReview(id)
 
     return MakeResponse({ prereview, locale, isLoggedIn: Option.isSome(user) })
   },

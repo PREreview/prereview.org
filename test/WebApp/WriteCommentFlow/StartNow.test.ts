@@ -20,10 +20,10 @@ describe('StartNow', () => {
       it.effect.prop(
         'when the comment can be created',
         [
-          fc.integer(),
+          fc.oneof(fc.integer(), fc.uuid()),
           fc.supportedLocale(),
           fc.user(),
-          fc.prereviewOfAnyPreprint(),
+          fc.publishedPreprintReviewOfAnyPreprint(),
           fc.uuid(),
           fc.expectedCommandForUser().filter(nextCommand => nextCommand._tag !== 'ExpectedToStartAComment'),
         ],
@@ -59,7 +59,9 @@ describe('StartNow', () => {
               Effect.succeed(new Comments.ExpectedToStartAComment()),
             ),
             Effect.provide(
-              Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(prereview) }),
+              Layer.mock(PreprintReviews.PreprintReviews, {
+                getPublishedPreprintReview: () => Effect.succeed(prereview),
+              }),
             ),
             Effect.provideService(LoggedInUser, user),
           ),
@@ -68,10 +70,10 @@ describe('StartNow', () => {
       it.effect.prop(
         "when the comment can't be created",
         [
-          fc.integer(),
+          fc.oneof(fc.integer(), fc.uuid()),
           fc.supportedLocale(),
           fc.user(),
-          fc.prereviewOfAnyPreprint(),
+          fc.publishedPreprintReviewOfAnyPreprint(),
           fc.uuid(),
           fc.oneof(fc.constant(new UnableToHandleCommand({})), fc.commentError()),
         ],
@@ -96,7 +98,9 @@ describe('StartNow', () => {
             ),
             Effect.provideService(Comments.GetNextExpectedCommandForUserOnAComment, shouldNotBeCalled),
             Effect.provide(
-              Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(prereview) }),
+              Layer.mock(PreprintReviews.PreprintReviews, {
+                getPublishedPreprintReview: () => Effect.succeed(prereview),
+              }),
             ),
             Effect.provideService(LoggedInUser, user),
           ),
@@ -105,7 +109,13 @@ describe('StartNow', () => {
 
     it.effect.prop(
       'when they have started a comment',
-      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereviewOfAnyPreprint(), fc.uuid()],
+      [
+        fc.oneof(fc.integer(), fc.uuid()),
+        fc.supportedLocale(),
+        fc.user(),
+        fc.publishedPreprintReviewOfAnyPreprint(),
+        fc.uuid(),
+      ],
       ([id, locale, user, prereview, commentId]) =>
         Effect.gen(function* () {
           const actual = yield* _.StartNow({ id })
@@ -129,7 +139,9 @@ describe('StartNow', () => {
           ),
           Effect.provideService(Comments.GetNextExpectedCommandForUserOnAComment, shouldNotBeCalled),
           Effect.provide(
-            Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(prereview) }),
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getPublishedPreprintReview: () => Effect.succeed(prereview),
+            }),
           ),
           Effect.provideService(LoggedInUser, user),
         ),
@@ -137,7 +149,7 @@ describe('StartNow', () => {
 
     it.effect.prop(
       'when the PREreview was removed',
-      [fc.integer(), fc.supportedLocale(), fc.user()],
+      [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.user()],
       ([id, locale, user]) =>
         Effect.gen(function* () {
           const actual = yield* _.StartNow({ id })
@@ -158,7 +170,7 @@ describe('StartNow', () => {
           Effect.provideService(Comments.GetNextExpectedCommandForUserOnAComment, shouldNotBeCalled),
           Effect.provide(
             Layer.mock(PreprintReviews.PreprintReviews, {
-              getPreprintReview: () => new PreprintReviews.PrereviewWasRemoved(),
+              getPublishedPreprintReview: () => new PreprintReviews.PrereviewWasRemoved(),
             }),
           ),
           Effect.provideService(LoggedInUser, user),
@@ -167,7 +179,7 @@ describe('StartNow', () => {
 
     it.effect.prop(
       "when the comment can't be loaded",
-      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereviewOfAnyPreprint()],
+      [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.user(), fc.publishedPreprintReviewOfAnyPreprint()],
       ([id, locale, user, prereview]) =>
         Effect.gen(function* () {
           const actual = yield* _.StartNow({ id })
@@ -187,7 +199,9 @@ describe('StartNow', () => {
           Effect.provideService(Comments.GetNextExpectedCommandForUser, () => new Queries.UnableToQuery({})),
           Effect.provideService(Comments.GetNextExpectedCommandForUserOnAComment, shouldNotBeCalled),
           Effect.provide(
-            Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(prereview) }),
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getPublishedPreprintReview: () => Effect.succeed(prereview),
+            }),
           ),
           Effect.provideService(LoggedInUser, user),
         ),
@@ -195,7 +209,7 @@ describe('StartNow', () => {
 
     it.effect.prop(
       "when the PREreview isn't found",
-      [fc.integer(), fc.supportedLocale(), fc.user()],
+      [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.user()],
       ([id, locale, user]) =>
         Effect.gen(function* () {
           const actual = yield* _.StartNow({ id })
@@ -216,7 +230,7 @@ describe('StartNow', () => {
           Effect.provideService(Comments.GetNextExpectedCommandForUserOnAComment, shouldNotBeCalled),
           Effect.provide(
             Layer.mock(PreprintReviews.PreprintReviews, {
-              getPreprintReview: () => new PreprintReviews.PrereviewIsNotFound(),
+              getPublishedPreprintReview: () => new PreprintReviews.PrereviewIsNotFound(),
             }),
           ),
           Effect.provideService(LoggedInUser, user),
@@ -225,7 +239,7 @@ describe('StartNow', () => {
 
     it.effect.prop(
       "when the PREreview can't be loaded",
-      [fc.integer(), fc.supportedLocale(), fc.user()],
+      [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.user()],
       ([id, locale, user]) =>
         Effect.gen(function* () {
           const actual = yield* _.StartNow({ id })
@@ -246,7 +260,7 @@ describe('StartNow', () => {
           Effect.provideService(Comments.GetNextExpectedCommandForUserOnAComment, shouldNotBeCalled),
           Effect.provide(
             Layer.mock(PreprintReviews.PreprintReviews, {
-              getPreprintReview: () => new PreprintReviews.PrereviewIsUnavailable({}),
+              getPublishedPreprintReview: () => new PreprintReviews.PrereviewIsUnavailable({}),
             }),
           ),
           Effect.provideService(LoggedInUser, user),
@@ -254,7 +268,7 @@ describe('StartNow', () => {
     )
   })
 
-  it.effect.prop("when there isn't a user", [fc.integer(), fc.supportedLocale()], ([id, locale]) =>
+  it.effect.prop("when there isn't a user", [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale()], ([id, locale]) =>
     Effect.gen(function* () {
       const actual = yield* _.StartNow({ id })
 

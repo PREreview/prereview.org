@@ -1,7 +1,7 @@
 import { Effect, Match, pipe } from 'effect'
 import { Locale } from '../../../Context.ts'
 import * as Comments from '../../../Domain/Comments/index.ts'
-import * as PreprintReviews from '../../../Domain/PreprintReviews/index.ts'
+import { PreprintReviews } from '../../../Domain/PreprintReviews/index.ts'
 import * as Routes from '../../../routes.ts'
 import { Uuid } from '../../../types/index.ts'
 import { EnsureUserIsLoggedIn } from '../../../user.ts'
@@ -17,7 +17,7 @@ export const StartNow: (input: {
   Response.PageResponse | Response.RedirectResponse | Response.LogInResponse,
   never,
   | Uuid.GenerateUuid
-  | PreprintReviews.PreprintReviews
+  | PreprintReviews
   | Comments.HandleCommentCommand
   | Comments.GetNextExpectedCommandForUser
   | Comments.GetNextExpectedCommandForUserOnAComment
@@ -26,7 +26,7 @@ export const StartNow: (input: {
   function* ({ id }) {
     const user = yield* EnsureUserIsLoggedIn
 
-    const prereview = yield* PreprintReviews.getPreprintReview(id)
+    const prereview = yield* PreprintReviews.getPublishedPreprintReview(id)
 
     const getNextExpectedCommandForUser = yield* Comments.GetNextExpectedCommandForUser
 

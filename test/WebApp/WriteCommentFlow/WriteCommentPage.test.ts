@@ -12,7 +12,7 @@ describe('WriteCommentPage', () => {
   describe('when the data can be loaded', () => {
     it.effect.prop(
       'when the user is logged in',
-      [fc.integer(), fc.supportedLocale(), fc.user(), fc.prereviewOfAnyPreprint()],
+      [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.user(), fc.publishedPreprintReviewOfAnyPreprint()],
       ([id, locale, user, prereview]) =>
         Effect.gen(function* () {
           const actual = yield* _.WriteCommentPage({ id })
@@ -30,7 +30,9 @@ describe('WriteCommentPage', () => {
         }).pipe(
           Effect.provideService(Locale, locale),
           Effect.provide(
-            Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(prereview) }),
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getPublishedPreprintReview: () => Effect.succeed(prereview),
+            }),
           ),
           Effect.provideService(LoggedInUser, user),
         ),
@@ -38,7 +40,7 @@ describe('WriteCommentPage', () => {
 
     it.effect.prop(
       "when the user isn't logged in",
-      [fc.integer(), fc.supportedLocale(), fc.prereviewOfAnyPreprint()],
+      [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.publishedPreprintReviewOfAnyPreprint()],
       ([id, locale, prereview]) =>
         Effect.gen(function* () {
           const actual = yield* _.WriteCommentPage({ id })
@@ -56,7 +58,9 @@ describe('WriteCommentPage', () => {
         }).pipe(
           Effect.provideService(Locale, locale),
           Effect.provide(
-            Layer.mock(PreprintReviews.PreprintReviews, { getPreprintReview: () => Effect.succeed(prereview) }),
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getPublishedPreprintReview: () => Effect.succeed(prereview),
+            }),
           ),
         ),
     )
@@ -64,7 +68,7 @@ describe('WriteCommentPage', () => {
 
   it.effect.prop(
     'when the PREreview was removed',
-    [fc.integer(), fc.supportedLocale(), fc.option(fc.user(), { nil: undefined })],
+    [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.option(fc.user(), { nil: undefined })],
     ([id, locale, user]) =>
       Effect.gen(function* () {
         const actual = yield* _.WriteCommentPage({ id })
@@ -81,7 +85,7 @@ describe('WriteCommentPage', () => {
         Effect.provideService(Locale, locale),
         Effect.provide(
           Layer.mock(PreprintReviews.PreprintReviews, {
-            getPreprintReview: () => new PreprintReviews.PrereviewWasRemoved(),
+            getPublishedPreprintReview: () => new PreprintReviews.PrereviewWasRemoved(),
           }),
         ),
         user ? Effect.provideService(LoggedInUser, user) : identity,
@@ -90,7 +94,7 @@ describe('WriteCommentPage', () => {
 
   it.effect.prop(
     "when the PREreview isn't found",
-    [fc.integer(), fc.supportedLocale(), fc.option(fc.user(), { nil: undefined })],
+    [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.option(fc.user(), { nil: undefined })],
     ([id, locale, user]) =>
       Effect.gen(function* () {
         const actual = yield* _.WriteCommentPage({ id })
@@ -107,7 +111,7 @@ describe('WriteCommentPage', () => {
         Effect.provideService(Locale, locale),
         Effect.provide(
           Layer.mock(PreprintReviews.PreprintReviews, {
-            getPreprintReview: () => new PreprintReviews.PrereviewIsNotFound(),
+            getPublishedPreprintReview: () => new PreprintReviews.PrereviewIsNotFound(),
           }),
         ),
         user ? Effect.provideService(LoggedInUser, user) : identity,
@@ -116,7 +120,7 @@ describe('WriteCommentPage', () => {
 
   it.effect.prop(
     "when the PREreview can't be loaded",
-    [fc.integer(), fc.supportedLocale(), fc.option(fc.user(), { nil: undefined })],
+    [fc.oneof(fc.integer(), fc.uuid()), fc.supportedLocale(), fc.option(fc.user(), { nil: undefined })],
     ([id, locale, user]) =>
       Effect.gen(function* () {
         const actual = yield* _.WriteCommentPage({ id })
@@ -133,7 +137,7 @@ describe('WriteCommentPage', () => {
         Effect.provideService(Locale, locale),
         Effect.provide(
           Layer.mock(PreprintReviews.PreprintReviews, {
-            getPreprintReview: () => new PreprintReviews.PrereviewIsUnavailable({}),
+            getPublishedPreprintReview: () => new PreprintReviews.PrereviewIsUnavailable({}),
           }),
         ),
         user ? Effect.provideService(LoggedInUser, user) : identity,

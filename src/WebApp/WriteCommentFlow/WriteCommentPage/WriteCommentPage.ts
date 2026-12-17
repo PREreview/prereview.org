@@ -1,22 +1,34 @@
 import { Array, Boolean, flow, Match, pipe, UndefinedOr } from 'effect'
-import type { Prereview } from '../../../Domain/PreprintReviews/index.ts'
+import type { PublishedPreprintReview } from '../../../Domain/PreprintReviews/index.ts'
+import { matchPersona } from '../../../Domain/Prereviewers/index.ts'
 import { fixHeadingLevels, type Html, html, plainText, rawHtml } from '../../../html.ts'
 import { languageAttributesFor } from '../../../Locales.ts'
 import { type SupportedLocale, translate } from '../../../locales/index.ts'
 import * as Routes from '../../../routes.ts'
 import { renderDate } from '../../../time.ts'
+import { Temporal } from '../../../types/index.ts'
 import { PageResponse } from '../../Response/index.ts'
+import { renderReviewText } from './ReviewText.ts'
 
 export const WriteCommentPage = ({
   prereview,
   locale,
   isLoggedIn,
 }: {
-  prereview: Prereview
+  prereview: PublishedPreprintReview
   locale: SupportedLocale
   isLoggedIn: boolean
 }) => {
   const t = translate(locale)
+  const structured = prereview.content._tag === 'Structured'
+  const authorNames = Array.map(
+    prereview.authors.named,
+    matchPersona({ onPublic: persona => persona.displayName, onPseudonym: persona => persona.pseudonym }),
+  )
+  const published =
+    prereview.published instanceof Temporal.Instant
+      ? prereview.published.toZonedDateTimeISO('UTC').toPlainDate()
+      : prereview.published
 
   return PageResponse({
     title: plainText(t('write-comment-flow', 'writeCommentTitle')()),
@@ -35,12 +47,12 @@ export const WriteCommentPage = ({
               AvailablePreprint: preprint =>
                 t(
                   'review-page',
-                  prereview.structured ? 'structuredReviewTitle' : 'reviewTitle',
+                  structured ? 'structuredReviewTitle' : 'reviewTitle',
                 )({
                   preprint: html`<cite ${languageAttributesFor(preprint.language)}>${preprint.title}</cite>`,
                 }),
               NoLongerAvailablePreprint: () =>
-                prereview.structured
+                structured
                   ? html`<span ${languageAttributesFor('en')}
                       >Structured PREreview of a preprint that’s no longer available</span
                     >`
@@ -50,13 +62,13 @@ export const WriteCommentPage = ({
               WithdrawnPreprint: preprint =>
                 UndefinedOr.match(preprint.title, {
                   onUndefined: () =>
-                    prereview.structured
+                    structured
                       ? html`<span ${languageAttributesFor('en')}>Structured PREreview of a withdrawn preprint</span>`
                       : html`<span ${languageAttributesFor('en')}>PREreview of a withdrawn preprint</span>`,
                   onDefined: title =>
                     t(
                       'review-page',
-                      prereview.structured ? 'structuredReviewTitle' : 'reviewTitle',
+                      structured ? 'structuredReviewTitle' : 'reviewTitle',
                     )({
                       preprint: html`<cite ${languageAttributesFor(title.language)}>${title.text}</cite>`,
                     }),
@@ -72,7 +84,7 @@ export const WriteCommentPage = ({
                     'clubReviewAuthors',
                   )({
                     authors: pipe(
-                      Array.map(prereview.authors.named, author => html`<bdi>${author.name}</bdi>`),
+                      Array.map(authorNames, name => html`<bdi>${name}</bdi>`),
                       Array.appendAll(
                         prereview.authors.anonymous > 0
                           ? [t('review-page', 'otherAuthors')({ otherAuthors: prereview.authors.anonymous })]
@@ -88,7 +100,7 @@ export const WriteCommentPage = ({
                     'reviewAuthors',
                   )({
                     authors: pipe(
-                      Array.map(prereview.authors.named, author => html`<bdi>${author.name}</bdi>`),
+                      Array.map(authorNames, name => html`<bdi>${name}</bdi>`),
                       Array.appendAll(
                         prereview.authors.anonymous > 0
                           ? [t('review-page', 'otherAuthors')({ otherAuthors: prereview.authors.anonymous })]
@@ -104,7 +116,7 @@ export const WriteCommentPage = ({
           <dl>
             <div>
               <dt>${t('review-page', 'published')()}</dt>
-              <dd>${renderDate(locale)(prereview.published)}</dd>
+              <dd>${renderDate(locale)(published)}</dd>
             </div>
             <div>
               <dt translate="no">DOI</dt>
@@ -141,7 +153,7 @@ export const WriteCommentPage = ({
         </header>
 
         <div ${prereview.language ? languageAttributesFor(prereview.language) : ''}>
-          ${fixHeadingLevels(2, prereview.text)}
+          ${fixHeadingLevels(2, renderReviewText(prereview))}
         </div>
       </article>
 
