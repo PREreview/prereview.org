@@ -163,6 +163,15 @@ export class PreprintReviewWasCategorized extends Schema.TaggedClass<PreprintRev
   },
 ) {}
 
+export class PreprintReviewWasRecategorized extends Schema.TaggedClass<PreprintReviewWasRecategorized>()(
+  'PreprintReviewWasRecategorized',
+  {
+    preprintReviewId: UuidSchema,
+    language: Schema.optional(Iso6391Schema),
+    topics: Schema.optional(Schema.Array(TopicIdSchema)),
+  },
+) {}
+
 export class PublicationOfPreprintReviewWasRequested extends Schema.TaggedClass<PublicationOfPreprintReviewWasRequested>()(
   'PublicationOfPreprintReviewWasRequested',
   { preprintReviewId: UuidSchema, requestedAt: Temporal.InstantSchema },

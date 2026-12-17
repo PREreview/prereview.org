@@ -255,6 +255,17 @@ const categorized = new Events.PreprintReviewWasCategorized({
   topics: uuidPrereview.topics,
 })
 
+const recategorized = new Events.PreprintReviewWasRecategorized({
+  preprintReviewId: uuidInput,
+  language: 'pt',
+  topics: ['10009'],
+})
+
+const recategorizedTopics = new Events.PreprintReviewWasRecategorized({
+  preprintReviewId: uuidInput,
+  topics: ['10009'],
+})
+
 const publicationRequested = new Events.PublicationOfPreprintReviewWasRequested({
   preprintReviewId: uuidInput,
   requestedAt: Temporal.Instant.from('2026-12-16T14:20:00Z'),
@@ -677,6 +688,27 @@ test.each<[string, _.Input, ReadonlyArray<Events.Event>, Result.Result<_.Publish
     'UUID: two invites, one accepted by the author',
     uuidInput,
     [...uuidReviewPublished, uuidSecondInvited, uuidInviteAcceptedByTheAuthor],
+    Result.succeed(uuidPrereview),
+  ],
+  [
+    'UUID: recategorized',
+    uuidInput,
+    [...uuidReviewPublished, recategorized],
+    Result.succeed({ ...uuidPrereview, language: 'pt', topics: ['10009'] }),
+  ],
+  [
+    'UUID: recategorized topics',
+    uuidInput,
+    [...uuidReviewPublished, recategorizedTopics],
+    Result.succeed({ ...uuidPrereview, topics: ['10009'] }),
+  ],
+  [
+    'UUID: another review recategorized',
+    uuidInput,
+    [
+      ...uuidReviewPublished,
+      new Events.PreprintReviewWasRecategorized({ ...recategorized, preprintReviewId: otherUuid }),
+    ],
     Result.succeed(uuidPrereview),
   ],
   [

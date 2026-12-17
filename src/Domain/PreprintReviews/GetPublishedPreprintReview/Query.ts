@@ -50,6 +50,7 @@ const createUuidFilter = (id: Uuid) =>
         'UnpublishedPreprintReviewImported',
         'InvitationToAppearOnAPreprintReviewAddedToTheList',
         'PreprintReviewWasCategorized',
+        'PreprintReviewWasRecategorized',
         'PreprintReviewWasAssignedADoi',
         'PreprintReviewWasPublished',
         'PreprintReviewWasAddedToAClub',
@@ -183,7 +184,7 @@ const queryImported = (
 
 interface UuidState {
   readonly imported: Option.Option<Events.UnpublishedPreprintReviewImported>
-  readonly categorized: Option.Option<Events.PreprintReviewWasCategorized>
+  readonly categorized: Option.Option<Pick<Events.PreprintReviewWasCategorized, 'language' | 'topics'>>
   readonly doi: Option.Option<Events.PreprintReviewWasAssignedADoi['doi']>
   readonly publicationDate: Option.Option<Events.PreprintReviewWasPublished['publicationDate']>
   readonly clubId: Option.Option<Uuid>
@@ -252,6 +253,13 @@ const queryUuid = (
         PreprintReviewWasAddedToAClub: ({ clubId }) => ({ ...state, clubId: Option.some(clubId) }),
         PreprintReviewWasWithdrawn: () => state,
         PreprintReviewWasCategorized: categorized => ({ ...state, categorized: Option.some(categorized) }),
+        PreprintReviewWasRecategorized: recategorized => ({
+          ...state,
+          categorized: Option.map(state.categorized, categorized => ({
+            language: recategorized.language ?? categorized.language,
+            topics: recategorized.topics ?? categorized.topics,
+          })),
+        }),
         PreprintReviewWasAssignedADoi: ({ doi }) => ({ ...state, doi: Option.some(doi) }),
         PreprintReviewWasPublished: ({ publicationDate }) => ({
           ...state,
