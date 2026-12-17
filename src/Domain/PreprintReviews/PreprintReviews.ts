@@ -37,6 +37,10 @@ import { GetZenodoRecordIdForAPreprintReview } from './GetZenodoRecordIdForAPrep
 import { HasAPrereviewerBeenNotifiedOfAReview } from './HasAPrereviewerBeenNotifiedOfAReview.ts'
 import { ImportPreprintReview } from './ImportPreprintReview.ts'
 import { ImportPreprintReviewWithdrawal } from './ImportPreprintReviewWithdrawal.ts'
+import { MarkDoiAsActivated } from './MarkDoiAsActivated/index.ts'
+import { MarkDoiAsAssigned } from './MarkDoiAsAssigned/index.ts'
+import { MarkPreprintReviewAsPublished } from './MarkPreprintReviewAsPublished/index.ts'
+import { MarkRecordAsPublishedOnZenodo } from './MarkRecordAsPublishedOnZenodo/index.ts'
 import { MarkRecordCreatedOnZenodo } from './MarkRecordCreatedOnZenodo/index.ts'
 import { MarkReviewAsNotInAClub } from './MarkReviewAsNotInAClub.ts'
 import type { PreprintPrereview, Prereview } from './Prereview.ts'
@@ -78,6 +82,10 @@ export class PreprintReviews extends Context.Service<
     categorizePreprintReview: CategorizePreprintReview
     getDataForZenodoRecord: GetDataForZenodoRecord
     markRecordCreatedOnZenodo: MarkRecordCreatedOnZenodo
+    markDoiAsAssigned: MarkDoiAsAssigned
+    markPreprintReviewAsPublished: MarkPreprintReviewAsPublished
+    markRecordAsPublishedOnZenodo: MarkRecordAsPublishedOnZenodo
+    markDoiAsActivated: MarkDoiAsActivated
     recordEmailSentToNotifyPrereviewerOfAPrereview: Commands.FromStatelessCommand<
       typeof RecordEmailSentToNotifyPrereviewerOfAPrereview
     >
@@ -136,6 +144,20 @@ export class PreprintReviews extends Context.Service<
   static readonly markRecordCreatedOnZenodo = (
     ...args: Parameters<(typeof PreprintReviews.Service)['markRecordCreatedOnZenodo']>
   ) => PreprintReviews.use(service => service.markRecordCreatedOnZenodo(...args))
+
+  static readonly markDoiAsAssigned = (...args: Parameters<(typeof PreprintReviews.Service)['markDoiAsAssigned']>) =>
+    PreprintReviews.use(service => service.markDoiAsAssigned(...args))
+
+  static readonly markPreprintReviewAsPublished = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['markPreprintReviewAsPublished']>
+  ) => PreprintReviews.use(service => service.markPreprintReviewAsPublished(...args))
+
+  static readonly markRecordAsPublishedOnZenodo = (
+    ...args: Parameters<(typeof PreprintReviews.Service)['markRecordAsPublishedOnZenodo']>
+  ) => PreprintReviews.use(service => service.markRecordAsPublishedOnZenodo(...args))
+
+  static readonly markDoiAsActivated = (...args: Parameters<(typeof PreprintReviews.Service)['markDoiAsActivated']>) =>
+    PreprintReviews.use(service => service.markDoiAsActivated(...args))
 
   static readonly getZenodoRecordIdForAPreprintReview = (
     ...args: Parameters<(typeof PreprintReviews.Service)['getZenodoRecordIdForAPreprintReview']>
@@ -238,6 +260,10 @@ export const layer = Layer.effect(
       categorizePreprintReview: yield* CategorizePreprintReview,
       getDataForZenodoRecord: yield* GetDataForZenodoRecord,
       markRecordCreatedOnZenodo: yield* MarkRecordCreatedOnZenodo,
+      markDoiAsAssigned: yield* MarkDoiAsAssigned,
+      markPreprintReviewAsPublished: yield* MarkPreprintReviewAsPublished,
+      markRecordAsPublishedOnZenodo: yield* MarkRecordAsPublishedOnZenodo,
+      markDoiAsActivated: yield* MarkDoiAsActivated,
       recordEmailSentToNotifyPrereviewerOfAPrereview: yield* Commands.makeStatelessCommand(
         RecordEmailSentToNotifyPrereviewerOfAPrereview,
       ),

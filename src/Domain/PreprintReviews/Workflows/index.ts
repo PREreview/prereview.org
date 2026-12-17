@@ -5,7 +5,10 @@ import * as Errors from '../Errors.ts'
 import { NotifyCommunitySlack as executeNotifyCommunitySlackOfPreprintReview } from './NotifyCommunitySlack.ts'
 import { NotifyPreprintServer as executeNotifyPreprintServerOfReview } from './NotifyPreprintServer.ts'
 import { NotifyReviewRequestersOfReview as executeNotifyReviewRequestersOfReview } from './NotifyReviewRequestersOfReview.ts'
+import * as PublishPreprintReview from './PublishPreprintReview/index.ts'
 import { WithdrawOnZenodo } from './WithdrawPreprintReviewOnZenodo.ts'
+
+export { PublishPreprintReview } from './PublishPreprintReview/index.ts'
 
 export const NotifyCommunitySlackOfPreprintReview = Workflow.make('NotifyCommunitySlackOfPreprintReview', {
   error: Errors.FailedToNotifyCommunitySlack,
@@ -40,6 +43,7 @@ export const WithdrawPreprintReviewOnZenodo = Workflow.make('WithdrawPreprintRev
 })
 
 export const workflowsLayer = Layer.mergeAll(
+  PublishPreprintReview.layer,
   NotifyCommunitySlackOfPreprintReview.toLayer(({ reviewId }) =>
     Activity.make({
       name: NotifyCommunitySlackOfPreprintReview._tag,
