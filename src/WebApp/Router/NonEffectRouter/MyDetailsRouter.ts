@@ -1,4 +1,4 @@
-import { Effect, flow, pipe, Redacted } from 'effect'
+import { Array, Effect, flow, pipe, Redacted } from 'effect'
 import * as P from 'fp-ts-routing'
 import type { Json } from 'fp-ts/lib/Json.js'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
@@ -7,12 +7,13 @@ import type * as T from 'fp-ts/lib/Task.js'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
 import { CommunitySlack } from '../../../ExternalInteractions/index.ts'
 import * as LegacySessionStore from '../../../legacy-session-store.ts'
+import type { OrcidToken } from '../../../orcid-token.ts'
 import * as OrcidTokens from '../../../OrcidTokens.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import * as Routes from '../../../routes.ts'
 import type { SlackUserId } from '../../../slack-user-id.ts'
 import * as SlackUserIds from '../../../SlackUserIds.ts'
-import { Uuid } from '../../../types/index.ts'
+import { Temporal, Uuid } from '../../../types/index.ts'
 import type { OrcidId } from '../../../types/OrcidId.ts'
 import * as UserOnboardingStore from '../../../UserOnboardingStore.ts'
 import {
@@ -115,7 +116,20 @@ export const MyDetailsRouter = pipe(
               : Effect.fail('unavailable' as const),
           env.runtime,
         ),
-        deleteOrcidToken: EffectToFpts.toTaskEitherK(OrcidTokens.remove, env.runtime),
+        deleteOrcidToken: EffectToFpts.toTaskEitherK(
+          Effect.fnUntraced(function* (orcidId: OrcidId) {
+            yield* pipe(
+              Temporal.currentInstant,
+              Effect.andThen(disconnectedAt =>
+                Prereviewers.Prereviewers.disconnectOrcidRecord({ orcidId, disconnectedAt }),
+              ),
+              Effect.catchTag('UnableToHandleCommand', () => Effect.fail('unavailable' as const)),
+            )
+
+            yield* OrcidTokens.remove(orcidId)
+          }),
+          env.runtime,
+        ),
         deleteSlackUserId: EffectToFpts.toTaskEitherK(
           Effect.fnUntraced(function* (orcid: OrcidId) {
             yield* pipe(
@@ -189,7 +203,25 @@ export const MyDetailsRouter = pipe(
         ),
         publicUrl: env.publicUrl,
         runtime: env.runtime,
-        saveOrcidToken: EffectToFpts.toTaskEitherK(OrcidTokens.save, env.runtime),
+        saveOrcidToken: EffectToFpts.toTaskEitherK(
+          Effect.fnUntraced(function* (orcidId: OrcidId, orcidToken: OrcidToken) {
+            yield* OrcidTokens.save(orcidId, orcidToken)
+
+            yield* pipe(
+              Temporal.currentInstant,
+              Effect.andThen(connectedAt =>
+                Prereviewers.Prereviewers.connectOrcidRecord({
+                  orcidId,
+                  connectedAt,
+                  scopes: Array.fromIterable(orcidToken.scopes),
+                  accessToken: orcidToken.accessToken,
+                }),
+              ),
+              Effect.catchTag('UnableToHandleCommand', () => Effect.fail('unavailable' as const)),
+            )
+          }),
+          env.runtime,
+        ),
         saveSlackUserId: EffectToFpts.toTaskEitherK(
           Effect.fnUntraced(function* (orcid: OrcidId, slackUser: SlackUserId) {
             yield* SlackUserIds.save(orcid, slackUser)
