@@ -50,8 +50,8 @@ export const layer = Layer.mergeAll(
             (isPrereviewTeam(user) || (user !== undefined && Array.contains(matchmakingUsers, user.orcid))),
       ),
     ),
-    loadBlogFromContentful: Config.withDefault(Config.Boolean('LOAD_BLOG_FROM_CONTENTFUL'), false),
-    loadPagesFromContentful: Config.withDefault(Config.Boolean('LOAD_PAGES_FROM_CONTENTFUL'), false),
+    loadBlogFromContentful: Config.succeed(true),
+    loadPagesFromContentful: Config.succeed(true),
     sendCoarNotifyMessages: Config.withDefault(
       Config.Literals([true, false, 'sandbox'], 'SEND_COAR_NOTIFY_MESSAGES'),
       false,
