@@ -12,7 +12,6 @@ strategy = 'bluegreen'
 [env]
 ALLOW_SITE_CRAWLERS = 'true'
 CAN_ADD_MULTIPLE_AUTHORS = 'true'
-CAN_CLUB_LEADS_ADD_REVIEWS_TO_CLUBS = 'true'
 CAN_USE_MATCHMAKING = 'true'
 ENABLED_LOCALES = 'arb,en-US,es-419,fr-002,pt-BR'
 FATHOM_SITE_ID = 'FEAJEBBA'

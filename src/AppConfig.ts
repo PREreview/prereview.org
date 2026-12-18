@@ -35,7 +35,7 @@ export const layer = Layer.mergeAll(
         }),
       ),
     ),
-    canClubLeadsAddReviewsToClubs: Config.withDefault(Config.Boolean('CAN_CLUB_LEADS_ADD_REVIEWS_TO_CLUBS'), false),
+    canClubLeadsAddReviewsToClubs: Config.succeed(true),
     canLogInAsDemoUser: Config.withDefault(Config.Boolean('CAN_LOG_IN_AS_DEMO_USER'), false),
     canPreviewContentFromContentful: Config.withDefault(Config.Boolean('CAN_PREVIEW_CONTENT_FROM_CONTENTFUL'), false),
     canUseMatchmaking: pipe(
