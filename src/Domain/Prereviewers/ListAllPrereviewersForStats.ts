@@ -7,6 +7,7 @@ export interface PrereviewerForStats {
   orcidId: OrcidId.OrcidId
   registeredAt: Temporal.Instant | 'not available from import source'
   requestNotifications: 'not-opted-in' | 'opted-in' | 'opted-out'
+  orcidRecord: 'not-connected' | 'connected' | 'disconnected'
 }
 
 export type Result = ReadonlyArray<PrereviewerForStats>
@@ -19,6 +20,10 @@ const filter = Events.EventFilter({
     'PrereviewerRegistered',
     'PrereviewerOptedInToNotificationsForReviewsPublishedInResponseToTheirRequests',
     'PrereviewerOptedOutOfNotificationsForReviewsPublishedInResponseToTheirRequests',
+    'OrcidRecordConnectionImported',
+    'PrereviewerConnectedTheirOrcidRecord',
+    'PrereviewerReconnectedTheirOrcidRecord',
+    'PrereviewerDisconnectedTheirOrcidRecord',
   ],
 })
 
@@ -31,17 +36,27 @@ const updateStateWithPertinentEvent = (state: State, event: PertinentEvent): Sta
         orcidId: event.orcidId,
         registeredAt: event.registeredAt,
         requestNotifications: 'not-opted-in' as const,
+        orcidRecord: 'not-connected' as const,
       }),
     PrereviewerRegistered: event =>
       HashMap.set(state, event.orcidId, {
         orcidId: event.orcidId,
         registeredAt: event.registeredAt,
         requestNotifications: 'not-opted-in' as const,
+        orcidRecord: 'not-connected' as const,
       }),
     PrereviewerOptedInToNotificationsForReviewsPublishedInResponseToTheirRequests: event =>
       HashMap.modify(state, event.orcidId, Struct.evolve({ requestNotifications: () => 'opted-in' as const })),
     PrereviewerOptedOutOfNotificationsForReviewsPublishedInResponseToTheirRequests: event =>
       HashMap.modify(state, event.orcidId, Struct.evolve({ requestNotifications: () => 'opted-out' as const })),
+    OrcidRecordConnectionImported: event =>
+      HashMap.modify(state, event.orcidId, Struct.evolve({ orcidRecord: () => 'connected' as const })),
+    PrereviewerConnectedTheirOrcidRecord: event =>
+      HashMap.modify(state, event.orcidId, Struct.evolve({ orcidRecord: () => 'connected' as const })),
+    PrereviewerReconnectedTheirOrcidRecord: event =>
+      HashMap.modify(state, event.orcidId, Struct.evolve({ orcidRecord: () => 'connected' as const })),
+    PrereviewerDisconnectedTheirOrcidRecord: event =>
+      HashMap.modify(state, event.orcidId, Struct.evolve({ orcidRecord: () => 'disconnected' as const })),
   })
 
 const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray<Events.Event>): State =>

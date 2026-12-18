@@ -1,4 +1,4 @@
-import { Array, Effect, Match, pipe, Record, Redacted } from 'effect'
+import { Array, Effect, Match, pipe, Redacted } from 'effect'
 import { HttpServerResponse } from 'effect/http'
 import * as P from 'fp-ts-routing'
 import { concatAll } from 'fp-ts/lib/Monoid.js'
@@ -9,7 +9,6 @@ import {
   type PublishedPreprintReviewForSciety,
 } from '../../../Domain/PreprintReviews/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
-import * as OrcidTokens from '../../../OrcidTokens.ts'
 import { EffectToFpts, FptsToEffect } from '../../../RefactoringUtilities/index.ts'
 import * as Routes from '../../../routes.ts'
 import * as StatusCodes from '../../../StatusCodes.ts'
@@ -82,16 +81,15 @@ export const DataRouter = pipe(
                     users: Prereviewers.listAllPrereviewersForStats(),
                     careerStages: Prereviewers.CareerStages.getAll(),
                     locations: Prereviewers.Locations.getAll(),
-                    orcidTokens: OrcidTokens.getAll(),
                   },
                   { concurrency: 'unbounded' },
                 ),
-                Effect.map(({ users, careerStages, locations, orcidTokens }) =>
+                Effect.map(({ users, careerStages, locations }) =>
                   Array.map(users, user => ({
                     orcid: user.orcidId,
                     timestamp: user.registeredAt,
                     requestNotifications: user.requestNotifications,
-                    orcidRecordConnected: Record.has(orcidTokens, user.orcidId),
+                    orcidRecordConnected: user.orcidRecord === 'connected',
                     careerStage: careerStages[user.orcidId]?.value,
                     location: locations[user.orcidId]?.value,
                   })),
