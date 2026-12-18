@@ -79,7 +79,6 @@ interface AppFixtures {
   canClubLeadsAddReviewsToClubs: (typeof FeatureFlags.FeatureFlags.Service)['canClubLeadsAddReviewsToClubs']
   canLogInAsDemoUser: (typeof FeatureFlags.FeatureFlags.Service)['canLogInAsDemoUser']
   nodemailer: typeof Nodemailer.NodemailerTransporter.Service
-  showSpotlight: (typeof FeatureFlags.FeatureFlags.Service)['showSpotlight']
   emails: Array<SendMailOptions>
   seedEvents: ReadonlyArray<Events.Event>
 }
@@ -2456,7 +2455,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
         canAddMultipleAuthors,
         canClubLeadsAddReviewsToClubs,
         canLogInAsDemoUser,
-        showSpotlight,
         sqlClientLayer,
         seedEvents,
       },
@@ -2492,7 +2490,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
             canAddMultipleAuthors,
             canClubLeadsAddReviewsToClubs,
             canLogInAsDemoUser,
-            showSpotlight,
           }),
           Nodemailer.layerTransporter(nodemailer),
           Layer.succeed(IsUserBlocked, isUserBlocked),
@@ -2586,9 +2583,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
     },
     { auto: true },
   ],
-  showSpotlight: async ({}, use) => {
-    await use(false)
-  },
   sqlClientLayer: async ({}, use, testInfo) => {
     await use(LibsqlClient.layer({ url: `file:${testInfo.outputPath('database.db')}` }))
   },
@@ -3267,13 +3261,8 @@ export const clubLeadsCanAddReviewsToClubs: Fixtures<
   },
 }
 
-export const showSpotlight: Fixtures<
-  NoFixtures,
-  NoFixtures,
-  Pick<AppFixtures, 'fetch' | 'showSpotlight'>,
-  NoFixtures
-> = {
-  showSpotlight: async ({ fetch }, use) => {
+export const showSpotlight: Fixtures<NoFixtures, NoFixtures, Pick<AppFixtures, 'fetch'>, NoFixtures> = {
+  fetch: async ({ fetch }, use) => {
     fetch.get({
       url: 'https://cdn.contentful.com/spaces/spaceId/environments/environmentId/entries',
       query: { content_type: 'banner', limit: '1', order: 'sys.createdAt' },
@@ -3300,7 +3289,7 @@ export const showSpotlight: Fixtures<
       },
     })
 
-    await use(true)
+    await use(fetch)
   },
 }
 

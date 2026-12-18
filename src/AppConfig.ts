@@ -57,7 +57,6 @@ export const layer = Layer.mergeAll(
       false,
     ),
     useCrowdinInContext: Config.withDefault(Config.Boolean('USE_CROWDIN_IN_CONTEXT'), false),
-    showSpotlight: Config.withDefault(Config.Boolean('SHOW_SPOTLIGHT'), true),
   }),
   ContentfulConfig.layerConfig({
     accessToken: Config.Redacted('CONTENTFUL_ACCESS_TOKEN'),

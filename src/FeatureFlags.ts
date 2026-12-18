@@ -14,7 +14,6 @@ export class FeatureFlags extends Context.Service<
     loadBlogFromContentful: boolean
     sendCoarNotifyMessages: boolean | 'sandbox'
     useCrowdinInContext: boolean
-    showSpotlight: boolean
   }
 >()('FeatureFlags') {}
 
@@ -28,7 +27,6 @@ const defaults = {
   loadPagesFromContentful: false,
   sendCoarNotifyMessages: false,
   useCrowdinInContext: false,
-  showSpotlight: false,
 } satisfies typeof FeatureFlags.Service
 
 export const canAddMultipleAuthors = (user?: User) => FeatureFlags.use(service => service.canAddMultipleAuthors(user))
@@ -46,8 +44,6 @@ export const loadPagesFromContentful = FeatureFlags.useSync(service => service.l
 export const sendCoarNotifyMessages = FeatureFlags.useSync(service => service.sendCoarNotifyMessages)
 
 export const useCrowdinInContext = FeatureFlags.useSync(service => service.useCrowdinInContext)
-
-export const showSpotlight = FeatureFlags.useSync(service => service.showSpotlight)
 
 export class CannotLogInAsDemoUser extends Data.TaggedError('CannotLogInAsDemoUser') {}
 

@@ -116,12 +116,8 @@ export const toHttpServerResponse = (
         ),
     })
 
-    const showSpotlight = yield* FeatureFlags.showSpotlight
-
     const spotlightBanner = yield* Effect.suspend(() =>
-      showSpotlight && response._tag === 'PageResponse' && response.current === 'home'
-        ? getSpotlightBanner
-        : Effect.succeedNone,
+      response._tag === 'PageResponse' && response.current === 'home' ? getSpotlightBanner : Effect.succeedNone,
     )
 
     return pipe(
