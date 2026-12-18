@@ -1,7 +1,9 @@
-import { Effect } from 'effect'
+import { Effect, Layer, Redacted } from 'effect'
 import fetchMock from 'fetch-mock'
 import { format } from 'fp-ts-routing'
 import * as TE from 'fp-ts/lib/TaskEither.js'
+import { OrcidRecordHasNeverBeenConnected } from '../../../src/Domain/Prereviewers/GetOrcidRecordConnection/index.ts'
+import { Prereviewers } from '../../../src/Domain/Prereviewers/index.ts'
 import type { EditOrcidTokenEnv } from '../../../src/orcid-token.ts'
 import { connectOrcidMatch, myDetailsMatch } from '../../../src/routes.ts'
 import * as StatusCodes from '../../../src/StatusCodes.ts'
@@ -22,9 +24,16 @@ describe('connectOrcidCode', () => {
         fc.origin(),
         fc.hashSet(fc.lorem({ maxCount: 1 }), { minLength: 1 }),
         fc.nonEmptyString(),
-        fc.orcidToken(),
+        fc.oneof(
+          fc.record({
+            _tag: fc.constant('Connected'),
+            scopes: fc.hashSet(fc.nonEmptyString()),
+            accessToken: fc.redacted(fc.nonEmptyString()),
+          }),
+          fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+        ),
       ],
-      ([code, user, locale, orcidOauth, publicUrl, scopes, accessToken, existingToken]) =>
+      ([code, user, locale, orcidOauth, publicUrl, scopes, accessToken, orcidConnection]) =>
         Effect.gen(function* () {
           const fetch = fetchMock
             .createInstance()
@@ -59,7 +68,7 @@ describe('connectOrcidCode', () => {
                 new URLSearchParams({
                   client_id: orcidOauth.clientId,
                   client_secret: orcidOauth.clientSecret,
-                  token: existingToken.accessToken,
+                  token: Redacted.value(orcidConnection.accessToken),
                   token_type_hint: 'access_token',
                 }).toString(),
               headers: {
@@ -71,12 +80,14 @@ describe('connectOrcidCode', () => {
             })
           const saveOrcidToken = vi.fn<EditOrcidTokenEnv['saveOrcidToken']>(() => TE.right(undefined))
 
+          const runtime = yield* Effect.context<Prereviewers>()
+
           const actual = yield* Effect.promise(
             _.connectOrcidCode({ code, locale, user })({
               fetch: (...args) => fetch.fetchHandler(...args),
-              getOrcidToken: () => TE.right(existingToken),
               orcidOauth,
               publicUrl,
+              runtime,
               saveOrcidToken,
             }),
           )
@@ -88,7 +99,9 @@ describe('connectOrcidCode', () => {
           })
           expect(saveOrcidToken).toHaveBeenCalledWith(user.orcid, { accessToken, scopes })
           expect(fetch.callHistory.done()).toBeTruthy()
-        }),
+        }).pipe(
+          Effect.provide(Layer.mock(Prereviewers, { getOrcidRecordConnection: () => Effect.succeed(orcidConnection) })),
+        ),
     )
 
     it.effect.prop(
@@ -130,12 +143,14 @@ describe('connectOrcidCode', () => {
           })
           const saveOrcidToken = vi.fn<EditOrcidTokenEnv['saveOrcidToken']>(() => TE.right(undefined))
 
+          const runtime = yield* Effect.context<Prereviewers>()
+
           const actual = yield* Effect.promise(
             _.connectOrcidCode({ code, locale, user })({
               fetch: (...args) => fetch.fetchHandler(...args),
-              getOrcidToken: () => TE.left('not-found'),
               orcidOauth,
               publicUrl,
+              runtime,
               saveOrcidToken,
             }),
           )
@@ -147,7 +162,11 @@ describe('connectOrcidCode', () => {
           })
           expect(saveOrcidToken).toHaveBeenCalledWith(user.orcid, { accessToken, scopes })
           expect(fetch.callHistory.done()).toBeTruthy()
-        }),
+        }).pipe(
+          Effect.provide(
+            Layer.mock(Prereviewers, { getOrcidRecordConnection: () => new OrcidRecordHasNeverBeenConnected() }),
+          ),
+        ),
     )
   })
 
@@ -161,12 +180,14 @@ describe('connectOrcidCode', () => {
           body: accessToken,
         })
 
+        const runtime = yield* Effect.context<Prereviewers>()
+
         const actual = yield* Effect.promise(
           _.connectOrcidCode({ code, locale, user })({
             fetch: (...args) => fetch.fetchHandler(...args),
-            getOrcidToken: shouldNotBeCalled,
             orcidOauth,
             publicUrl,
+            runtime,
             saveOrcidToken: shouldNotBeCalled,
           }),
         )
@@ -180,7 +201,7 @@ describe('connectOrcidCode', () => {
           js: [],
         })
         expect(fetch.callHistory.done()).toBeTruthy()
-      }),
+      }).pipe(Effect.provide(Layer.mock(Prereviewers, {}))),
   )
 
   it.effect.prop(
@@ -202,12 +223,14 @@ describe('connectOrcidCode', () => {
           body: accessToken,
         })
 
+        const runtime = yield* Effect.context<Prereviewers>()
+
         const actual = yield* Effect.promise(
           _.connectOrcidCode({ code, locale, user })({
             fetch: (...args) => fetch.fetchHandler(...args),
-            getOrcidToken: shouldNotBeCalled,
             publicUrl,
             orcidOauth: oauth,
+            runtime,
             saveOrcidToken: shouldNotBeCalled,
           }),
         )
@@ -221,7 +244,7 @@ describe('connectOrcidCode', () => {
           js: [],
         })
         expect(fetch.callHistory.done()).toBeTruthy()
-      }),
+      }).pipe(Effect.provide(Layer.mock(Prereviewers, {}))),
   )
 
   it.effect.prop(
@@ -229,12 +252,14 @@ describe('connectOrcidCode', () => {
     [fc.string(), fc.user(), fc.supportedLocale(), fc.oauth(), fc.origin(), fc.error()],
     ([code, user, locale, orcidOauth, publicUrl, error]) =>
       Effect.gen(function* () {
+        const runtime = yield* Effect.context<Prereviewers>()
+
         const actual = yield* Effect.promise(
           _.connectOrcidCode({ code, locale, user })({
             fetch: () => Promise.reject(error),
-            getOrcidToken: shouldNotBeCalled,
             orcidOauth,
             publicUrl,
+            runtime,
             saveOrcidToken: shouldNotBeCalled,
           }),
         )
@@ -247,6 +272,6 @@ describe('connectOrcidCode', () => {
           skipToLabel: 'main',
           js: [],
         })
-      }),
+      }).pipe(Effect.provide(Layer.mock(Prereviewers, {}))),
   )
 })

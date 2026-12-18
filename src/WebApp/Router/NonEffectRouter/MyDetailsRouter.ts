@@ -145,7 +145,6 @@ export const MyDetailsRouter = pipe(
         fetch: env.fetch,
         generateUuid: EffectToFpts.toIO(Uuid.v4(), env.runtime),
         getUserOnboarding: EffectToFpts.toTaskEitherK(UserOnboardingStore.get, env.runtime),
-        getOrcidToken: EffectToFpts.toTaskEitherK(OrcidTokens.get, env.runtime),
         getAvatar: EffectToFpts.toTaskEitherK(
           flow(
             Prereviewers.Avatars.get,

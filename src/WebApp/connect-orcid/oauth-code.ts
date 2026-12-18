@@ -1,4 +1,4 @@
-import { HashSet, identity, pipe, String } from 'effect'
+import { Effect, Match as EffectMatch, HashSet, identity, pipe, Redacted, String } from 'effect'
 import { UrlParams } from 'effect/http'
 import * as F from 'fetch-fp-ts'
 import { format } from 'fp-ts-routing'
@@ -6,9 +6,11 @@ import * as E from 'fp-ts/lib/Either.js'
 import * as J from 'fp-ts/lib/Json.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import * as D from 'io-ts/lib/Decoder.js'
+import { Prereviewers } from '../../Domain/Prereviewers/index.ts'
 import type { SupportedLocale } from '../../locales/index.ts'
-import { maybeGetOrcidToken, saveOrcidToken } from '../../orcid-token.ts'
+import { saveOrcidToken } from '../../orcid-token.ts'
 import { toUrl } from '../../public-url.ts'
+import { EffectToFpts } from '../../RefactoringUtilities/index.ts'
 import { connectOrcidMatch, myDetailsMatch } from '../../routes.ts'
 import * as StatusCodes from '../../StatusCodes.ts'
 import { NonEmptyStringC } from '../../types/NonEmptyString.ts'
@@ -32,15 +34,27 @@ export const connectOrcidCode = ({ code, locale, user }: { code: string; locale:
     RTE.apS('user', RTE.fromNullable('no-session' as const)(user)),
     RTE.let('code', () => code),
     RTE.bindW('orcidUser', exchangeAuthorizationCode),
-    RTE.bindW('oldOrcidToken', ({ user }) => maybeGetOrcidToken(user.orcid)),
+    RTE.bindW(
+      'oldOrcidConnection',
+      EffectToFpts.toReaderTaskEitherK(({ user }) =>
+        pipe(
+          Prereviewers.getOrcidRecordConnection(user.orcid),
+          Effect.catchTag('OrcidRecordHasNeverBeenConnected', () => Effect.succeed({ _tag: 'NotConnected' as const })),
+        ),
+      ),
+    ),
     RTE.chainFirstW(({ user, orcidUser }) =>
       saveOrcidToken(user.orcid, {
         accessToken: orcidUser.access_token,
         scopes: orcidUser.scope,
       }),
     ),
-    RTE.chainFirstW(({ oldOrcidToken }) =>
-      oldOrcidToken ? revokeAccessToken(oldOrcidToken.accessToken) : RTE.of(undefined),
+    RTE.chainFirstW(({ oldOrcidConnection }) =>
+      EffectMatch.valueTags(oldOrcidConnection, {
+        Connected: oldOrcidConnection => revokeAccessToken(oldOrcidConnection.accessToken),
+        Disconnected: oldOrcidConnection => revokeAccessToken(oldOrcidConnection.accessToken),
+        NotConnected: () => RTE.of(undefined),
+      }),
     ),
     RTE.matchW(
       () => connectFailureMessage(locale),
@@ -76,7 +90,7 @@ const exchangeAuthorizationCode = ({ code, user }: { code: string; user: User })
     RTE.chainTaskEitherKW(F.decode(OrcidUserTokenD(user.orcid))),
   )
 
-const revokeAccessToken = (token: string) =>
+const revokeAccessToken = (token: Redacted.Redacted) =>
   pipe(
     RTE.asks(({ orcidOauth: { clientId, clientSecret, revokeUrl } }: OrcidOAuthEnv) =>
       pipe(
@@ -86,7 +100,7 @@ const revokeAccessToken = (token: string) =>
             UrlParams.fromInput({
               client_id: clientId,
               client_secret: clientSecret,
-              token,
+              token: Redacted.value(token),
               token_type_hint: 'access_token',
             }),
             UrlParams.toString,
