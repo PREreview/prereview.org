@@ -1,9 +1,9 @@
-import { Match, pipe } from 'effect'
+import { Boolean, Effect, Match, pipe, Predicate } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
-import { P, match } from 'ts-pattern'
+import { Prereviewers } from '../../Domain/Prereviewers/index.ts'
 import type { SupportedLocale } from '../../locales/index.ts'
-import { maybeGetOrcidToken } from '../../orcid-token.ts'
+import { EffectToFpts } from '../../RefactoringUtilities/index.ts'
 import { connectOrcidMatch, connectOrcidStartMatch } from '../../routes.ts'
 import type { User } from '../../user.ts'
 import { havingProblemsPage } from '../http-error.ts'
@@ -14,19 +14,30 @@ export const connectOrcid = ({ locale, user }: { locale: SupportedLocale; user?:
   pipe(
     RTE.Do,
     RTE.apS('user', RTE.fromNullable('no-session' as const)(user)),
-    RTE.bindW('orcidToken', ({ user }) => maybeGetOrcidToken(user.orcid)),
+    RTE.bindW(
+      'orcidConnection',
+      EffectToFpts.toReaderTaskEitherK(({ user }) =>
+        pipe(
+          Prereviewers.getOrcidRecordConnection(user.orcid),
+          Effect.map(Predicate.isTagged('Connected')),
+          Effect.catchTag('OrcidRecordHasNeverBeenConnected', () => Effect.succeed(false)),
+        ),
+      ),
+    ),
     RTE.matchW(
       error =>
         Match.value(error).pipe(
-          Match.literalsExhaustive({
+          Match.literals({
             'no-session': () => LogInResponse({ location: format(connectOrcidMatch.formatter, {}) }),
-            unavailable: () => havingProblemsPage(locale),
+          }),
+          Match.tagsExhaustive({
+            UnableToQuery: () => havingProblemsPage(locale),
           }),
         ),
-      ({ orcidToken }) =>
-        match(orcidToken)
-          .with(P.not(undefined), () => RedirectResponse({ location: format(connectOrcidStartMatch.formatter, {}) }))
-          .with(undefined, () => connectOrcidPage(locale))
-          .exhaustive(),
+      ({ orcidConnection }) =>
+        Boolean.match(orcidConnection, {
+          onTrue: () => RedirectResponse({ location: format(connectOrcidStartMatch.formatter, {}) }),
+          onFalse: () => connectOrcidPage(locale),
+        }),
     ),
   )
