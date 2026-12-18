@@ -784,51 +784,39 @@ const DataRouter = useMiddleware(
   HttpMiddleware.requireScietyListToken,
 )
 
-const BlogRouter = useMiddleware(
-  [
-    MakeQueryRoute('GET', Routes.Blog, BlogPage),
-    MakeRoute(
-      'GET',
-      Routes.BlogPost,
-      flow(
-        Effect.succeed,
-        Effect.bind('preview', () =>
-          Effect.flatMap(FeatureFlags.canPreviewContentFromContentful, condition =>
-            condition
-              ? pipe(
-                  HttpServerRequest.schemaSearchParams(Schema.Struct({ preview: BooleanFromStringSchema })),
-                  Effect.map(Struct.get('preview')),
-                  Effect.orElseSucceed(() => false),
-                )
-              : Effect.succeed(false),
-          ),
+const BlogRouter = [
+  MakeQueryRoute('GET', Routes.Blog, BlogPage),
+  MakeRoute(
+    'GET',
+    Routes.BlogPost,
+    flow(
+      Effect.succeed,
+      Effect.bind('preview', () =>
+        Effect.flatMap(FeatureFlags.canPreviewContentFromContentful, condition =>
+          condition
+            ? pipe(
+                HttpServerRequest.schemaSearchParams(Schema.Struct({ preview: BooleanFromStringSchema })),
+                Effect.map(Struct.get('preview')),
+                Effect.orElseSucceed(() => false),
+              )
+            : Effect.succeed(false),
         ),
-        Effect.andThen(CmsBlogPostPage),
       ),
+      Effect.andThen(CmsBlogPostPage),
     ),
-    MakeQueryRoute(
-      'GET',
-      Routes.Tag,
-      flow(
-        Effect.succeed,
-        Effect.let('tag', () => 'champions-program' as const),
-        Effect.andThen(TagPage),
-      ),
+  ),
+  MakeQueryRoute(
+    'GET',
+    Routes.Tag,
+    flow(
+      Effect.succeed,
+      Effect.let('tag', () => 'champions-program' as const),
+      Effect.andThen(TagPage),
     ),
-    MakeQueryRoute('GET', Routes.Newsletter, NewsletterPage),
-    MakeQueryRoute('GET', Routes.Weeknotes, WeeknotesPage),
-  ],
-  app =>
-    Effect.gen(function* () {
-      if (yield* FeatureFlags.loadBlogFromContentful) {
-        return yield* app
-      }
-
-      return yield* Response.toHttpServerResponse(
-        Response.RedirectResponse({ location: 'https://content.prereview.org' }),
-      )
-    }),
-)
+  ),
+  MakeQueryRoute('GET', Routes.Newsletter, NewsletterPage),
+  MakeQueryRoute('GET', Routes.Weeknotes, WeeknotesPage),
+]
 
 const MatchmakingRouter = useMiddleware(
   useMiddleware(

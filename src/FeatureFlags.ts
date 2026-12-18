@@ -10,8 +10,6 @@ export class FeatureFlags extends Context.Service<
     canLogInAsDemoUser: boolean
     canPreviewContentFromContentful: boolean
     canUseMatchmaking: (user?: User) => boolean
-    loadPagesFromContentful: boolean
-    loadBlogFromContentful: boolean
     sendCoarNotifyMessages: boolean | 'sandbox'
     useCrowdinInContext: boolean
   }
@@ -23,8 +21,6 @@ const defaults = {
   canLogInAsDemoUser: false,
   canPreviewContentFromContentful: false,
   canUseMatchmaking: () => false,
-  loadBlogFromContentful: false,
-  loadPagesFromContentful: false,
   sendCoarNotifyMessages: false,
   useCrowdinInContext: false,
 } satisfies typeof FeatureFlags.Service
@@ -36,10 +32,6 @@ export const canLogInAsDemoUser = FeatureFlags.useSync(service => service.canLog
 export const canClubLeadsAddReviewsToClubs = FeatureFlags.useSync(service => service.canClubLeadsAddReviewsToClubs)
 
 export const canPreviewContentFromContentful = FeatureFlags.useSync(service => service.canPreviewContentFromContentful)
-
-export const loadBlogFromContentful = FeatureFlags.useSync(service => service.loadBlogFromContentful)
-
-export const loadPagesFromContentful = FeatureFlags.useSync(service => service.loadPagesFromContentful)
 
 export const sendCoarNotifyMessages = FeatureFlags.useSync(service => service.sendCoarNotifyMessages)
 
