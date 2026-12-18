@@ -112,7 +112,6 @@ import type { ReviewRequestToShareOnTheCommunitySlackDetails } from '../src/Doma
 import type * as ReviewRequests from '../src/Domain/ReviewRequests/index.ts'
 import { type ContentfulConfig, ContentfulId } from '../src/ExternalApis/Contentful/index.ts'
 import { type CoarNotify, type Nodemailer, type OpenAlex, Slack } from '../src/ExternalApis/index.ts'
-import type { GhostPage } from '../src/ExternalInteractions/index.ts'
 import type { CrossrefPreprintId } from '../src/ExternalInteractions/PreprintData/Crossref/PreprintId.ts'
 import type { DatacitePreprintId } from '../src/ExternalInteractions/PreprintData/Datacite/PreprintId.ts'
 import type { JapanLinkCenterPreprintId } from '../src/ExternalInteractions/PreprintData/JapanLinkCenter/PreprintId.ts'
@@ -1695,12 +1694,6 @@ export const cmsPage = (): fc.Arbitrary<Page> =>
     html: html(),
     locale: supportedLocale(),
     js: hashSet(fc.constantFrom('flourish-embed.js', 'youtube-embed.js')),
-  })
-
-export const ghostPage = (): fc.Arbitrary<GhostPage.GhostPage> =>
-  fc.record({
-    html: html(),
-    locale: supportedLocale(),
   })
 
 export const publicPersona = ({

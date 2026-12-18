@@ -35,7 +35,7 @@ import * as Prereviewers from '../src/Domain/Prereviewers/index.ts'
 import { Embeddings } from '../src/Embeddings/index.ts'
 import { SqlSensitiveDataStore } from '../src/EventSourcing/index.ts'
 import { ContentfulConfig, ContentfulId, type Entries } from '../src/ExternalApis/Contentful/index.ts'
-import { Cloudinary, Ghost, Nodemailer, OpenAlex, Orcid, Slack, Zenodo } from '../src/ExternalApis/index.ts'
+import { Cloudinary, Nodemailer, OpenAlex, Orcid, Slack, Zenodo } from '../src/ExternalApis/index.ts'
 import { CommunitySlack, Email, ZenodoRecords } from '../src/ExternalInteractions/index.ts'
 import * as FeatureFlags from '../src/FeatureFlags.ts'
 import { html, plainText, rawHtml } from '../src/html.ts'
@@ -2500,7 +2500,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
             environmentId: ContentfulId.make('environmentId'),
             spaceId: ContentfulId.make('spaceId'),
           }),
-          Layer.succeed(Ghost.GhostApi, { key: Redacted.make('key') }),
           Layer.succeed(Slack.SlackApi, { apiToken: Redacted.make('') }),
           Layer.succeed(Cloudinary.CloudinaryApi, {
             cloudName: 'prereview',

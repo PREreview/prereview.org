@@ -2,7 +2,7 @@ import { Array, Config, Effect, HashSet, Layer, pipe, Redacted, Schema } from 'e
 import { AllowSiteCrawlers, EnabledLocales, ScietyListToken, SessionSecret } from './Context.ts'
 import * as Clubs from './Domain/Clubs/index.ts'
 import { ContentfulConfig, ContentfulId } from './ExternalApis/Contentful/index.ts'
-import { Cloudinary, Ghost, OpenAlex, Orcid, Slack, Zenodo } from './ExternalApis/index.ts'
+import { Cloudinary, OpenAlex, Orcid, Slack, Zenodo } from './ExternalApis/index.ts'
 import { CommunitySlack, ZenodoRecords } from './ExternalInteractions/index.ts'
 import * as FeatureFlags from './FeatureFlags.ts'
 import { UserSelectableLocales } from './locales/index.ts'
@@ -62,7 +62,6 @@ export const layer = Layer.mergeAll(
     environmentId: Config.succeed(ContentfulId.make('master')),
     spaceId: Config.withDefault(Config.schema(ContentfulId, 'CONTENTFUL_SPACE_ID'), ContentfulId.make('dapbmjoaf8gb')),
   }),
-  Layer.effect(Ghost.GhostApi, Config.all({ key: Config.Redacted('GHOST_API_KEY') })),
   Layer.effect(
     Slack.SlackApi,
     Config.all({

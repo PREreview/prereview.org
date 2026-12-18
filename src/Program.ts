@@ -19,7 +19,6 @@ import {
   CoarNotify,
   Crossref,
   Datacite,
-  Ghost,
   JapanLinkCenter,
   Ktisis,
   Nodemailer,
@@ -34,7 +33,6 @@ import {
   CommunitySlack,
   DatasetData,
   Email,
-  GhostPage,
   LanguageDetection,
   OpenAlexWorks,
   OrcidRecords,
@@ -71,7 +69,6 @@ const ExternalInteractions = pipe(
   Layer.mergeAll(
     OpenAlexWorks.layer,
     OrcidRecords.layer,
-    GhostPage.layer,
     CloudinaryAvatars.layer,
     CommunitySlack.layer,
     ZenodoRecords.layer,
@@ -102,7 +99,6 @@ const ExternalApis = Layer.mergeAll(
     ),
     Layer.provide(Datacite.layerRateLimitedHttpClient),
   ),
-  Layer.provide(Ghost.layer, CachingHttpClient.layer({ timeToStale: '10 seconds' })),
   Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
   Layer.provide(Ktisis.layer, CachingHttpClient.layer({ timeToStale: '1 day', timeToStaleWhenRedirected: '1 day' })),
   pipe(
