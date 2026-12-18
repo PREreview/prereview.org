@@ -33,7 +33,7 @@
     "katex": "^0.19.1",
     "logger-fp-ts": "^0.2.2",
     "logging-ts": "^0.3.4",
-    "markdown-it": "^15.0.3",
+    "markdown-it": "^15.1.0",
     "mjml": "^5.4.1",
     "nodemailer": "^10.6.7",
     "normalize-url": "^10.0.0",
