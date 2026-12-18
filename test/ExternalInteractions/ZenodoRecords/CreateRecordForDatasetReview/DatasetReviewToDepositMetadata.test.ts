@@ -132,7 +132,7 @@ const cases = [
 
         <p>Donec egestas, ante non hendrerit commodo, magna arcu ultricies augue, et pulvinar purus nisi quis sem.</p>
 
-        <h2>Use of Artificial Intelligence (AI)</h2>
+        <h2><span>Use of Artificial Intelligence (AI)</span></h2>
 
         <p>The authors declare that they used generative AI to come up with new ideas for their review.</p>
         <p>Cras sit amet ligula a lacus faucibus porta.</p>
@@ -318,7 +318,7 @@ const cases = [
 
         <p>Donec egestas, ante non hendrerit commodo, magna arcu ultricies augue, et pulvinar purus nisi quis sem.</p>
 
-        <h2>Use of Artificial Intelligence (AI)</h2>
+        <h2><span>Use of Artificial Intelligence (AI)</span></h2>
 
         <p>The authors declare that they did not use generative AI to come up with new ideas for their review.</p>
       `,
@@ -456,7 +456,7 @@ const cases = [
           <span>The author declares that they have no competing interests.</span>
         </p>
 
-        <h2>Use of Artificial Intelligence (AI)</h2>
+        <h2><span>Use of Artificial Intelligence (AI)</span></h2>
 
         <p>The author declares that they used generative AI to come up with new ideas for their review.</p>
       `,

@@ -273,7 +273,7 @@ export const DatasetReviewToDepositMetadata = (review: DatasetReview): Zenodo.De
           const hasOtherAuthors = review.anonymousAuthors + review.otherAuthors.length > 0
 
           return html`
-            <h2>Use of Artificial Intelligence (AI)</h2>
+            <h2>${t('review-a-dataset-flow', 'useOfAi')()}</h2>
 
             ${Match.value(generativeAiIdeas).pipe(
               Match.when(

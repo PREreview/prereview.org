@@ -368,7 +368,7 @@ export const createDatasetReviewPage = ({
           const hasOtherAuthors = datasetReview.anonymousAuthors + datasetReview.otherAuthors.length > 0
 
           return html`
-            <h2><span ${languageAttributesFor('en')}>Use of Artificial Intelligence (AI)</span></h2>
+            <h2>${t('review-a-dataset-flow', 'useOfAi')()}</h2>
 
             ${Match.value(generativeAiIdeas).pipe(
               Match.when(
