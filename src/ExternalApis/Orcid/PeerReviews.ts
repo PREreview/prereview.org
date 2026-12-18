@@ -161,6 +161,8 @@ export const PeerReviewInput = Schema.Struct({
 
 export class PeerReviewAlreadyExists extends Data.TaggedError('PeerReviewAlreadyExists')<{ cause?: unknown }> {}
 
+export class PeerReviewIsNotFound extends Data.TaggedError('PeerReviewIsNotFound')<{ cause?: unknown }> {}
+
 export class PeerReviewsAreNotFound extends Data.TaggedError('PeerReviewsAreNotFound')<{ cause?: unknown }> {}
 
 export class PeerReviewsAreInaccessible extends Data.TaggedError('PeerReviewsAreInaccessible')<{ cause?: unknown }> {}
