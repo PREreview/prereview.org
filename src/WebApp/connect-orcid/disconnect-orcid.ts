@@ -1,10 +1,12 @@
-import { Match, pipe } from 'effect'
+import { Effect, Match, Predicate, pipe } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as RT from 'fp-ts/lib/ReaderTask.js'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import { P, match } from 'ts-pattern'
+import { Prereviewers } from '../../Domain/Prereviewers/index.ts'
 import type { SupportedLocale } from '../../locales/index.ts'
-import { type DeleteOrcidTokenEnv, deleteOrcidToken, maybeGetOrcidToken } from '../../orcid-token.ts'
+import { type DeleteOrcidTokenEnv, deleteOrcidToken } from '../../orcid-token.ts'
+import { EffectToFpts } from '../../RefactoringUtilities/index.ts'
 import { disconnectOrcidMatch, myDetailsMatch } from '../../routes.ts'
 import type { User } from '../../user.ts'
 import { havingProblemsPage } from '../http-error.ts'
@@ -16,26 +18,37 @@ export const disconnectOrcid = ({ method, locale, user }: { method: string; loca
   pipe(
     RTE.Do,
     RTE.apS('user', RTE.fromNullable('no-session' as const)(user)),
-    RTE.bindW('orcidToken', ({ user }) => maybeGetOrcidToken(user.orcid)),
+    RTE.bindW(
+      'orcidConnection',
+      EffectToFpts.toReaderTaskEitherK(({ user }) =>
+        pipe(
+          Prereviewers.getOrcidRecordConnection(user.orcid),
+          Effect.map(Predicate.isTagged('Connected')),
+          Effect.catchTag('OrcidRecordHasNeverBeenConnected', () => Effect.succeed(false)),
+        ),
+      ),
+    ),
     RTE.let('method', () => method),
     RTE.let('locale', () => locale),
     RTE.matchEW(
       error =>
         RT.of(
           Match.value(error).pipe(
-            Match.literalsExhaustive({
+            Match.literals({
               'no-session': () => LogInResponse({ location: format(disconnectOrcidMatch.formatter, {}) }),
-              unavailable: () => havingProblemsPage(locale),
+            }),
+            Match.tagsExhaustive({
+              UnableToQuery: () => havingProblemsPage(locale),
             }),
           ),
         ),
       state =>
         match(state)
           .returnType<RT.ReaderTask<DeleteOrcidTokenEnv, FlashMessageResponse | RedirectResponse | PageResponse>>()
-          .with({ orcidToken: undefined }, () =>
+          .with({ orcidConnection: false }, () =>
             RT.of(RedirectResponse({ location: format(myDetailsMatch.formatter, {}) })),
           )
-          .with({ orcidToken: P.not(undefined), method: 'POST' }, handleForm)
+          .with({ orcidConnection: true, method: 'POST' }, handleForm)
           .with({ method: P.string }, () => RT.of(disconnectOrcidPage(locale)))
           .exhaustive(),
     ),
