@@ -1,4 +1,4 @@
-import { HashSet, Option } from 'effect'
+import { Option } from 'effect'
 import {
   UnverifiedContactEmailAddress,
   VerifiedContactEmailAddress,
@@ -22,10 +22,7 @@ test('content looks right when publicly visible', async ({ showPage }) => {
     locale: DefaultLocale,
     userOnboarding,
     avatar: Option.some(new URL('https://placehold.co/300x300')),
-    orcidToken: Option.some({
-      accessToken: NonEmptyString('some-token'),
-      scopes: HashSet.make(NonEmptyString('some-scope')),
-    }),
+    orcidConnection: true,
     slackUser: Option.some({
       name: Name('jcarberry'),
       image: new URL('https://placehold.co/48x48'),
@@ -64,7 +61,7 @@ test('content looks right when restricted visible', async ({ showPage }) => {
     pseudonymPersona,
     locale: DefaultLocale,
     userOnboarding,
-    orcidToken: Option.none(),
+    orcidConnection: false,
     avatar: Option.none(),
     slackUser: Option.some({
       name: Name('jcarberry'),
@@ -107,7 +104,7 @@ test('content looks right when empty', async ({ showPage }) => {
     pseudonymPersona,
     locale: DefaultLocale,
     userOnboarding: { seenMyDetailsPage: false },
-    orcidToken: Option.none(),
+    orcidConnection: false,
     avatar: Option.none(),
     slackUser: Option.none(),
     contactEmailAddress: Option.none(),

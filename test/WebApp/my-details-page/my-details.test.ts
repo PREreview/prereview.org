@@ -7,6 +7,8 @@ import {
   ContactEmailAddresses,
   ContactEmailAddressIsNotFound,
 } from '../../../src/Domain/ContactEmailAddresses/index.ts'
+import { UnableToQuery } from '../../../src/Domain/Events/Queries.ts'
+import { OrcidRecordHasNeverBeenConnected } from '../../../src/Domain/Prereviewers/GetOrcidRecordConnection/index.ts'
 import {
   HasNotOptedIn,
   HasOptedIn,
@@ -34,7 +36,17 @@ describe('myDetails', () => {
           fc.pseudonymPersona(),
           fc.supportedLocale(),
           fc.userOnboarding({ seenMyDetailsPage: fc.constant(true) }),
-          fc.either(fc.constant('not-found'), fc.orcidToken()),
+          fc.either(
+            fc.constant(new OrcidRecordHasNeverBeenConnected()),
+            fc.oneof(
+              fc.record({
+                _tag: fc.constant('Connected'),
+                scopes: fc.hashSet(fc.nonEmptyString()),
+                accessToken: fc.redacted(fc.nonEmptyString()),
+              }),
+              fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+            ),
+          ),
           fc.either(fc.constant('not-found'), fc.url()),
           fc.either(fc.constant('not-found'), fc.slackUser()),
           fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -50,7 +62,7 @@ describe('myDetails', () => {
           pseudonymPersona,
           locale,
           userOnboarding,
-          orcidToken,
+          orcidConnection,
           avatar,
           slackUser,
           contactEmailAddress,
@@ -69,7 +81,6 @@ describe('myDetails', () => {
                 getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
                 getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
                 getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-                getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
                 getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
                 getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
                 getUserOnboarding: () => TE.right(userOnboarding),
@@ -99,6 +110,7 @@ describe('myDetails', () => {
               Layer.mock(Prereviewers, {
                 hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                   Effect.succeed(new HasOptedIn()),
+                getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
                 getPublicPersona: () => Effect.succeed(publicPersona),
                 getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
               }),
@@ -114,7 +126,17 @@ describe('myDetails', () => {
           fc.pseudonymPersona(),
           fc.supportedLocale(),
           fc.userOnboarding({ seenMyDetailsPage: fc.constant(false) }),
-          fc.either(fc.constant('not-found'), fc.orcidToken()),
+          fc.either(
+            fc.constant(new OrcidRecordHasNeverBeenConnected()),
+            fc.oneof(
+              fc.record({
+                _tag: fc.constant('Connected'),
+                scopes: fc.hashSet(fc.nonEmptyString()),
+                accessToken: fc.redacted(fc.nonEmptyString()),
+              }),
+              fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+            ),
+          ),
           fc.either(fc.constant('not-found'), fc.url()),
           fc.either(fc.constant('not-found'), fc.slackUser()),
           fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -130,7 +152,7 @@ describe('myDetails', () => {
           pseudonymPersona,
           locale,
           userOnboarding,
-          orcidToken,
+          orcidConnection,
           avatar,
           slackUser,
           contactEmailAddress,
@@ -151,7 +173,6 @@ describe('myDetails', () => {
                 getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
                 getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
                 getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-                getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
                 getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
                 getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
                 getUserOnboarding: () => TE.right(userOnboarding),
@@ -182,6 +203,7 @@ describe('myDetails', () => {
               Layer.mock(Prereviewers, {
                 hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                   Effect.succeed(new HasOptedOut()),
+                getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
                 getPublicPersona: () => Effect.succeed(publicPersona),
                 getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
               }),
@@ -197,7 +219,17 @@ describe('myDetails', () => {
           fc.pseudonymPersona(),
           fc.supportedLocale(),
           fc.userOnboarding({ seenMyDetailsPage: fc.constant(false) }),
-          fc.either(fc.constant('not-found'), fc.orcidToken()),
+          fc.either(
+            fc.constant(new OrcidRecordHasNeverBeenConnected()),
+            fc.oneof(
+              fc.record({
+                _tag: fc.constant('Connected'),
+                scopes: fc.hashSet(fc.nonEmptyString()),
+                accessToken: fc.redacted(fc.nonEmptyString()),
+              }),
+              fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+            ),
+          ),
           fc.either(fc.constant('not-found'), fc.url()),
           fc.either(fc.constant('not-found'), fc.slackUser()),
           fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -213,7 +245,7 @@ describe('myDetails', () => {
           pseudonymPersona,
           locale,
           userOnboarding,
-          orcidToken,
+          orcidConnection,
           avatar,
           slackUser,
           contactEmailAddress,
@@ -232,7 +264,6 @@ describe('myDetails', () => {
                 getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
                 getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
                 getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-                getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
                 getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
                 getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
                 getUserOnboarding: () => TE.right(userOnboarding),
@@ -260,6 +291,7 @@ describe('myDetails', () => {
               Layer.mock(Prereviewers, {
                 hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                   Effect.succeed(new HasNotOptedIn()),
+                getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
                 getPublicPersona: () => Effect.succeed(publicPersona),
                 getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
               }),
@@ -275,7 +307,17 @@ describe('myDetails', () => {
         fc.publicPersona(),
         fc.pseudonymPersona(),
         fc.supportedLocale(),
-        fc.either(fc.constant('not-found'), fc.orcidToken()),
+        fc.either(
+          fc.constant(new OrcidRecordHasNeverBeenConnected()),
+          fc.oneof(
+            fc.record({
+              _tag: fc.constant('Connected'),
+              scopes: fc.hashSet(fc.nonEmptyString()),
+              accessToken: fc.redacted(fc.nonEmptyString()),
+            }),
+            fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+          ),
+        ),
         fc.either(fc.constant('not-found'), fc.url()),
         fc.either(fc.constant('not-found'), fc.slackUser()),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -290,7 +332,7 @@ describe('myDetails', () => {
         publicPersona,
         pseudonymPersona,
         locale,
-        orcidToken,
+        orcidConnection,
         avatar,
         slackUser,
         contactEmailAddress,
@@ -309,7 +351,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
               getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
               getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-              getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
               getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
               getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
               getUserOnboarding: () => TE.left('unavailable'),
@@ -335,6 +376,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -383,7 +425,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
               getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
               getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-              getOrcidToken: () => TE.left('unavailable'),
               getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
               getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
               getUserOnboarding: () => TE.right(userOnboarding),
@@ -409,6 +450,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => new UnableToQuery({}),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -424,7 +466,17 @@ describe('myDetails', () => {
         fc.pseudonymPersona(),
         fc.supportedLocale(),
         fc.userOnboarding(),
-        fc.either(fc.constant('not-found'), fc.orcidToken()),
+        fc.either(
+          fc.constant(new OrcidRecordHasNeverBeenConnected()),
+          fc.oneof(
+            fc.record({
+              _tag: fc.constant('Connected'),
+              scopes: fc.hashSet(fc.nonEmptyString()),
+              accessToken: fc.redacted(fc.nonEmptyString()),
+            }),
+            fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+          ),
+        ),
         fc.either(fc.constant('not-found'), fc.url()),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
         fc.either(fc.constant('not-found'), fc.isOpenForRequests()),
@@ -439,7 +491,7 @@ describe('myDetails', () => {
         pseudonymPersona,
         locale,
         userOnboarding,
-        orcidToken,
+        orcidConnection,
         avatar,
         contactEmailAddress,
         isOpenForRequests,
@@ -457,7 +509,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
               getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
               getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-              getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
               getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
               getSlackUser: () => TE.left('unavailable'),
               getUserOnboarding: () => TE.right(userOnboarding),
@@ -483,6 +534,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -498,7 +550,17 @@ describe('myDetails', () => {
         fc.pseudonymPersona(),
         fc.supportedLocale(),
         fc.userOnboarding(),
-        fc.either(fc.constant('not-found'), fc.orcidToken()),
+        fc.either(
+          fc.constant(new OrcidRecordHasNeverBeenConnected()),
+          fc.oneof(
+            fc.record({
+              _tag: fc.constant('Connected'),
+              scopes: fc.hashSet(fc.nonEmptyString()),
+              accessToken: fc.redacted(fc.nonEmptyString()),
+            }),
+            fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+          ),
+        ),
         fc.either(fc.constant('not-found'), fc.url()),
         fc.either(fc.constant('not-found'), fc.slackUser()),
         fc.either(fc.constant('not-found'), fc.isOpenForRequests()),
@@ -513,7 +575,7 @@ describe('myDetails', () => {
         pseudonymPersona,
         locale,
         userOnboarding,
-        orcidToken,
+        orcidConnection,
         avatar,
         slackUser,
         isOpenForRequests,
@@ -531,7 +593,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
               getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
               getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-              getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
               getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
               getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
               getUserOnboarding: () => TE.right(userOnboarding),
@@ -557,6 +618,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -572,7 +634,17 @@ describe('myDetails', () => {
         fc.pseudonymPersona(),
         fc.supportedLocale(),
         fc.userOnboarding(),
-        fc.either(fc.constant('not-found'), fc.orcidToken()),
+        fc.either(
+          fc.constant(new OrcidRecordHasNeverBeenConnected()),
+          fc.oneof(
+            fc.record({
+              _tag: fc.constant('Connected'),
+              scopes: fc.hashSet(fc.nonEmptyString()),
+              accessToken: fc.redacted(fc.nonEmptyString()),
+            }),
+            fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+          ),
+        ),
         fc.either(fc.constant('not-found'), fc.url()),
         fc.slackUser(),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -587,7 +659,7 @@ describe('myDetails', () => {
         pseudonymPersona,
         locale,
         userOnboarding,
-        orcidToken,
+        orcidConnection,
         avatar,
         slackUser,
         contactEmailAddress,
@@ -605,7 +677,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
               getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
               getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-              getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
               getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
               getSlackUser: () => TE.right(slackUser),
               getUserOnboarding: () => TE.right(userOnboarding),
@@ -631,6 +702,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -646,7 +718,17 @@ describe('myDetails', () => {
         fc.pseudonymPersona(),
         fc.supportedLocale(),
         fc.userOnboarding(),
-        fc.either(fc.constant('not-found'), fc.orcidToken()),
+        fc.either(
+          fc.constant(new OrcidRecordHasNeverBeenConnected()),
+          fc.oneof(
+            fc.record({
+              _tag: fc.constant('Connected'),
+              scopes: fc.hashSet(fc.nonEmptyString()),
+              accessToken: fc.redacted(fc.nonEmptyString()),
+            }),
+            fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+          ),
+        ),
         fc.either(fc.constant('not-found'), fc.url()),
         fc.either(fc.constant('not-found'), fc.slackUser()),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -661,7 +743,7 @@ describe('myDetails', () => {
         pseudonymPersona,
         locale,
         userOnboarding,
-        orcidToken,
+        orcidConnection,
         avatar,
         slackUser,
         contactEmailAddress,
@@ -679,7 +761,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.left('unavailable'),
               getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
               getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-              getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
               getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
               getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
               getUserOnboarding: () => TE.right(userOnboarding),
@@ -705,6 +786,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -720,7 +802,17 @@ describe('myDetails', () => {
         fc.pseudonymPersona(),
         fc.supportedLocale(),
         fc.userOnboarding(),
-        fc.either(fc.constant('not-found'), fc.orcidToken()),
+        fc.either(
+          fc.constant(new OrcidRecordHasNeverBeenConnected()),
+          fc.oneof(
+            fc.record({
+              _tag: fc.constant('Connected'),
+              scopes: fc.hashSet(fc.nonEmptyString()),
+              accessToken: fc.redacted(fc.nonEmptyString()),
+            }),
+            fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+          ),
+        ),
         fc.either(fc.constant('not-found'), fc.url()),
         fc.either(fc.constant('not-found'), fc.slackUser()),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -735,7 +827,7 @@ describe('myDetails', () => {
         pseudonymPersona,
         locale,
         userOnboarding,
-        orcidToken,
+        orcidConnection,
         avatar,
         slackUser,
         contactEmailAddress,
@@ -753,7 +845,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
               getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
               getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-              getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
               getResearchInterests: () => TE.left('unavailable'),
               getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
               getUserOnboarding: () => TE.right(userOnboarding),
@@ -779,6 +870,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -794,7 +886,17 @@ describe('myDetails', () => {
         fc.pseudonymPersona(),
         fc.supportedLocale(),
         fc.userOnboarding(),
-        fc.either(fc.constant('not-found'), fc.orcidToken()),
+        fc.either(
+          fc.constant(new OrcidRecordHasNeverBeenConnected()),
+          fc.oneof(
+            fc.record({
+              _tag: fc.constant('Connected'),
+              scopes: fc.hashSet(fc.nonEmptyString()),
+              accessToken: fc.redacted(fc.nonEmptyString()),
+            }),
+            fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+          ),
+        ),
         fc.either(fc.constant('not-found'), fc.url()),
         fc.either(fc.constant('not-found'), fc.slackUser()),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -809,7 +911,7 @@ describe('myDetails', () => {
         pseudonymPersona,
         locale,
         userOnboarding,
-        orcidToken,
+        orcidConnection,
         avatar,
         slackUser,
         contactEmailAddress,
@@ -827,7 +929,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
               getLanguages: () => TE.fromEither(EffectToFpts.either(languages)),
               getLocation: () => TE.left('unavailable'),
-              getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
               getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
               getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
               getUserOnboarding: () => TE.right(userOnboarding),
@@ -853,6 +954,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -868,7 +970,17 @@ describe('myDetails', () => {
         fc.pseudonymPersona(),
         fc.supportedLocale(),
         fc.userOnboarding(),
-        fc.either(fc.constant('not-found'), fc.orcidToken()),
+        fc.either(
+          fc.constant(new OrcidRecordHasNeverBeenConnected()),
+          fc.oneof(
+            fc.record({
+              _tag: fc.constant('Connected'),
+              scopes: fc.hashSet(fc.nonEmptyString()),
+              accessToken: fc.redacted(fc.nonEmptyString()),
+            }),
+            fc.record({ _tag: fc.constant('Disconnected'), accessToken: fc.redacted(fc.nonEmptyString()) }),
+          ),
+        ),
         fc.either(fc.constant('not-found'), fc.url()),
         fc.either(fc.constant('not-found'), fc.slackUser()),
         fc.either(fc.constant(new ContactEmailAddressIsNotFound()), fc.contactEmailAddress()),
@@ -883,7 +995,7 @@ describe('myDetails', () => {
         pseudonymPersona,
         locale,
         userOnboarding,
-        orcidToken,
+        orcidConnection,
         avatar,
         slackUser,
         contactEmailAddress,
@@ -901,7 +1013,6 @@ describe('myDetails', () => {
               getCareerStage: () => TE.fromEither(EffectToFpts.either(careerStage)),
               getLanguages: () => TE.left('unavailable'),
               getLocation: () => TE.fromEither(EffectToFpts.either(location)),
-              getOrcidToken: () => TE.fromEither(EffectToFpts.either(orcidToken)),
               getResearchInterests: () => TE.fromEither(EffectToFpts.either(researchInterests)),
               getSlackUser: () => TE.fromEither(EffectToFpts.either(slackUser)),
               getUserOnboarding: () => TE.right(userOnboarding),
@@ -927,6 +1038,7 @@ describe('myDetails', () => {
             Layer.mock(Prereviewers, {
               hasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests: () =>
                 Effect.succeed(new HasOptedIn()),
+              getOrcidRecordConnection: () => Effect.fromResult(orcidConnection),
               getPublicPersona: () => Effect.succeed(publicPersona),
               getPseudonymPersona: () => Effect.succeed(pseudonymPersona),
             }),
@@ -945,7 +1057,6 @@ describe('myDetails', () => {
           getCareerStage: shouldNotBeCalled,
           getLanguages: shouldNotBeCalled,
           getLocation: shouldNotBeCalled,
-          getOrcidToken: shouldNotBeCalled,
           getResearchInterests: shouldNotBeCalled,
           getSlackUser: shouldNotBeCalled,
           getUserOnboarding: shouldNotBeCalled,

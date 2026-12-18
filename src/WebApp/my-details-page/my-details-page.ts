@@ -12,7 +12,6 @@ import type {
 } from '../../Domain/Prereviewers/index.ts'
 import { html, plainText, type Html } from '../../html.ts'
 import { translate, type SupportedLocale } from '../../locales/index.ts'
-import type { OrcidToken } from '../../orcid-token.ts'
 import * as Routes from '../../routes.ts'
 import {
   changeContactEmailAddressMatch,
@@ -33,7 +32,7 @@ export function createPage({
   pseudonymPersona,
   locale,
   userOnboarding,
-  orcidToken,
+  orcidConnection,
   avatar,
   slackUser,
   contactEmailAddress,
@@ -48,7 +47,7 @@ export function createPage({
   pseudonymPersona: Prereviewers.PseudonymPersona
   locale: SupportedLocale
   userOnboarding: UserOnboarding
-  orcidToken: Option.Option<OrcidToken>
+  orcidConnection: boolean
   avatar: Option.Option<URL>
   slackUser: Option.Option<SlackUser>
   contactEmailAddress: Option.Option<ContactEmailAddress>
@@ -103,9 +102,9 @@ export function createPage({
           <dd>${pseudonymPersona.pseudonym}</dd>
         </div>
 
-        ${match(orcidToken)
-          .when(
-            Option.isNone,
+        ${match(orcidConnection)
+          .with(
+            false,
             () => html`
               <div>
                 <dt>${t('orcidRecord')()}</dt>
@@ -115,8 +114,8 @@ export function createPage({
               </div>
             `,
           )
-          .when(
-            Option.isSome,
+          .with(
+            true,
             () => html`
               <div>
                 <dt>${t('orcidRecord')()}</dt>

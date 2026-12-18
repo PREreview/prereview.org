@@ -1,4 +1,4 @@
-import { Effect, Match, Option, pipe } from 'effect'
+import { Effect, Match, Option, pipe, Predicate } from 'effect'
 import { format } from 'fp-ts-routing'
 import * as RTE from 'fp-ts/lib/ReaderTaskEither.js'
 import * as L from 'logger-fp-ts'
@@ -14,7 +14,6 @@ import {
 } from '../../Domain/Prereviewers/index.ts'
 import type { EnvFor } from '../../Fpts.ts'
 import type { SupportedLocale } from '../../locales/index.ts'
-import { maybeGetOrcidToken } from '../../orcid-token.ts'
 import { EffectToFpts } from '../../RefactoringUtilities/index.ts'
 import { myDetailsMatch } from '../../routes.ts'
 import { maybeGetSlackUser } from '../../slack-user.ts'
@@ -52,7 +51,16 @@ export const myDetails = ({ locale, user }: { locale: SupportedLocale; user?: Us
           ),
         ),
         RTE.apSW('userOnboarding', getUserOnboarding(user.orcid)),
-        RTE.apSW('orcidToken', pipe(maybeGetOrcidToken(user.orcid), RTE.map(Option.fromNullishOr))),
+        RTE.apSW(
+          'orcidConnection',
+          EffectToFpts.toReaderTaskEither(
+            pipe(
+              Prereviewers.getOrcidRecordConnection(user.orcid),
+              Effect.map(Predicate.isTagged('Connected')),
+              Effect.catchTag('OrcidRecordHasNeverBeenConnected', () => Effect.succeed(false)),
+            ),
+          ),
+        ),
         RTE.apSW('avatar', pipe(maybeGetAvatar(user.orcid), RTE.map(Option.fromNullishOr))),
         RTE.apSW('slackUser', pipe(maybeGetSlackUser(user.orcid), RTE.map(Option.fromNullishOr))),
         RTE.apSW(
