@@ -27,19 +27,6 @@ export const layer = Layer.provide(
 
 export const layerInMemory = Layer.provide(layerKeyValueStore, Layer.fresh(KeyValueStore.layerMemory))
 
-export const get = Effect.fn('OrcidTokens.get')(function* (orcid: OrcidId.OrcidId) {
-  const store = yield* Store
-
-  return yield* pipe(
-    store.get(orcid),
-    Effect.flatMap(Option.match({ onNone: () => Effect.fail('not-found' as const), onSome: Effect.succeed })),
-    Effect.catchTags({
-      SchemaError: () => Effect.fail('not-found' as const),
-      KeyValueStoreError: unavailable,
-    }),
-  )
-})
-
 export const getAll = Effect.fn('OrcidTokens.getAll')(function* () {
   const store = yield* Store
 

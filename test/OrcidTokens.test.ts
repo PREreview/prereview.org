@@ -16,46 +16,6 @@ const unavailableStore = Layer.succeed(
   }),
 )
 
-describe('get', () => {
-  it.effect.prop('when there is an ORCID token', [fc.orcidId(), fc.orcidToken()], ([orcid, orcidToken]) =>
-    Effect.gen(function* () {
-      const store = yield* KeyValueStore.KeyValueStore
-      yield* store.set(orcid, JSON.stringify({ ...orcidToken, scopes: [...orcidToken.scopes] }))
-
-      const actual = yield* _.get(orcid)
-
-      expect(actual).toStrictEqual(orcidToken)
-    }).pipe(Effect.provide(Layer.provideMerge(_.layerKeyValueStore, KeyValueStore.layerMemory))),
-  )
-
-  it.effect.prop('when there is something other than an ORCID token', [fc.orcidId(), fc.json()], ([orcid, value]) =>
-    Effect.gen(function* () {
-      const store = yield* KeyValueStore.KeyValueStore
-      yield* store.set(orcid, JSON.stringify(value))
-
-      const actual = yield* Effect.result(_.get(orcid))
-
-      expect(actual).toStrictEqual(Result.fail('not-found'))
-    }).pipe(Effect.provide(Layer.provideMerge(_.layerKeyValueStore, KeyValueStore.layerMemory))),
-  )
-
-  it.effect.prop('when there is no orcidToken', [fc.orcidId()], ([orcid]) =>
-    Effect.gen(function* () {
-      const actual = yield* Effect.result(_.get(orcid))
-
-      expect(actual).toStrictEqual(Result.fail('not-found'))
-    }).pipe(Effect.provide(_.layerInMemory)),
-  )
-
-  it.effect.prop('when the store is unavailable', [fc.orcidId()], ([orcid]) =>
-    Effect.gen(function* () {
-      const actual = yield* Effect.result(_.get(orcid))
-
-      expect(actual).toStrictEqual(Result.fail('unavailable'))
-    }).pipe(Effect.provide(Layer.provide(_.layerKeyValueStore, unavailableStore))),
-  )
-})
-
 describe('getAll', () => {
   it.effect.prop(
     'returns all ORCID tokens',
@@ -84,9 +44,9 @@ describe('save', () => {
     Effect.gen(function* () {
       yield* _.save(orcid, orcidToken)
 
-      const actual = yield* _.get(orcid)
+      const actual = yield* _.getAll()
 
-      expect(actual).toStrictEqual(orcidToken)
+      expect(actual).toStrictEqual({ [orcid]: orcidToken })
     }).pipe(Effect.provide(_.layerInMemory)),
   )
 
@@ -106,9 +66,9 @@ describe('remove', () => {
 
       yield* _.remove(orcid)
 
-      const actual = yield* Effect.result(_.get(orcid))
+      const actual = yield* _.getAll()
 
-      expect(actual).toStrictEqual(Result.fail('not-found'))
+      expect(actual).toStrictEqual({})
     }).pipe(Effect.provide(_.layerInMemory)),
   )
 
