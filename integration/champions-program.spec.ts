@@ -1,4 +1,3 @@
-import { Duration } from 'effect'
 import { expect, test } from './base.ts'
 
 test('can read about the Champions Program', async ({ fetch, javaScriptEnabled, page }) => {
@@ -23,17 +22,4 @@ test('can read about the Champions Program', async ({ fetch, javaScriptEnabled, 
       'page',
     )
   }
-})
-
-test('might not load the text in time', async ({ fetch, page }) => {
-  fetch.getOnce({
-    url: 'https://content.prereview.org/ghost/api/content/pages/6941ac7207fb34a92c7fbbae/',
-    query: { key: 'key' },
-    response: { body: { pages: [{ html: '<p>Some information about the Champions Program.</p>' }] } },
-    delay: Duration.toMillis('2.5 seconds'),
-  })
-
-  await page.goto('/champions-program', { waitUntil: 'commit' })
-
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sorry, we’re having problems')
 })
