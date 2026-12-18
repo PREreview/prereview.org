@@ -1,6 +1,6 @@
 {
   "myDetails": {
-    "message": "Mis detalles"
+    "message": "Mis datos"
   },
   "welcomeToPrereview": {
     "message": "¡Bienvenido/a a PREreview! Puedes usar esta página para ayudar a autores/as, editores/as y otros/as PREreviewers a conocer más sobre tus intereses, tu trabajo y tu actividad de revisión."
@@ -75,7 +75,7 @@
     "message": "Activadas"
   },
   "changeRequestedReviewNotifications": {
-    "message": "Cambiar las <visuallyHidden>notificaciones de revisiones solicitadas</visuallyHidden>"
+    "message": "Cambiar <visuallyHidden> las notificaciones de revisiones solicitadas</visuallyHidden>"
   },
   "openReviewRequests": {
     "message": "Disponible para solicitudes de revisión"
@@ -87,7 +87,7 @@
     "message": "Cambiar <visuallyHidden>preferencias para solicitudes de revisión</visuallyHidden>"
   },
   "setPreferenceReviewRequestsVisibility": {
-    "message": "Configurar la visibilidad de <visuallyHidden>preferencia-para-solicitudes-de-revisión</visuallyHidden>"
+    "message": "Configurar la visibilidad <visuallyHidden> de solicitudes de revisión</visuallyHidden>"
   },
   "yes": {
     "message": "Sí"
@@ -111,7 +111,7 @@
     "message": "Cambiar <visuallyHidden>etapa de la carrera</visuallyHidden>"
   },
   "setCareerStageVisibility": {
-    "message": "Configurar la visibilidad de <visuallyHidden>etapa de la carrera</visuallyHidden>"
+    "message": "Configurar la visibilidad <visuallyHidden>de etapa de la carrera</visuallyHidden>"
   },
   "early": {
     "message": "Temprana"
@@ -132,7 +132,7 @@
     "message": "Cambiar <visuallyHidden>campos de interés</visuallyHidden>"
   },
   "setResearchInterestsVisibility": {
-    "message": "Configurar la visibilidad de <visuallyHidden>intereses-de-investigación</visuallyHidden>"
+    "message": "Configurar la visibilidad <visuallyHidden> de intereses de investigación</visuallyHidden>"
   },
   "location": {
     "message": "Ubicación"
@@ -144,7 +144,7 @@
     "message": "Cambiar <visuallyHidden>ubicación</visuallyHidden>"
   },
   "setLocationVisibility": {
-    "message": "Configurar visibilidad de <visuallyHidden>ubicación</visuallyHidden>"
+    "message": "Configurar visibilidad <visuallyHidden>de la ubicación</visuallyHidden>"
   },
   "languages": {
     "message": "Idiomas"
@@ -166,6 +166,12 @@
   },
   "imageTypeError": {
     "message": "El archivo seleccionado debe ser AVIF, HEIC, JPG, PNG o WebP"
+  },
+  "imageSizeError": {
+    "message": "El archivo seleccionado debe ser menor que {size}"
+  },
+  "youCanUploadAvatar": {
+    "message": "Puedes subir una foto o imagen para usar como tu avatar. El archivo seleccionado debe ser menor que {size}."
   },
   "whereWillItShow": {
     "message": "¿Dónde se mostrará?"
@@ -200,8 +206,38 @@
   "everyone": {
     "message": "Todo mundo"
   },
+  "everyoneCareerStageTip": {
+    "message": "Lo mostraremos en tu perfil público."
+  },
+  "everyoneLocationTip": {
+    "message": "Lo mostraremos en tu perfil público."
+  },
+  "everyoneLanguagesTip": {
+    "message": "Aparecerán en tu perfil público."
+  },
+  "everyoneResearchInterestsTip": {
+    "message": "Aparecerán en tu perfil público."
+  },
+  "everyoneOpenForRequestsTip": {
+    "message": "Lo indicaremos en tu perfil público."
+  },
   "onlyPrereview": {
     "message": "Sólo PREreview"
+  },
+  "onlyPrereviewOpenForRequestsTip": {
+    "message": "No lo compartiremos con nadie más."
+  },
+  "onlyPrereviewCareerStageTip": {
+    "message": "No lo compartiremos con nadie más."
+  },
+  "onlyPrereviewLocationTip": {
+    "message": "No la compartiremos con nadie más."
+  },
+  "onlyPrereviewLanguagesTip": {
+    "message": "No se compartirán con nadie más."
+  },
+  "onlyPrereviewResearchInterestsTip": {
+    "message": "No se compartirán con nadie más."
   },
   "whatEmailAddress": {
     "message": "¿Cuál es tu dirección de correo electrónico?"
@@ -210,7 +246,7 @@
     "message": "Ingresa tu dirección de correo electrónico"
   },
   "enterEmailAddressFormatError": {
-    "message": "Ingresa una dirección de correo electrónico en el formato correcto, como nombre@ejemplo.com"
+    "message": "Ingresa una dirección de correo electrónico en el formato correcto, como {exampleEmailAddress}"
   },
   "usedToContactYouAboutYourAccountAndPrereviews": {
     "message": "Solo usaremos esto para contactarte en relación a tu cuenta y PREreviews."

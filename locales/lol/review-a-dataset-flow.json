@@ -593,6 +593,9 @@
   "nowPublish": {
     "message": "crwdns6090:0crwdne6090:0"
   },
+  "weWillAssignLicense": {
+    "message": "crwdns8469:0{licenseLink}crwdne8469:0"
+  },
   "publishPrereview": {
     "message": "crwdns6092:0crwdne6092:0"
   },
@@ -637,6 +640,54 @@
   },
   "seeYourReview": {
     "message": "crwdns6430:0crwdne6430:0"
+  },
+  "useOfAi": {
+    "message": "crwdns8449:0crwdne8449:0"
+  },
+  "useOfAiShort": {
+    "message": "crwdns8471:0crwdne8471:0"
+  },
+  "discloseAiIdeas": {
+    "message": "crwdns8451:0crwdne8451:0"
+  },
+  "aiEditing": {
+    "message": "crwdns8453:0crwdne8453:0"
+  },
+  "understandHowCreated": {
+    "message": "crwdns8455:0crwdne8455:0"
+  },
+  "didYouUseAi": {
+    "message": "crwdns8457:0crwdne8457:0"
+  },
+  "didAuthorsUseAi": {
+    "message": "crwdns8459:0crwdne8459:0"
+  },
+  "howDidYouUseAi": {
+    "message": "crwdns8461:0crwdne8461:0"
+  },
+  "howDidAuthorsUseAi": {
+    "message": "crwdns8463:0crwdne8463:0"
+  },
+  "selectYesIfUsedAi": {
+    "message": "crwdns8465:0crwdne8465:0"
+  },
+  "selectYesIfAuthorsUsedAi": {
+    "message": "crwdns8467:0crwdne8467:0"
+  },
+  "aiIdeasStatement": {
+    "message": "crwdns8473:0crwdne8473:0"
+  },
+  "aiIdeasAuthorsStatement": {
+    "message": "crwdns8475:0crwdne8475:0"
+  },
+  "noAiIdeasStatement": {
+    "message": "crwdns8477:0crwdne8477:0"
+  },
+  "noAiIdeasAuthorsStatement": {
+    "message": "crwdns8479:0crwdne8479:0"
+  },
+  "changeUseOfAi": {
+    "message": "crwdns8481:0crwdne8481:0"
   },
   "didYouReviewWithAnyoneElse": {
     "message": "crwdns6677:0crwdne6677:0"

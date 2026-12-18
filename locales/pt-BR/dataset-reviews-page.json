@@ -1,0 +1,68 @@
+{
+  "title": {
+    "message": "Avaliações PREreview de {dataset}"
+  },
+  "datasetDetails": {
+    "message": "Detalhes do conjunto de dados"
+  },
+  "authoredBy": {
+    "message": "<visuallyHidden>De autoria</visuallyHidden> de {authors}"
+  },
+  "abstractHeading": {
+    "message": "Resumo"
+  },
+  "posted": {
+    "message": "Publicado"
+  },
+  "repository": {
+    "message": "Repositório"
+  },
+  "seeDataset": {
+    "message": "Ver o conjunto de dados"
+  },
+  "prereviews": {
+    "message": "{numberOfPrereviews, plural, one {# avaliação PREreview} other {# avaliações PREreview}}"
+  },
+  "writeAPrereview": {
+    "message": "Escrever uma avaliação PREreview"
+  },
+  "requestAPrereview": {
+    "message": "Solicitar uma avaliação PREreview"
+  },
+  "aReviewHasBeenRequested": {
+    "message": "Uma avaliação PREreview deste conjunto de dados foi solicitada."
+  },
+  "prereviewTitle": {
+    "message": "Avaliação PREreview de {author}"
+  },
+  "prereviewTitleInClub": {
+    "message": "Avaliação PREreview feita por {author} do Clube {club}"
+  },
+  "prereviewTitleMultipleAuthors": {
+    "message": "Avaliação PREreview de {author} et al."
+  },
+  "prereviewTitleMultipleAuthorsInClub": {
+    "message": "Avaliação PREreview feita por {author} et al. do Clube {club}"
+  },
+  "otherAuthors": {
+    "message": "{number, plural, one {# outro autor} other {# outros autores}}"
+  },
+  "prereviewAuthoredBy": {
+    "message": "<visuallyHidden>De autoria</visuallyHidden> de {author}"
+  },
+  "prereviewAuthoredByInClub": {
+    "message": "<visuallyHidden>De autoria</visuallyHidden> de {author} do Clube {club}"
+  },
+  "readPrereview": {
+    "message": "Ler <visuallyHidden>a avaliação PREreview de {author}</visuallyHidden>"
+  },
+  "readPrereviewInClub": {
+    "message": "Ler <visuallyHidden>a avaliação PREreview de {author} do Clube {club}</visuallyHidden>"
+  },
+  "readPrereviewMultipleAuthors": {
+    "message": "Ler <visuallyHidden>a avaliação PREreview de {author} et al.</visuallyHidden>"
+  },
+  "readPrereviewMultipleAuthorsInClub": {
+    "message": "Ler <visuallyHidden>a avaliação PREreview de {author} et al. do Clube {club}</visuallyHidden>"
+  }
+}

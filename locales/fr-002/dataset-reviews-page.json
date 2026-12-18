@@ -26,6 +26,12 @@
   "writeAPrereview": {
     "message": "Rédiger un PREreview"
   },
+  "requestAPrereview": {
+    "message": "Demander une PREreview"
+  },
+  "aReviewHasBeenRequested": {
+    "message": "Une PREreview de ce jeu de données a été demandée."
+  },
   "prereviewTitle": {
     "message": "PREreview par {author}"
   },

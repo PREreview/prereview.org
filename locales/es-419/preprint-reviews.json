@@ -62,6 +62,9 @@
   "readPrereviewByMultipleAuthorsInClub": {
     "message": "Leer <visuallyHidden>la PREreview de {author} et al en {club}</visuallyHidden>"
   },
+  "rapidPrereviews": {
+    "message": "{number, plural, one {# PREreview rápido} other {# PREreviews rápidos}}"
+  },
   "whereCanRapidPrereview": {
     "message": "¿Dónde puedo realizar una Rapid PREreview?"
   },
