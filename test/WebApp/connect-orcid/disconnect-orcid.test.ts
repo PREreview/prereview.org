@@ -1,5 +1,4 @@
 import { Effect } from 'effect'
-import fetchMock from 'fetch-mock'
 import { format } from 'fp-ts-routing'
 import * as TE from 'fp-ts/lib/TaskEither.js'
 import type { DeleteOrcidTokenEnv, GetOrcidTokenEnv } from '../../../src/orcid-token.ts'
@@ -15,31 +14,16 @@ describe('disconnectOrcid', () => {
     describe('when ORCID is connected', () => {
       describe('when the form is submitted', () => {
         it.effect.prop(
-          'when the token can be deleted',
-          [fc.oauth(), fc.user(), fc.supportedLocale(), fc.orcidToken()],
-          ([orcidOauth, user, locale, orcidToken]) =>
+          "when the token can be deleted, it isn't revoked",
+          [fc.user(), fc.supportedLocale(), fc.orcidToken()],
+          ([user, locale, orcidToken]) =>
             Effect.gen(function* () {
               const deleteOrcidToken = vi.fn<DeleteOrcidTokenEnv['deleteOrcidToken']>(() => TE.right(undefined))
-              const fetch = fetchMock.createInstance().postOnce({
-                url: orcidOauth.revokeUrl.href,
-                matcherFunction: ({ options }) =>
-                  options.body ===
-                  new URLSearchParams({
-                    client_id: orcidOauth.clientId,
-                    client_secret: orcidOauth.clientSecret,
-                    token: orcidToken.accessToken,
-                    token_type_hint: 'access_token',
-                  }).toString(),
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                response: { status: StatusCodes.OK },
-              })
 
               const actual = yield* Effect.promise(
                 _.disconnectOrcid({ locale, method: 'POST', user })({
                   deleteOrcidToken,
-                  fetch: (...args) => fetch.fetchHandler(...args),
                   getOrcidToken: () => TE.right(orcidToken),
-                  orcidOauth,
                 }),
               )
 
@@ -49,21 +33,18 @@ describe('disconnectOrcid', () => {
                 message: 'orcid-disconnected',
               })
               expect(deleteOrcidToken).toHaveBeenCalledWith(user.orcid)
-              expect(fetch.callHistory.done()).toBeTruthy()
             }),
         )
 
         it.effect.prop(
           "when the token can't be deleted",
-          [fc.oauth(), fc.user(), fc.supportedLocale(), fc.orcidToken()],
-          ([orcidOauth, user, locale, orcidToken]) =>
+          [fc.user(), fc.supportedLocale(), fc.orcidToken()],
+          ([user, locale, orcidToken]) =>
             Effect.gen(function* () {
               const actual = yield* Effect.promise(
                 _.disconnectOrcid({ locale, method: 'POST', user })({
                   deleteOrcidToken: () => TE.left('unavailable'),
-                  fetch: shouldNotBeCalled,
                   getOrcidToken: () => TE.right(orcidToken),
-                  orcidOauth,
                 }),
               )
 
@@ -81,15 +62,13 @@ describe('disconnectOrcid', () => {
 
       it.effect.prop(
         'when the form is ready',
-        [fc.oauth(), fc.user(), fc.supportedLocale(), fc.string().filter(string => string !== 'POST'), fc.orcidToken()],
-        ([orcidOauth, user, locale, method, orcidToken]) =>
+        [fc.user(), fc.supportedLocale(), fc.string().filter(string => string !== 'POST'), fc.orcidToken()],
+        ([user, locale, method, orcidToken]) =>
           Effect.gen(function* () {
             const actual = yield* Effect.promise(
               _.disconnectOrcid({ locale, method, user })({
                 deleteOrcidToken: shouldNotBeCalled,
-                fetch: shouldNotBeCalled,
                 getOrcidToken: () => TE.right(orcidToken),
-                orcidOauth,
               }),
             )
 
@@ -108,17 +87,15 @@ describe('disconnectOrcid', () => {
 
     it.effect.prop(
       'when ORCID is not already connected',
-      [fc.oauth(), fc.user(), fc.supportedLocale(), fc.string()],
-      ([orcidOauth, user, locale, method]) =>
+      [fc.user(), fc.supportedLocale(), fc.string()],
+      ([user, locale, method]) =>
         Effect.gen(function* () {
           const getOrcidToken = vi.fn<GetOrcidTokenEnv['getOrcidToken']>(() => TE.left('not-found'))
 
           const actual = yield* Effect.promise(
             _.disconnectOrcid({ locale, method, user })({
               deleteOrcidToken: shouldNotBeCalled,
-              fetch: shouldNotBeCalled,
               getOrcidToken,
-              orcidOauth,
             }),
           )
 
@@ -133,15 +110,13 @@ describe('disconnectOrcid', () => {
 
     it.effect.prop(
       "when we can't load the ORCID token",
-      [fc.oauth(), fc.user(), fc.supportedLocale(), fc.string()],
-      ([orcidOauth, user, locale, method]) =>
+      [fc.user(), fc.supportedLocale(), fc.string()],
+      ([user, locale, method]) =>
         Effect.gen(function* () {
           const actual = yield* Effect.promise(
             _.disconnectOrcid({ locale, method, user })({
               deleteOrcidToken: shouldNotBeCalled,
-              fetch: shouldNotBeCalled,
               getOrcidToken: () => TE.left('unavailable'),
-              orcidOauth,
             }),
           )
 
@@ -157,24 +132,19 @@ describe('disconnectOrcid', () => {
     )
   })
 
-  it.effect.prop(
-    'when the user is not logged in',
-    [fc.oauth(), fc.supportedLocale(), fc.string()],
-    ([orcidOauth, locale, method]) =>
-      Effect.gen(function* () {
-        const actual = yield* Effect.promise(
-          _.disconnectOrcid({ locale, method })({
-            deleteOrcidToken: shouldNotBeCalled,
-            fetch: shouldNotBeCalled,
-            getOrcidToken: shouldNotBeCalled,
-            orcidOauth,
-          }),
-        )
+  it.effect.prop('when the user is not logged in', [fc.supportedLocale(), fc.string()], ([locale, method]) =>
+    Effect.gen(function* () {
+      const actual = yield* Effect.promise(
+        _.disconnectOrcid({ locale, method })({
+          deleteOrcidToken: shouldNotBeCalled,
+          getOrcidToken: shouldNotBeCalled,
+        }),
+      )
 
-        expect(actual).toStrictEqual({
-          _tag: 'LogInResponse',
-          location: format(disconnectOrcidMatch.formatter, {}),
-        })
-      }),
+      expect(actual).toStrictEqual({
+        _tag: 'LogInResponse',
+        location: format(disconnectOrcidMatch.formatter, {}),
+      })
+    }),
   )
 })

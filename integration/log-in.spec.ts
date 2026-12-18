@@ -1,6 +1,5 @@
 import path from 'node:path'
 import type { MutableRedirectUri } from 'oauth2-mock-server'
-import * as StatusCodes from '../src/StatusCodes.ts'
 import {
   areLoggedIn,
   canLogIn,
@@ -97,7 +96,7 @@ test.extend(canLogIn).extend(areLoggedIn)('can give my email address', async ({ 
   await expect(page.getByLabel('What is your email address?')).toHaveValue('jcarberry@example.com')
 })
 
-test.extend(canLogIn).extend(areLoggedIn)('can connect my ORCID record', async ({ fetch, javaScriptEnabled, page }) => {
+test.extend(canLogIn).extend(areLoggedIn)('can connect my ORCID record', async ({ javaScriptEnabled, page }) => {
   const menu = page.getByRole(javaScriptEnabled ? 'button' : 'link', { name: 'Menu' })
 
   await menu.click()
@@ -115,8 +114,6 @@ test.extend(canLogIn).extend(areLoggedIn)('can connect my ORCID record', async (
   await page.reload()
 
   await expect(page.getByRole('alert', { name: 'Success' })).toBeHidden()
-
-  fetch.postOnce('http://orcid.test/revoke', { status: StatusCodes.OK })
 
   await page.getByRole('link', { name: 'Disconnect ORCID record' }).click()
   await page.getByRole('button', { name: 'Disconnect record' }).click()
