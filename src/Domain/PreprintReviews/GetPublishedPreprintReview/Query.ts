@@ -307,7 +307,7 @@ const queryUuid = (
       id: imported.preprintReviewId,
       language: categorized.language,
       license: imported.license,
-      live: true,
+      live: false,
       preprintId: imported.preprintId,
       published: publicationDate,
       content,

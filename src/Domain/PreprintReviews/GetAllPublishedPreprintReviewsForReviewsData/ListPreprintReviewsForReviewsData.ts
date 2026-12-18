@@ -177,7 +177,7 @@ const updateStateWithEvents = (state: State, events: Array.NonEmptyReadonlyArray
                     doi,
                     id: preprintReviewId,
                     language,
-                    live: true,
+                    live: false,
                     preprint,
                     published: publicationDate,
                     structured,

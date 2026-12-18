@@ -143,7 +143,7 @@ const expectedUuidReview = {
   doi: Doi.Doi('10.5281/zenodo.67890'),
   id: preprintReviewId,
   language: 'pt',
-  live: true,
+  live: false,
   preprint: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/abcde') }),
   published: Temporal.Instant.from('2026-11-02T09:00:00Z'),
   structured: true,

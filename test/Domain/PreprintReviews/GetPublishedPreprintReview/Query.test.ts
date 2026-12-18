@@ -208,7 +208,7 @@ const uuidPrereview = {
   id: uuidInput,
   language: 'en',
   license: 'CC-BY-4.0',
-  live: true,
+  live: false,
   preprintId: new BiorxivOrMedrxivPreprintId({ value: Doi('10.1101/abcde') }),
   published: Temporal.Instant.from('2026-12-16T14:25:00Z'),
   content: { _tag: 'Full', text: html`<p>Hello</p>` },
