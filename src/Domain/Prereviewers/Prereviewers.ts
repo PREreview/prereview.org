@@ -18,6 +18,9 @@ import { ListAllPrereviewersForStats } from './ListAllPrereviewersForStats.ts'
 import { OptInToNotificationsForReviewsPublishedInResponseToRequests } from './OptInToNotificationsForReviewsPublishedInResponseToRequests.ts'
 import { OptOutOfNotificationsForReviewsPublishedInResponseToRequests } from './OptOutOfNotificationsForReviewsPublishedInResponseToRequests.ts'
 import { PseudonymPersona, PublicPersona, type Persona } from './Persona.ts'
+import { RecordPrereviewerRemovedAReviewFromTheirOrcidRecord } from './RecordPrereviewerRemovedAReviewFromTheirOrcidRecord/index.ts'
+import { RecordReviewAddedToAnOrcidRecord } from './RecordReviewAddedToAnOrcidRecord/index.ts'
+import { RecordReviewRemovedFromAnOrcidRecord } from './RecordReviewRemovedFromAnOrcidRecord/index.ts'
 import { RegisterPrereviewer } from './RegisterPrereviewer.ts'
 
 export class UnableToGetPersona extends Data.TaggedError('UnableToGetPersona')<{ cause?: unknown }> {}
@@ -49,6 +52,9 @@ export class Prereviewers extends Context.Service<
     connectOrcidRecord: ConnectOrcidRecord
     disconnectOrcidRecord: DisconnectOrcidRecord
     importOrcidRecordConnection: ImportOrcidRecordConnection
+    recordReviewAddedToAnOrcidRecord: RecordReviewAddedToAnOrcidRecord
+    recordReviewRemovedFromAnOrcidRecord: RecordReviewRemovedFromAnOrcidRecord
+    recordPrereviewerRemovedAReviewFromTheirOrcidRecord: RecordPrereviewerRemovedAReviewFromTheirOrcidRecord
   }
 >()('Prereviewers') {
   static readonly register = (...args: Parameters<(typeof Prereviewers.Service)['register']>) =>
@@ -119,6 +125,18 @@ export class Prereviewers extends Context.Service<
   static readonly importOrcidRecordConnection = (
     ...args: Parameters<(typeof Prereviewers.Service)['importOrcidRecordConnection']>
   ) => Prereviewers.use(service => service.importOrcidRecordConnection(...args))
+
+  static readonly recordReviewAddedToAnOrcidRecord = (
+    ...args: Parameters<(typeof Prereviewers.Service)['recordReviewAddedToAnOrcidRecord']>
+  ) => Prereviewers.use(service => service.recordReviewAddedToAnOrcidRecord(...args))
+
+  static readonly recordReviewRemovedFromAnOrcidRecord = (
+    ...args: Parameters<(typeof Prereviewers.Service)['recordReviewRemovedFromAnOrcidRecord']>
+  ) => Prereviewers.use(service => service.recordReviewRemovedFromAnOrcidRecord(...args))
+
+  static readonly recordPrereviewerRemovedAReviewFromTheirOrcidRecord = (
+    ...args: Parameters<(typeof Prereviewers.Service)['recordPrereviewerRemovedAReviewFromTheirOrcidRecord']>
+  ) => Prereviewers.use(service => service.recordPrereviewerRemovedAReviewFromTheirOrcidRecord(...args))
 }
 
 /** @deprecated */
@@ -271,6 +289,9 @@ export const layer = Layer.effect(
       connectOrcidRecord: yield* ConnectOrcidRecord,
       disconnectOrcidRecord: yield* DisconnectOrcidRecord,
       importOrcidRecordConnection: yield* ImportOrcidRecordConnection,
+      recordReviewAddedToAnOrcidRecord: yield* RecordReviewAddedToAnOrcidRecord,
+      recordReviewRemovedFromAnOrcidRecord: yield* RecordReviewRemovedFromAnOrcidRecord,
+      recordPrereviewerRemovedAReviewFromTheirOrcidRecord: yield* RecordPrereviewerRemovedAReviewFromTheirOrcidRecord,
     }
   }),
 )

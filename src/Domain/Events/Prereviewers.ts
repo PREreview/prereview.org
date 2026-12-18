@@ -1,6 +1,6 @@
 import { Schema } from 'effect'
 import { SensitiveData } from '../../EventSourcing/index.ts'
-import { NonEmptyString, OrcidId, Pseudonym, Temporal } from '../../types/index.ts'
+import { NonEmptyString, OrcidId, Pseudonym, Temporal, Uuid } from '../../types/index.ts'
 
 export class RegisteredPrereviewerImported extends Schema.TaggedClass<RegisteredPrereviewerImported>()(
   'RegisteredPrereviewerImported',
@@ -76,6 +76,34 @@ export class PrereviewerDisconnectedTheirOrcidRecord extends Schema.TaggedClass<
   },
 ) {}
 
+export class ReviewWasAddedToAnOrcidRecord extends Schema.TaggedClass<ReviewWasAddedToAnOrcidRecord>()(
+  'ReviewWasAddedToAnOrcidRecord',
+  {
+    orcidId: OrcidId.OrcidIdSchema,
+    reviewId: Schema.Union([Uuid.UuidSchema, Schema.Int]),
+    putCode: Schema.Int,
+    addedAt: Temporal.InstantSchema,
+  },
+) {}
+
+export class ReviewWasRemovedFromAnOrcidRecord extends Schema.TaggedClass<ReviewWasRemovedFromAnOrcidRecord>()(
+  'ReviewWasRemovedFromAnOrcidRecord',
+  {
+    orcidId: OrcidId.OrcidIdSchema,
+    reviewId: Schema.Union([Uuid.UuidSchema, Schema.Int]),
+    removedAt: Temporal.InstantSchema,
+  },
+) {}
+
+export class PrereviewerRemovedAReviewFromTheirOrcidRecord extends Schema.TaggedClass<PrereviewerRemovedAReviewFromTheirOrcidRecord>()(
+  'PrereviewerRemovedAReviewFromTheirOrcidRecord',
+  {
+    orcidId: OrcidId.OrcidIdSchema,
+    reviewId: Schema.Union([Uuid.UuidSchema, Schema.Int]),
+    noticedAt: Temporal.InstantSchema,
+  },
+) {}
+
 export const PrereviewerEvent = Schema.Union([
   RegisteredPrereviewerImported,
   PrereviewerRegistered,
@@ -86,4 +114,7 @@ export const PrereviewerEvent = Schema.Union([
   PrereviewerConnectedTheirOrcidRecord,
   PrereviewerReconnectedTheirOrcidRecord,
   PrereviewerDisconnectedTheirOrcidRecord,
+  ReviewWasAddedToAnOrcidRecord,
+  ReviewWasRemovedFromAnOrcidRecord,
+  PrereviewerRemovedAReviewFromTheirOrcidRecord,
 ])
