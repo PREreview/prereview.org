@@ -17,7 +17,6 @@ import {
 import { PreprintIsNotFound, PreprintIsUnavailable, Preprints } from '../../../src/Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../src/Domain/Prereviewers/index.ts'
 import { UnableToHandleCommand } from '../../../src/EventSourcing/Commands.ts'
-import * as FeatureFlags from '../../../src/FeatureFlags.ts'
 import * as Routes from '../../../src/routes.ts'
 import { writeReviewEnterEmailAddressMatch, writeReviewMatch } from '../../../src/routes.ts'
 import * as StatusCodes from '../../../src/StatusCodes.ts'
@@ -44,7 +43,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -69,7 +67,6 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(Clubs, { isPrereviewerAClubLead: () => Effect.succeed(true) }),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.fromResult(contactEmailAddress) }),
-          FeatureFlags.layer({ canClubLeadsAddReviewsToClubs: true }),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -98,7 +95,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -121,9 +117,13 @@ describe('writeReviewPublish', () => {
         })
       }).pipe(
         Effect.provide([
-          Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
+          Layer.mock(
+            Clubs,
+            newReview.club
+              ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
+              : { isPrereviewerAClubLead: () => Effect.succeed(false) },
+          ),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.succeed(contactEmailAddress) }),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -151,7 +151,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -174,9 +173,13 @@ describe('writeReviewPublish', () => {
         })
       }).pipe(
         Effect.provide([
-          Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
+          Layer.mock(
+            Clubs,
+            newReview.club
+              ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
+              : { isPrereviewerAClubLead: () => Effect.succeed(false) },
+          ),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => new ContactEmailAddressIsNotFound() }),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -225,7 +228,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -255,9 +257,13 @@ describe('writeReviewPublish', () => {
         ).toBeUndefined()
       }).pipe(
         Effect.provide([
-          Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
+          Layer.mock(
+            Clubs,
+            newReview.club
+              ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
+              : { isPrereviewerAClubLead: () => Effect.succeed(false) },
+          ),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.succeed(contactEmailAddress) }),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {
             importUnpublishedPreprintReview,
             addInvitationToAppearOnAPreprintReview: () => Effect.void,
@@ -314,7 +320,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -344,9 +349,13 @@ describe('writeReviewPublish', () => {
         ).toBeUndefined()
       }).pipe(
         Effect.provide([
-          Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
+          Layer.mock(
+            Clubs,
+            newReview.club
+              ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
+              : { isPrereviewerAClubLead: () => Effect.succeed(false) },
+          ),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.succeed(contactEmailAddress) }),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {
             importUnpublishedPreprintReview,
             addInvitationToAppearOnAPreprintReview: () => Effect.void,
@@ -382,7 +391,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -405,9 +413,8 @@ describe('writeReviewPublish', () => {
         })
       }).pipe(
         Effect.provide([
-          Layer.mock(Clubs, {}),
+          Layer.mock(Clubs, { isPrereviewerAClubLead: () => Effect.succeed(false) }),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.fromResult(contactEmailAddress) }),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -427,7 +434,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -450,7 +456,6 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -470,7 +475,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -496,7 +500,6 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -516,7 +519,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -539,7 +541,6 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -559,7 +560,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -585,7 +585,6 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -605,7 +604,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -628,7 +626,6 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(Clubs, {}),
           Layer.mock(ContactEmailAddresses, {}),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {}),
           Layer.mock(Uuid.GenerateUuid, {}),
           Layer.succeed(Locale, locale),
@@ -672,7 +669,6 @@ describe('writeReviewPublish', () => {
           | FormStore.Store
           | Clubs
           | ContactEmailAddresses
-          | FeatureFlags.FeatureFlags
           | PreprintReviews
           | Uuid.GenerateUuid
           | Locale
@@ -701,9 +697,13 @@ describe('writeReviewPublish', () => {
         ).toStrictEqual(FormC.encode(newReview))
       }).pipe(
         Effect.provide([
-          Layer.mock(Clubs, newReview.club ? { getClubName: () => Effect.succeed(club) } : {}),
+          Layer.mock(
+            Clubs,
+            newReview.club
+              ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
+              : { isPrereviewerAClubLead: () => Effect.succeed(false) },
+          ),
           Layer.mock(ContactEmailAddresses, { getContactEmailAddress: () => Effect.succeed(contactEmailAddress) }),
-          FeatureFlags.layer({}),
           Layer.mock(PreprintReviews, {
             importUnpublishedPreprintReview: () => Effect.void,
             addInvitationToAppearOnAPreprintReview: () => Effect.void,

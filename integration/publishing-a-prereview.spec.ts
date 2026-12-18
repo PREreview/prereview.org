@@ -6,7 +6,6 @@ import {
   areLoggedIn,
   canAddMultipleAuthors,
   canLogIn,
-  clubLeadsCanAddReviewsToClubs,
   expect,
   hasAVerifiedEmailAddress,
   hasAnUnverifiedEmailAddress,
@@ -1996,75 +1995,77 @@ test.extend(canLogIn)('have to grant access to your ORCID iD', async ({ oauthSer
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sorry, we can’t log you in')
 })
 
-test
-  .extend(canLogIn)
-  .extend(areLoggedIn)
-  .extend(hasAVerifiedEmailAddress)
-  .extend(areAClubLead)
-  .extend(clubLeadsCanAddReviewsToClubs)('can add the review to your Club', async ({ page }) => {
-  await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
-  await page.getByRole('button', { name: 'Start now' }).click()
-  await page.getByLabel('With a template').check()
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await waitForEditor(page.getByLabel('Write your PREreview'))
-  await page.getByLabel('Write your PREreview').focus()
-  await waitForProseMirrorFocus(page.getByLabel('Write your PREreview'))
-  await page.getByLabel('Write your PREreview').fill('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByLabel('Josiah Carberry').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByLabel('No, I reviewed it alone').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByRole('group', { name: 'Did you use AI to generate ideas for this review?' }).getByLabel('No').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByRole('group', { name: 'Do you have any competing interests?' }).getByLabel('No').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByLabel('I’m following the Code of Conduct').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(areAClubLead)(
+  'can add the review to your Club',
+  async ({ page }) => {
+    await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
+    await page.getByRole('button', { name: 'Start now' }).click()
+    await page.getByLabel('With a template').check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await waitForEditor(page.getByLabel('Write your PREreview'))
+    await page.getByLabel('Write your PREreview').focus()
+    await waitForProseMirrorFocus(page.getByLabel('Write your PREreview'))
+    await page.getByLabel('Write your PREreview').fill('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByLabel('Josiah Carberry').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByLabel('No, I reviewed it alone').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page
+      .getByRole('group', { name: 'Did you use AI to generate ideas for this review?' })
+      .getByLabel('No')
+      .check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByRole('group', { name: 'Do you have any competing interests?' }).getByLabel('No').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByLabel('I’m following the Code of Conduct').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Is this a Club review?')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Is this a Club review?')
 
-  await page.getByLabel('Add to Psychoceramics Club').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByLabel('Add to Psychoceramics Club').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Check your PREreview')
-  await expect(page.getByRole('main')).toContainText('Club Psychoceramics Club')
-})
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Check your PREreview')
+    await expect(page.getByRole('main')).toContainText('Club Psychoceramics Club')
+  },
+)
 
-test
-  .extend(canLogIn)
-  .extend(areLoggedIn)
-  .extend(hasAVerifiedEmailAddress)
-  .extend(areAClubLead)
-  .extend(clubLeadsCanAddReviewsToClubs)('can choose not to add the review to your Club', async ({ page }) => {
-  await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
-  await page.getByRole('button', { name: 'Start now' }).click()
-  await page.getByLabel('With a template').check()
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await waitForEditor(page.getByLabel('Write your PREreview'))
-  await page.getByLabel('Write your PREreview').focus()
-  await waitForProseMirrorFocus(page.getByLabel('Write your PREreview'))
-  await page.getByLabel('Write your PREreview').fill('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByLabel('Josiah Carberry').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByLabel('No, I reviewed it alone').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByRole('group', { name: 'Did you use AI to generate ideas for this review?' }).getByLabel('No').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByRole('group', { name: 'Do you have any competing interests?' }).getByLabel('No').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByLabel('I’m following the Code of Conduct').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(areAClubLead)(
+  'can choose not to add the review to your Club',
+  async ({ page }) => {
+    await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })
+    await page.getByRole('button', { name: 'Start now' }).click()
+    await page.getByLabel('With a template').check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await waitForEditor(page.getByLabel('Write your PREreview'))
+    await page.getByLabel('Write your PREreview').focus()
+    await waitForProseMirrorFocus(page.getByLabel('Write your PREreview'))
+    await page.getByLabel('Write your PREreview').fill('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByLabel('Josiah Carberry').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByLabel('No, I reviewed it alone').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page
+      .getByRole('group', { name: 'Did you use AI to generate ideas for this review?' })
+      .getByLabel('No')
+      .check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByRole('group', { name: 'Do you have any competing interests?' }).getByLabel('No').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByLabel('I’m following the Code of Conduct').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Is this a Club review?')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Is this a Club review?')
 
-  await page.getByLabel('This isn’t a Club review').check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+    await page.getByLabel('This isn’t a Club review').check()
+    await page.getByRole('button', { name: 'Save and continue' }).click()
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Check your PREreview')
-  await expect(page.getByRole('main')).toContainText('Club Not in a Club')
-})
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Check your PREreview')
+    await expect(page.getByRole('main')).toContainText('Club Not in a Club')
+  },
+)
 
 test.extend(canLogIn).extend(areLoggedIn)(
   'have to give your email address',
@@ -3421,12 +3422,7 @@ test.extend(canLogIn).extend(areLoggedIn)(
   },
 )
 
-test
-  .extend(canLogIn)
-  .extend(areLoggedIn)
-  .extend(hasAVerifiedEmailAddress)
-  .extend(areAClubLead)
-  .extend(clubLeadsCanAddReviewsToClubs)(
+test.extend(canLogIn).extend(areLoggedIn).extend(hasAVerifiedEmailAddress).extend(areAClubLead)(
   'have to say whether to add the review to your Club',
   async ({ javaScriptEnabled, page }) => {
     await page.goto('/preprints/doi-10.1101-2022.01.13.476201/write-a-prereview', { waitUntil: 'commit' })

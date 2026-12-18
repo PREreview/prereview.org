@@ -76,7 +76,6 @@ interface AppFixtures {
   isUserBlocked: typeof IsUserBlocked.Service
   userOnboardingStore: typeof UserOnboardingStore.Store.Service
   canAddMultipleAuthors: (typeof FeatureFlags.FeatureFlags.Service)['canAddMultipleAuthors']
-  canClubLeadsAddReviewsToClubs: (typeof FeatureFlags.FeatureFlags.Service)['canClubLeadsAddReviewsToClubs']
   canLogInAsDemoUser: (typeof FeatureFlags.FeatureFlags.Service)['canLogInAsDemoUser']
   nodemailer: typeof Nodemailer.NodemailerTransporter.Service
   emails: Array<SendMailOptions>
@@ -89,9 +88,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
   },
   canAddMultipleAuthors: async ({}, use) => {
     await use(() => Effect.succeed(false))
-  },
-  canClubLeadsAddReviewsToClubs: async ({}, use) => {
-    await use(false)
   },
   canLogInAsDemoUser: async ({}, use) => {
     await use(false)
@@ -2453,7 +2449,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
         userOnboardingStore,
         nodemailer,
         canAddMultipleAuthors,
-        canClubLeadsAddReviewsToClubs,
         canLogInAsDemoUser,
         sqlClientLayer,
         seedEvents,
@@ -2488,7 +2483,6 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
           CommunitySlack.layerShouldUpdateCommunitySlack(true),
           FeatureFlags.layer({
             canAddMultipleAuthors,
-            canClubLeadsAddReviewsToClubs,
             canLogInAsDemoUser,
           }),
           Nodemailer.layerTransporter(nodemailer),
@@ -3246,17 +3240,6 @@ export const canAddMultipleAuthors: Fixtures<
 > = {
   canAddMultipleAuthors: async ({}, use) => {
     await use(() => Effect.succeed(true))
-  },
-}
-
-export const clubLeadsCanAddReviewsToClubs: Fixtures<
-  NoFixtures,
-  NoFixtures,
-  Pick<AppFixtures, 'canClubLeadsAddReviewsToClubs'>,
-  NoFixtures
-> = {
-  canClubLeadsAddReviewsToClubs: async ({}, use) => {
-    await use(true)
   },
 }
 

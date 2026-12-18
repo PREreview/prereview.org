@@ -26,7 +26,6 @@ import {
   getPreprintTitle,
 } from '../../../Domain/Preprints/index.ts'
 import * as Prereviewers from '../../../Domain/Prereviewers/index.ts'
-import { FeatureFlags } from '../../../FeatureFlags.ts'
 import type { SupportedLocale } from '../../../locales/index.ts'
 import { EffectToFpts } from '../../../RefactoringUtilities/index.ts'
 import * as Routes from '../../../routes.ts'
@@ -53,7 +52,6 @@ export const writeReviewPublish = ({
   EffectToFpts.EffectEnv<
     | Clubs
     | ContactEmailAddresses
-    | FeatureFlags
     | FormStore.Store
     | Locale
     | Prereviewers.Prereviewers
@@ -113,25 +111,11 @@ export const writeReviewPublish = ({
               }),
             ),
           ),
-          RTE.apSW(
-            'canClubLeadsAddReviewsToClubs',
-            EffectToFpts.toReaderTaskEither(
-              Effect.gen(function* () {
-                const featureFlags = yield* FeatureFlags
-
-                return featureFlags.canClubLeadsAddReviewsToClubs
-              }),
-            ),
-          ),
           RTE.bindW(
             'isClubLead',
             EffectToFpts.toReaderTaskEitherK(
-              Effect.fnUntraced(function* ({ canClubLeadsAddReviewsToClubs, user }) {
+              Effect.fnUntraced(function* ({ user }) {
                 const clubs = yield* Clubs
-
-                if (!canClubLeadsAddReviewsToClubs) {
-                  return
-                }
 
                 return yield* clubs.isPrereviewerAClubLead(user.orcid)
               }),
@@ -161,7 +145,6 @@ const decideNextStep = (state: {
   contactEmailAddress?: ContactEmailAddress
   form: E.Either<unknown, CompletedForm>
   club: ClubName | null | undefined
-  canClubLeadsAddReviewsToClubs: boolean
   isClubLead: boolean | undefined
   originalForm: Form
   preprint: PreprintTitle
@@ -180,7 +163,7 @@ const decideNextStep = (state: {
       ({ originalForm, preprint }) =>
         RT.of(RedirectResponse({ location: nextFormPath({ form: originalForm, preprintId: preprint.id }) })),
     )
-    .with({ canClubLeadsAddReviewsToClubs: true, isClubLead: true, club: P.optional(undefined) }, () =>
+    .with({ isClubLead: true, club: P.optional(undefined) }, () =>
       RT.of(RedirectResponse({ location: Routes.ReviewAPreprintAddToAClub.href({ preprintId: state.preprint.id }) })),
     )
     .with({ contactEmailAddress: P.optional({ _tag: 'UnverifiedContactEmailAddress' }) }, () =>

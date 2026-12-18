@@ -6,7 +6,6 @@ export class FeatureFlags extends Context.Service<
   FeatureFlags,
   {
     canAddMultipleAuthors: (user?: User) => Effect.Effect<boolean, never, Clubs>
-    canClubLeadsAddReviewsToClubs: boolean
     canLogInAsDemoUser: boolean
     canPreviewContentFromContentful: boolean
     canUseMatchmaking: (user?: User) => boolean
@@ -17,7 +16,6 @@ export class FeatureFlags extends Context.Service<
 
 const defaults = {
   canAddMultipleAuthors: () => Effect.succeed(false),
-  canClubLeadsAddReviewsToClubs: false,
   canLogInAsDemoUser: false,
   canPreviewContentFromContentful: false,
   canUseMatchmaking: () => false,
@@ -28,8 +26,6 @@ const defaults = {
 export const canAddMultipleAuthors = (user?: User) => FeatureFlags.use(service => service.canAddMultipleAuthors(user))
 
 export const canLogInAsDemoUser = FeatureFlags.useSync(service => service.canLogInAsDemoUser)
-
-export const canClubLeadsAddReviewsToClubs = FeatureFlags.useSync(service => service.canClubLeadsAddReviewsToClubs)
 
 export const canPreviewContentFromContentful = FeatureFlags.useSync(service => service.canPreviewContentFromContentful)
 
