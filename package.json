@@ -78,7 +78,7 @@
     "iso-639-3": "^2.2.0",
     "oauth2-mock-server": "^9.4.0",
     "oxc-parser": "^0.163.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
     "postcss": "^8.5.35",
     "postcss-font-display": "^0.3.0",
