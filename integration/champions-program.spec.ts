@@ -7,9 +7,55 @@ test('can read about the Champions Program', async ({ fetch, javaScriptEnabled, 
   await menu.click()
 
   fetch.getOnce({
-    url: 'https://content.prereview.org/ghost/api/content/pages/6941ac7207fb34a92c7fbbae/',
-    query: { key: 'key' },
-    response: { body: { pages: [{ html: '<p>Some information about the Champions Program.</p>' }] } },
+    url: 'https://cdn.contentful.com/spaces/spaceId/environments/environmentId/entries',
+    query: { content_type: 'page', limit: '1', 'fields.slug': 'champions-program', locale: '*', include: '10' },
+    response: {
+      body: {
+        sys: { type: 'Array' },
+        total: 1,
+        skip: 0,
+        limit: 1,
+        items: [
+          {
+            metadata: { tags: [], concepts: [] },
+            sys: {
+              space: { sys: { type: 'Link', linkType: 'Space', id: 'dapbmjoaf8gb' } },
+              id: '7zDPW858MYfLUInrNhezEj',
+              type: 'Entry',
+              createdAt: '2026-09-02T14:03:45.474Z',
+              updatedAt: '2026-09-02T14:27:17.722Z',
+              environment: { sys: { id: 'master', type: 'Link', linkType: 'Environment' } },
+              publishedVersion: 22,
+              revision: 2,
+              contentType: { sys: { type: 'Link', linkType: 'ContentType', id: 'page' } },
+            },
+            fields: {
+              title: { 'en-US': 'Champions Program' },
+              content: {
+                'en-US': {
+                  nodeType: 'document',
+                  data: {},
+                  content: [
+                    {
+                      nodeType: 'paragraph',
+                      data: {},
+                      content: [
+                        {
+                          nodeType: 'text',
+                          value: 'Some information about the Champions Program.',
+                          marks: [],
+                          data: {},
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
   })
 
   await page.getByRole('link', { name: 'Champions Program', exact: true }).click()

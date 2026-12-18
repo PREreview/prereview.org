@@ -2490,6 +2490,8 @@ const appFixtures: Fixtures<AppFixtures, NoFixtures, PlaywrightTestArgs & Playwr
             canAddMultipleAuthors,
             canClubLeadsAddReviewsToClubs,
             canLogInAsDemoUser,
+            loadBlogFromContentful: true,
+            loadPagesFromContentful: true,
           }),
           Nodemailer.layerTransporter(nodemailer),
           Layer.succeed(IsUserBlocked, isUserBlocked),
