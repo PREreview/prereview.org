@@ -79,21 +79,13 @@ export const CheckYourReviewPage = ({
                 </div>
 
                 <div>
-                  <dt><span ${languageAttributesFor('en')}>Use of AI</span></dt>
+                  <dt>${t('useOfAiShort')()}</dt>
                   <dd>
                     ${Match.value(review.generativeAiIdeas).pipe(
                       Match.when(
                         { answer: 'yes' },
                         ({ detail }) => html`
-                          <p>
-                            <span ${languageAttributesFor('en')}>
-                              ${
-                                hasOtherAuthors
-                                  ? 'The authors declare that they used generative AI to come up with new ideas for their review.'
-                                  : 'The author declares that they used generative AI to come up with new ideas for their review.'
-                              }
-                            </span>
-                          </p>
+                          <p>${hasOtherAuthors ? t('aiIdeasAuthorsStatement')() : t('aiIdeasStatement')()}</p>
                           ${Option.match(detail, {
                             onNone: () => '',
                             onSome: detail => html`<p>${detail}</p>`,
@@ -103,15 +95,7 @@ export const CheckYourReviewPage = ({
                       Match.when(
                         { answer: 'no' },
                         () => html`
-                          <p>
-                            <span ${languageAttributesFor('en')}>
-                              ${
-                                hasOtherAuthors
-                                  ? 'The authors declare that they did not use generative AI to come up with new ideas for their review.'
-                                  : 'The author declares that they did not use generative AI to come up with new ideas for their review.'
-                              }
-                            </span>
-                          </p>
+                          <p>${hasOtherAuthors ? t('noAiIdeasAuthorsStatement')() : t('noAiIdeasStatement')()}</p>
                         `,
                       ),
                       Match.exhaustive,
@@ -119,7 +103,7 @@ export const CheckYourReviewPage = ({
                   </dd>
                   <dd>
                     <a href="${Routes.ReviewADatasetUseOfAi.href({ datasetReviewId })}">
-                      <span ${languageAttributesFor('en')}>Change ${visuallyHidden(html`use of AI`)}</span>
+                      ${t('changeUseOfAi')({ visuallyHidden })}
                     </a>
                   </dd>
                 </div>
@@ -427,27 +411,20 @@ export const CheckYourReviewPage = ({
           <h2>${t('nowPublish')()}</h2>
 
           <p>
-            <span ${languageAttributesFor('en')}
-              >We will assign your PREreview a DOI (a permanent identifier) and make it publicly available under a
-              ${Match.value(review.license).pipe(
-                Match.when(
-                  'CC0-1.0',
-                  () =>
+            ${t('weWillAssignLicense')({
+              licenseLink: Match.value(review.license).pipe(
+                Match.literalsExhaustive({
+                  'CC0-1.0': () =>
                     html`<a href="https://creativecommons.org/publicdomain/zero/1.0/"
                       ><bdi translate="no">CC0&nbsp;1.0</bdi></a
                     >`,
-                ),
-                Match.when(
-                  'CC-BY-4.0',
-                  () =>
+                  'CC-BY-4.0': () =>
                     html`<a href="https://creativecommons.org/licenses/by/4.0/"
                       ><bdi translate="no">CC&nbsp;BY&nbsp;4.0</bdi></a
                     >`,
-                ),
-                Match.exhaustive,
-              )}
-              license.</span
-            >
+                }),
+              ),
+            })}
           </p>
 
           <button>${t('publishPrereview')()}</button>

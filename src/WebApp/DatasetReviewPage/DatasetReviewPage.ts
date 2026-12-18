@@ -375,13 +375,11 @@ export const createDatasetReviewPage = ({
                 { answer: 'yes' },
                 ({ detail }) => html`
                   <p>
-                    <span ${languageAttributesFor('en')}>
-                      ${
-                        hasOtherAuthors
-                          ? 'The authors declare that they used generative AI to come up with new ideas for their review.'
-                          : 'The author declares that they used generative AI to come up with new ideas for their review.'
-                      }
-                    </span>
+                    ${
+                      hasOtherAuthors
+                        ? t('review-a-dataset-flow', 'aiIdeasAuthorsStatement')()
+                        : t('review-a-dataset-flow', 'aiIdeasStatement')()
+                    }
                   </p>
                   ${Option.match(detail, {
                     onNone: () => '',
@@ -393,13 +391,11 @@ export const createDatasetReviewPage = ({
                 { answer: 'no' },
                 () => html`
                   <p>
-                    <span ${languageAttributesFor('en')}>
-                      ${
-                        hasOtherAuthors
-                          ? 'The authors declare that they did not use generative AI to come up with new ideas for their review.'
-                          : 'The author declares that they did not use generative AI to come up with new ideas for their review.'
-                      }
-                    </span>
+                    ${
+                      hasOtherAuthors
+                        ? t('review-a-dataset-flow', 'noAiIdeasAuthorsStatement')()
+                        : t('review-a-dataset-flow', 'noAiIdeasStatement')()
+                    }
                   </p>
                 `,
               ),

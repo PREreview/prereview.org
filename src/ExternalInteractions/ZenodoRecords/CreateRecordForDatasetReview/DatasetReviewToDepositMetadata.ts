@@ -282,8 +282,8 @@ export const DatasetReviewToDepositMetadata = (review: DatasetReview): Zenodo.De
                   <p>
                     ${
                       hasOtherAuthors
-                        ? 'The authors declare that they used generative AI to come up with new ideas for their review.'
-                        : 'The author declares that they used generative AI to come up with new ideas for their review.'
+                        ? t('review-a-dataset-flow', 'aiIdeasAuthorsStatement')()
+                        : t('review-a-dataset-flow', 'aiIdeasStatement')()
                     }
                   </p>
                   ${Option.match(detail, {
@@ -298,8 +298,8 @@ export const DatasetReviewToDepositMetadata = (review: DatasetReview): Zenodo.De
                   <p>
                     ${
                       hasOtherAuthors
-                        ? 'The authors declare that they did not use generative AI to come up with new ideas for their review.'
-                        : 'The author declares that they did not use generative AI to come up with new ideas for their review.'
+                        ? t('review-a-dataset-flow', 'noAiIdeasAuthorsStatement')()
+                        : t('review-a-dataset-flow', 'noAiIdeasStatement')()
                     }
                   </p>
                 `,

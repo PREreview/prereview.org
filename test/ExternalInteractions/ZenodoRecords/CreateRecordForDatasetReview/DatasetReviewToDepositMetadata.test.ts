@@ -134,7 +134,7 @@ const cases = [
 
         <h2><span>Use of Artificial Intelligence (AI)</span></h2>
 
-        <p>The authors declare that they used generative AI to come up with new ideas for their review.</p>
+        <p><span>The authors declare that they used generative AI to come up with new ideas for their review.</span></p>
         <p>Cras sit amet ligula a lacus faucibus porta.</p>
       `,
       title: plainText(
@@ -320,7 +320,11 @@ const cases = [
 
         <h2><span>Use of Artificial Intelligence (AI)</span></h2>
 
-        <p>The authors declare that they did not use generative AI to come up with new ideas for their review.</p>
+        <p>
+          <span
+            >The authors declare that they did not use generative AI to come up with new ideas for their review.</span
+          >
+        </p>
       `,
       title: plainText(
         'Structured PREreview of “Metadata collected from 500 articles in the field of ecology and evolution”',
@@ -458,7 +462,7 @@ const cases = [
 
         <h2><span>Use of Artificial Intelligence (AI)</span></h2>
 
-        <p>The author declares that they used generative AI to come up with new ideas for their review.</p>
+        <p><span>The author declares that they used generative AI to come up with new ideas for their review.</span></p>
       `,
       title: plainText(
         'Structured PREreview of “Metadata collected from 500 articles in the field of ecology and evolution”',

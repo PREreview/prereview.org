@@ -791,6 +791,10 @@
     "message": "Now publish your PREreview",
     "description": "Heading for the section to publish the PREreview after checking their answers."
   },
+  "weWillAssignLicense": {
+    "message": "We will assign your PREreview a DOI (a permanent identifier) and make it publicly available under a {licenseLink} license.",
+    "description": "Text shown alongside the heading “Now publish your PREreview” explaining what will happen when the user publishes their PREreview."
+  },
   "publishPrereview": {
     "message": "Publish PREreview",
     "description": "Button to publish the PREreview"
@@ -855,6 +859,10 @@
     "message": "Use of Artificial Intelligence (AI)",
     "description": "Heading for the section that contains the user’s use of AI on the PREreview."
   },
+  "useOfAiShort": {
+    "message": "Use of AI",
+    "description": "Heading for the section that contains the user’s use of AI on the “Check your review” page."
+  },
   "discloseAiIdeas": {
     "message": "We ask all reviewers to disclose the use of AI that helped them generate new ideas for their PREreview. Examples of generative AI tools are ChatGPT and Gemini.",
     "description": "Text that appears alongside the heading “Use of Artificial Intelligence (AI)” explaining that the user should disclose any use of AI that helped them generate new ideas for their PREreview."
@@ -890,6 +898,26 @@
   "selectYesIfAuthorsUsedAi": {
     "message": "Select yes if you, or any of the other authors, used AI to generate ideas for this review",
     "description": "Error message shown when the user tries to submit the “Did you, or any of the other authors, use AI to generate ideas for this review?” form without selecting an option."
+  },
+  "aiIdeasStatement": {
+    "message": "The author declares that they used generative AI to come up with new ideas for their review.",
+    "description": "Statement added to the PREreview when the author answers Yes to the question “Did you use AI to generate ideas for this review?”."
+  },
+  "aiIdeasAuthorsStatement": {
+    "message": "The authors declare that they used generative AI to come up with new ideas for their review.",
+    "description": "Statement added to the PREreview when the authors answer Yes to the question “Did you, or any of the other authors, use AI to generate ideas for this review?”."
+  },
+  "noAiIdeasStatement": {
+    "message": "The author declares that they did not use generative AI to come up with new ideas for their review.",
+    "description": "Statement added to the PREreview when the author answers “No” to the question “Did you use AI to generate ideas for this review?”."
+  },
+  "noAiIdeasAuthorsStatement": {
+    "message": "The authors declare that they did not use generative AI to come up with new ideas for their review.",
+    "description": "Statement added to the PREreview when the authors answer “No” to the question “Did you, or any of the other authors, use AI to generate ideas for this review?”."
+  },
+  "changeUseOfAi": {
+    "message": "Change <visuallyHidden>use of AI</visuallyHidden>",
+    "description": "Link that allows the user to change their answer to the question “Did you use AI to generate ideas for this review?” on the “Check your PREreview” page."
   },
   "didYouReviewWithAnyoneElse": {
     "message": "Did you review this dataset with anyone else?",
