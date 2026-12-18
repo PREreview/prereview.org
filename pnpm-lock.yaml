@@ -49,8 +49,8 @@ importers:
         specifier: ^0.1.2
         version: 0.1.2(fp-ts@2.16.11)
       cloudinary:
-        specifier: ^2.11.0
-        version: 2.11.0
+        specifier: ^2.12.0
+        version: 2.12.0
       content-security-policy-builder:
         specifier: ^2.3.0
         version: 2.3.0
@@ -2169,8 +2169,8 @@ packages:
     peerDependencies:
       fp-ts: ^2.13.1
 
-  cloudinary@2.11.0:
-    resolution: {integrity: sha512-o2pAkDDqrzPFE/mn9GCfFjBIGQmPs++Ts6rtkFl4vY528DNHiMovKWjH16HBjeGa9iwI7eAad24aWN2emT0aww==}
+  cloudinary@2.12.0:
+    resolution: {integrity: sha512-YUPC+Ch0vi8nBr5/vpFb1DAh66j0nM4z3yCIY7sF8quESr46g+1CzwpW053IpCs6m+A1Vm1ac950U0AkDB0e1w==}
     engines: {node: '>=9'}
 
   color-convert@2.0.1:
@@ -5933,7 +5933,7 @@ snapshots:
     dependencies:
       fp-ts: 2.16.11
 
-  cloudinary@2.11.0:
+  cloudinary@2.12.0:
     dependencies:
       lodash: 4.18.1
 
