@@ -2,6 +2,12 @@
   "reviewTitle": {
     "message": "PREreview del {dataset}"
   },
+  "reviewText": {
+    "message": "{numberOfReviewers, plural, one {{reviewer} revisó {dataset}} other {{reviewer} revisaron {dataset}}}"
+  },
+  "reviewTextInClub": {
+    "message": "{numberOfReviewers, plural, one {{reviewer} de {club} revisó {dataset}} other {{reviewer} de {club} revisaron {dataset}}}"
+  },
   "otherAuthors": {
     "message": "{number, plural, one {# otro autor} other {# otros autores}}"
   },

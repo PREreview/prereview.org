@@ -5,6 +5,9 @@
   "hiName": {
     "message": "Hola {name},"
   },
+  "hi": {
+    "message": "Hola,"
+  },
   "verifyEmailAddressWithButton": {
     "message": "Por favor, verifica tu dirección de correo electrónico en PREreview:"
   },
@@ -23,6 +26,9 @@
   "authorHasInvitedYou": {
     "message": "{author} te ha invitado a aparecer como autor/a en la PREreview."
   },
+  "beenInvited": {
+    "message": "Has sido invitado/a a figurar como autor/a en esta PREreview."
+  },
   "beListedGoingTo": {
     "message": "Para aparecer como autor/a, dirígete a:"
   },
@@ -39,7 +45,7 @@
     "message": "Solicitud de revisión a la comunidad de PREreview"
   },
   "thanksReviewRequest": {
-    "message": "Gracias por solicitar una revisión a PREreview."
+    "message": "Gracias por solicitar una revisión de «{preprintTitle}» a PREreview."
   },
   "reviewRequestSharedWithCommunity": {
     "message": "Aunque no podemos garantizar una revisión, hemos compartido tu solicitud con nuestra comunidad de PREreview en nuestro canal de Slack {slackChannel}."

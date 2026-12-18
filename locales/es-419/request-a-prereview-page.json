@@ -1,24 +1,27 @@
 {
   "requestTitle": {
-    "message": "¿Cuál preprint te gustaría que se revisara?"
+    "message": "¿Cuál preprint o conjunto de datos te gustaría que se revisara?"
   },
   "useDoiUrl": {
-    "message": "Usa el DOI o la URL del preprint."
+    "message": "Usa el DOI o la URL del preprint o conjunto de datos."
   },
   "whatIsDoi": {
     "message": "¿Qué es un DOI?"
   },
   "whatIsDoiText": {
-    "message": "Un <doi>DOI</doi> es un identificador único que puedes encontrar en muchos preprints. Por ejemplo, {example} o {exampleUrl}."
+    "message": "Un <doi>DOI</doi> es un identificador único que puedes encontrar en muchos preprints y conjuntos de datos. Por ejemplo, {example} o {exampleUrl}."
   },
   "errorEnterPreprint": {
-    "message": "Ingresa el DOI o la URL del preprint"
+    "message": "Ingresa el DOI o la URL del preprint o del conjunto de datos"
   },
   "doNotKnowPreprint": {
     "message": "Lo sentimos, no encontramos este preprint"
   },
+  "doNotKnowDataset": {
+    "message": "Lo sentimos, no reconocemos este conjunto de datos"
+  },
   "notAPreprint": {
-    "message": "Lo sentimos, solo aceptamos preprints"
+    "message": "Lo sentimos, solo aceptamos preprints y conjuntos de datos"
   },
   "unsupportedDoiTitle": {
     "message": "Lo sentimos, no aceptamos este DOI"
@@ -98,6 +101,9 @@
   "doiCouldBePsycharchives": {
     "message": "Creemos que el DOI {doi} podría ser un preprint de PsychArchives, pero no podemos encontrar detalles."
   },
+  "doiCouldBeRadial": {
+    "message": "Creemos que el DOI {doi} podría ser un preprint de Radial, pero no encontramos más información."
+  },
   "doiCouldBeResearchSquare": {
     "message": "Creemos que el DOI {doi} podría ser un preprint de Research Square, pero no podemos encontrar detalles."
   },
@@ -128,6 +134,15 @@
   "doiCouldBeZenodoAfricarxiv": {
     "message": "Creemos que el DOI {doi} podría ser un preprint de Zenodo o AfricArXiv, pero no podemos encontrar detalles."
   },
+  "doiCouldBeDryadDataset": {
+    "message": "Creemos que el DOI {doi} podría ser un conjunto de datos de Dryad, pero no podemos encontrar más detalles."
+  },
+  "doiCouldBeScieloDataset": {
+    "message": "Creemos que el DOI {doi} podría ser un conjunto de datos de SciELO, pero no podemos encontrar más detalles."
+  },
+  "doiCouldBeZenodoDataset": {
+    "message": "Creemos que el DOI {doi} podría ser un conjunto de datos de Zenodo, pero no podemos encontrar más detalles."
+  },
   "urlCouldBePhilsci": {
     "message": "Creemos que la URL {url} podría ser un preprint de PhilSci-Archive, pero no podemos encontrar detalles."
   },
@@ -150,18 +165,18 @@
     "message": "Si la URL es correcta, favor de <contact>contactarnos</contact>."
   },
   "supportPreprintsFrom": {
-    "message": "Aceptamos preprints de {servers}."
+    "message": "Aceptamos preprints de {servers} y conjuntos de datos de {repositories}."
   },
   "isAPreprint": {
-    "message": "Si este es un preprint, favor de <contact>contactarnos</contact>."
+    "message": "Si esto es un preprint o un conjunto de datos, por favor <contact>contactáctanos</contact>."
   },
   "doiContactUs": {
-    "message": "Si este DOI es de un preprint en un servidor que no aceptamos, favor de <contact>contactarnos</contact>."
+    "message": "Si este DOI corresponde a un preprint o conjunto de datos de un servidor o repositorio que no admitimos, por favor <contact>contactáctanos</contact>."
   },
   "urlContactUs": {
-    "message": "Si esta URL es de un preprint en un servidor que no aceptamos, favor de <contact>contactarnos</contact>."
+    "message": "Si este DOI corresponde a un preprint o conjunto de datos de un servidor o repositorio que no admitimos, por favor <contact>contactáctanos</contact>."
   },
   "tryDoi": {
-    "message": "De lo contrario, si el preprint tiene un DOI, favor de intentar usar este en su lugar."
+    "message": "De lo contrario, si el preprint o el conjuntos de datos tiene un DOI, por favor intenta usarlo en su lugar."
   }
 }

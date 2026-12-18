@@ -2,6 +2,9 @@
   "title": {
     "message": "PREreviews de {dataset}"
   },
+  "datasetDetails": {
+    "message": "Detalles del conjunto de datos"
+  },
   "authoredBy": {
     "message": "<visuallyHidden>Producido</visuallyHidden> por {authors}"
   },
@@ -17,11 +20,29 @@
   "seeDataset": {
     "message": "Ver el conjunto de datos"
   },
+  "prereviews": {
+    "message": "{numberOfPrereviews, plural, one {# PREreview} other {# PREreviews}}"
+  },
   "writeAPrereview": {
     "message": "Redactar una PREreview"
   },
+  "requestAPrereview": {
+    "message": "Solicitar una PREreview"
+  },
+  "aReviewHasBeenRequested": {
+    "message": "Se ha solicitado una revisión de este conjunto de datos."
+  },
   "prereviewTitle": {
     "message": "PREreview de {author}"
+  },
+  "prereviewTitleInClub": {
+    "message": "PREreview de {author} del {club}"
+  },
+  "prereviewTitleMultipleAuthors": {
+    "message": "PREreview de {author} y colaboradores/as"
+  },
+  "prereviewTitleMultipleAuthorsInClub": {
+    "message": "PREreview de {author} y colaboradores/as de {club}"
   },
   "otherAuthors": {
     "message": "{number, plural, one {# otro autor} other {# otros autores}}"
@@ -29,7 +50,19 @@
   "prereviewAuthoredBy": {
     "message": "<visuallyHidden>Escrita</visuallyHidden> por {author}"
   },
+  "prereviewAuthoredByInClub": {
+    "message": "<visuallyHidden>Redactada</visuallyHidden> por {author} del {club}"
+  },
   "readPrereview": {
     "message": "Leer <visuallyHidden>la PREreview de {author}</visuallyHidden>"
+  },
+  "readPrereviewInClub": {
+    "message": "Leer <visuallyHidden>la PREreview de {author} de {club}</visuallyHidden>"
+  },
+  "readPrereviewMultipleAuthors": {
+    "message": "Leer <visuallyHidden>la PREreview de {author} y colaboradores/as</visuallyHidden>"
+  },
+  "readPrereviewMultipleAuthorsInClub": {
+    "message": "Leer <visuallyHidden>la PREreview de {author} y colaboradores/as de {club}</visuallyHidden>"
   }
 }
