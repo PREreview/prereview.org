@@ -11,7 +11,6 @@ import * as D from 'io-ts/lib/Decoder.js'
 import { Locale, SessionStore } from '../../Context.ts'
 import * as CookieSignature from '../../CookieSignature.ts'
 import { Prereviewers } from '../../Domain/Prereviewers/index.ts'
-import { timeoutRequest } from '../../fetch.ts'
 import { OrcidOauth } from '../../OrcidOauth.ts'
 import { PublicUrl, type PublicUrlEnv, ifHasSameOrigin, toUrl } from '../../public-url.ts'
 import { FptsToEffect } from '../../RefactoringUtilities/index.ts'
@@ -176,13 +175,9 @@ const GetOrcidIdUsingAuthorizationCode = Effect.fnUntraced(function* (code: stri
 
   return yield* pipe(
     FptsToEffect.readerTaskEither(
-      pipe(
-        exchangeAuthorizationCode(code),
-        R.local(addRedirectUri<FetchEnv & OrcidOAuthEnv & PublicUrlEnv>()),
-        RTE.local(timeoutRequest(2000)),
-      ),
+      pipe(exchangeAuthorizationCode(code), R.local(addRedirectUri<FetchEnv & OrcidOAuthEnv & PublicUrlEnv>())),
       {
-        fetch,
+        fetch: async (url, init) => fetch(url, { signal: AbortSignal.timeout(2000), ...init }),
         orcidOauth: {
           authorizeUrl: orcidOauth.authorizeUrl,
           clientId: orcidOauth.clientId,

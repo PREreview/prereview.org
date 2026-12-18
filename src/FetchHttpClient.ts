@@ -8,9 +8,6 @@ import {
   type HttpClientResponse,
   HttpMethod,
 } from 'effect/http'
-import * as CachingHttpClient from './CachingHttpClient/index.ts'
-import { MakeDeprecatedLoggerEnv } from './DeprecatedServices.ts'
-import { collapseRequests } from './fetch.ts'
 
 export const Fetch = FetchHttpClient.Fetch
 
@@ -33,15 +30,7 @@ export const makeFetch: Effect.Effect<typeof globalThis.fetch, never, HttpClient
     ).then(Result.getOrThrowWith(identity))
 })
 
-export const layer = Layer.effect(
-  Fetch,
-  Effect.gen(function* () {
-    const fetch = yield* makeFetch
-    const loggerEnv = yield* MakeDeprecatedLoggerEnv
-
-    return pipe({ fetch, ...loggerEnv }, collapseRequests()).fetch
-  }),
-).pipe(Layer.provide(CachingHttpClient.layer({ timeToStale: '10 seconds', requestTimeout: '30 seconds' })))
+export const layer = Layer.effect(Fetch, makeFetch)
 
 const convertRequest: (
   input: string | URL | globalThis.Request,
