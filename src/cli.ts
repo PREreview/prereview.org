@@ -53,90 +53,121 @@ const ClusterLayer = Layer.unwrap(
   ),
 )
 
+const DomainLayer = pipe(
+  Layer.effectDiscard(StatefulQueries.replay),
+  Layer.provideMerge(AuthorInvites.authorInvitesLayer),
+  Layer.provideMerge(Comments.layer),
+  Layer.provideMerge(PreprintReviews.layer),
+  Layer.provideMerge(ReviewRequest.layer),
+  Layer.provideMerge(DatasetReviews.queriesLayer),
+  Layer.provideMerge(
+    Layer.mergeAll(
+      DatasetReviews.commandsLayer,
+      OpenAlexWorks.layer,
+      Prereviewers.layer,
+      embeddingsLayer,
+      Layer.provide(LoggingWorkflowEngine.layer, ClusterWorkflowEngine.layer),
+    ),
+  ),
+  Layer.provideMerge(Layer.mergeAll(DatasetData.layer, PreprintData.layer)),
+  Layer.provide([ContactEmailAddresses.layer, ClusterLayer]),
+  Layer.provideMerge(Clubs.layer),
+)
+
+const ExternalInteractionsLayer = Layer.mergeAll(
+  Clubs.layerDefaultClubs,
+  LanguageDetection.layerCld,
+  OrcidRecords.layer,
+  Layer.mock(Email.Email, {}),
+  Layer.effect(PublicUrl, Config.URL('PUBLIC_URL')),
+  Layer.provide(PreprintReviews.FormStore.layer, Redis.layerPersistenceFromDataStore),
+)
+
+const HttpCacheLayer = Layer.mergeAll(
+  Layer.effect(CachingHttpClient.RevalidationQueue, Effect.tap(Queue.dropping(1), Queue.shutdown)), // The CLI doesn't run the revalidation worker, so drop revalidation requests
+  Layer.provide(RateLimiter.layer, RateLimiter.layerStoreMemory),
+  Layer.provide(
+    CachingHttpClient.layerPersistedToRedis,
+    Redis.layerHttpCacheConfig(
+      Config.all({
+        primaryUri: Redis.httpCacheRedisUri.pipe(Config.map(Redacted.make)),
+        readonlyFallbackUri: pipe(
+          Config.URL('HTTP_CACHE_READONLY_FALLBACK_REDIS_URI'),
+          Config.orElse(() => Redis.httpCacheRedisUri),
+        ).pipe(Config.map(Redacted.make)),
+      }),
+    ),
+  ),
+)
+
+const ExternalApisLayer = pipe(
+  Layer.mergeAll(
+    pipe(
+      Crossref.layer,
+      Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
+      Layer.provide(CachingHttpClient.layer({ timeToStale: '1 day', requestTimeout: '10 seconds' })),
+      Layer.provide(Crossref.layerRateLimitedHttpClient),
+    ),
+    pipe(
+      Datacite.layer,
+      Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
+      Layer.provide(
+        CachingHttpClient.layer({
+          timeToStale: '1 day',
+          requestTimeout: '10 seconds',
+          timeToStaleWhenNotFound: '1 hour',
+        }),
+      ),
+      Layer.provide(Datacite.layerRateLimitedHttpClient),
+    ),
+    Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
+    Layer.provide(Ktisis.layer, CachingHttpClient.layer({ timeToStale: '1 day', timeToStaleWhenRedirected: '1 day' })),
+    pipe(
+      OpenAlex.layer,
+      Layer.provide(CachingHttpClient.layer({ timeToStale: '10 minutes' })),
+      Layer.provide(OpenAlex.layerRateLimitedHttpClient),
+    ),
+    pipe(
+      Orcid.layer,
+      Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
+      Layer.provide(CachingHttpClient.layer({ timeToStale: '1 day', requestTimeout: '10 seconds' })),
+      Layer.provide(Orcid.layerRateLimitedHttpClient),
+    ),
+    Layer.provide(Philsci.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
+    OpenRouterClient.layerConfig({ apiKey: Config.Redacted('OPENROUTER_API_KEY') }),
+  ),
+  Layer.provide(HttpCacheLayer),
+)
+
+const ConfigLayer = Layer.mergeAll(
+  FeatureFlags.layerDefaults,
+  NodeHttpClient.layerNodeHttp,
+  OpenAlex.layerApiConfig({ key: Config.Redacted('OPENALEX_API_KEY') }),
+  Layer.effect(
+    Orcid.OrcidApi,
+    Config.all({
+      origin: Config.withDefault(Config.URL('ORCID_API_URL'), new URL('https://pub.orcid.org/')),
+      token: Config.option(Config.Redacted('ORCID_API_READ_PUBLIC_TOKEN')),
+    }),
+  ),
+  Layer.effect(
+    Zenodo.ZenodoApi,
+    Config.all({ key: Config.Redacted('ZENODO_API_KEY'), origin: Config.URL('ZENODO_URL') }),
+  ),
+  PgClient.layerConfig({
+    url: Config.Redacted('POSTGRES_URL'),
+    acquireTimeout: Config.succeed('5 seconds'),
+    keepAlive: Config.succeed('30 seconds'),
+  }),
+)
+
 pipe(
   Cli(process.argv.slice(2)),
   Effect.provide(
     pipe(
-      Layer.effectDiscard(StatefulQueries.replay),
-      Layer.provideMerge(AuthorInvites.authorInvitesLayer),
-      Layer.provideMerge(Comments.layer),
-      Layer.provideMerge(PreprintReviews.layer),
-      Layer.provideMerge(ReviewRequest.layer),
-      Layer.provideMerge(DatasetReviews.queriesLayer),
-      Layer.provideMerge(
-        Layer.mergeAll(
-          DatasetReviews.commandsLayer,
-          OpenAlexWorks.layer,
-          Prereviewers.layer,
-          embeddingsLayer,
-          Layer.provide(LoggingWorkflowEngine.layer, ClusterWorkflowEngine.layer),
-        ),
-      ),
-      Layer.provideMerge(Layer.mergeAll(DatasetData.layer, PreprintData.layer)),
-      Layer.provide([ContactEmailAddresses.layer, ClusterLayer]),
-      Layer.provideMerge(Clubs.layer),
-      Layer.provide([
-        Clubs.layerDefaultClubs,
-        LanguageDetection.layerCld,
-        OrcidRecords.layer,
-        Layer.mock(Email.Email, {}),
-        Layer.effect(PublicUrl, Config.URL('PUBLIC_URL')),
-        Layer.provide(PreprintReviews.FormStore.layer, Redis.layerPersistenceFromDataStore),
-      ]),
-      Layer.provide([
-        pipe(
-          Crossref.layer,
-          Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
-          Layer.provide(CachingHttpClient.layer({ timeToStale: '1 day', requestTimeout: '10 seconds' })),
-          Layer.provide(Crossref.layerRateLimitedHttpClient),
-        ),
-        pipe(
-          Datacite.layer,
-          Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
-          Layer.provide(
-            CachingHttpClient.layer({
-              timeToStale: '1 day',
-              requestTimeout: '10 seconds',
-              timeToStaleWhenNotFound: '1 hour',
-            }),
-          ),
-          Layer.provide(Datacite.layerRateLimitedHttpClient),
-        ),
-        Layer.provide(JapanLinkCenter.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
-        Layer.provide(
-          Ktisis.layer,
-          CachingHttpClient.layer({ timeToStale: '1 day', timeToStaleWhenRedirected: '1 day' }),
-        ),
-        pipe(
-          OpenAlex.layer,
-          Layer.provide(CachingHttpClient.layer({ timeToStale: '10 minutes' })),
-          Layer.provide(OpenAlex.layerRateLimitedHttpClient),
-        ),
-        pipe(
-          Orcid.layer,
-          Layer.provide(Layer.fresh(RequestCollapsingHttpClient.layer)),
-          Layer.provide(CachingHttpClient.layer({ timeToStale: '1 day', requestTimeout: '10 seconds' })),
-          Layer.provide(Orcid.layerRateLimitedHttpClient),
-        ),
-        Layer.provide(Philsci.layer, CachingHttpClient.layer({ timeToStale: '1 day' })),
-        OpenRouterClient.layerConfig({ apiKey: Config.Redacted('OPENROUTER_API_KEY') }),
-      ]),
-      Layer.provide([
-        Layer.effect(CachingHttpClient.RevalidationQueue, Effect.tap(Queue.dropping(1), Queue.shutdown)), // The CLI doesn't run the revalidation worker, so drop revalidation requests
-        Layer.provide(RateLimiter.layer, RateLimiter.layerStoreMemory),
-        Layer.provide(
-          CachingHttpClient.layerPersistedToRedis,
-          Redis.layerHttpCacheConfig(
-            Config.all({
-              primaryUri: Redis.httpCacheRedisUri.pipe(Config.map(Redacted.make)),
-              readonlyFallbackUri: pipe(
-                Config.URL('HTTP_CACHE_READONLY_FALLBACK_REDIS_URI'),
-                Config.orElse(() => Redis.httpCacheRedisUri),
-              ).pipe(Config.map(Redacted.make)),
-            }),
-          ),
-        ),
-      ]),
+      DomainLayer,
+      Layer.provide(ExternalInteractionsLayer),
+      Layer.provide(ExternalApisLayer),
       Layer.provideMerge(Layer.provide(OrcidTokens.layer, Redis.layerPersistenceFromDataStore)),
       Layer.provideMerge(
         Layer.mergeAll(
@@ -146,27 +177,7 @@ pipe(
       ),
       Layer.provide([SqlSensitiveDataStore.layer, LoggingHttpClient.layer]),
       Layer.provideMerge(StatefulQueries.layer),
-      Layer.provide([
-        FeatureFlags.layerDefaults,
-        NodeHttpClient.layerNodeHttp,
-        OpenAlex.layerApiConfig({ key: Config.Redacted('OPENALEX_API_KEY') }),
-        Layer.effect(
-          Orcid.OrcidApi,
-          Config.all({
-            origin: Config.withDefault(Config.URL('ORCID_API_URL'), new URL('https://pub.orcid.org/')),
-            token: Config.option(Config.Redacted('ORCID_API_READ_PUBLIC_TOKEN')),
-          }),
-        ),
-        Layer.effect(
-          Zenodo.ZenodoApi,
-          Config.all({ key: Config.Redacted('ZENODO_API_KEY'), origin: Config.URL('ZENODO_URL') }),
-        ),
-        PgClient.layerConfig({
-          url: Config.Redacted('POSTGRES_URL'),
-          acquireTimeout: Config.succeed('5 seconds'),
-          keepAlive: Config.succeed('30 seconds'),
-        }),
-      ]),
+      Layer.provide(ConfigLayer),
       Layer.provideMerge(Layer.mergeAll(NodeServices.layer, Uuid.layer)),
     ),
   ),
