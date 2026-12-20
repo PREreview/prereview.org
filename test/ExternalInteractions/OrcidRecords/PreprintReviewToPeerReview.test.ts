@@ -96,3 +96,48 @@ describe('with a preprint on PhilSci-Archive', () => {
     expect(actual.subjectContainerName).toStrictEqual('PhilSci-Archive')
   })
 })
+
+describe('with a withdrawn preprint, without a URL', () => {
+  const review = {
+    doi: Doi.Doi('10.5281/zenodo.24540607'),
+    publicationDate: Temporal.PlainDate.from('2026-12-01'),
+    preprint: {
+      id: new Preprints.BiorxivPreprintId({ value: Doi.Doi('10.1101/2026.11.01.123456') }),
+      title: html`The title of the preprint`,
+    },
+  } satisfies _.PreprintReview
+
+  test('uses its identifier for the URL', () => {
+    const actual = _.PreprintReviewToPeerReview(review, url)
+
+    expect(actual).toMatchObject({
+      subjectContainerName: 'bioRxiv',
+      subjectName: { title: 'The title of the preprint' },
+      subjectUrl: new URL('https://doi.org/10.1101/2026.11.01.123456'),
+    })
+  })
+})
+
+describe('with a preprint that is no longer available', () => {
+  const review = {
+    doi: Doi.Doi('10.5281/zenodo.24540607'),
+    publicationDate: Temporal.PlainDate.from('2026-12-01'),
+    preprint: {
+      id: new Preprints.BiorxivOrMedrxivPreprintId({ value: Doi.Doi('10.1101/2026.11.01.123456') }),
+    },
+  } satisfies _.PreprintReview
+
+  test('fills in what it can', () => {
+    const actual = _.PreprintReviewToPeerReview(review, url)
+
+    expect(actual.subjectExternalIdentifier).toStrictEqual({
+      type: 'doi',
+      value: '10.1101/2026.11.01.123456',
+      url: new URL('https://doi.org/10.1101/2026.11.01.123456'),
+      relationship: 'self',
+    })
+    expect(actual.subjectUrl).toStrictEqual(new URL('https://doi.org/10.1101/2026.11.01.123456'))
+    expect(actual).not.toHaveProperty('subjectContainerName')
+    expect(actual).not.toHaveProperty('subjectName')
+  })
+})
