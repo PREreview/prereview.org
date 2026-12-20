@@ -14,6 +14,7 @@ import * as DatasetReviews from './Domain/DatasetReviews/index.ts'
 import { SqlEventStore, StatefulQueries } from './Domain/Events/index.ts'
 import * as PreprintReviews from './Domain/PreprintReviews/index.ts'
 import * as Prereviewers from './Domain/Prereviewers/index.ts'
+import * as Prereviews from './Domain/Prereviews/index.ts'
 import * as ReviewRequest from './Domain/ReviewRequests/index.ts'
 import { embeddingsLayer } from './Embeddings/index.ts'
 import { SqlSensitiveDataStore } from './EventSourcing/index.ts'
@@ -55,6 +56,7 @@ const ClusterLayer = Layer.unwrap(
 
 const DomainLayer = pipe(
   Layer.effectDiscard(StatefulQueries.replay),
+  Layer.provideMerge(Prereviews.layer),
   Layer.provideMerge(AuthorInvites.authorInvitesLayer),
   Layer.provideMerge(Comments.layer),
   Layer.provideMerge(PreprintReviews.layer),
@@ -167,7 +169,7 @@ pipe(
     pipe(
       DomainLayer,
       Layer.provide(ExternalInteractionsLayer),
-      Layer.provide(ExternalApisLayer),
+      Layer.provideMerge(ExternalApisLayer),
       Layer.provideMerge(Layer.provide(OrcidTokens.layer, Redis.layerPersistenceFromDataStore)),
       Layer.provideMerge(
         Layer.mergeAll(
