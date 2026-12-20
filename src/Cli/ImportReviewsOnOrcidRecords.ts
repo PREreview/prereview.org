@@ -36,8 +36,8 @@ const importRecord = Effect.fnUntraced(function* (orcidId: OrcidId.OrcidId, clie
   const prereviews = yield* Prereviews
   const orcid = yield* Orcid.Orcid
 
-  const connection = yield* prereviewers.getOrcidRecordConnection(orcidId)
-  const peerReviews = yield* orcid.getPeerReviews(orcidId, connection.accessToken)
+  // Our own token can read the entries we added, so this works whether or not the PREreviewer is still connected.
+  const peerReviews = yield* orcid.getPeerReviews(orcidId)
 
   const results = yield* Effect.forEach(getOurEntries(peerReviews, clientId), entry =>
     Option.match(entry.doi, {
@@ -62,17 +62,38 @@ const importRecord = Effect.fnUntraced(function* (orcidId: OrcidId.OrcidId, clie
   return Array.separate(results)
 })
 
+// ORCID's search only covers public entries, so this finds most but not all records with our entries.
+const findRecordsWithPrereviewEntries = Effect.gen(function* () {
+  const orcid = yield* Orcid.Orcid
+  const query = 'peer-review-group-id:"orcid-generated\\:prereview"'
+  const rows = 1000
+
+  const firstPage = yield* orcid.search(query, { start: 0, rows })
+  const numberOfPages = Math.ceil(firstPage.numFound / rows)
+  const otherPages = yield* Effect.forEach(numberOfPages > 1 ? Array.range(1, numberOfPages - 1) : [], page =>
+    orcid.search(query, { start: page * rows, rows }),
+  )
+
+  return Array.flatMap([firstPage, ...otherPages], page => page.orcidIds)
+})
+
 const program = Effect.fnUntraced(function* () {
   const prereviewers = yield* Prereviewers
   const clientId = yield* Config.String('ORCID_CLIENT_ID')
 
-  const orcidIds = pipe(
+  const connectedOrcidIds = pipe(
     yield* prereviewers.listAllPrereviewersForStats(),
     Array.filter(prereviewer => prereviewer.orcidRecord !== 'not-connected'),
     Array.map(prereviewer => prereviewer.orcidId),
   )
 
-  yield* Console.log(`importing PREreviews on ${Array.length(orcidIds)} ORCID records`)
+  const foundOrcidIds = yield* findRecordsWithPrereviewEntries
+
+  const orcidIds = Array.dedupe(Array.appendAll(connectedOrcidIds, foundOrcidIds))
+
+  yield* Console.log(
+    `importing PREreviews on ${Array.length(orcidIds)} ORCID records (${Array.length(connectedOrcidIds)} connected now or before, ${Array.length(foundOrcidIds)} found by searching)`,
+  )
 
   const results = yield* Effect.forEach(orcidIds, orcidId =>
     pipe(
