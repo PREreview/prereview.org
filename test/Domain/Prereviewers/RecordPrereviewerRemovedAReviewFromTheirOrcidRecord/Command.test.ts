@@ -18,6 +18,13 @@ const added = new Events.ReviewWasAddedToAnOrcidRecord({
   addedAt: now.subtract({ hours: 3 }),
 })
 
+const imported = new Events.ReviewOnAnOrcidRecordWasImported({
+  orcidId,
+  reviewId,
+  putCode: 123,
+  addedAt: Temporal.Instant.from('2025-08-18T09:53:44Z'),
+})
+
 const removed = new Events.ReviewWasRemovedFromAnOrcidRecord({
   orcidId,
   reviewId,
@@ -47,6 +54,7 @@ const addedToADifferentRecord = new Events.ReviewWasAddedToAnOrcidRecord({
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['added', [added]],
   ['added again', [added, removed, added]],
+  ['imported', [imported]],
 ])('on the record (%s)', (_case, events) => {
   it('records it as removed by the PREreviewer', () => {
     const { foldState, decide } = _.Command
@@ -64,6 +72,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['no events', []],
   ['removed', [added, removed]],
+  ['imported then removed', [imported, removed]],
   ['removed by the PREreviewer', [added, removedByThePrereviewer]],
   ['added for a different review', [addedForADifferentReview]],
   ['added to a different record', [addedToADifferentRecord]],

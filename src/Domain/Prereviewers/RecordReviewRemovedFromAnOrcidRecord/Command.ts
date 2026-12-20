@@ -20,6 +20,7 @@ class OnTheRecord extends Data.TaggedClass('OnTheRecord') {}
 const createFilter = (input: Input) =>
   Events.EventFilter({
     types: [
+      'ReviewOnAnOrcidRecordWasImported',
       'ReviewWasAddedToAnOrcidRecord',
       'ReviewWasRemovedFromAnOrcidRecord',
       'PrereviewerRemovedAReviewFromTheirOrcidRecord',
@@ -33,6 +34,7 @@ const foldState = (events: ReadonlyArray<Events.Event>, input: Input): State => 
   return Option.match(lastEvent, {
     onNone: () => new NotOnTheRecord(),
     onSome: Match.valueTags({
+      ReviewOnAnOrcidRecordWasImported: () => new OnTheRecord(),
       ReviewWasAddedToAnOrcidRecord: () => new OnTheRecord(),
       ReviewWasRemovedFromAnOrcidRecord: () => new NotOnTheRecord(),
       PrereviewerRemovedAReviewFromTheirOrcidRecord: () => new NotOnTheRecord(),

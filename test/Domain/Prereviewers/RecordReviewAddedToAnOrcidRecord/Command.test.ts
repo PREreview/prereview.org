@@ -25,6 +25,20 @@ const addedWithADifferentPutCode = new Events.ReviewWasAddedToAnOrcidRecord({
   addedAt: now.subtract({ hours: 3 }),
 })
 
+const imported = new Events.ReviewOnAnOrcidRecordWasImported({
+  orcidId,
+  reviewId,
+  putCode: 123,
+  addedAt: Temporal.Instant.from('2025-08-18T09:53:44Z'),
+})
+
+const importedWithADifferentPutCode = new Events.ReviewOnAnOrcidRecordWasImported({
+  orcidId,
+  reviewId,
+  putCode: 456,
+  addedAt: Temporal.Instant.from('2025-08-18T09:53:44Z'),
+})
+
 const removed = new Events.ReviewWasRemovedFromAnOrcidRecord({
   orcidId,
   reviewId,
@@ -78,6 +92,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['added', [added]],
   ['added again', [added, removed, added]],
+  ['imported', [imported]],
 ])('already on the record (%s)', (_case, events) => {
   it('does nothing', () => {
     const { foldState, decide } = _.Command
@@ -93,6 +108,7 @@ describe.each<[string, ReadonlyArray<Events.Event>]>([
 describe.each<[string, ReadonlyArray<Events.Event>]>([
   ['added with a different put-code', [addedWithADifferentPutCode]],
   ['added again with a different put-code', [added, removed, addedWithADifferentPutCode]],
+  ['imported with a different put-code', [importedWithADifferentPutCode]],
 ])('already on the record with a different put-code (%s)', (_case, events) => {
   it('rejects it', () => {
     const { foldState, decide } = _.Command

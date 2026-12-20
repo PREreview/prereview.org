@@ -15,6 +15,9 @@ const review3 = Uuid.Uuid('1d8a3b0c-70a5-4c73-a8b3-e4e2bd4c6a59')
 const added = (reviewId: Uuid.Uuid | number, putCode: number, on = orcidId) =>
   new Events.ReviewWasAddedToAnOrcidRecord({ orcidId: on, reviewId, putCode, addedAt: now })
 
+const imported = (reviewId: Uuid.Uuid | number, putCode: number, on = orcidId) =>
+  new Events.ReviewOnAnOrcidRecordWasImported({ orcidId: on, reviewId, putCode, addedAt: now })
+
 const removed = (reviewId: Uuid.Uuid | number, on = orcidId) =>
   new Events.ReviewWasRemovedFromAnOrcidRecord({ orcidId: on, reviewId, removedAt: now })
 
@@ -28,6 +31,16 @@ describe('Query', () => {
       'reviews added',
       [added(review1, 1), added(review2, 2)],
       { onTheRecord: HashMap.make([review1, 1], [review2, 2]), removedByThePrereviewer: HashSet.empty() },
+    ],
+    [
+      'reviews imported',
+      [imported(review1, 1), added(review2, 2)],
+      { onTheRecord: HashMap.make([review1, 1], [review2, 2]), removedByThePrereviewer: HashSet.empty() },
+    ],
+    [
+      'a review imported then removed by the PREreviewer',
+      [imported(review1, 1), removedByThePrereviewer(review1)],
+      { onTheRecord: HashMap.empty(), removedByThePrereviewer: HashSet.make(review1) },
     ],
     [
       'a review added then removed',

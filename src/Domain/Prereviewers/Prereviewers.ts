@@ -14,6 +14,7 @@ import { GetPseudonym } from './GetPseudonym.ts'
 import { GetReviewsOnAnOrcidRecord } from './GetReviewsOnAnOrcidRecord/index.ts'
 import { HasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests } from './HasAPrereviewerOptedInToNotificationsForReviewsPublishedInResponseToRequests.ts'
 import { ImportOrcidRecordConnection } from './ImportOrcidRecordConnection/index.ts'
+import { ImportReviewOnAnOrcidRecord } from './ImportReviewOnAnOrcidRecord/index.ts'
 import { IsPseudonymInUse } from './IsPseudonymInUse.ts'
 import { IsRegistered } from './IsRegistered.ts'
 import { ListAllPrereviewersForStats } from './ListAllPrereviewersForStats.ts'
@@ -54,6 +55,7 @@ export class Prereviewers extends Context.Service<
     connectOrcidRecord: ConnectOrcidRecord
     disconnectOrcidRecord: DisconnectOrcidRecord
     importOrcidRecordConnection: ImportOrcidRecordConnection
+    importReviewOnAnOrcidRecord: ImportReviewOnAnOrcidRecord
     getOrcidRecordConnection: GetOrcidRecordConnection
     getReviewsOnAnOrcidRecord: GetReviewsOnAnOrcidRecord
     recordReviewAddedToAnOrcidRecord: RecordReviewAddedToAnOrcidRecord
@@ -129,6 +131,10 @@ export class Prereviewers extends Context.Service<
   static readonly importOrcidRecordConnection = (
     ...args: Parameters<(typeof Prereviewers.Service)['importOrcidRecordConnection']>
   ) => Prereviewers.use(service => service.importOrcidRecordConnection(...args))
+
+  static readonly importReviewOnAnOrcidRecord = (
+    ...args: Parameters<(typeof Prereviewers.Service)['importReviewOnAnOrcidRecord']>
+  ) => Prereviewers.use(service => service.importReviewOnAnOrcidRecord(...args))
 
   static readonly getOrcidRecordConnection = (
     ...args: Parameters<(typeof Prereviewers.Service)['getOrcidRecordConnection']>
@@ -301,6 +307,7 @@ export const layer = Layer.effect(
       connectOrcidRecord: yield* ConnectOrcidRecord,
       disconnectOrcidRecord: yield* DisconnectOrcidRecord,
       importOrcidRecordConnection: yield* ImportOrcidRecordConnection,
+      importReviewOnAnOrcidRecord: yield* ImportReviewOnAnOrcidRecord,
       getOrcidRecordConnection: yield* GetOrcidRecordConnection,
       getReviewsOnAnOrcidRecord: yield* GetReviewsOnAnOrcidRecord,
       recordReviewAddedToAnOrcidRecord: yield* RecordReviewAddedToAnOrcidRecord,

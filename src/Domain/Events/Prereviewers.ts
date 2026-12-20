@@ -86,6 +86,16 @@ export class ReviewWasAddedToAnOrcidRecord extends Schema.TaggedClass<ReviewWasA
   },
 ) {}
 
+export class ReviewOnAnOrcidRecordWasImported extends Schema.TaggedClass<ReviewOnAnOrcidRecordWasImported>()(
+  'ReviewOnAnOrcidRecordWasImported',
+  {
+    orcidId: OrcidId.OrcidIdSchema,
+    reviewId: Schema.Union([Uuid.UuidSchema, Schema.Int]),
+    putCode: Schema.Int,
+    addedAt: Temporal.InstantSchema,
+  },
+) {}
+
 export class ReviewWasRemovedFromAnOrcidRecord extends Schema.TaggedClass<ReviewWasRemovedFromAnOrcidRecord>()(
   'ReviewWasRemovedFromAnOrcidRecord',
   {
@@ -114,6 +124,7 @@ export const PrereviewerEvent = Schema.Union([
   PrereviewerConnectedTheirOrcidRecord,
   PrereviewerReconnectedTheirOrcidRecord,
   PrereviewerDisconnectedTheirOrcidRecord,
+  ReviewOnAnOrcidRecordWasImported,
   ReviewWasAddedToAnOrcidRecord,
   ReviewWasRemovedFromAnOrcidRecord,
   PrereviewerRemovedAReviewFromTheirOrcidRecord,

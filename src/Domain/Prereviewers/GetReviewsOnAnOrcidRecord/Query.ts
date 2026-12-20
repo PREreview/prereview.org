@@ -15,6 +15,7 @@ export interface ReviewsOnAnOrcidRecord {
 const createFilter = (input: Input) =>
   Events.EventFilter({
     types: [
+      'ReviewOnAnOrcidRecordWasImported',
       'ReviewWasAddedToAnOrcidRecord',
       'ReviewWasRemovedFromAnOrcidRecord',
       'PrereviewerRemovedAReviewFromTheirOrcidRecord',
@@ -29,6 +30,10 @@ const query = (events: ReadonlyArray<Events.Event>, input: Input): Result.Result
       { onTheRecord: HashMap.empty(), removedByThePrereviewer: HashSet.empty() } satisfies ReviewsOnAnOrcidRecord,
       (state: ReviewsOnAnOrcidRecord, event): ReviewsOnAnOrcidRecord =>
         Match.valueTags(event, {
+          ReviewOnAnOrcidRecordWasImported: ({ reviewId, putCode }) => ({
+            onTheRecord: HashMap.set(state.onTheRecord, reviewId, putCode),
+            removedByThePrereviewer: HashSet.remove(state.removedByThePrereviewer, reviewId),
+          }),
           ReviewWasAddedToAnOrcidRecord: ({ reviewId, putCode }) => ({
             onTheRecord: HashMap.set(state.onTheRecord, reviewId, putCode),
             removedByThePrereviewer: HashSet.remove(state.removedByThePrereviewer, reviewId),
