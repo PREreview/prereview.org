@@ -4,6 +4,7 @@ import type { FieldId } from '../../types/field.ts'
 import type { OrcidId, Uuid } from '../../types/index.ts'
 import type { ProfileId } from '../../types/profile-id.ts'
 import { GetFiveMostRecentPrereviews } from './GetFiveMostRecentPrereviews/index.ts'
+import { GetPrereviewIdForADoi } from './GetPrereviewIdForADoi/index.ts'
 import { GetPrereviewsForAnOrcidRecord } from './GetPrereviewsForAnOrcidRecord/index.ts'
 import { GetPrereviewsForClub } from './GetPrereviewsForClub/index.ts'
 import { GetPrereviewsForPrereviewer } from './GetPrereviewsForPrereviewer/index.ts'
@@ -39,6 +40,7 @@ export class Prereviews extends Context.Service<
     getForProfile: (
       profile: ProfileId,
     ) => Effect.Effect<ReadonlyArray<RecentPreprintPrereview | RecentDatasetPrereview>, PrereviewsAreUnavailable>
+    getIdForADoi: GetPrereviewIdForADoi
     getForUser: (
       user: OrcidId.OrcidId,
     ) => Effect.Effect<ReadonlyArray<RecentPreprintPrereview | RecentDatasetPrereview>, PrereviewsAreUnavailable>
@@ -56,6 +58,9 @@ export class Prereviews extends Context.Service<
     }) => Effect.Effect<RecentPrereviews, PrereviewsAreUnavailable | PrereviewsPageNotFound>
   }
 >()('Prereviews') {
+  static readonly getIdForADoi = (...args: Parameters<(typeof Prereviews.Service)['getIdForADoi']>) =>
+    Prereviews.use(service => service.getIdForADoi(...args))
+
   static readonly getForAnOrcidRecord = (...args: Parameters<(typeof Prereviews.Service)['getForAnOrcidRecord']>) =>
     Prereviews.use(service => service.getForAnOrcidRecord(...args))
 
@@ -96,6 +101,7 @@ export const layer = Layer.effect(
       getForClub: getPrereviewsForClub,
       getForProfile: getPrereviewsForProfile,
       getForUser: getPrereviewsForPrereviewer,
+      getIdForADoi: yield* GetPrereviewIdForADoi,
       getPrereviewSummary,
       getPrereviewType: yield* GetPrereviewType,
       search: searchPrereviews,
