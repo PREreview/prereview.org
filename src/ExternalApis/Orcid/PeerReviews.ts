@@ -18,13 +18,26 @@ const ExternalIds = Schema.Struct({ externalId: Schema.Array(ExternalId) }).pipe
 )
 
 const PeerReviewSummary = Schema.Struct({
+  createdDate: Schema.Struct({ value: Temporal.InstantFromMillisecondsSchema }).pipe(
+    Schema.decodeTo(
+      Temporal.InstantFromSelfSchema,
+      SchemaTransformation.transform({ decode: Struct.get('value'), encode: value => ({ value }) }),
+    ),
+  ),
   putCode: Schema.Int,
   source: Schema.Struct({
     sourceClientId: Schema.NullOr(Schema.Struct({ path: Schema.String })),
   }).pipe(Schema.encodeKeys({ sourceClientId: 'source-client-id' })),
   reviewGroupId: Schema.String,
   externalIds: ExternalIds,
-}).pipe(Schema.encodeKeys({ putCode: 'put-code', reviewGroupId: 'review-group-id', externalIds: 'external-ids' }))
+}).pipe(
+  Schema.encodeKeys({
+    createdDate: 'created-date',
+    putCode: 'put-code',
+    reviewGroupId: 'review-group-id',
+    externalIds: 'external-ids',
+  }),
+)
 
 export class PeerReviews extends Schema.Class<PeerReviews>('PeerReviews')({
   group: Schema.Array(

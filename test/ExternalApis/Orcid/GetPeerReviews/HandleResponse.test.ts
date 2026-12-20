@@ -1,4 +1,6 @@
 import { Effect, Predicate, Result } from 'effect'
+import { HttpClientRequest, HttpClientResponse } from 'effect/http'
+import * as fs from 'node:fs'
 import * as _ from '../../../../src/ExternalApis/Orcid/GetPeerReviews/HandleResponse.ts'
 import * as StatusCodes from '../../../../src/StatusCodes.ts'
 import * as fc from '../../../fc.ts'
@@ -23,6 +25,22 @@ describe('HandleResponse', () => {
           }),
       )
     })
+
+    it.effect('decodes when each peer review was created', () =>
+      Effect.gen(function* () {
+        const response = HttpClientResponse.fromWeb(
+          HttpClientRequest.get('https://api.orcid.org/v3.0/0000-0001-8511-8689/peer-reviews'),
+          new Response(fs.readFileSync('test/ExternalApis/Orcid/PeerReviewsSamples/prereview-peer-reviews.json')),
+        )
+
+        const actual = yield* _.HandleResponse(response)
+
+        expect(actual.group[0]?.peerReviewGroup[0]?.peerReviewSummary[0]).toMatchObject({
+          putCode: 21947818,
+          createdDate: Temporal.Instant.fromEpochMilliseconds(1755510824771),
+        })
+      }),
+    )
 
     describe('with an unknown JSON body', () => {
       it.effect.prop(
