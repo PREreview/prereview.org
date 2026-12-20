@@ -1,4 +1,5 @@
 import { Effect, Option, Redacted, Tuple } from 'effect'
+import { Headers } from 'effect/http'
 import { Orcid } from '../../../../src/ExternalApis/index.ts'
 import * as _ from '../../../../src/ExternalApis/Orcid/GetPeerReviews/CreateRequest.ts'
 import { OrcidId } from '../../../../src/types/index.ts'
@@ -70,6 +71,30 @@ describe('CreateRequest', () => {
         expect(actual.headers['authorization']).toStrictEqual(`Bearer ${Redacted.value(accessToken)}`)
       }).pipe(Effect.provideService(Orcid.OrcidApi, orcidApi)),
   )
+
+  describe("without the PREreviewer's access token", () => {
+    it.effect.prop(
+      'sets the Authorization header to our token',
+      [fc.origin(), fc.redacted(fc.string()), fc.orcidId()],
+      ([origin, token, orcidId]) =>
+        Effect.gen(function* () {
+          const actual = yield* _.CreateRequest(orcidId)
+
+          expect(actual.headers['authorization']).toStrictEqual(`Bearer ${Redacted.value(token)}`)
+        }).pipe(Effect.provideService(Orcid.OrcidApi, { origin, token: Option.some(token) })),
+    )
+
+    it.effect.prop(
+      "when we don't have a token, doesn't set the Authorization header",
+      [fc.origin(), fc.orcidId()],
+      ([origin, orcidId]) =>
+        Effect.gen(function* () {
+          const actual = yield* _.CreateRequest(orcidId)
+
+          expect(Headers.has(actual.headers, 'authorization')).toBeFalsy()
+        }).pipe(Effect.provideService(Orcid.OrcidApi, { origin, token: Option.none() })),
+    )
+  })
 
   it.effect.prop(
     "doesn't allow the response to be cached",
