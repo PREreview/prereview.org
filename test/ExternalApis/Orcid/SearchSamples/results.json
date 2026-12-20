@@ -1,0 +1,19 @@
+{
+  "result": [
+    {
+      "orcid-identifier": {
+        "uri": "https://orcid.org/0000-0002-1825-0097",
+        "path": "0000-0002-1825-0097",
+        "host": "orcid.org"
+      }
+    },
+    {
+      "orcid-identifier": {
+        "uri": "https://orcid.org/0000-0002-6109-0367",
+        "path": "0000-0002-6109-0367",
+        "host": "orcid.org"
+      }
+    }
+  ],
+  "num-found": 235
+}

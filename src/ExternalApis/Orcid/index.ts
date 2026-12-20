@@ -6,6 +6,7 @@ import { DeletePeerReview } from './DeletePeerReview/index.ts'
 import { GetPeerReviews } from './GetPeerReviews/index.ts'
 import { GetPersonalDetails } from './GetPersonalDetails/index.ts'
 import { OrcidApi } from './OrcidApi.ts'
+import { Search } from './Search/index.ts'
 import { UpdatePeerReview } from './UpdatePeerReview/index.ts'
 
 export * from './OrcidApi.ts'
@@ -34,6 +35,9 @@ export class Orcid extends Context.Service<
       Effect.Success<ReturnType<typeof GetPersonalDetails>>,
       Effect.Error<ReturnType<typeof GetPersonalDetails>>
     >
+    search: (
+      ...args: Parameters<typeof Search>
+    ) => Effect.Effect<Effect.Success<ReturnType<typeof Search>>, Effect.Error<ReturnType<typeof Search>>>
     updatePeerReview: (
       ...args: Parameters<typeof UpdatePeerReview>
     ) => Effect.Effect<
@@ -55,6 +59,9 @@ export const getPeerReviews = (...args: Parameters<(typeof Orcid.Service)['getPe
 export const getPersonalDetails = (...args: Parameters<(typeof Orcid.Service)['getPersonalDetails']>) =>
   Orcid.use(service => service.getPersonalDetails(...args))
 
+export const search = (...args: Parameters<(typeof Orcid.Service)['search']>) =>
+  Orcid.use(service => service.search(...args))
+
 export const updatePeerReview = (...args: Parameters<(typeof Orcid.Service)['updatePeerReview']>) =>
   Orcid.use(service => service.updatePeerReview(...args))
 
@@ -66,6 +73,7 @@ const make: Effect.Effect<typeof Orcid.Service, never, HttpClient.HttpClient | O
     deletePeerReview: flow(DeletePeerReview, Effect.provide(context)),
     getPeerReviews: flow(GetPeerReviews, Effect.provide(context)),
     getPersonalDetails: flow(GetPersonalDetails, Effect.provide(context)),
+    search: flow(Search, Effect.provide(context)),
     updatePeerReview: flow(UpdatePeerReview, Effect.provide(context)),
   }
 })
