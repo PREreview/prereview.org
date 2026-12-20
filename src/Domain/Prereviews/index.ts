@@ -4,6 +4,7 @@ import type { FieldId } from '../../types/field.ts'
 import type { OrcidId, Uuid } from '../../types/index.ts'
 import type { ProfileId } from '../../types/profile-id.ts'
 import { GetFiveMostRecentPrereviews } from './GetFiveMostRecentPrereviews/index.ts'
+import { GetPrereviewsForAnOrcidRecord } from './GetPrereviewsForAnOrcidRecord/index.ts'
 import { GetPrereviewsForClub } from './GetPrereviewsForClub/index.ts'
 import { GetPrereviewsForPrereviewer } from './GetPrereviewsForPrereviewer/index.ts'
 import { GetPrereviewsForProfile } from './GetPrereviewsForProfile/index.ts'
@@ -21,12 +22,17 @@ import type {
 } from './Prereview.ts'
 import { SearchPrereviews } from './SearchPrereviews/index.ts'
 
+export {
+  DatasetPrereviewForAnOrcidRecord,
+  PreprintPrereviewForAnOrcidRecord,
+} from './GetPrereviewsForAnOrcidRecord/index.ts'
 export * from './Prereview.ts'
 
 export class Prereviews extends Context.Service<
   Prereviews,
   {
     getFiveMostRecent: Effect.Effect<ReadonlyArray<RecentPreprintPrereview | RecentDatasetPrereview>>
+    getForAnOrcidRecord: GetPrereviewsForAnOrcidRecord
     getForClub: (
       id: Uuid.Uuid,
     ) => Effect.Effect<ReadonlyArray<RecentPreprintPrereview | RecentDatasetPrereview>, PrereviewsAreUnavailable>
@@ -50,6 +56,9 @@ export class Prereviews extends Context.Service<
     }) => Effect.Effect<RecentPrereviews, PrereviewsAreUnavailable | PrereviewsPageNotFound>
   }
 >()('Prereviews') {
+  static readonly getForAnOrcidRecord = (...args: Parameters<(typeof Prereviews.Service)['getForAnOrcidRecord']>) =>
+    Prereviews.use(service => service.getForAnOrcidRecord(...args))
+
   static readonly getPrereviewType = (...args: Parameters<(typeof Prereviews.Service)['getPrereviewType']>) =>
     Prereviews.use(service => service.getPrereviewType(...args))
 }
@@ -83,6 +92,7 @@ export const layer = Layer.effect(
 
     return {
       getFiveMostRecent,
+      getForAnOrcidRecord: yield* GetPrereviewsForAnOrcidRecord,
       getForClub: getPrereviewsForClub,
       getForProfile: getPrereviewsForProfile,
       getForUser: getPrereviewsForPrereviewer,
