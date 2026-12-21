@@ -22,6 +22,19 @@ describe('RequestReviewSchema', () => {
     expect(actual.object['ietf:cite-as']).toStrictEqual(expected)
   })
 
+  it('accepts types wrapped in an array', () => {
+    const actual = Schema.decodeUnknownSync(_.RequestReviewSchema)({
+      ...message('https://doi.org/10.1101/2024.12.20.629568'),
+      origin: { id: 'https://ktisis.cut.ac.cy/', type: ['Service'] },
+      target: { id: 'https://prereview.org/', inbox: 'https://prereview.org/inbox', type: ['Service'] },
+      actor: { id: 'mailto:josiah.carberry@example.com', type: ['Person'], name: 'Josiah Carberry' },
+    })
+
+    expect(actual.origin.type).toStrictEqual('Service')
+    expect(actual.target.type).toStrictEqual('Service')
+    expect(actual.actor.type).toStrictEqual('Person')
+  })
+
   it('rejects another URL', () => {
     const actual = Schema.decodeUnknownResult(_.RequestReviewSchema)(message('https://example.com/94959'))
 

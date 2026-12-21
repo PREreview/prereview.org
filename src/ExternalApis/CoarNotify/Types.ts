@@ -1,5 +1,22 @@
-import { Schema } from 'effect'
+import { Schema, SchemaTransformation } from 'effect'
 import { Doi, Handle, Name } from '../../types/index.ts'
+
+const LiteralsOrSingleElementTuple = <const L extends ReadonlyArray<string>>(literals: L) => {
+  const schema = Schema.Literals(literals)
+
+  return Schema.Union([
+    schema,
+    Schema.Tuple([schema]).pipe(
+      Schema.decodeTo(
+        schema,
+        SchemaTransformation.transform<L[number], readonly [L[number]]>({
+          decode: ([value]) => value,
+          encode: value => [value],
+        }),
+      ),
+    ),
+  ])
+}
 
 export type RequestReview = Schema.Schema.Type<typeof RequestReviewSchema>
 
@@ -16,12 +33,12 @@ export const RequestReviewSchema = Schema.Struct({
   origin: Schema.Struct({
     id: Schema.URLFromString,
     inbox: Schema.optionalKey(Schema.URLFromString),
-    type: Schema.Literals(['Organization', 'Service']),
+    type: LiteralsOrSingleElementTuple(['Organization', 'Service']),
   }),
   target: Schema.Struct({
     id: Schema.URLFromString,
     inbox: Schema.URLFromString,
-    type: Schema.Literals(['Organization', 'Service']),
+    type: LiteralsOrSingleElementTuple(['Organization', 'Service']),
   }),
   object: Schema.Struct({
     id: Schema.String,
@@ -29,7 +46,7 @@ export const RequestReviewSchema = Schema.Struct({
   }),
   actor: Schema.Struct({
     id: Schema.URLFromString,
-    type: Schema.Literals(['Application', 'Group', 'Organization', 'Person', 'Service']),
+    type: LiteralsOrSingleElementTuple(['Application', 'Group', 'Organization', 'Person', 'Service']),
     name: Name.NameSchema,
   }),
 })
@@ -46,12 +63,12 @@ export const AnnounceReviewSchema = Schema.Struct({
   origin: Schema.Struct({
     id: Schema.URLFromString,
     inbox: Schema.optionalKey(Schema.URLFromString),
-    type: Schema.Literals(['Organization', 'Service']),
+    type: LiteralsOrSingleElementTuple(['Organization', 'Service']),
   }),
   target: Schema.Struct({
     id: Schema.URLFromString,
     inbox: Schema.URLFromString,
-    type: Schema.Literals(['Organization', 'Service']),
+    type: LiteralsOrSingleElementTuple(['Organization', 'Service']),
   }),
   context: Schema.Struct({
     id: Schema.URLFromString,
