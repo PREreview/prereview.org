@@ -32,4 +32,12 @@ describe('CreateRequest', () => {
       expect(actual.body).toStrictEqual(expected)
     }),
   )
+
+  it.effect.prop('sets the content type', [fc.coarNotifyMessage()], ([message]) =>
+    Effect.gen(function* () {
+      const actual = yield* _.CreateRequest(message)
+
+      expect(actual.headers['content-type']).toStrictEqual('application/ld+json')
+    }),
+  )
 })
