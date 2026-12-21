@@ -7,7 +7,7 @@ export const RequestReviewSchema = Schema.Struct({
   '@context': Schema.TupleWithRest(
     Schema.Tuple([
       Schema.Literal('https://www.w3.org/ns/activitystreams'),
-      Schema.Literals(['https://coar-notify.net', 'https://purl.org/coar/notify']),
+      Schema.Literals(['https://coar-notify.net', 'https://coar-notify.net/', 'https://purl.org/coar/notify']),
     ]),
     [Schema.String],
   ),
@@ -39,7 +39,7 @@ export type AnnounceReview = Schema.Schema.Type<typeof AnnounceReviewSchema>
 export const AnnounceReviewSchema = Schema.Struct({
   '@context': Schema.Tuple([
     Schema.Literal('https://www.w3.org/ns/activitystreams'),
-    Schema.Literals(['https://coar-notify.net', 'https://purl.org/coar/notify']),
+    Schema.Literals(['https://coar-notify.net', 'https://coar-notify.net/', 'https://purl.org/coar/notify']),
   ]),
   id: Schema.URLFromString,
   type: Schema.Tuple([Schema.Literal('Announce'), Schema.Literal('coar-notify:ReviewAction')]),

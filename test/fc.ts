@@ -598,7 +598,7 @@ export const coarNotifyRequestReview = ({
   fc.record({
     '@context': fc.tuple(
       constant('https://www.w3.org/ns/activitystreams'),
-      constantFrom('https://coar-notify.net', 'https://purl.org/coar/notify'),
+      constantFrom('https://coar-notify.net', 'https://coar-notify.net/', 'https://purl.org/coar/notify'),
     ),
     id: fc.string(),
     type: fc.constant(['Offer', 'coar-notify:ReviewAction']),
@@ -630,7 +630,7 @@ export const coarNotifyAnnounceReview = (): fc.Arbitrary<CoarNotify.AnnounceRevi
   fc.record({
     '@context': fc.tuple(
       constant('https://www.w3.org/ns/activitystreams'),
-      constantFrom('https://coar-notify.net', 'https://purl.org/coar/notify'),
+      constantFrom('https://coar-notify.net', 'https://coar-notify.net/', 'https://purl.org/coar/notify'),
     ),
     id: url(),
     type: fc.constant(['Announce', 'coar-notify:ReviewAction']),
