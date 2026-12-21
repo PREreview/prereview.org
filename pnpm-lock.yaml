@@ -224,8 +224,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0
       oauth2-mock-server:
-        specifier: ^9.4.0
-        version: 9.4.0
+        specifier: ^9.5.0
+        version: 9.5.0
       oxc-parser:
         specifier: ^0.163.0
         version: 0.163.0
@@ -3255,8 +3255,8 @@ packages:
   nth-check@2.1.1:
     resolution: {integrity: sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==}
 
-  oauth2-mock-server@9.4.0:
-    resolution: {integrity: sha512-CjT8smES7NLQiEvEMnKqcUlh387yfR0Ngn/l02gmbPY1JvJArFzzWha5WjZTFI9PPYmALhZPx3RVb+megVYGvQ==}
+  oauth2-mock-server@9.5.0:
+    resolution: {integrity: sha512-eH5VgOUN0LWMHmUEEydpvyNy40U7jONwnPss1nsQFiUsjpHKcL5dkWCuLkPNc8vLr6btzWrUXkdZG0839rOcLw==}
     engines: {node: ^22.12 || ^24 || ^26}
     hasBin: true
 
@@ -7321,7 +7321,7 @@ snapshots:
     dependencies:
       boolbase: 1.0.0
 
-  oauth2-mock-server@9.4.0:
+  oauth2-mock-server@9.5.0:
     dependencies:
       basic-auth: 3.1.0
       jose: 6.3.1
