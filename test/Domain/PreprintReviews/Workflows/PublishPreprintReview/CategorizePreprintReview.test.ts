@@ -33,6 +33,22 @@ const structuredReview = {
   },
 } as const
 
+const structuredReviewWithoutComments = {
+  preprintId,
+  content: {
+    _tag: 'Structured',
+    introductionMatches: { answer: 'yes', comment: Option.none() },
+    methodsAppropriate: { answer: 'highly-appropriate', comment: Option.none() },
+    conclusionsSupported: { answer: 'highly-supported', comment: Option.none() },
+    dataPresentation: { answer: 'highly-appropriate-and-clear', comment: Option.none() },
+    findingsNextSteps: { answer: 'very-clearly', comment: Option.none() },
+    advancingKnowledge: { answer: 'highly', comment: Option.none() },
+    languageEditing: { answer: 'no', comment: Option.none() },
+    wouldRecommend: { answer: 'yes', comment: Option.none() },
+    readyForAttention: { answer: 'yes-as-is', comment: Option.none() },
+  },
+} as const
+
 describe('CategorizePreprintReview', () => {
   it.effect('categorizes a review', () =>
     Effect.gen(function* () {
@@ -82,6 +98,113 @@ describe('CategorizePreprintReview', () => {
       expect(detectLanguage).toHaveBeenCalledWith('Um comentário\n\nOutro')
     }),
   )
+
+  describe('when a structured review has no comments', () => {
+    it.effect("uses the preprint's language", () =>
+      Effect.gen(function* () {
+        const categorizePreprintReview = vi.fn<typeof PreprintReviews.PreprintReviews.Service.categorizePreprintReview>(
+          () => Effect.void,
+        )
+
+        yield* _.CategorizePreprintReview(preprintReviewId).pipe(
+          Effect.provide([
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getPreprintReviewToCategorize: () => Effect.succeed(structuredReviewWithoutComments),
+              categorizePreprintReview,
+            }),
+            Layer.mock(LanguageDetection.LanguageDetection, {}),
+            Layer.mock(OpenAlexWorks.OpenAlexWorks, { getTopics: () => Effect.succeed([]) }),
+            Layer.mock(Preprints.Preprints, {
+              getPreprintId: () => Effect.succeed(determinatePreprintId),
+              getPreprintTitle: () =>
+                Effect.succeed(
+                  Preprints.PreprintTitle({ id: determinatePreprintId, language: 'es', title: html`Título` }),
+                ),
+            }),
+          ]),
+        )
+
+        expect(categorizePreprintReview).toHaveBeenCalledWith({ preprintReviewId, language: 'es', topics: [] })
+      }),
+    )
+
+    it.effect("uses English when the preprint's language isn't supported", () =>
+      Effect.gen(function* () {
+        const categorizePreprintReview = vi.fn<typeof PreprintReviews.PreprintReviews.Service.categorizePreprintReview>(
+          () => Effect.void,
+        )
+
+        yield* _.CategorizePreprintReview(preprintReviewId).pipe(
+          Effect.provide([
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getPreprintReviewToCategorize: () => Effect.succeed(structuredReviewWithoutComments),
+              categorizePreprintReview,
+            }),
+            Layer.mock(LanguageDetection.LanguageDetection, {}),
+            Layer.mock(OpenAlexWorks.OpenAlexWorks, { getTopics: () => Effect.succeed([]) }),
+            Layer.mock(Preprints.Preprints, {
+              getPreprintId: () => Effect.succeed(determinatePreprintId),
+              getPreprintTitle: () =>
+                Effect.succeed(
+                  Preprints.PreprintTitle({ id: determinatePreprintId, language: 'de', title: html`Titel` }),
+                ),
+            }),
+          ]),
+        )
+
+        expect(categorizePreprintReview).toHaveBeenCalledWith({ preprintReviewId, language: 'en', topics: [] })
+      }),
+    )
+
+    it.effect('uses English when a withdrawn preprint has no title', () =>
+      Effect.gen(function* () {
+        const categorizePreprintReview = vi.fn<typeof PreprintReviews.PreprintReviews.Service.categorizePreprintReview>(
+          () => Effect.void,
+        )
+
+        yield* _.CategorizePreprintReview(preprintReviewId).pipe(
+          Effect.provide([
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getPreprintReviewToCategorize: () => Effect.succeed(structuredReviewWithoutComments),
+              categorizePreprintReview,
+            }),
+            Layer.mock(LanguageDetection.LanguageDetection, {}),
+            Layer.mock(OpenAlexWorks.OpenAlexWorks, { getTopics: () => Effect.succeed([]) }),
+            Layer.mock(Preprints.Preprints, {
+              getPreprintId: () => Effect.succeed(determinatePreprintId),
+              getPreprintTitle: () => Effect.succeed(Preprints.WithdrawnPreprintTitle({ id: determinatePreprintId })),
+            }),
+          ]),
+        )
+
+        expect(categorizePreprintReview).toHaveBeenCalledWith({ preprintReviewId, language: 'en', topics: [] })
+      }),
+    )
+
+    it.effect("fails when the preprint's language is unavailable", () =>
+      Effect.gen(function* () {
+        const error = new Preprints.PreprintIsUnavailable({})
+
+        const actual = yield* Effect.result(_.CategorizePreprintReview(preprintReviewId)).pipe(
+          Effect.provide([
+            Layer.mock(PreprintReviews.PreprintReviews, {
+              getPreprintReviewToCategorize: () => Effect.succeed(structuredReviewWithoutComments),
+            }),
+            Layer.mock(LanguageDetection.LanguageDetection, {}),
+            Layer.mock(OpenAlexWorks.OpenAlexWorks, { getTopics: () => Effect.succeed([]) }),
+            Layer.mock(Preprints.Preprints, {
+              getPreprintId: () => Effect.succeed(determinatePreprintId),
+              getPreprintTitle: () => error,
+            }),
+          ]),
+        )
+
+        expect(actual).toStrictEqual(
+          Result.fail(new PreprintReviews.FailedToCategorizePreprintReview({ cause: error })),
+        )
+      }),
+    )
+  })
 
   it.effect('has no topics for a preprint without a DOI', () =>
     Effect.gen(function* () {
