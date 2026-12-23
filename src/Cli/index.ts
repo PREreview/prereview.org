@@ -10,6 +10,7 @@ import { ImportPreprintReviewWithdrawals } from './ImportPreprintReviewWithdrawa
 import { ImportReviewsOnOrcidRecords } from './ImportReviewsOnOrcidRecords.ts'
 import { PopulateRequestEmbeddings } from './PopulateRequestEmbeddings.ts'
 import { PrintStatus } from './PrintStatus.ts'
+import { ResumeWorkflow } from './ResumeWorkflow.ts'
 import { RetryPublishDatasetReview } from './RetryPublishDatasetReview.ts'
 import { WithdrawComment } from './WithdrawComment.ts'
 import { WithdrawPreprintReview } from './WithdrawPreprintReview.ts'
@@ -30,6 +31,7 @@ const app = pipe(
     ImportOrcidRecordConnections,
     ImportReviewsOnOrcidRecords,
     RetryPublishDatasetReview,
+    ResumeWorkflow,
     WithdrawComment,
     WithdrawPreprintReview,
   ]),
