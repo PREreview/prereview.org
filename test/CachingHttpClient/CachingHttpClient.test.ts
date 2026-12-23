@@ -672,6 +672,45 @@ describe('there is a cache entry', { concurrent: false }, () => {
       })
     })
   })
+
+  describe('a fresh response is required', () => {
+    it.effect('when the cached response is fresh, it makes the request and caches it', () =>
+      Effect.gen(function* () {
+        const client = yield* pipe(
+          _.CachingHttpClient({ timeToStale }),
+          Effect.provideService(HttpClient.HttpClient, stubbedClient(newResponse)),
+          Effect.provide(_.layerInMemory(cache)),
+        )
+        const response = yield* pipe(client.get(url), Effect.provideService(_.RequireFreshResponse, true))
+        yield* Effect.yieldNow
+
+        const clientReadingCache = yield* pipe(
+          _.CachingHttpClient({ timeToStale }),
+          Effect.provideService(HttpClient.HttpClient, shouldNotBeCalledHttpClient),
+          Effect.provide(_.layerInMemory(cache)),
+        )
+        const cachedResponse = yield* clientReadingCache.get(url)
+
+        expect(response).toStrictEqual(newResponse)
+        expect(yield* cachedResponse.text).toStrictEqual(yield* newResponse.text)
+      }).pipe(Effect.provide(emptyQueue)),
+    )
+
+    it.effect('when the cached response is stale, it makes the request straight away', () =>
+      Effect.gen(function* () {
+        const client = yield* pipe(
+          _.CachingHttpClient({ timeToStale }),
+          Effect.provideService(HttpClient.HttpClient, stubbedClient(newResponse)),
+          Effect.provide(_.layerInMemory(cache)),
+        )
+
+        yield* TestClock.adjust(Duration.sum(Duration.fromInputUnsafe(timeToStale), Duration.seconds(2)))
+        const response = yield* pipe(client.get(url), Effect.provideService(_.RequireFreshResponse, true))
+
+        expect(response).toStrictEqual(newResponse)
+      }).pipe(Effect.provide(emptyQueue)),
+    )
+  })
 })
 
 describe('there is a cached not-found response', { concurrent: false }, () => {

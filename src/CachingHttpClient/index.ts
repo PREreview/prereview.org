@@ -40,6 +40,11 @@ export class RevalidationQueue extends Context.Service<
   }>
 >()('RevalidationQueue') {}
 
+// Skips any cached response, but still caches the new one.
+export const RequireFreshResponse = Context.Reference<boolean>('CachingHttpClient/RequireFreshResponse', {
+  defaultValue: () => false,
+})
+
 const isNotFound = (response: HttpClientResponse.HttpClientResponse) =>
   response.status === StatusCodes.NotFound || response.status === StatusCodes.Gone
 
@@ -84,8 +89,10 @@ export const CachingHttpClient: (options: {
         method: req.method,
       }
 
+      const requireFreshResponse = yield* RequireFreshResponse
+
       const response = yield* pipe(
-        cache.get(req),
+        requireFreshResponse ? Effect.succeedNone : cache.get(req),
         Effect.map(Option.getOrUndefined),
         Effect.tapErrorTag('InternalHttpCacheFailure', error =>
           Effect.logWarning('Failed to read from the HttpCache').pipe(
