@@ -111,6 +111,32 @@ describe('requestCollapsingHttpClient', () => {
     }),
   )
 
+  it.effect('when a request immediately follows another', () =>
+    Effect.gen(function* () {
+      let responseCount = 0
+
+      const client = yield* pipe(
+        _.requestCollapsingHttpClient,
+        Effect.provideService(
+          HttpClient.HttpClient,
+          HttpClient.makeWith<never, never, HttpClientError.HttpClientError, never>(
+            Effect.andThen(request => {
+              responseCount++
+              return Effect.succeed(HttpClientResponse.fromWeb(request, new Response(`response ${responseCount}`)))
+            }),
+            Effect.succeed,
+          ),
+        ),
+      )
+
+      const response1 = yield* client.get('http://example.com')
+      const response2 = yield* client.get('http://example.com')
+
+      expect(responseCount).toBe(2)
+      expect(response2).not.toBe(response1)
+    }),
+  )
+
   it.effect('when the requests are different', () =>
     Effect.gen(function* () {
       let responseCount = 0

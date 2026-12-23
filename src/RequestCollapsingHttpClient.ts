@@ -44,8 +44,11 @@ export const requestCollapsingHttpClient = Effect.gen(function* () {
       openRequests.set(key, deferred)
 
       yield* pipe(
-        Deferred.complete(deferred, httpClient.execute(request)),
+        httpClient.execute(request),
+        // Stop collapsing into this request before anyone sees its response, so a request that follows makes its own.
         Effect.ensuring(Effect.sync(() => openRequests.delete(key))),
+        Effect.exit,
+        Effect.andThen(exit => Deferred.done(deferred, exit)),
         Effect.forkDetach,
       )
 
