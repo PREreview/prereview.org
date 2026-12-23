@@ -1,4 +1,5 @@
 import { Array, Context, Effect, Layer, Match, pipe, Scope, Struct } from 'effect'
+import * as CachingHttpClient from '../../CachingHttpClient/index.ts'
 import * as Preprints from '../../Domain/Preprints/index.ts'
 import type { Crossref, Datacite, JapanLinkCenter, Ktisis, OpenAlex, Philsci } from '../../ExternalApis/index.ts'
 import type * as LanguageDetection from '../LanguageDetection/index.ts'
@@ -75,7 +76,16 @@ export const layer = Layer.effect(
         ),
       resolvePreprintId: (...ids: Array.NonEmptyReadonlyArray<Preprints.IndeterminatePreprintId>) =>
         pipe(
-          Array.map(ids, getPreprintFromSource),
+          Array.map(ids, id =>
+            pipe(
+              getPreprintFromSource(id),
+              Effect.catchTag('NotAPreprint', error =>
+                isZenodoRecord(id)
+                  ? Effect.provideService(getPreprintFromSource(id), CachingHttpClient.RequireFreshResponse, true)
+                  : Effect.fail(error),
+              ),
+            ),
+          ),
           Effect.raceAll,
           Effect.map(Struct.get('id')),
           Effect.provide(context),
@@ -96,3 +106,9 @@ export const layer = Layer.effect(
     }
   }),
 )
+
+// People often publish on Zenodo without marking the record as a preprint, then fix it and try again.
+const isZenodoRecord = (id: Preprints.IndeterminatePreprintId) =>
+  id._tag === 'ZenodoOrAfricarxivPreprintId' ||
+  id._tag === 'ZenodoPreprintId' ||
+  id._tag === 'AfricarxivZenodoPreprintId'
