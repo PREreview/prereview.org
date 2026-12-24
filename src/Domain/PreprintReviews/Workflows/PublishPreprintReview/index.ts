@@ -17,9 +17,9 @@ export const PublishPreprintReview = Workflow.make('PublishPreprintReview', {
   idempotencyKey: Struct.get('preprintReviewId'),
 }).annotate(Workflow.SuspendOnFailure, true)
 
-// The author may be waiting, so start retrying quickly, then back off; about two and a half hours in all.
+// The author may be waiting, so start retrying quickly, then back off; about an hour and a half in all.
 const retryPolicy = {
-  times: 11,
+  times: 10,
   schedule: Schedule.min([Schedule.exponential('5 seconds'), Schedule.spaced('1 hour')]),
 }
 
