@@ -3,6 +3,7 @@ import type { HttpClient } from 'effect/http'
 import { SendMessage } from './SendMessage/index.ts'
 
 export { UnableToSendCoarNotifyMessage } from './SendMessage/index.ts'
+export type { SendMessageOptions } from './SendMessage/index.ts'
 export * from './Types.ts'
 
 export class CoarNotify extends Context.Service<

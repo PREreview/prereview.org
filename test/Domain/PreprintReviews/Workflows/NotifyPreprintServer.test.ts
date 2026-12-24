@@ -35,23 +35,26 @@ describe('NotifyPreprintServer', () => {
             )
 
             expect(actual).toStrictEqual(Result.void)
-            expect(sendMessage).toHaveBeenCalledWith({
-              id: new URL(`urn:uuid:${uuid}`),
-              '@context': ['https://www.w3.org/ns/activitystreams', 'https://coar-notify.net'],
-              type: ['Announce', 'coar-notify:ReviewAction'],
-              origin: {
-                id: new URL(`${publicUrl.origin}/`),
-                inbox: new URL(`${publicUrl.origin}/inbox`),
-                type: 'Service',
+            expect(sendMessage).toHaveBeenCalledWith(
+              {
+                id: new URL(`urn:uuid:${uuid}`),
+                '@context': ['https://www.w3.org/ns/activitystreams', 'https://coar-notify.net'],
+                type: ['Announce', 'coar-notify:ReviewAction'],
+                origin: {
+                  id: new URL(`${publicUrl.origin}/`),
+                  inbox: new URL(`${publicUrl.origin}/inbox`),
+                  type: 'Service',
+                },
+                target: Option.getOrThrow(Preprints.getCoarNotifyTarget(preprintId)).target,
+                context: expect.anything(),
+                object: {
+                  id: new URL(`${publicUrl.origin}/reviews/${review.id}`),
+                  'ietf:cite-as': review.doi,
+                  type: ['Page', 'sorg:Review'],
+                },
               },
-              target: Option.getOrThrow(Preprints.getCoarNotifyTarget(preprintId)),
-              context: expect.anything(),
-              object: {
-                id: new URL(`${publicUrl.origin}/reviews/${review.id}`),
-                'ietf:cite-as': review.doi,
-                type: ['Page', 'sorg:Review'],
-              },
-            })
+              { contentType: Option.getOrThrow(Preprints.getCoarNotifyTarget(preprintId)).contentType },
+            )
           }).pipe(
             Effect.provide([
               FeatureFlags.layer({ sendCoarNotifyMessages: true }),
@@ -95,6 +98,44 @@ describe('NotifyPreprintServer', () => {
                   'ietf:cite-as': Handle.toUrl(preprintId.value),
                 },
               }),
+              { contentType: 'application/ld+json' },
+            )
+          }).pipe(
+            Effect.provide([
+              FeatureFlags.layer({ sendCoarNotifyMessages: true }),
+              Layer.mock(PreprintReviews.PreprintReviews, { getPublishedPreprintReview: () => Effect.succeed(review) }),
+              Layer.succeed(PublicUrl.PublicUrl, publicUrl),
+              Layer.mock(Uuid.GenerateUuid, { v4: () => Effect.succeed(uuid) }),
+            ]),
+          ),
+      )
+
+      it.effect.prop(
+        'announces a review of a Preprints.org preprint to Preprints.org as plain JSON',
+        [
+          fc.origin(),
+          fc.oneof(fc.integer(), fc.uuid()),
+          fc.publishedPreprintReview({ preprintId: fc.preprintsorgPreprintId() }),
+          fc.uuid(),
+        ],
+        ([publicUrl, reviewId, review, uuid]) =>
+          Effect.gen(function* () {
+            const sendMessage = vi.fn<(typeof CoarNotify.CoarNotify.Service)['sendMessage']>(() => Effect.void)
+
+            yield* pipe(
+              _.NotifyPreprintServer(reviewId),
+              Effect.provide(Layer.mock(CoarNotify.CoarNotify, { sendMessage })),
+            )
+
+            expect(sendMessage).toHaveBeenCalledWith(
+              expect.objectContaining({
+                target: {
+                  id: new URL('https://www.preprints.org/'),
+                  inbox: new URL('https://www.preprints.org/inbox'),
+                  type: 'Service',
+                },
+              }),
+              { contentType: 'application/json' },
             )
           }).pipe(
             Effect.provide([
@@ -120,27 +161,30 @@ describe('NotifyPreprintServer', () => {
             )
 
             expect(actual).toStrictEqual(Result.void)
-            expect(sendMessage).toHaveBeenCalledWith({
-              id: new URL(`urn:uuid:${uuid}`),
-              '@context': ['https://www.w3.org/ns/activitystreams', 'https://coar-notify.net'],
-              type: ['Announce', 'coar-notify:ReviewAction'],
-              origin: {
-                id: new URL(`${publicUrl.origin}/`),
-                inbox: new URL(`${publicUrl.origin}/inbox`),
-                type: 'Service',
+            expect(sendMessage).toHaveBeenCalledWith(
+              {
+                id: new URL(`urn:uuid:${uuid}`),
+                '@context': ['https://www.w3.org/ns/activitystreams', 'https://coar-notify.net'],
+                type: ['Announce', 'coar-notify:ReviewAction'],
+                origin: {
+                  id: new URL(`${publicUrl.origin}/`),
+                  inbox: new URL(`${publicUrl.origin}/inbox`),
+                  type: 'Service',
+                },
+                target: {
+                  id: new URL('https://coar-notify-inbox.fly.dev'),
+                  inbox: new URL('https://coar-notify-inbox.fly.dev/inbox'),
+                  type: 'Service',
+                },
+                context: expect.anything(),
+                object: {
+                  id: new URL(`${publicUrl.origin}/reviews/${review.id}`),
+                  'ietf:cite-as': review.doi,
+                  type: ['Page', 'sorg:Review'],
+                },
               },
-              target: {
-                id: new URL('https://coar-notify-inbox.fly.dev'),
-                inbox: new URL('https://coar-notify-inbox.fly.dev/inbox'),
-                type: 'Service',
-              },
-              context: expect.anything(),
-              object: {
-                id: new URL(`${publicUrl.origin}/reviews/${review.id}`),
-                'ietf:cite-as': review.doi,
-                type: ['Page', 'sorg:Review'],
-              },
-            })
+              { contentType: 'application/ld+json' },
+            )
           }).pipe(
             Effect.provide([
               FeatureFlags.layer({ sendCoarNotifyMessages: 'sandbox' }),

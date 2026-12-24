@@ -56,17 +56,28 @@ export const ServerNames: Array.NonEmptyReadonlyArray<NonEmptyString> = Array.de
 
 export const getCoarNotifyTarget = (preprintId: PreprintId) => Record.get(coarNotifyTargets, preprintId._tag as never)
 
+export interface CoarNotifyTarget {
+  readonly target: CoarNotify.Message['target']
+  readonly contentType: NonNullable<CoarNotify.SendMessageOptions['contentType']>
+}
+
 const coarNotifyTargets = {
   KtisisPreprintId: {
-    id: new URL('https://ktisis.cut.ac.cy/'),
-    inbox: new URL('https://ktisis.cut.ac.cy/server/ldn/inbox'),
-    type: 'Service',
+    target: {
+      id: new URL('https://ktisis.cut.ac.cy/'),
+      inbox: new URL('https://ktisis.cut.ac.cy/server/ldn/inbox'),
+      type: 'Service',
+    },
+    contentType: 'application/ld+json',
   },
   PreprintsorgPreprintId: {
-    id: new URL('https://www.preprints.org/'),
-    inbox: new URL('https://www.preprints.org/inbox'),
-    type: 'Service',
+    target: {
+      id: new URL('https://www.preprints.org/'),
+      inbox: new URL('https://www.preprints.org/inbox'),
+      type: 'Service',
+    },
+    contentType: 'application/json',
   },
-} satisfies Partial<Record<Types.Tags<PreprintId>, CoarNotify.Message['target']>>
+} satisfies Partial<Record<Types.Tags<PreprintId>, CoarNotifyTarget>>
 
 export type CoarNotifyTargetPreprintId = Types.ExtractTag<PreprintId, keyof typeof coarNotifyTargets>

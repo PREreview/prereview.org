@@ -26,12 +26,15 @@ export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintSer
 
     const target = pipe(
       Match.value(sendCoarNotifyMessages),
-      Match.withReturnType<Option.Option<CoarNotify.AnnounceReview['target']>>(),
+      Match.withReturnType<Option.Option<Preprints.CoarNotifyTarget>>(),
       Match.when('sandbox', () =>
         Option.some({
-          id: new URL('https://coar-notify-inbox.fly.dev'),
-          inbox: new URL('https://coar-notify-inbox.fly.dev/inbox'),
-          type: 'Service',
+          target: {
+            id: new URL('https://coar-notify-inbox.fly.dev'),
+            inbox: new URL('https://coar-notify-inbox.fly.dev/inbox'),
+            type: 'Service',
+          },
+          contentType: 'application/ld+json',
         }),
       ),
       Match.when(true, () => Preprints.getCoarNotifyTarget(preprint.id)),
@@ -58,23 +61,26 @@ export const NotifyPreprintServer = Effect.fn('PreprintReviews.notifyPreprintSer
       })),
     )
 
-    yield* CoarNotify.sendMessage({
-      id: new URL(`urn:uuid:${yield* Uuid.v4()}`),
-      '@context': ['https://www.w3.org/ns/activitystreams', 'https://coar-notify.net'],
-      type: ['Announce', 'coar-notify:ReviewAction'],
-      origin: {
-        id: yield* PublicUrl.forRoute(Routes.HomePage),
-        inbox: yield* PublicUrl.forRoute(Routes.Inbox),
-        type: 'Service',
+    yield* CoarNotify.sendMessage(
+      {
+        id: new URL(`urn:uuid:${yield* Uuid.v4()}`),
+        '@context': ['https://www.w3.org/ns/activitystreams', 'https://coar-notify.net'],
+        type: ['Announce', 'coar-notify:ReviewAction'],
+        origin: {
+          id: yield* PublicUrl.forRoute(Routes.HomePage),
+          inbox: yield* PublicUrl.forRoute(Routes.Inbox),
+          type: 'Service',
+        },
+        target: target.value.target,
+        context,
+        object: {
+          id: yield* PublicUrl.forRoute(Routes.Review, { id: prereview.id }),
+          'ietf:cite-as': prereview.doi,
+          type: ['Page', 'sorg:Review'],
+        },
       },
-      target: target.value,
-      context,
-      object: {
-        id: yield* PublicUrl.forRoute(Routes.Review, { id: prereview.id }),
-        'ietf:cite-as': prereview.doi,
-        type: ['Page', 'sorg:Review'],
-      },
-    })
+      { contentType: target.value.contentType },
+    )
   },
   Effect.tapError(error =>
     Effect.logError('Failed to notify a preprint server of a review').pipe(Effect.annotateLogs({ error })),
