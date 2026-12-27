@@ -670,45 +670,42 @@ export const openAlexWork = ({
   authorships?: fc.Arbitrary<OpenAlex.Work['authorships']>
   topics?: fc.Arbitrary<OpenAlex.Work['topics']>
 } = {}): fc.Arbitrary<OpenAlex.Work> =>
-  fc.record(
-    {
-      title: fc.string(),
-      type: fc.string(),
-      publication_date: plainDate(),
-      primary_location: maybe(
-        fc.record({ landing_page_url: maybe(url()), source: maybe(fc.record({ display_name: fc.string() })) }),
+  fc.record({
+    title: fc.string(),
+    type: fc.string(),
+    publication_date: plainDate(),
+    primary_location: maybe(
+      fc.record({ landing_page_url: maybe(url()), source: maybe(fc.record({ display_name: fc.string() })) }),
+    ),
+    abstract_inverted_index: abstract_inverted_index ?? maybe(fc.dictionary(fc.string(), fc.array(fc.nat()))),
+    is_pulled: fc.boolean(),
+    authorships:
+      authorships ??
+      fc.array(
+        fc.record({
+          author: fc.record({ display_name: maybe(name()), orcid: maybe(orcidId()) }),
+          raw_author_name: name(),
+        }),
       ),
-      abstract_inverted_index: abstract_inverted_index ?? maybe(fc.dictionary(fc.string(), fc.array(fc.nat()))),
-      is_pulled: fc.boolean(),
-      authorships:
-        authorships ??
-        fc.array(
-          fc.record({
-            author: fc.record({ display_name: maybe(name()), orcid: maybe(orcidId()) }),
-            raw_author_name: name(),
-          }),
-        ),
-      language: maybe(languageCode()),
-      keywords: fc.array(
+    language: maybe(languageCode()),
+    keywords: fc.array(
+      fc.record({
+        display_name: name(),
+        id: url(),
+      }),
+    ),
+    topics:
+      topics ??
+      fc.array(
         fc.record({
           display_name: name(),
           id: url(),
+          subfield: fc.record({ display_name: name(), id: url() }),
+          field: fc.record({ display_name: name(), id: url() }),
+          domain: fc.record({ display_name: name(), id: url() }),
         }),
       ),
-      topics:
-        topics ??
-        fc.array(
-          fc.record({
-            display_name: name(),
-            id: url(),
-            subfield: fc.record({ display_name: name(), id: url() }),
-            field: fc.record({ display_name: name(), id: url() }),
-            domain: fc.record({ display_name: name(), id: url() }),
-          }),
-        ),
-    },
-    { requiredKeys: ['title', 'abstract_inverted_index', 'authorships', 'keywords', 'topics'] },
-  )
+  })
 
 export const doiRegistrant = (): fc.Arbitrary<string> =>
   fc
@@ -1436,7 +1433,7 @@ export const clubDetails = (): fc.Arbitrary<Clubs.ClubDetails> =>
       contact: emailAddress(),
       joinLink: url(),
     },
-    { requiredKeys: ['id', 'name', 'slug', 'description', 'added', 'leads'] },
+    { requiredKeys: ['id', 'status', 'name', 'slug', 'description', 'added', 'leads'] },
   )
 
 export const clubName = (): fc.Arbitrary<Clubs.ClubName> =>
