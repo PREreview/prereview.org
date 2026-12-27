@@ -109,7 +109,7 @@ export function createPage({
       </dl>
 
       ${
-        club.contact
+        club.contact !== undefined
           ? html`<a href="mailto:${club.contact}" class="button"
               >${translate(locale, 'club-profile-page', 'contactClub')()}</a
             >`

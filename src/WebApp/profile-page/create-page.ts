@@ -92,7 +92,7 @@ function renderContentForOrcidId(
               : ''
           }
           ${
-            researchInterests
+            researchInterests !== undefined
               ? html`
                   <div>
                     <dt>${translate(locale, 'profile-page', 'researchInterests')()}</dt>
@@ -102,7 +102,7 @@ function renderContentForOrcidId(
               : ''
           }
           ${
-            location
+            location !== undefined
               ? html`
                   <div>
                     <dt>${translate(locale, 'profile-page', 'location')()}</dt>
@@ -112,7 +112,7 @@ function renderContentForOrcidId(
               : ''
           }
           ${
-            languages
+            languages !== undefined
               ? html`
                   <div>
                     <dt>${translate(locale, 'profile-page', 'languages')()}</dt>
@@ -157,7 +157,7 @@ function renderContentForOrcidId(
         ? html`
             <div class="inset">
               ${
-                name
+                name !== undefined
                   ? translate(locale, 'profile-page', 'openForRequests')({ name })
                   : translate(locale, 'profile-page', 'openForRequestsAnonymous')()
               }

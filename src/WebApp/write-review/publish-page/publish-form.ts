@@ -154,7 +154,7 @@ export function publishForm(
                 <dd>
                   <p>${getUseOfAi(review, locale)}</p>
                   ${
-                    review.generativeAiIdeas === 'yes' && review.generativeAiIdeasDetails
+                    review.generativeAiIdeas === 'yes' && review.generativeAiIdeasDetails !== undefined
                       ? html`<p>${review.generativeAiIdeasDetails}</p>`
                       : ''
                   }
@@ -216,7 +216,7 @@ export function publishForm(
                             )}
                           </dd>
                           ${
-                            review.introductionMatches !== 'skip' && review.introductionMatchesDetails
+                            review.introductionMatches !== 'skip' && review.introductionMatchesDetails !== undefined
                               ? html` <dd>${review.introductionMatchesDetails}</dd>`
                               : ''
                           }
@@ -241,7 +241,7 @@ export function publishForm(
                             )}
                           </dd>
                           ${
-                            review.methodsAppropriate !== 'skip' && review.methodsAppropriateDetails
+                            review.methodsAppropriate !== 'skip' && review.methodsAppropriateDetails !== undefined
                               ? html` <dd>${review.methodsAppropriateDetails}</dd>`
                               : ''
                           }
@@ -266,7 +266,7 @@ export function publishForm(
                             )}
                           </dd>
                           ${
-                            review.resultsSupported !== 'skip' && review.resultsSupportedDetails
+                            review.resultsSupported !== 'skip' && review.resultsSupportedDetails !== undefined
                               ? html` <dd>${review.resultsSupportedDetails}</dd>`
                               : ''
                           }
@@ -291,7 +291,7 @@ export function publishForm(
                             )}
                           </dd>
                           ${
-                            review.dataPresentation !== 'skip' && review.dataPresentationDetails
+                            review.dataPresentation !== 'skip' && review.dataPresentationDetails !== undefined
                               ? html` <dd>${review.dataPresentationDetails}</dd>`
                               : ''
                           }
@@ -316,7 +316,7 @@ export function publishForm(
                             )}
                           </dd>
                           ${
-                            review.findingsNextSteps !== 'skip' && review.findingsNextStepsDetails
+                            review.findingsNextSteps !== 'skip' && review.findingsNextStepsDetails !== undefined
                               ? html` <dd>${review.findingsNextStepsDetails}</dd>`
                               : ''
                           }
@@ -340,7 +340,7 @@ export function publishForm(
                               }),
                             )}
                           </dd>
-                          ${review.novel !== 'skip' && review.novelDetails ? html` <dd>${review.novelDetails}</dd>` : ''}
+                          ${review.novel !== 'skip' && review.novelDetails !== undefined ? html` <dd>${review.novelDetails}</dd>` : ''}
                           <dd>
                             <a href="${format(writeReviewNovelMatch.formatter, { id: preprint.id })}"
                               >${t('changeAdvanceKnowledge')(visuallyHidden)}</a
@@ -357,7 +357,7 @@ export function publishForm(
                               }),
                             )}
                           </dd>
-                          ${review.languageEditingDetails ? html` <dd>${review.languageEditingDetails}</dd>` : ''}
+                          ${review.languageEditingDetails !== undefined ? html` <dd>${review.languageEditingDetails}</dd>` : ''}
                           <dd>
                             <a href="${format(writeReviewLanguageEditingMatch.formatter, { id: preprint.id })}"
                               >${t('changeBenefitFromEditing')(visuallyHidden)}</a
@@ -375,7 +375,7 @@ export function publishForm(
                               }),
                             )}
                           </dd>
-                          ${review.shouldReadDetails ? html` <dd>${review.shouldReadDetails}</dd>` : ''}
+                          ${review.shouldReadDetails !== undefined ? html` <dd>${review.shouldReadDetails}</dd>` : ''}
                           <dd>
                             <a href="${format(writeReviewShouldReadMatch.formatter, { id: preprint.id })}"
                               >${t('changeWouldRecommend')(visuallyHidden)}
@@ -393,7 +393,7 @@ export function publishForm(
                               }),
                             )}
                           </dd>
-                          ${review.readyFullReviewDetails ? html` <dd>${review.readyFullReviewDetails}</dd>` : ''}
+                          ${review.readyFullReviewDetails !== undefined ? html` <dd>${review.readyFullReviewDetails}</dd>` : ''}
                           <dd>
                             <a href="${format(writeReviewReadyFullReviewMatch.formatter, { id: preprint.id })}"
                               >${t('changeReadyForAttention')(visuallyHidden)}</a

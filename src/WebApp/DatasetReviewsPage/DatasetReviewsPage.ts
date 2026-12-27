@@ -213,7 +213,7 @@ const displayAuthor = Prereviewers.matchPersona({
 })
 
 function displayDatasetAuthor({ name, orcid }: Datasets.Dataset['authors'][number]) {
-  if (orcid) {
+  if (orcid !== undefined) {
     return html`<a
       href="${format(Routes.profileMatch.formatter, { profile: ProfileId.forOrcid(orcid) })}"
       class="orcid"

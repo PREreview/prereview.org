@@ -119,7 +119,7 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(
             Clubs,
-            newReview.club
+            newReview.club !== undefined
               ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
               : { isPrereviewerAClubLead: () => Effect.succeed(false) },
           ),
@@ -175,7 +175,7 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(
             Clubs,
-            newReview.club
+            newReview.club !== undefined
               ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
               : { isPrereviewerAClubLead: () => Effect.succeed(false) },
           ),
@@ -259,7 +259,7 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(
             Clubs,
-            newReview.club
+            newReview.club !== undefined
               ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
               : { isPrereviewerAClubLead: () => Effect.succeed(false) },
           ),
@@ -351,7 +351,7 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(
             Clubs,
-            newReview.club
+            newReview.club !== undefined
               ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
               : { isPrereviewerAClubLead: () => Effect.succeed(false) },
           ),
@@ -699,7 +699,7 @@ describe('writeReviewPublish', () => {
         Effect.provide([
           Layer.mock(
             Clubs,
-            newReview.club
+            newReview.club !== undefined
               ? { getClubName: () => Effect.succeed(club), isPrereviewerAClubLead: () => Effect.succeed(false) }
               : { isPrereviewerAClubLead: () => Effect.succeed(false) },
           ),

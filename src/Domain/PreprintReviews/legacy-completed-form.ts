@@ -176,27 +176,32 @@ export const CompletedFormC = pipe(
           values => ({
             ...values,
             introductionMatchesDetails:
-              values.introductionMatches !== 'skip' && values.introductionMatchesDetails?.[values.introductionMatches]
+              values.introductionMatches !== 'skip' &&
+              values.introductionMatchesDetails?.[values.introductionMatches] !== undefined
                 ? values.introductionMatchesDetails[values.introductionMatches]
                 : undefined,
             methodsAppropriateDetails:
-              values.methodsAppropriate !== 'skip' && values.methodsAppropriateDetails?.[values.methodsAppropriate]
+              values.methodsAppropriate !== 'skip' &&
+              values.methodsAppropriateDetails?.[values.methodsAppropriate] !== undefined
                 ? values.methodsAppropriateDetails[values.methodsAppropriate]
                 : undefined,
             resultsSupportedDetails:
-              values.resultsSupported !== 'skip' && values.resultsSupportedDetails?.[values.resultsSupported]
+              values.resultsSupported !== 'skip' &&
+              values.resultsSupportedDetails?.[values.resultsSupported] !== undefined
                 ? values.resultsSupportedDetails[values.resultsSupported]
                 : undefined,
             dataPresentationDetails:
-              values.dataPresentation !== 'skip' && values.dataPresentationDetails?.[values.dataPresentation]
+              values.dataPresentation !== 'skip' &&
+              values.dataPresentationDetails?.[values.dataPresentation] !== undefined
                 ? values.dataPresentationDetails[values.dataPresentation]
                 : undefined,
             findingsNextStepsDetails:
-              values.findingsNextSteps !== 'skip' && values.findingsNextStepsDetails?.[values.findingsNextSteps]
+              values.findingsNextSteps !== 'skip' &&
+              values.findingsNextStepsDetails?.[values.findingsNextSteps] !== undefined
                 ? values.findingsNextStepsDetails[values.findingsNextSteps]
                 : undefined,
             novelDetails:
-              values.novel !== 'skip' && values.novelDetails?.[values.novel]
+              values.novel !== 'skip' && values.novelDetails?.[values.novel] !== undefined
                 ? values.novelDetails[values.novel]
                 : undefined,
             languageEditingDetails: values.languageEditingDetails?.[values.languageEditing],
@@ -206,33 +211,39 @@ export const CompletedFormC = pipe(
           values => ({
             ...values,
             introductionMatchesDetails:
-              values.introductionMatches !== 'skip' && values.introductionMatchesDetails
+              values.introductionMatches !== 'skip' && values.introductionMatchesDetails !== undefined
                 ? { [values.introductionMatches]: values.introductionMatchesDetails }
                 : {},
             methodsAppropriateDetails:
-              values.methodsAppropriate !== 'skip' && values.methodsAppropriateDetails
+              values.methodsAppropriate !== 'skip' && values.methodsAppropriateDetails !== undefined
                 ? { [values.methodsAppropriate]: values.methodsAppropriateDetails }
                 : {},
             resultsSupportedDetails:
-              values.resultsSupported !== 'skip' && values.resultsSupportedDetails
+              values.resultsSupported !== 'skip' && values.resultsSupportedDetails !== undefined
                 ? { [values.resultsSupported]: values.resultsSupportedDetails }
                 : {},
             dataPresentationDetails:
-              values.dataPresentation !== 'skip' && values.dataPresentationDetails
+              values.dataPresentation !== 'skip' && values.dataPresentationDetails !== undefined
                 ? { [values.dataPresentation]: values.dataPresentationDetails }
                 : {},
             findingsNextStepsDetails:
-              values.findingsNextSteps !== 'skip' && values.findingsNextStepsDetails
+              values.findingsNextSteps !== 'skip' && values.findingsNextStepsDetails !== undefined
                 ? { [values.findingsNextSteps]: values.findingsNextStepsDetails }
                 : {},
-            novelDetails: values.novel !== 'skip' && values.novelDetails ? { [values.novel]: values.novelDetails } : {},
-            languageEditingDetails: values.languageEditingDetails
-              ? { [values.languageEditing]: values.languageEditingDetails }
-              : {},
-            shouldReadDetails: values.shouldReadDetails ? { [values.shouldRead]: values.shouldReadDetails } : {},
-            readyFullReviewDetails: values.readyFullReviewDetails
-              ? { [values.readyFullReview]: values.readyFullReviewDetails }
-              : {},
+            novelDetails:
+              values.novel !== 'skip' && values.novelDetails !== undefined
+                ? { [values.novel]: values.novelDetails }
+                : {},
+            languageEditingDetails:
+              values.languageEditingDetails !== undefined
+                ? { [values.languageEditing]: values.languageEditingDetails }
+                : {},
+            shouldReadDetails:
+              values.shouldReadDetails !== undefined ? { [values.shouldRead]: values.shouldReadDetails } : {},
+            readyFullReviewDetails:
+              values.readyFullReviewDetails !== undefined
+                ? { [values.readyFullReview]: values.readyFullReviewDetails }
+                : {},
           }),
         ),
       ),

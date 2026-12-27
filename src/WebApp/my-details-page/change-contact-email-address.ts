@@ -87,7 +87,7 @@ const handleChangeContactEmailAddressForm = ({
           function* (emailAddress: EmailAddress | undefined) {
             const contactEmailAddresses = yield* ContactEmailAddresses
 
-            if (!emailAddress) {
+            if (emailAddress === undefined) {
               return createFormPage({ emailAddress: E.left(missingE()) }, locale)
             }
 

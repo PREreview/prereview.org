@@ -617,7 +617,7 @@ const displayPersona = Prereviewers.matchPersona({
 })
 
 function displayAuthor({ name, orcid }: { name: Name; orcid?: OrcidId }) {
-  if (orcid) {
+  if (orcid !== undefined) {
     return html`<a
       href="${format(profileMatch.formatter, { profile: ProfileId.forOrcid(orcid) })}"
       class="orcid"

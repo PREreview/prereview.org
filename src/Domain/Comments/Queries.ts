@@ -40,7 +40,7 @@ export const GetNextExpectedCommandForUser =
       Option.getOrElse(() => [] as const),
     )
 
-    if (!comment || !commentId) {
+    if (!comment || commentId === undefined) {
       return new ExpectedCommand.ExpectedToStartAComment()
     }
 

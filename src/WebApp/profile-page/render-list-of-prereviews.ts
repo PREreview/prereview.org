@@ -19,7 +19,7 @@ export function renderListOfPrereviews(prereviews: Prereviews, name: Name | unde
       <div class="inset">
         <p>
           ${
-            name
+            name !== undefined
               ? translate(locale, 'profile-page', 'noResults')({ name })
               : translate(locale, 'profile-page', 'noResultsAnonymous')()
           }

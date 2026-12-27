@@ -18,7 +18,7 @@ export type MatchedWork = Preprint & {
 }
 
 function displayAuthor({ name, orcid }: { name: Name; orcid?: OrcidId }) {
-  if (orcid) {
+  if (orcid !== undefined) {
     return html`<a
       href="${format(Routes.profileMatch.formatter, { profile: ProfileId.forOrcid(orcid) })}"
       class="orcid"

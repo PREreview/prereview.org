@@ -91,7 +91,7 @@ it.effect.each<[string, _.Input, Result.Result<void, _.Error>, EmailAddress | un
     )
 
     expect(actualReturn).toStrictEqual(expectedReturn)
-    if (expectedEmail) {
+    if (expectedEmail !== undefined) {
       expect(verifyContactEmailAddress).toHaveBeenCalledWith(
         expect.objectContaining({
           name,
