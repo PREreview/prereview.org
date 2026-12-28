@@ -27,7 +27,7 @@ describe('CreateRequest', () => {
     Effect.gen(function* () {
       const actual = yield* _.CreateRequest(message)
 
-      const expected = yield* HttpBody.jsonSchema(CoarNotify.MessageSchema)(message)
+      const expected = yield* HttpBody.jsonSchema(CoarNotify.MessageSchema)(message, 'application/ld+json')
 
       expect(actual.body).toStrictEqual(expected)
     }),
