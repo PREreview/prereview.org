@@ -12,7 +12,7 @@
     "@effect/platform-node": "^4.2.2",
     "@effect/sql-pg": "^4.2.2",
     "@hapi/address": "^5.1.1",
-    "@huggingface/tokenizers": "^0.2.0",
+    "@huggingface/tokenizers": "^0.3.0",
     "cdigit": "^5.0.1",
     "cld": "^2.10.1",
     "clock-ts": "^0.1.2",

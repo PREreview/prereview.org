@@ -11,7 +11,6 @@ settings:
 pnpmfileChecksum: sha256-JujxP+d/nyjacexqtq63dpOCLq7YGwU51JYRzrfQvBo=
 
 patchedDependencies:
-  '@huggingface/tokenizers@0.2.0': 74b97a1ea6747b1ff2a4ca48c01fac051409def3dd6b918c1ebe5eb262d51d84
   fp-ts-routing@0.7.0: e1f4ee2afb1efe0e0b8515c8aebb91540305f95bd04017acae33caac5401b197
 
 importers:
@@ -37,8 +36,8 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1
       '@huggingface/tokenizers':
-        specifier: ^0.2.0
-        version: 0.2.0(patch_hash=74b97a1ea6747b1ff2a4ca48c01fac051409def3dd6b918c1ebe5eb262d51d84)
+        specifier: ^0.3.0
+        version: 0.3.0
       cdigit:
         specifier: ^5.0.1
         version: 5.0.1
@@ -814,8 +813,8 @@ packages:
     resolution: {integrity: sha512-KBuDUKbUGGQ2BE5Ld2dYB5vrs7OHga5mm5igrafdK8qySPWV0fhsV8uKfsBb6TYSMtzPrM8/7+EaZ6i15R78bQ==}
     engines: {node: ^22.16.0 || >= 24.0.0}
 
-  '@huggingface/tokenizers@0.2.0':
-    resolution: {integrity: sha512-LidMHe1FpcSYH4vcSjXooda34pC0M8m1gmDOv7SQi6Iv+ib1zX7J3sHBCC9/3FPCkn2k1b55FneVqMRxrr99pg==}
+  '@huggingface/tokenizers@0.3.0':
+    resolution: {integrity: sha512-QcDF5ptcpX7hy2UBY2cMfNXnixwlvnIfEb8KQQU+UrrpPJZ9DCCuD5aBYfhrAQB0Q/IL7R3aOOXKoCWEUUJkUA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4915,7 +4914,7 @@ snapshots:
 
   '@html-validate/stylish@6.2.0': {}
 
-  '@huggingface/tokenizers@0.2.0(patch_hash=74b97a1ea6747b1ff2a4ca48c01fac051409def3dd6b918c1ebe5eb262d51d84)': {}
+  '@huggingface/tokenizers@0.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
