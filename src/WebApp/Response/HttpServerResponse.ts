@@ -108,11 +108,11 @@ export const toHttpServerResponse = (
       onSome: pageUrls =>
         pipe(
           pageUrls.localeUrls,
-          HashMap.reduce(Array.empty<Headers.Link>(), (links, url, locale) =>
-            Array.append(links, { target: url.href, rel: ['alternate'], params: { hreflang: locale } }),
+          HashMap.reduce(Array.empty<Headers.LinkInput>(), (links, url, locale) =>
+            Array.append(links, { target: url, rel: ['alternate'], params: { hreflang: locale } }),
           ),
-          Array.prepend({ target: pageUrls.canonical.href, rel: ['canonical'], params: {} }),
-          Array.append({ target: pageUrls.xDefault.href, rel: ['alternate'], params: { hreflang: 'x-default' } }),
+          Array.prepend({ target: pageUrls.canonical, rel: ['canonical'] }),
+          Array.append({ target: pageUrls.xDefault, rel: ['alternate'], params: { hreflang: 'x-default' } }),
         ),
     })
 

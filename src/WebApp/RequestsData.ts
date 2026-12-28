@@ -163,7 +163,7 @@ export const RequestsData: (query: {
     const nextLink = yield* PublicUrl.forRoute(Routes.RequestsData, { cursor: Array.headNonEmpty(rest).requestId })
 
     return yield* HttpServerResponse.schemaJson(Schema.Array(DataToRequestSchema), { concurrency: 'unbounded' })(page, {
-      headers: { Link: Headers.formatLink([{ target: nextLink.href, rel: ['next'] }]) },
+      headers: { Link: Headers.formatLink([{ target: nextLink, rel: ['next'] }]) },
     })
   },
   Effect.tapError(error => Effect.annotateLogs(Effect.logError('Failed to create requests data list'), { error })),
