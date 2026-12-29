@@ -56,7 +56,7 @@
     "description": "Structured system of communication. Part of the “Arts and Humanities” field in the “Social Sciences” domain. Also known as “speech”, “system of communication”, “linguistics”, or “ways to talk”."
   },
   "subfield1204": {
-    "message": "Archeology",
+    "message": "Archeology (arts and humanities)",
     "description": "Study of the past via material culture. Part of the “Arts and Humanities” field in the “Social Sciences” domain."
   },
   "subfield1205": {
@@ -285,7 +285,7 @@
   },
   "subfield1802": {
     "message": "Information Systems and Management",
-    "description": "Book. Part of the “Decision Sciences” field in the “Social Sciences” domain."
+    "description": "Organisational activity concerning information lifecycle. Part of the “Decision Sciences” field in the “Social Sciences” domain."
   },
   "subfield1803": {
     "message": "Management Science and Operations Research",
@@ -341,7 +341,7 @@
   },
   "subfield2100": {
     "message": "General Energy",
-    "description": "Czech company. Part of the “Energy” field in the “Physical Sciences” domain."
+    "description": "Study of energy in physical systems, its sources, technology, management, and impacts. Part of the “Energy” field in the “Physical Sciences” domain."
   },
   "subfield2102": {
     "message": "Energy Engineering and Power Technology",
@@ -417,7 +417,7 @@
   },
   "subfield2215": {
     "message": "Building and Construction",
-    "description": "Former West German trade union (1949–1995). Part of the “Engineering” field in the “Physical Sciences” domain. Also known as “Industriegewerkschaft Bau, Steine, Erden”."
+    "description": "Economic activity that consists of the building or assembling of a building or infrastructure. Part of the “Engineering” field in the “Physical Sciences” domain. Also known as “Industriegewerkschaft Bau, Steine, Erden”."
   },
   "subfield2216": {
     "message": "Architecture",
@@ -509,7 +509,7 @@
   },
   "subfield2506": {
     "message": "Metals and Alloys",
-    "description": "An alloy designation system widely accepted in North America. Part of the “Materials Science” field in the “Physical Sciences” domain. Also known as “alloy designation system”, “UNS”, “Metals and Alloys in the Unified Numbering System (UNS)”, “DS56L-EB”, or “HS-1086”."
+    "description": "Mixture or metallic solid solution composed of two or more elements. Part of the “Materials Science” field in the “Physical Sciences” domain. Also known as “alloy designation system”, “UNS”, “Metals and Alloys in the Unified Numbering System (UNS)”, “DS56L-EB”, or “HS-1086”."
   },
   "subfield2507": {
     "message": "Polymers and Plastics",
@@ -568,7 +568,7 @@
     "description": "Medical specialty concerned with anesthesia and perioperative care. Part of the “Medicine” field in the “Health Sciences” domain. Also known as “anaesthesia”, “anaesthetics”, or “anesthesiology”."
   },
   "subfield2704": {
-    "message": "Biochemistry",
+    "message": "Biochemistry (medical)",
     "description": "Study of chemical processes in living organisms. Part of the “Medicine” field in the “Health Sciences” domain. Also known as “biological chemistry”."
   },
   "subfield2705": {
@@ -608,7 +608,7 @@
     "description": "Branch of medicine focused on the digestive system and its disorders. Part of the “Medicine” field in the “Health Sciences” domain."
   },
   "subfield2716": {
-    "message": "Genetics",
+    "message": "Genetics (clinical)",
     "description": "Science of genes, heredity, and variation in living organisms. Part of the “Medicine” field in the “Health Sciences” domain. Also known as “genetic science”."
   },
   "subfield2717": {
@@ -640,7 +640,7 @@
     "description": "Disease caused by infection of pathogenic biological agents in a host organism. Part of the “Medicine” field in the “Health Sciences” domain. Also known as “pestilence”, “disease by infectious agent”, “Infectious”, “infection”, “ID”, “Clinical Infection”, “Infectious Diseases and Manifestations”, “Infectious Disorder”, “communicable disease”, “communicable diseases”, “zymotic disease”, or “zymotic diseases”."
   },
   "subfield2726": {
-    "message": "Microbiology",
+    "message": "Microbiology (medical)",
     "description": "Study of microscopic organisms. Part of the “Medicine” field in the “Health Sciences” domain."
   },
   "subfield2727": {
@@ -648,7 +648,7 @@
     "description": "Medical specialty that concerns itself with the kidneys. Part of the “Medicine” field in the “Health Sciences” domain."
   },
   "subfield2728": {
-    "message": "Neurology",
+    "message": "Clinical Neurology",
     "description": "Medical specialty dealing with disorders of the nervous system. Part of the “Medicine” field in the “Health Sciences” domain. Also known as “Neuro” or “neuromedicine”."
   },
   "subfield2729": {
@@ -680,11 +680,11 @@
     "description": "Field of medicine dealing with the care of children. Part of the “Medicine” field in the “Health Sciences” domain. Also known as “pædiatrics”, “pediatric medicine”, “paediatrics”, or “paediatric medicine”."
   },
   "subfield2736": {
-    "message": "Pharmacology",
+    "message": "Pharmacology (medical)",
     "description": "Branch of biology concerning drugs. Part of the “Medicine” field in the “Health Sciences” domain. Also known as “therapeutics”."
   },
   "subfield2737": {
-    "message": "Physiology",
+    "message": "Physiology (medical)",
     "description": "Science regarding function of organisms or living systems. Part of the “Medicine” field in the “Health Sciences” domain."
   },
   "subfield2738": {
@@ -765,7 +765,7 @@
   },
   "subfield2911": {
     "message": "Leadership and Management",
-    "description": "Academic degree. Part of the “Nursing” field in the “Health Sciences” domain."
+    "description": "Ability or activity of an individual or organization to guide other individuals, teams, or entire organizations. Part of the “Nursing” field in the “Health Sciences” domain."
   },
   "subfield2916": {
     "message": "Nutrition and Dietetics",
@@ -861,7 +861,7 @@
   },
   "subfield3303": {
     "message": "Development",
-    "description": "Detailed developed land. Part of the “Social Sciences” field in the “Social Sciences” domain. Also known as “planned city”, “planned communities”, “planned cities”, “planned town”, or “planned settlement”."
+    "description": "Multidisciplinary branch of social science which addresses issues of concern to developing countries. Part of the “Social Sciences” field in the “Social Sciences” domain. Also known as “planned city”, “planned communities”, “planned cities”, “planned town”, or “planned settlement”."
   },
   "subfield3304": {
     "message": "Education",
@@ -889,7 +889,7 @@
   },
   "subfield3310": {
     "message": "Linguistics and Language",
-    "description": "Book by Julia S. Falk. Part of the “Social Sciences” field in the “Social Sciences” domain."
+    "description": "Scientific study of language. Part of the “Social Sciences” field in the “Social Sciences” domain."
   },
   "subfield3311": {
     "message": "Safety Research",

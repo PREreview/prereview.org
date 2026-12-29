@@ -70,7 +70,7 @@
     "field": "12"
   },
   "1204": {
-    "name": "Archeology",
+    "name": "Archeology (arts and humanities)",
     "domain": "2",
     "field": "12"
   },
@@ -710,7 +710,7 @@
     "field": "27"
   },
   "2704": {
-    "name": "Biochemistry",
+    "name": "Biochemistry (medical)",
     "domain": "4",
     "field": "27"
   },
@@ -760,7 +760,7 @@
     "field": "27"
   },
   "2716": {
-    "name": "Genetics",
+    "name": "Genetics (clinical)",
     "domain": "4",
     "field": "27"
   },
@@ -800,7 +800,7 @@
     "field": "27"
   },
   "2726": {
-    "name": "Microbiology",
+    "name": "Microbiology (medical)",
     "domain": "4",
     "field": "27"
   },
@@ -810,7 +810,7 @@
     "field": "27"
   },
   "2728": {
-    "name": "Neurology",
+    "name": "Clinical Neurology",
     "domain": "4",
     "field": "27"
   },
@@ -850,12 +850,12 @@
     "field": "27"
   },
   "2736": {
-    "name": "Pharmacology",
+    "name": "Pharmacology (medical)",
     "domain": "4",
     "field": "27"
   },
   "2737": {
-    "name": "Physiology",
+    "name": "Physiology (medical)",
     "domain": "4",
     "field": "27"
   },

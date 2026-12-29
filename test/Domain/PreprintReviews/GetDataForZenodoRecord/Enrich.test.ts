@@ -71,7 +71,7 @@ describe('Enrich', () => {
         preprint: { id: preprintId, title: preprintTitle.title },
         subjects: [
           { id: new URL('https://openalex.org/T11251'), name: Name.Name('Meningioma and schwannoma management') },
-          { id: new URL('https://openalex.org/subfields/2713'), name: Name.Name('Epidemiology') },
+          { id: new URL('https://openalex.org/subfields/2728'), name: Name.Name('Clinical Neurology') },
           { id: new URL('https://openalex.org/fields/27'), name: Name.Name('Medicine') },
           { id: new URL('https://openalex.org/domains/4'), name: Name.Name('Health Sciences') },
           { id: new URL('https://openalex.org/T10009'), name: Name.Name('Dementia and Cognitive Impairment Research') },
