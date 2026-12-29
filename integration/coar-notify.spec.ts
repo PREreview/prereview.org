@@ -81,7 +81,7 @@ test.extend(canLogIn)('can request a review of a dataset', async ({ baseURL, pag
       'Metadata collected from 500 articles in the field of ecology and evolution',
     )
     await expect(page.getByRole('region', { name: 'Recent review requests' })).toContainText(
-      'Statistics, Probability and UncertaintyInformation Systems and ManagementInformation Systems',
+      'Library and Information SciencesInformation Systems',
     )
   }).toPass()
 })
