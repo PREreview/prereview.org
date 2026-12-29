@@ -36,7 +36,6 @@ export const layerRateLimitedHttpClient = Layer.effect(
 
     return httpClient.pipe(
       HttpClient.timeout('2 seconds'),
-      HttpClient.transform(Semaphore.withPermitsTraced(concurrencyLimit, 1, 'Crossref.waitForPermit')),
       HttpClient.withRateLimiter({
         limiter,
         key: 'crossref',
@@ -46,6 +45,7 @@ export const layerRateLimitedHttpClient = Layer.effect(
         times: 3,
         failsWith: 'HttpClientError',
       }),
+      HttpClient.transform(Semaphore.withPermitsTraced(concurrencyLimit, 1, 'Crossref.waitForPermit')),
     )
   }),
 )
