@@ -217,8 +217,8 @@ importers:
         specifier: ^4.7.10
         version: 4.7.10
       html-validate:
-        specifier: ^11.29.0
-        version: 11.29.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.4(@types/node@26.6.6)(yaml@2.9.0)))
+        specifier: ^11.30.0
+        version: 11.30.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.4(@types/node@26.6.6)(yaml@2.9.0)))
       iso-639-3:
         specifier: ^2.2.0
         version: 2.2.0
@@ -2686,8 +2686,8 @@ packages:
   html-entities@2.6.2:
     resolution: {integrity: sha512-1SrFITco95W+v2/sYvJB771+oz4RkKbLBP3AMXV/V/dTVXXop8IzNlB3H//N/4vKIuiFlvTwdfsn5QZMlhmrfQ==}
 
-  html-validate@11.29.0:
-    resolution: {integrity: sha512-5rSDIABzf72W8MmfMdZJy/B4PjVFJHESH7IzrWc42tHbo9P7VibNXHDH7i1cWlAXkepHG8hLIx0Qn4NPcU5eEQ==}
+  html-validate@11.30.0:
+    resolution: {integrity: sha512-tlzzEV32nrWk5r6jPgVLKi2+1U+PRzxicQi8SDf3JvIh5I5kZ7UgxlV3oCvTLhj7QcMPyp1pBfTfdOkAkbcopQ==}
     engines: {node: ^22.22.0 || >= 24.8.0}
     hasBin: true
     peerDependencies:
@@ -6475,7 +6475,7 @@ snapshots:
 
   html-entities@2.6.2: {}
 
-  html-validate@11.29.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.4(@types/node@26.6.6)(yaml@2.9.0))):
+  html-validate@11.30.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.4(@types/node@26.6.6)(yaml@2.9.0))):
     dependencies:
       '@html-validate/stylish': 6.2.0
       '@sidvind/better-ajv-errors': 7.0.0(ajv@8.20.0)
