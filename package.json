@@ -57,7 +57,7 @@
     "@ibm/plex-sans-arabic": "^1.1.0",
     "@playwright/test": "^1.66.1",
     "@prettier/plugin-xml": "^3.4.2",
-    "@testcontainers/postgresql": "^12.2.3",
+    "@testcontainers/postgresql": "^12.2.4",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-subscript": "^3.35.3",
     "@tiptap/extension-superscript": "^3.35.3",
