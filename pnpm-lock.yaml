@@ -72,8 +72,8 @@ importers:
         specifier: ^0.7.0
         version: 0.7.0(patch_hash=e1f4ee2afb1efe0e0b8515c8aebb91540305f95bd04017acae33caac5401b197)(fp-ts@2.16.11)(io-ts@2.2.22(fp-ts@2.16.11))
       html-entities:
-        specifier: ^2.6.2
-        version: 2.6.2
+        specifier: ^2.6.3
+        version: 2.6.3
       htmlparser2:
         specifier: ^12.0.0
         version: 12.0.0
@@ -2680,8 +2680,8 @@ packages:
   hookified@2.2.0:
     resolution: {integrity: sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==}
 
-  html-entities@2.6.2:
-    resolution: {integrity: sha512-1SrFITco95W+v2/sYvJB771+oz4RkKbLBP3AMXV/V/dTVXXop8IzNlB3H//N/4vKIuiFlvTwdfsn5QZMlhmrfQ==}
+  html-entities@2.6.3:
+    resolution: {integrity: sha512-48AzGsAcrhfx/6AUGaUYo80i3LGMIJdKobWL1A2LUv7jA+aFy/bL+9cMppN0ovSWDuqqZkKp43p1elFE68EH9g==}
 
   html-validate@11.30.0:
     resolution: {integrity: sha512-tlzzEV32nrWk5r6jPgVLKi2+1U+PRzxicQi8SDf3JvIh5I5kZ7UgxlV3oCvTLhj7QcMPyp1pBfTfdOkAkbcopQ==}
@@ -6468,7 +6468,7 @@ snapshots:
 
   hookified@2.2.0: {}
 
-  html-entities@2.6.2: {}
+  html-entities@2.6.3: {}
 
   html-validate@11.30.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.6(@types/node@26.6.6)(yaml@2.9.0))):
     dependencies:
