@@ -866,7 +866,7 @@ packages:
     resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
 
   '@jsr/arendjr__text-clipper@3.0.0':
-    resolution: {integrity: sha512-Uu3CYSvFrNdDkYKEaEKHAk0decaxVFlSSqf50Okte/9vJjO2rESzPF1ngQjS9H1aX45RIXRGMYOXJ/LPDFwUdQ==, tarball: https://npm.jsr.io/~/11/@jsr/arendjr__text-clipper/3.0.0.tgz}
+    resolution: {integrity: sha512-fvVpjV+PdGTjMJ0Q3SeOwkhTdYNTF/9hxjMy2LI2wYEnEf3cYtXycONUfJUwwxt5EsM+75yGxEUBYgva49722A==, tarball: https://npm.jsr.io/@jsr/arendjr__text-clipper/-/arendjr__text-clipper-3.0.0.tgz}
 
   '@keyv/bigmap@1.3.1':
     resolution: {integrity: sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==}
