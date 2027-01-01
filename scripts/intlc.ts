@@ -9,6 +9,7 @@ import {
   flow,
   Layer,
   Record,
+  Schema,
   Stream,
   String,
   Tuple,
@@ -85,7 +86,54 @@ const validateAll = <const Effects extends ReadonlyArray<Effect.Effect<unknown, 
     return Array.isReadonlyArrayNonEmpty(failures) ? Effect.fail(failures) : Effect.void
   }) as never
 
+const TranslationsFile = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Struct({ message: Schema.String })))
+
+// intlc puts a message's text inside a JavaScript template literal, escaping only backticks, and we turn src
+// translations into html`` templates. Translations come from Crowdin, so text that breaks out of the template
+// literal, or becomes markup, would become code that we run.
+const unsafeTranslationChecks = [
+  {
+    // A backslash escapes the next character, so it could undo intlc's escaping of a backtick or escape the end of
+    // the template literal.
+    pattern: /\\(?![^\\`'{}<>#$ux0-9])/u,
+    problem: 'A backslash must be followed by an ordinary character',
+  },
+  {
+    // intlc keeps a quoted '<' as text, so it reaches the page as raw HTML.
+    pattern: /'</u,
+    problem: "Quoting a '<' would add raw HTML",
+  },
+  {
+    // A quoted '{' is the only way to get a literal '{', so without one a '$' can't start a substitution.
+    pattern: /\$[\s\S]*'\{|'\{[\s\S]*\$/u,
+    problem: "A '$' can't be used with a quoted '{'",
+  },
+]
+
+const CheckTranslationsAreSafe = Effect.fnUntraced(function* ({ locale, module }: { locale: string; module: string }) {
+  const fileSystem = yield* FileSystem.FileSystem
+  const file = `locales/${locale}/${module}.json`
+
+  const translations = yield* fileSystem
+    .readFileString(file)
+    .pipe(Effect.andThen(Schema.decodeUnknownEffect(TranslationsFile)))
+
+  const problems = Array.flatMap(Record.toEntries(translations), ([key, { message }]) =>
+    Array.map(
+      Array.filter(unsafeTranslationChecks, ({ pattern }) => pattern.test(message)),
+      ({ problem }) => `${file} ${key}: ${problem}`,
+    ),
+  )
+
+  if (Array.isReadonlyArrayNonEmpty(problems)) {
+    yield* Console.error(Array.join(problems, '\n'))
+    return yield* Effect.fail(`Unsafe translations in ${file}`)
+  }
+})
+
 const RunIntlc = Effect.fnUntraced(function* ({ locale, module }: { locale: string; module: string }) {
+  yield* CheckTranslationsAreSafe({ locale, module })
+
   const process = yield* ChildProcess.make('intlc', ['compile', `locales/${locale}/${module}.json`, '-l', locale])
 
   const { output, stderr, exitCode } = yield* Effect.all(
